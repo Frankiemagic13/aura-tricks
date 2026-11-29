@@ -316,13 +316,14 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
     <div class="r">Lottery ticket on<label><input type="checkbox" id="ltOn" style="width:auto;transform:scale(1.3)"></label></div>
     <div class="r">Ticket goes in sideways<label><input type="checkbox" id="ltSide" style="width:auto;transform:scale(1.3)"></label></div>
     <div class="r">White balls low to high<label><input type="checkbox" id="ltSort" style="width:auto;transform:scale(1.3)"></label></div>
+    <div class="r">Small QP after the numbers<label><input type="checkbox" id="ltQp" style="width:auto;transform:scale(1.3)"></label></div>
     <div class="r">Flip (turn 180°)<label><input type="checkbox" id="ltFlip" style="width:auto;transform:scale(1.3)"></label></div>
     <div class="r">Stay on after =<label><input type="checkbox" id="ltKeep" style="width:auto;transform:scale(1.3)"></label></div>
     <div class="r">Practice numbers<input id="ltTry" inputmode="numeric" placeholder="8 15 23 42 61 11"></div>
     <div class="r" style="display:block;padding:4px 18px"><canvas id="ltPrev"></canvas></div>
     <div class="r"><button class="sbtn" id="ltTest" style="width:auto;text-align:left">Test print</button></div>
   </div>
-  <div class="note">Hold <b>÷</b> for 1 second to turn the lottery ticket on or off ("Lotto on" / "Lotto off" shows at the top and on the PeekSmith). Put a blank CA Powerball ticket in the Cosmos. The spectator adds 6 numbers and taps <b>=</b>. Each number is one ticket number: numbers 1–5 are the white balls, number 6 is the Powerball. The total shows as normal and the Cosmos prints the numbers on the ticket in the lottery font, centered on the row of the "A". The PeekSmith shows "Lotto 08 15 23 42 61 · 11". It turns off after one print (or turn on "Stay on after ="). The template is "Powerball ticket": to move the row, open it on the Cosmos page and drag the text (it keeps your change). Numbers upside down or backwards: turn on Flip. When the ticket is on, the magic square and "Print when =" do not print.</div>
+  <div class="note">Hold <b>÷</b> for 1 second to turn the lottery ticket on or off ("Lotto on" / "Lotto off" shows at the top and on the PeekSmith). Put a blank CA Powerball ticket in the Cosmos. The spectator adds 6 numbers and taps <b>=</b>. Each number is one ticket number: numbers 1–5 are the white balls, number 6 is the Powerball. The total shows as normal and the Cosmos prints the numbers on the ticket in the lottery font, centered on the row of the "A". A small "QP" (Quick Pick) prints after the 5th ball and after the Powerball, like a real ticket (turn off with "Small QP after the numbers"). The PeekSmith shows "Lotto 08 15 23 42 61 · 11". It turns off after one print (or turn on "Stay on after ="). The template is "Powerball ticket": to move the row, open it on the Cosmos page and drag the text (it keeps your change). Numbers upside down or backwards: turn on Flip. When the ticket is on, the magic square and "Print when =" do not print.</div>
   <div class="lbl">Cosmos magic square</div>
   <div class="grp">
     <div class="r">Magic square on<label><input type="checkbox" id="msOn" style="width:auto;transform:scale(1.3)"></label></div>
@@ -457,7 +458,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
     <div class="note">1. Type the numbers with + between them. 2. While the last number is typed, peek at the clock button (top left): the hand points right = tap +, the hand points down = tap −. 3. The force starts on that + or −. Turn the phone face down and tap the screen. Each tap enters the next digit. Before you turn the phone, look at the time in the top left corner: its LAST DIGIT is the number of taps needed (for 10 taps it shows 0). 4. Turn the phone face up and tap = (or let it tap = for you). "Start after numbers" sets how many numbers come first.</div>
     <div class="note">Enable the motion sensor here before the show. iOS shows a permission message one time.</div>
   </div>
-  <div class="note" style="text-align:center;margin-top:14px">Calculator v68</div>
+  <div class="note" style="text-align:center;margin-top:14px">Calculator v69</div>
 <div data-tab="Help" class="hui-help">
   <h4>Open and close</h4>
   <p>Hold <b>0</b> for 1 second to open these settings. Tap <b>Done</b> to close.</p>
@@ -500,7 +501,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
 
 <script src="https://magicsplitter.fr/aura_peeksmith/aura-peeksmith.js"></script>
 <script src="../cosmos.js?v=2026112839"></script>
-<script src="../lotto.js?v=1"></script>
+<script src="../lotto.js?v=2"></script>
 <script src="../relay.js"></script>
 <script src="../notes-api.js?v=6" data-ch="calc" data-title="Calculator"></script>
 <script>
@@ -1089,7 +1090,7 @@ function pxInit(){
       setInterval(()=>{for(const k of ['near','isNear','covered','isCovered','state']){
         try{if(k in P&&typeof P[k]!=='function'){const v=pxRead(P[k]);if(v!==null)pxChange(v)}}catch(e){}}},250)}
     let caps='';try{caps=pxShort(typeof A.capabilities==='function'?A.capabilities():A.capabilities)}catch(e){}
-    pxBase='Calculator v68. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
+    pxBase='Calculator v69. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
       (A.proximity?pxKeys(A.proximity).map(k=>{let t;try{t=typeof A.proximity[k]}catch(e){t='?'}return k+(t==='function'?'()':'='+pxShort(A.proximity[k]))}).join(', '):'—')+
       '. Capabilities: '+caps+'.';
     pxShowDbg();if(S.px)pxStart()}
@@ -1742,7 +1743,7 @@ addEventListener('fvtperm',e=>{if(e.detail.name!=='motion')return;const ok=e.det
   const ltPeek=list=>{const a=list.map(x=>String(Math.abs(Math.trunc(+x))).padStart(2,'0'));const w=a.slice(0,5);if(LT&&LT.S.sort)w.sort((x,y)=>x-y);return 'Lotto '+w.join(' ')+(a[5]?' · '+a[5]:'')};
   function ltPreview(){const cv=$('ltPrev');if(!cv||!LT)return;
     LT.preview(cv).then(r=>{if(!r)return;const w=LT.S.side?120:200,h=r.h*w/Cosmos.W;cv.style.width=w+'px';cv.style.height=h+'px';cv.style.background='#f7f6f1';cv.style.borderRadius='2px';cv.style.margin='8px auto';cv.style.display='block'}).catch(()=>{})}
-  function ltSync(){if(!LT)return;$('ltOn').checked=!!S.lt.on;$('ltKeep').checked=!!S.lt.keep;$('ltSide').checked=!!LT.S.side;$('ltSort').checked=!!LT.S.sort;$('ltFlip').checked=!!LT.S.flip;$('ltTry').value=LT.S.try||'';ltPreview()}
+  function ltSync(){if(!LT)return;$('ltOn').checked=!!S.lt.on;$('ltKeep').checked=!!S.lt.keep;$('ltSide').checked=!!LT.S.side;$('ltSort').checked=!!LT.S.sort;$('ltFlip').checked=!!LT.S.flip;$('ltQp').checked=!!LT.S.qp;$('ltTry').value=LT.S.try||'';ltPreview()}
   window.ltSet=function(on,quiet){S.lt.on=!!on;saveS();try{$('ltOn').checked=S.lt.on}catch(e){}
     if(!quiet){try{buzz()}catch(e){}toast(on?'Lotto on':'Lotto off');msSay(on?'Lotto on':'Lotto off')}};
   /* the numbers: the numbers of the last equation, else the numbers typed now */
@@ -1764,6 +1765,7 @@ addEventListener('fvtperm',e=>{if(e.detail.name!=='motion')return;const ok=e.det
   $('ltKeep').onchange=e=>{S.lt.keep=e.target.checked;saveS()};
   $('ltSide').onchange=e=>{LT.set({side:e.target.checked});LT.ready.then(ltPreview)};
   $('ltSort').onchange=e=>{LT.set({sort:e.target.checked});ltPreview()};
+  $('ltQp').onchange=e=>{LT.set({qp:e.target.checked});ltPreview()};
   $('ltFlip').onchange=e=>{LT.set({flip:e.target.checked});LT.ready.then(ltPreview)};
   $('ltTry').oninput=e=>{LT.S.try=e.target.value;LT.save();ltPreview()};
   $('ltTest').onclick=()=>{if(!Cosmos.connected){Cosmos.connect();return}ltPrint(LT.practice())};
