@@ -286,8 +286,9 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
   <div class="grp">
     <div class="r">Status<span id="czSt" style="color:rgba(235,235,245,.6)">Not connected</span></div>
     <div class="r"><button class="sbtn" id="czCon" style="width:auto;text-align:left">Connect Cosmos</button><button class="sbtn" id="czFeed" style="width:auto">Feed</button></div>
+    <div class="r">Auto connect<label><input type="checkbox" id="czAutoCon" style="width:auto;transform:scale(1.3)"></label></div>
   </div>
-  <div class="note">Tap Connect Cosmos (the Cosmos does not connect by itself). Close the Cosmos app first. Works in Aura Browser.</div>
+  <div class="note">Auto connect (on by default): the page connects to the Cosmos when it opens, and connects again if the connection is lost, while the page is on screen. If you tap <b>Disconnect</b>, it stops until you tap <b>Connect Cosmos</b> again. Close the Cosmos app first: the printer accepts one connection at a time. Works in Aura Browser. <b>Feed paper</b>: press <b>Volume −</b> two times quickly (20 mm each time; change it in the Volume buttons settings), or set a PeekSmith button to "Cosmos feed paper".</div>
   <div class="lbl">Cosmos template</div>
   <div class="grp">
     <div class="r">Template<select id="czTpl"></select></div>
@@ -459,7 +460,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
     <div class="note">1. Type the numbers with + between them. 2. While the last number is typed, peek at the clock button (top left): the hand points right = tap +, the hand points down = tap −. 3. The force starts on that + or −. Turn the phone face down and tap the screen. Each tap enters the next digit. Before you turn the phone, look at the time in the top left corner: its LAST DIGIT is the number of taps needed (for 10 taps it shows 0). 4. Turn the phone face up and tap = (or let it tap = for you). "Start after numbers" sets how many numbers come first.</div>
     <div class="note">Enable the motion sensor here before the show. iOS shows a permission message one time.</div>
   </div>
-  <div class="note" style="text-align:center;margin-top:14px">Calculator v71</div>
+  <div class="note" style="text-align:center;margin-top:14px">Calculator v72</div>
 <div data-tab="Help" class="hui-help">
   <h4>Open and close</h4>
   <p>Hold <b>0</b> for 1 second to open these settings. Tap <b>Done</b> to close.</p>
@@ -474,6 +475,8 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
   <p>Hold <b>+/−</b> (bottom left) to turn it on or off ("PIN on" / "PIN off" shows at the top), or use <b>PIN peek on =</b> in the Code tab. It turns off by itself after one <b>=</b>. The spectator adds birth year + age + the time + their PIN and taps <b>=</b>. The PeekSmith shows "PIN 4820/4821": the first PIN is correct when the birthday has passed, the second when it has not.</p>
   <h4>Magic square (Cosmos)</h4>
   <p>Connect the Cosmos (Print tab). Hold <b>%</b> for 1 second: "Square on". The spectator types or adds numbers and taps <b>=</b>. The Cosmos prints a hand-drawn 4 × 4 square for the total, and the PeekSmith shows "Square 47". Every row, column and diagonal, the 4 corners, the center 4 and each 2 × 2 corner block give the total. The total must be a whole number, 34 or more. It turns off after one print. For a prediction: set the force number, print the square before the show (Print tab → Practice number → Test print), then let the spectator get the force total. A PeekSmith button or a volume button can also print the square for the number on the display ("Cosmos print magic square").</p>
+  <h4>Cosmos connect and feed</h4>
+  <p>The Cosmos connects by itself when the page opens (Print tab → Auto connect). Press <b>Volume −</b> two times quickly to feed 20 mm of paper.</p>
   <h4>Lottery ticket (Cosmos)</h4>
   <p>Put a blank Powerball ticket in the Cosmos (sideways). Hold <b>÷</b> for 1 second: "Lotto on". The spectator adds 6 numbers and taps <b>=</b>. The Cosmos prints them on the ticket: numbers 1–5 = white balls (low to high), number 6 = Powerball. Settings and a practice print are in the Print tab. Use the ticket only as a stage prop.</p>
   <h4>Vanish &amp; reveal</h4>
@@ -502,7 +505,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
 
 <script src="https://magicsplitter.fr/aura_peeksmith/aura-peeksmith.js"></script>
 <script src="../cosmos.js?v=2026112839"></script>
-<script src="../lotto.js?v=4"></script>
+<script src="../lotto.js?v=5"></script>
 <script src="../relay.js"></script>
 <script src="../notes-api.js?v=6" data-ch="calc" data-title="Calculator"></script>
 <script>
@@ -936,7 +939,7 @@ async function bleFlush(){bleSending=true;
   blePend=null;bleSending=false}
 function bleSend(t){psHist.push(t);if(psHist.length>50)psHist.shift();psBack=0;bleShow(t)}
 /* button actions */
-const BACT={none:'Nothing',inject:'Send to Inject',birthday:'Show birthday peek',lastInput:'Show last input',lastPeek:'Show full last peek',shortPeek:'Show short peek',previousPeek:'Show previous peek',clear:'Clear PeekSmith',cosmos:'Cosmos print',cosDays:'Cosmos print days since birth',cosSquare:'Cosmos print magic square',cosLotto:'Cosmos print lottery ticket'};
+const BACT={none:'Nothing',inject:'Send to Inject',birthday:'Show birthday peek',lastInput:'Show last input',lastPeek:'Show full last peek',shortPeek:'Show short peek',previousPeek:'Show previous peek',clear:'Clear PeekSmith',cosmos:'Cosmos print',cosDays:'Cosmos print days since birth',cosSquare:'Cosmos print magic square',cosLotto:'Cosmos print lottery ticket',cosFeed:'Cosmos feed paper'};
 const BDEF={'1.click':'lastInput','1.longpress':'previousPeek','2.click':'lastPeek','2.longpress':'clear','0.click':'inject','0.longpress':'none'};
 S.btns=Object.assign({},BDEF,S.btns||{});
 document.querySelectorAll('#sheet select[data-k]').forEach(s=>{
@@ -961,6 +964,7 @@ function bleButton(b,e){
   if(a==='cosDays'){if(window.czPanel)czPanel.printId('_days');return}
   if(a==='cosSquare'){if(window.msPrint)msPrint();return}
   if(a==='cosLotto'){if(window.ltPrint)ltPrint();return}
+  if(a==='cosFeed'){if(window.czFeed)czFeed();return}
   if(a==='inject'){injSend(true);return}   // sends the number chosen in Send to Inject
   if(a==='birthday'){const nn=result!==null?eqNums:toks.filter(x=>!isOp(x)).concat(cur!==''?[cur]:[]);bleShow(birthPeek(nn.slice(0,3))||lastBirth||'No birthday yet');return}
   if(!last){bleShow('No peek yet');return}
@@ -1091,7 +1095,7 @@ function pxInit(){
       setInterval(()=>{for(const k of ['near','isNear','covered','isCovered','state']){
         try{if(k in P&&typeof P[k]!=='function'){const v=pxRead(P[k]);if(v!==null)pxChange(v)}}catch(e){}}},250)}
     let caps='';try{caps=pxShort(typeof A.capabilities==='function'?A.capabilities():A.capabilities)}catch(e){}
-    pxBase='Calculator v71. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
+    pxBase='Calculator v72. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
       (A.proximity?pxKeys(A.proximity).map(k=>{let t;try{t=typeof A.proximity[k]}catch(e){t='?'}return k+(t==='function'?'()':'='+pxShort(A.proximity[k]))}).join(', '):'—')+
       '. Capabilities: '+caps+'.';
     pxShowDbg();if(S.px)pxStart()}
@@ -1700,6 +1704,24 @@ addEventListener('fvtperm',e=>{if(e.detail.name!=='motion')return;const ok=e.det
     {id:'_total',name:'Calculator result',tpl:{text:'The total\nwill be\n{prediction}',source:'calcResult',mode:'fixed',len:61,size:52}}];
   if(window.NotesAPI&&NotesAPI.cosmosMute)NotesAPI.cosmosMute(Cosmos);
   window.czPanel=Cosmos.panel({page:'calculator',presets,psShow:t=>{try{bleShow(t)}catch(e){}}});
+  /* ---- auto connect (same as the Cosmos page): on open, again after a lost connection, while on screen ---- */
+  if(S.czAutoCon===undefined){S.czAutoCon=true;saveS()}
+  let czOff=false,czTry=false,czWas=false;
+  async function czAuto(){
+    if(!S.czAutoCon||czOff||czTry||Cosmos.connected||Cosmos.busy||!Cosmos.hasAura()||document.visibilityState!=='visible')return;
+    czTry=true;try{await Cosmos.connect({quiet:true})}catch(e){}czTry=false}
+  setTimeout(czAuto,800);setInterval(czAuto,10000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(czAuto,500)});
+  Cosmos.on('change',()=>{if(czWas&&!Cosmos.connected&&S.czAutoCon&&!czOff)setTimeout(czAuto,3000);czWas=Cosmos.connected});
+  $('czCon').onclick=()=>{if(Cosmos.connected){czOff=true;Cosmos.disconnect()}else{czOff=false;Cosmos.connect()}};
+  $('czAutoCon').checked=!!S.czAutoCon;
+  $('czAutoCon').onchange=e=>{S.czAutoCon=e.target.checked;saveS();if(S.czAutoCon){czOff=false;czAuto()}};
+  /* ---- feed paper (volume − two times, PeekSmith button): 20 mm ---- */
+  window.czFeed=async function(mm){
+    if(!Cosmos.connected){czOff=false;try{await Cosmos.connect({quiet:true})}catch(e){}}
+    if(!Cosmos.connected){try{bleShow('Cosmos not connected')}catch(e){}return}
+    if(Cosmos.busy){try{bleShow('Busy')}catch(e){}return}
+    await Cosmos.feed((mm||20)*8);try{bleShow('Feed')}catch(e){}};
   /* ---- magic square (Napkin look): hold % = on / off, = prints the square for the total ---- */
   S.ms=Object.assign({on:false,mess:7,font:'Kalam',cap:false,keep:false,try:''},S.ms||{});
   const msOpts=()=>({font:S.ms.font,mess:+S.ms.mess,cap:!!S.ms.cap});
@@ -1778,6 +1800,10 @@ addEventListener('fvtperm',e=>{if(e.detail.name!=='motion')return;const ok=e.det
 </script>
 <script>
 /* ---------- volume buttons (Aura 8): see ../vol.js ---------- */
+/* one time: Volume − two times = feed paper (only if that slot was empty) */
+try{if(!localStorage.getItem('fvtFeed2')){const v=JSON.parse(localStorage.getItem('fvtvol.calc')||'null');
+  if(v&&v.map&&(!v.map.down2||v.map.down2==='none')){v.map.down2='feed';localStorage.setItem('fvtvol.calc',JSON.stringify(v))}
+  localStorage.setItem('fvtFeed2','1')}}catch(e){}
 FVTVol.setup({page:'calc',
   actions:[
     {id:'ac',label:'Clear (AC)',run:()=>press('clr')},
@@ -1787,12 +1813,13 @@ FVTVol.setup({page:'calc',
     {id:'msp',label:'Print magic square now',run:()=>{if(window.msPrint)msPrint()}},
     {id:'lt',label:'Lottery ticket on/off',run:()=>{if(window.ltSet)ltSet(!S.lt.on)}},
     {id:'ltp',label:'Print lottery ticket now',run:()=>{if(window.ltPrint)ltPrint()}},
+    {id:'feed',label:'Cosmos feed paper (20 mm)',run:()=>{if(window.czFeed)czFeed(20)}},
     {id:'van',label:'Vanish one digit',run:()=>vanSwipe(['l','r','u','d'].includes(S.vanDir)?S.vanDir:'l')},
     {id:'rd',label:'Ragdoll',run:()=>rdShake()},
     {id:'mirr',label:'Mirror on/off',run:()=>setMirr(!S.mirr)}],
   psOptions:()=>document.querySelector('#sheet select[data-k]'),
   psRun:a=>{const k='vol.click',o=S.btns[k];S.btns[k]=a;try{bleButton('vol','click')}finally{if(o===undefined)delete S.btns[k];else S.btns[k]=o}},
-  defaults:{up:'ps:lastInput',down:'van'}});
+  defaults:{up:'ps:lastInput',down:'van',down2:'feed'}});
 </script>
 <script>try{NotesAPI.mount()}catch(e){}</script>
 <script src="../hui.js"></script>
