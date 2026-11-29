@@ -311,6 +311,18 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
   <div class="lbl">Cosmos auto print</div>
   <div class="grp"><div class="r">Print when = is tapped<label><input type="checkbox" id="czEq" style="width:auto;transform:scale(1.3)"></label></div></div>
   <div class="note">After the spectator taps =, the template prints. <b>Days since birth</b>: choose the template "Days since birth", then the spectator types month + day + year (the order in PeekSmith → Birthday peek) and taps =. Example: 3 + 14 + 1990 = prints the days since March 14, 1990. "Calculator result" prints the total.</div>
+  <div class="lbl">Cosmos lottery ticket</div>
+  <div class="grp">
+    <div class="r">Lottery ticket on<label><input type="checkbox" id="ltOn" style="width:auto;transform:scale(1.3)"></label></div>
+    <div class="r">Ticket goes in sideways<label><input type="checkbox" id="ltSide" style="width:auto;transform:scale(1.3)"></label></div>
+    <div class="r">White balls low to high<label><input type="checkbox" id="ltSort" style="width:auto;transform:scale(1.3)"></label></div>
+    <div class="r">Flip (turn 180°)<label><input type="checkbox" id="ltFlip" style="width:auto;transform:scale(1.3)"></label></div>
+    <div class="r">Stay on after =<label><input type="checkbox" id="ltKeep" style="width:auto;transform:scale(1.3)"></label></div>
+    <div class="r">Practice numbers<input id="ltTry" inputmode="numeric" placeholder="8 15 23 42 61 11"></div>
+    <div class="r" style="display:block;padding:4px 18px"><canvas id="ltPrev"></canvas></div>
+    <div class="r"><button class="sbtn" id="ltTest" style="width:auto;text-align:left">Test print</button></div>
+  </div>
+  <div class="note">Hold <b>÷</b> for 1 second to turn the lottery ticket on or off ("Lotto on" / "Lotto off" shows at the top and on the PeekSmith). Put a blank CA Powerball ticket in the Cosmos. The spectator adds 6 numbers and taps <b>=</b>. Each number is one ticket number: numbers 1–5 are the white balls, number 6 is the Powerball. The total shows as normal and the Cosmos prints the numbers on the ticket in the lottery font, centered on the row of the "A". The PeekSmith shows "Lotto 08 15 23 42 61 · 11". It turns off after one print (or turn on "Stay on after ="). The template is "Powerball ticket": to move the row, open it on the Cosmos page and drag the text (it keeps your change). Numbers upside down or backwards: turn on Flip. When the ticket is on, the magic square and "Print when =" do not print.</div>
   <div class="lbl">Cosmos magic square</div>
   <div class="grp">
     <div class="r">Magic square on<label><input type="checkbox" id="msOn" style="width:auto;transform:scale(1.3)"></label></div>
@@ -445,7 +457,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
     <div class="note">1. Type the numbers with + between them. 2. While the last number is typed, peek at the clock button (top left): the hand points right = tap +, the hand points down = tap −. 3. The force starts on that + or −. Turn the phone face down and tap the screen. Each tap enters the next digit. Before you turn the phone, look at the time in the top left corner: its LAST DIGIT is the number of taps needed (for 10 taps it shows 0). 4. Turn the phone face up and tap = (or let it tap = for you). "Start after numbers" sets how many numbers come first.</div>
     <div class="note">Enable the motion sensor here before the show. iOS shows a permission message one time.</div>
   </div>
-  <div class="note" style="text-align:center;margin-top:14px">Calculator v67</div>
+  <div class="note" style="text-align:center;margin-top:14px">Calculator v68</div>
 <div data-tab="Help" class="hui-help">
   <h4>Open and close</h4>
   <p>Hold <b>0</b> for 1 second to open these settings. Tap <b>Done</b> to close.</p>
@@ -460,6 +472,8 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
   <p>Hold <b>+/−</b> (bottom left) to turn it on or off ("PIN on" / "PIN off" shows at the top), or use <b>PIN peek on =</b> in the Code tab. It turns off by itself after one <b>=</b>. The spectator adds birth year + age + the time + their PIN and taps <b>=</b>. The PeekSmith shows "PIN 4820/4821": the first PIN is correct when the birthday has passed, the second when it has not.</p>
   <h4>Magic square (Cosmos)</h4>
   <p>Connect the Cosmos (Print tab). Hold <b>%</b> for 1 second: "Square on". The spectator types or adds numbers and taps <b>=</b>. The Cosmos prints a hand-drawn 4 × 4 square for the total, and the PeekSmith shows "Square 47". Every row, column and diagonal, the 4 corners, the center 4 and each 2 × 2 corner block give the total. The total must be a whole number, 34 or more. It turns off after one print. For a prediction: set the force number, print the square before the show (Print tab → Practice number → Test print), then let the spectator get the force total. A PeekSmith button or a volume button can also print the square for the number on the display ("Cosmos print magic square").</p>
+  <h4>Lottery ticket (Cosmos)</h4>
+  <p>Put a blank Powerball ticket in the Cosmos (sideways). Hold <b>÷</b> for 1 second: "Lotto on". The spectator adds 6 numbers and taps <b>=</b>. The Cosmos prints them on the ticket: numbers 1–5 = white balls (low to high), number 6 = Powerball. Settings and a practice print are in the Print tab. Use the ticket only as a stage prop.</p>
   <h4>Vanish &amp; reveal</h4>
   <ol><li>Connect the two phones with Aura peer (Peeks tab). Your phone is <b>My phone (mirror)</b>. "Status" in the Vanish tab shows Linked.</li>
   <li>Type a number on your phone (or show a result).</li>
@@ -486,6 +500,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
 
 <script src="https://magicsplitter.fr/aura_peeksmith/aura-peeksmith.js"></script>
 <script src="../cosmos.js?v=2026112839"></script>
+<script src="../lotto.js?v=1"></script>
 <script src="../relay.js"></script>
 <script src="../notes-api.js?v=6" data-ch="calc" data-title="Calculator"></script>
 <script>
@@ -684,8 +699,9 @@ function press0(k){
     if(!toks.length)toks.push('0');
     if(isOp(toks.at(-1)))toks[toks.length-1]=k;else toks.push(k);
     const nums=toks.filter(t=>!isOp(t)).length;
-    if(S.method==='add'&&armed&&k==='+'&&nums===S.n){armed=false;startForce()}
-    else if(S.method==='flip'&&(armed||flipOn)&&(k==='+'||k==='−')&&nums===S.n){armed=false;flipOn=true;peek(0);startForce()}
+    const ltOn=!!(S.lt&&S.lt.on);   // lottery ticket on: no force, every number is the spectator's own
+    if(!ltOn&&S.method==='add'&&armed&&k==='+'&&nums===S.n){armed=false;startForce()}
+    else if(!ltOn&&S.method==='flip'&&(armed||flipOn)&&(k==='+'||k==='−')&&nums===S.n){armed=false;flipOn=true;peek(0);startForce()}
     return render()}
   if(k==='='){if(result!==null)return;
     if(force!==null){cur=force;force=null}
@@ -719,7 +735,7 @@ function blindTap(e){if(!faceDown||document.body.classList.contains('open'))retu
 const keys=document.getElementById('keys');let holdT=null,held=false,zeroDown=false;
 /* secret: type a number, then hold 1 for 0.7 s = that number becomes the force (Custom).
    The held digit is taken back, the display goes back to 0, and the PeekSmith shows "Force: …". */
-let digT=null,eqT=null,eqDown=false,eqHeld=false,negT=null,negDown=false,negHeld=false,pctT=null,pctDown=false,pctHeld=false;
+let digT=null,eqT=null,eqDown=false,eqHeld=false,negT=null,negDown=false,negHeld=false,pctT=null,pctDown=false,pctHeld=false,divT=null,divDown=false,divHeld=false;
 function snap(){return{toks:toks.slice(),cur,result,shownExpr,armed,force,fi,before,fOp,forceTarget,eqNums:eqNums.slice()}}
 function unsnap(z){toks=z.toks;cur=z.cur;result=z.result;shownExpr=z.shownExpr;armed=z.armed;force=z.force;fi=z.fi;before=z.before;fOp=z.fOp;forceTarget=z.forceTarget;eqNums=z.eqNums}
 /* quick force: type a number, then hold 1 for 0.7 s = that number becomes the force (Custom).
@@ -754,6 +770,7 @@ function down(b){
   if(eqDown&&!eqHeld){eqDown=false;clearTimeout(eqT);press('=')}
   if(negDown&&!negHeld){negDown=false;clearTimeout(negT);press('neg')}
   if(pctDown&&!pctHeld){pctDown=false;clearTimeout(pctT);press('pct')}
+  if(divDown&&!divHeld){divDown=false;clearTimeout(divT);press('÷')}
   b.classList.add('down');
   const k=b.dataset.k;
   if(k==='='){eqDown=true;eqHeld=false;clearTimeout(eqT);
@@ -764,6 +781,9 @@ function down(b){
   /* hold % 0.7 s = magic square on / off (Cosmos) */
   if(k==='pct'){pctDown=true;pctHeld=false;clearTimeout(pctT);
     pctT=setTimeout(()=>{pctHeld=true;b.classList.remove('down');if(window.msSet)msSet(!S.ms.on)},700);return}
+  /* hold ÷ 0.7 s = lottery ticket on / off (Cosmos) */
+  if(k==='÷'){divDown=true;divHeld=false;clearTimeout(divT);
+    divT=setTimeout(()=>{divHeld=true;b.classList.remove('down');if(window.ltSet)ltSet(!S.lt.on)},700);return}
   if(k==='0'){zeroDown=true;held=false;holdT=setTimeout(()=>{held=true;b.classList.remove('down');openSheet()},700);return}
   if(k==='1'&&force===null){
     const z=snap();
@@ -787,7 +807,8 @@ function up(){document.querySelectorAll('.k.down').forEach(b=>b.classList.remove
   if(zeroDown){zeroDown=false;clearTimeout(holdT);if(!held)press('0')}
   if(eqDown){eqDown=false;clearTimeout(eqT);if(!eqHeld)press('=')}
   if(negDown){negDown=false;clearTimeout(negT);if(!negHeld)press('neg')}
-  if(pctDown){pctDown=false;clearTimeout(pctT);if(!pctHeld)press('pct')}}
+  if(pctDown){pctDown=false;clearTimeout(pctT);if(!pctHeld)press('pct')}
+  if(divDown){divDown=false;clearTimeout(divT);if(!divHeld)press('÷')}}
 keys.addEventListener('touchstart',e=>{const b=e.target.closest('.k');if(!b)return;e.preventDefault();down(b)},{passive:false});
 keys.addEventListener('touchend',e=>{e.preventDefault();up()},{passive:false});
 keys.addEventListener('touchcancel',up);
@@ -913,7 +934,7 @@ async function bleFlush(){bleSending=true;
   blePend=null;bleSending=false}
 function bleSend(t){psHist.push(t);if(psHist.length>50)psHist.shift();psBack=0;bleShow(t)}
 /* button actions */
-const BACT={none:'Nothing',inject:'Send to Inject',birthday:'Show birthday peek',lastInput:'Show last input',lastPeek:'Show full last peek',shortPeek:'Show short peek',previousPeek:'Show previous peek',clear:'Clear PeekSmith',cosmos:'Cosmos print',cosDays:'Cosmos print days since birth',cosSquare:'Cosmos print magic square'};
+const BACT={none:'Nothing',inject:'Send to Inject',birthday:'Show birthday peek',lastInput:'Show last input',lastPeek:'Show full last peek',shortPeek:'Show short peek',previousPeek:'Show previous peek',clear:'Clear PeekSmith',cosmos:'Cosmos print',cosDays:'Cosmos print days since birth',cosSquare:'Cosmos print magic square',cosLotto:'Cosmos print lottery ticket'};
 const BDEF={'1.click':'lastInput','1.longpress':'previousPeek','2.click':'lastPeek','2.longpress':'clear','0.click':'inject','0.longpress':'none'};
 S.btns=Object.assign({},BDEF,S.btns||{});
 document.querySelectorAll('#sheet select[data-k]').forEach(s=>{
@@ -937,6 +958,7 @@ function bleButton(b,e){
   if(a==='cosmos'){if(window.czPanel)czPanel.print();return}
   if(a==='cosDays'){if(window.czPanel)czPanel.printId('_days');return}
   if(a==='cosSquare'){if(window.msPrint)msPrint();return}
+  if(a==='cosLotto'){if(window.ltPrint)ltPrint();return}
   if(a==='inject'){injSend(true);return}   // sends the number chosen in Send to Inject
   if(a==='birthday'){const nn=result!==null?eqNums:toks.filter(x=>!isOp(x)).concat(cur!==''?[cur]:[]);bleShow(birthPeek(nn.slice(0,3))||lastBirth||'No birthday yet');return}
   if(!last){bleShow('No peek yet');return}
@@ -1067,7 +1089,7 @@ function pxInit(){
       setInterval(()=>{for(const k of ['near','isNear','covered','isCovered','state']){
         try{if(k in P&&typeof P[k]!=='function'){const v=pxRead(P[k]);if(v!==null)pxChange(v)}}catch(e){}}},250)}
     let caps='';try{caps=pxShort(typeof A.capabilities==='function'?A.capabilities():A.capabilities)}catch(e){}
-    pxBase='Calculator v67. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
+    pxBase='Calculator v68. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
       (A.proximity?pxKeys(A.proximity).map(k=>{let t;try{t=typeof A.proximity[k]}catch(e){t='?'}return k+(t==='function'?'()':'='+pxShort(A.proximity[k]))}).join(', '):'—')+
       '. Capabilities: '+caps+'.';
     pxShowDbg();if(S.px)pxStart()}
@@ -1714,8 +1736,40 @@ addEventListener('fvtperm',e=>{if(e.detail.name!=='motion')return;const ok=e.det
   $('msNew').onclick=()=>{msSeed=(msSeed*7919+13)%100000;msPreview()};
   $('msTest').onclick=()=>{if(!Cosmos.connected){Cosmos.connect();return}msPrint(Math.max(Cosmos.MS_MIN,parseInt(S.ms.try,10)||47))};
   Cosmos.on('fonts',msSync);msSync();
+  /* ---- lottery ticket: hold ÷ = on / off, = prints the 6 added numbers on a blank Powerball ticket (../lotto.js) ---- */
+  S.lt=Object.assign({on:false,keep:false},S.lt||{});
+  const LT=window.FVLotto;
+  const ltPeek=list=>{const a=list.map(x=>String(Math.abs(Math.trunc(+x))).padStart(2,'0'));const w=a.slice(0,5);if(LT&&LT.S.sort)w.sort((x,y)=>x-y);return 'Lotto '+w.join(' ')+(a[5]?' · '+a[5]:'')};
+  function ltPreview(){const cv=$('ltPrev');if(!cv||!LT)return;
+    LT.preview(cv).then(r=>{if(!r)return;const w=LT.S.side?120:200,h=r.h*w/Cosmos.W;cv.style.width=w+'px';cv.style.height=h+'px';cv.style.background='#f7f6f1';cv.style.borderRadius='2px';cv.style.margin='8px auto';cv.style.display='block'}).catch(()=>{})}
+  function ltSync(){if(!LT)return;$('ltOn').checked=!!S.lt.on;$('ltKeep').checked=!!S.lt.keep;$('ltSide').checked=!!LT.S.side;$('ltSort').checked=!!LT.S.sort;$('ltFlip').checked=!!LT.S.flip;$('ltTry').value=LT.S.try||'';ltPreview()}
+  window.ltSet=function(on,quiet){S.lt.on=!!on;saveS();try{$('ltOn').checked=S.lt.on}catch(e){}
+    if(!quiet){try{buzz()}catch(e){}toast(on?'Lotto on':'Lotto off');msSay(on?'Lotto on':'Lotto off')}};
+  /* the numbers: the numbers of the last equation, else the numbers typed now */
+  const ltNums=()=>(result!==null?eqNums:toks.filter(x=>!isOp(x)).concat(cur!==''&&cur!=='-'?[cur]:[])).slice(0,6);
+  window.ltPrint=async function(list){
+    if(!LT){msSay('Lotto: no lotto.js');return false}
+    list=list||ltNums();
+    if(!list.length){msSay('Lotto: no numbers');return false}
+    if(!Cosmos.connected){try{await Cosmos.connect({quiet:true})}catch(e){}}
+    if(!Cosmos.connected){msSay('Cosmos not connected');return false}
+    if(Cosmos.busy){msSay('Busy');return false}
+    const ok=await LT.print(list);msSay((ok?'':'Sent ')+ltPeek(list));return ok};
+  function ltOnEq(){
+    if(!S.lt.on||result===null)return false;
+    const list=eqNums.slice(0,6);
+    if(!S.lt.keep)ltSet(false,true);
+    setTimeout(()=>ltPrint(list),350);return true}
+  $('ltOn').onchange=()=>ltSet($('ltOn').checked,true);
+  $('ltKeep').onchange=e=>{S.lt.keep=e.target.checked;saveS()};
+  $('ltSide').onchange=e=>{LT.set({side:e.target.checked});LT.ready.then(ltPreview)};
+  $('ltSort').onchange=e=>{LT.set({sort:e.target.checked});ltPreview()};
+  $('ltFlip').onchange=e=>{LT.set({flip:e.target.checked});LT.ready.then(ltPreview)};
+  $('ltTry').oninput=e=>{LT.S.try=e.target.value;LT.save();ltPreview()};
+  $('ltTest').onclick=()=>{if(!Cosmos.connected){Cosmos.connect();return}ltPrint(LT.practice())};
+  Cosmos.on('fonts',ltSync);ltSync();
   const oe=injOnEq;
-  injOnEq=function(){oe.apply(this,arguments);if(msOnEq())return;if(czPanel&&czPanel.autoEq()&&Cosmos.connected)setTimeout(()=>czPanel.print(),350)};
+  injOnEq=function(){oe.apply(this,arguments);if(ltOnEq())return;if(msOnEq())return;if(czPanel&&czPanel.autoEq()&&Cosmos.connected)setTimeout(()=>czPanel.print(),350)};
 })();
 </script>
 <script>
@@ -1727,6 +1781,8 @@ FVTVol.setup({page:'calc',
     {id:'pm',label:'PIN math on/off',run:()=>pmSet(!S.pmOn)},
     {id:'ms',label:'Magic square on/off',run:()=>{if(window.msSet)msSet(!S.ms.on)}},
     {id:'msp',label:'Print magic square now',run:()=>{if(window.msPrint)msPrint()}},
+    {id:'lt',label:'Lottery ticket on/off',run:()=>{if(window.ltSet)ltSet(!S.lt.on)}},
+    {id:'ltp',label:'Print lottery ticket now',run:()=>{if(window.ltPrint)ltPrint()}},
     {id:'van',label:'Vanish one digit',run:()=>vanSwipe(['l','r','u','d'].includes(S.vanDir)?S.vanDir:'l')},
     {id:'rd',label:'Ragdoll',run:()=>rdShake()},
     {id:'mirr',label:'Mirror on/off',run:()=>setMirr(!S.mirr)}],
