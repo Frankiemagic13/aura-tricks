@@ -319,7 +319,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
     <div class="r">Small QP after the numbers<label><input type="checkbox" id="ltQp" style="width:auto;transform:scale(1.3)"></label></div>
     <div class="r">Flip (turn 180°)<label><input type="checkbox" id="ltFlip" style="width:auto;transform:scale(1.3)"></label></div>
     <div class="r">Stay on after =<label><input type="checkbox" id="ltKeep" style="width:auto;transform:scale(1.3)"></label></div>
-    <div class="r">Ticket width (mm)<input id="ltW" inputmode="decimal" placeholder="82.5"></div>
+    <div class="r">Ticket width (mm)<input id="ltW" inputmode="decimal" placeholder="80"></div>
     <div class="r">Practice numbers<input id="ltTry" inputmode="numeric" placeholder="8 15 23 42 61 11"></div>
     <div class="r" style="display:block;padding:4px 18px"><canvas id="ltPrev"></canvas></div>
     <div class="r"><button class="sbtn" id="ltTest" style="width:auto;text-align:left">Test print</button></div>
@@ -459,7 +459,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
     <div class="note">1. Type the numbers with + between them. 2. While the last number is typed, peek at the clock button (top left): the hand points right = tap +, the hand points down = tap −. 3. The force starts on that + or −. Turn the phone face down and tap the screen. Each tap enters the next digit. Before you turn the phone, look at the time in the top left corner: its LAST DIGIT is the number of taps needed (for 10 taps it shows 0). 4. Turn the phone face up and tap = (or let it tap = for you). "Start after numbers" sets how many numbers come first.</div>
     <div class="note">Enable the motion sensor here before the show. iOS shows a permission message one time.</div>
   </div>
-  <div class="note" style="text-align:center;margin-top:14px">Calculator v70</div>
+  <div class="note" style="text-align:center;margin-top:14px">Calculator v71</div>
 <div data-tab="Help" class="hui-help">
   <h4>Open and close</h4>
   <p>Hold <b>0</b> for 1 second to open these settings. Tap <b>Done</b> to close.</p>
@@ -502,7 +502,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
 
 <script src="https://magicsplitter.fr/aura_peeksmith/aura-peeksmith.js"></script>
 <script src="../cosmos.js?v=2026112839"></script>
-<script src="../lotto.js?v=3"></script>
+<script src="../lotto.js?v=4"></script>
 <script src="../relay.js"></script>
 <script src="../notes-api.js?v=6" data-ch="calc" data-title="Calculator"></script>
 <script>
@@ -1091,7 +1091,7 @@ function pxInit(){
       setInterval(()=>{for(const k of ['near','isNear','covered','isCovered','state']){
         try{if(k in P&&typeof P[k]!=='function'){const v=pxRead(P[k]);if(v!==null)pxChange(v)}}catch(e){}}},250)}
     let caps='';try{caps=pxShort(typeof A.capabilities==='function'?A.capabilities():A.capabilities)}catch(e){}
-    pxBase='Calculator v70. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
+    pxBase='Calculator v71. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
       (A.proximity?pxKeys(A.proximity).map(k=>{let t;try{t=typeof A.proximity[k]}catch(e){t='?'}return k+(t==='function'?'()':'='+pxShort(A.proximity[k]))}).join(', '):'—')+
       '. Capabilities: '+caps+'.';
     pxShowDbg();if(S.px)pxStart()}
