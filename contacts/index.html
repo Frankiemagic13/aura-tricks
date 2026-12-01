@@ -118,6 +118,20 @@ body.card #list{filter:brightness(.6);transition:filter .38s}
 .btn{color:#ff9f0a;font-weight:600}
 .note{font-size:13px;color:var(--dim);margin:8px 6px;line-height:1.4}
 .hui-help{-webkit-user-select:text;user-select:text}
+/* import alert (iOS 26 look) */
+#alert{position:fixed;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+#alert.on{opacity:1;pointer-events:auto}
+#alert .box{width:min(300px,82vw);border-radius:34px;padding:22px 18px 16px;text-align:center;background:rgba(48,48,52,.82);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 20px 50px rgba(0,0,0,.5);transform:scale(1.12);transition:transform .25s cubic-bezier(.2,1.2,.4,1)}
+#alert.on .box{transform:none}
+#alert .ai{width:56px;height:56px;margin:0 auto 12px;border-radius:14px;background:linear-gradient(#8e8e93,#636366);display:flex;align-items:center;justify-content:center}
+#alert .ai svg{width:40px;height:40px}
+#alert h3{margin:0 0 6px;font-size:17px;font-weight:700}
+#alert p{margin:0 0 18px;font-size:14px;line-height:1.35;color:#ebebf5cc}
+#alert .ab{display:flex;gap:10px}
+#alert .ab button{flex:1;height:48px;border-radius:24px;background:rgba(255,255,255,.12);font-size:17px;font-weight:600}
+#alert .ab button.pri{background:var(--blue)}
+#alert .ab button:active{filter:brightness(1.3)}
 #meAv{width:36px;height:36px;font-size:15px}
 input[type=file]{display:none}
 </style>
@@ -151,8 +165,15 @@ input[type=file]{display:none}
 
 <div id="card"></div>
 
+<div id="alert"><div class="box">
+  <div class="ai"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8.5" r="4.2"/><path d="M4 20.5c.9-3.9 4.1-6.2 8-6.2s7.1 2.3 8 6.2z"/></svg></div>
+  <h3 id="aT">Import Contacts</h3>
+  <p id="aM">Choose your contacts file to see your contacts here.</p>
+  <div class="ab"><button id="aNo">Not Now</button><button id="aYes" class="pri">Import</button></div>
+</div></div>
+
 <div id="bg"></div>
-<div id="sheet" data-hui='{"title":"Contacts","ver":"v1","v":"list","roll":"unroll","tabs":[{"n":"Import","i":"link","s":["import","contacts on this phone"]},{"n":"My Card","i":"phone","s":["my card"]},{"n":"Look","i":"look","s":["look","bottom bar"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"]}]}'>
+<div id="sheet" data-hui='{"title":"Contacts","ver":"v2","v":"list","roll":"unroll","tabs":[{"n":"Import","i":"link","s":["import","ask to import","contacts on this phone"]},{"n":"My Card","i":"phone","s":["my card"]},{"n":"PeekSmith","i":"peek","s":["peeksmith"]},{"n":"Look","i":"look","s":["look","bottom bar"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"]}]}'>
   <div class="shead"><span></span><b>Settings</b><button class="btn" id="done">Done</button></div>
 
   <div class="lbl">Import</div>
@@ -163,6 +184,16 @@ input[type=file]{display:none}
     <div class="r">Status<span id="impSt" style="opacity:.6">—</span></div>
   </div>
   <div class="note">A .vcf file can have many contacts. Photos, phone numbers, emails, birthdays and addresses come in. The contacts stay on this phone only. Nothing goes to the internet.</div>
+
+  <div class="lbl">Ask to import</div>
+  <div class="grp">
+    <div class="r">Ask when the page opens<input type="checkbox" id="ask"></div>
+    <div class="r">Ask also when there are contacts<input type="checkbox" id="askAlways"></div>
+    <div class="r">Title<input type="text" id="askT"></div>
+    <div class="r">Text<input type="text" id="askM"></div>
+    <div class="r"><button class="btn" id="askTest">Show it now</button></div>
+  </div>
+  <div class="note">When the page opens, an alert asks to import. A tap on Import opens the contact picker (if the browser has it) or the file picker, where the spectator chooses their .vcf file.</div>
 
   <div class="lbl">Contacts on this phone</div>
   <div class="grp">
@@ -177,6 +208,26 @@ input[type=file]{display:none}
     <div class="r">Photo<span style="display:flex;gap:12px;align-items:center"><span class="av" id="meAv"></span><button class="btn" id="mePhBtn">Choose</button><button class="btn" id="mePhDel">Remove</button></span></div>
   </div>
   <div class="note">Tip: open a contact, then hold its name for 1 second to make it My Card.</div>
+
+  <div class="lbl">PeekSmith (Bluetooth, in Aura)</div>
+  <div class="grp">
+    <div class="r">Status<span id="bleSt" style="opacity:.6">Not connected</span></div>
+    <div class="r"><button class="btn" id="bleBtn">Connect PeekSmith</button><button class="btn" id="bleTest">Test</button></div>
+    <div class="r">Auto connect<input type="checkbox" id="bleAuto"></div>
+    <div class="r">Send on each contact tap<input type="checkbox" id="pkOn"></div>
+    <div class="r">What to send<select id="pkWhat"><option value="name">Name</option><option value="first">First name</option><option value="nameNum">Name + number</option><option value="num">Number</option></select></div>
+    <div class="r">Vibrate on each peek<input type="checkbox" id="bleVib"></div>
+    <div class="r">Connected screen<input type="text" id="conTxt" maxlength="12"></div>
+  </div>
+  <div class="note" id="bleNote">Turn the PeekSmith on and close the PeekSmith app first. The page must be open in Aura or AuraClip. Each contact the spectator opens goes to the PeekSmith.</div>
+
+  <div class="lbl">PeekSmith buttons</div>
+  <div class="grp">
+    <div class="r">Left – tap<select data-k="1.click"></select></div>
+    <div class="r">Left – hold<select data-k="1.longpress"></select></div>
+    <div class="r">Right – tap<select data-k="2.click"></select></div>
+    <div class="r">Right – hold<select data-k="2.longpress"></select></div>
+  </div>
 
   <div class="lbl">Look</div>
   <div class="grp">
@@ -217,6 +268,15 @@ input[type=file]{display:none}
     </ol>
     <p>Import again to replace the list. Turn on <b>Add to the list</b> to keep the old contacts and add the new ones (the same contact does not come in two times).</p>
     <p><b>Pick from Contacts app</b> shows only if the browser lets a page pick contacts. Aura and Safari usually do not. Use the .vcf file.</p>
+    <h4>Ask to import</h4>
+    <p>When the page opens with no contacts, an alert asks to import. The spectator taps <b>Import</b> and chooses their .vcf file (they must export it first, see above). You can change the alert text, and you can make it ask every time.</p>
+    <h4>PeekSmith</h4>
+    <ol>
+      <li>Turn the PeekSmith on. Close the PeekSmith app.</li>
+      <li>Open the page in Aura or AuraClip. With <b>Auto connect</b> on, the page connects by itself. The PeekSmith shows the "Connected screen" text.</li>
+      <li>Each contact the spectator opens goes to the PeekSmith (name, first name, name + number, or number).</li>
+      <li>PeekSmith buttons: show the last peek again, go back through the peeks, or clear the screen.</li>
+    </ol>
     <h4>The page</h4>
     <ul>
       <li>Tap a contact to open its card. Tap the back button to go back.</li>
@@ -230,14 +290,15 @@ input[type=file]{display:none}
   <input type="file" id="mePhFile" accept="image/*">
 </div>
 
+<script src="https://magicsplitter.fr/aura_peeksmith/aura-peeksmith.js"></script>
 <script>
 'use strict';
-const VERSION='v1';
+const VERSION='v2';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- storage: settings in localStorage, contacts + photos in IndexedDB ---------- */
-const DEF={meShow:true,meName:'',bold:true,sortBy:'last',order:'first',real:false,badgeN:0,merge:false};
+const DEF={ask:true,askAlways:false,askT:'Import Contacts',askM:'Choose your contacts file to see your contacts here.',bleAuto:true,pkOn:true,pkWhat:'name',bleVib:false,conTxt:'CONTACTS',btns:{'1.click':'last','1.longpress':'prev','2.click':'nameNum','2.longpress':'clear'},meShow:true,meName:'',bold:true,sortBy:'last',order:'first',real:false,badgeN:0,merge:false};
 let S=Object.assign({},DEF);try{Object.assign(S,JSON.parse(localStorage.getItem('fvtContacts')||'{}'))}catch(e){}
 const saveS=()=>{try{localStorage.setItem('fvtContacts',JSON.stringify(S))}catch(e){}};
 const mem={};
@@ -407,6 +468,7 @@ let curI=null;
 function link(href,html,cls){return S.real&&href?`<a href="${esc(href)}" style="text-decoration:none;color:inherit;display:block" class="${cls||''}">${html}</a>`:html}
 function openCard(i){
   curI=i;
+  if(i>=0&&S.pkOn)peekContact(C[i]);
   const c=i<0?{first:'',last:'',fn:S.meName||'My Card',org:'',title:'',tels:[],emails:[],adrs:[],urls:[],bday:'',note:'',photo:mePhoto}:C[i];
   const t0=c.tels[0],e0=c.emails[0];
   const num=t0?t0.value.replace(/[^\d+]/g,''):'';
@@ -451,6 +513,8 @@ async function addContacts(list){
     if(i%10===0){st.textContent='Importing '+(i+1)+' / '+list.length+'…';await new Promise(r=>setTimeout(r,0))}}
   C=base;await dbSet('contacts',C);render();
   st.textContent='Done: '+n+' contacts'+(dup?' ('+dup+' already in the list)':'');st.style.opacity='1'}
+const canPick='contacts' in navigator&&'ContactsManager' in window;
+function startImport(){if(canPick)pickContacts();else{$('file').value='';$('file').click()}}
 $('impBtn').addEventListener('click',()=>{$('file').value='';$('file').click()});
 $('file').addEventListener('change',async()=>{
   const files=[...$('file').files];if(!files.length)return;
@@ -460,8 +524,9 @@ $('file').addEventListener('change',async()=>{
     await addContacts(all)}
   catch(e){$('impSt').textContent='Error: '+(e&&e.message||e)}});
 /* Contact Picker API (only where the browser has it) */
-if('contacts' in navigator&&'ContactsManager' in window)$('pickRow').style.display='';
-$('pickBtn').addEventListener('click',async()=>{
+
+$('pickBtn').addEventListener('click',()=>pickContacts());
+async function pickContacts(){
   try{const props=await navigator.contacts.getProperties();const want=['name','tel','email','icon','address'].filter(p=>props.includes(p));
     const got=await navigator.contacts.select(want,{multiple:true});if(!got||!got.length)return;
     const list=await Promise.all(got.map(async g=>{const nm=(g.name&&g.name[0])||'';const p=nm.split(/\s+/);
@@ -469,15 +534,19 @@ $('pickBtn').addEventListener('click',async()=>{
       return{first:p.length>1?p.slice(0,-1).join(' '):nm,last:p.length>1?p[p.length-1]:'',middle:'',fn:nm,org:'',title:'',nick:'',
         tels:(g.tel||[]).map(v=>({label:'mobile',value:v})),emails:(g.email||[]).map(v=>({label:'email',value:v})),adrs:[],urls:[],bday:'',note:'',photo}}));
     await addContacts(list)}
-  catch(e){$('impSt').textContent='Not allowed: '+(e&&e.message||e)}});
+  catch(e){$('impSt').textContent='Not allowed: '+(e&&e.message||e)}}
+if(canPick)$('pickRow').style.display='';
 $('clearBtn').addEventListener('click',async()=>{C=[];await dbSet('contacts',C);$('impSt').textContent='All contacts removed';render()});
 
 /* ---------- settings ---------- */
 function syncUI(){
-  ['meShow','bold','real','merge'].forEach(k=>$(k).checked=!!S[k]);
+  ['meShow','bold','real','merge','ask','askAlways','bleAuto','pkOn','bleVib'].forEach(k=>$(k).checked=!!S[k]);
+  $('askT').value=S.askT;$('askM').value=S.askM;$('conTxt').value=S.conTxt||'';$('pkWhat').value=S.pkWhat;
   $('meName').value=S.meName||'';$('sortBy').value=S.sortBy;$('order').value=S.order;$('badgeN').value=S.badgeN||0;
   const a=$('meAv');a.style.backgroundImage=mePhoto?`url('${mePhoto}')`:'';a.innerHTML=mePhoto?'':PERSON;$('cnt').textContent=C.length}
-['meShow','bold','real','merge'].forEach(k=>$(k).addEventListener('change',()=>{S[k]=$(k).checked;saveS();render()}));
+['meShow','bold','real','merge','ask','askAlways','bleAuto','pkOn','bleVib'].forEach(k=>$(k).addEventListener('change',()=>{S[k]=$(k).checked;saveS();render()}));
+['askT','askM','conTxt'].forEach(k=>$(k).addEventListener('input',()=>{S[k]=$(k).value;saveS()}));
+$('pkWhat').addEventListener('change',()=>{S.pkWhat=$('pkWhat').value;saveS()});
 $('meName').addEventListener('input',()=>{S.meName=$('meName').value;saveS();render()});
 $('sortBy').addEventListener('change',()=>{S.sortBy=$('sortBy').value;saveS();render()});
 $('order').addEventListener('change',()=>{S.order=$('order').value;saveS();render()});
@@ -498,8 +567,56 @@ $('bg').addEventListener('click',closeSheet);
 buildIdx();
 (async()=>{
   C=(await dbGet('contacts'))||[];mePhoto=(await dbGet('mePhoto'))||null;
-  render();syncUI()})();
+  render();syncUI();
+  if(S.ask&&(!C.length||S.askAlways))setTimeout(showAsk,700)})();
 render();
+
+/* ---------- ask to import (alert) ---------- */
+function showAsk(){$('aT').textContent=S.askT||'Import Contacts';$('aM').textContent=S.askM||'';$('alert').classList.add('on')}
+function hideAsk(){$('alert').classList.remove('on')}
+$('aNo').addEventListener('click',hideAsk);
+$('aYes').addEventListener('click',()=>{hideAsk();startImport()});   /* the tap opens the picker (iOS needs a tap) */
+$('askTest').addEventListener('click',()=>{closeSheet();setTimeout(showAsk,350)});
+
+/* ---------- PeekSmith over Aura Bluetooth (AuraPeekSmith library by magicsplitter.fr) ---------- */
+const AURA=!!(window.AuraPeekSmith&&AuraPeekSmith.isAvailable&&AuraPeekSmith.isAvailable());
+let aps=null;const hist=[];let back=0;
+function bleStatus(t){$('bleSt').textContent=t}
+function bleConnected(){return!!(aps&&aps.connected)}
+function bleBtnText(){$('bleBtn').textContent=bleConnected()?'Disconnect':'Connect PeekSmith'}
+async function bleConnect(){
+  if(!AURA){bleStatus('Only in Aura');return}
+  if(bleConnected()){await aps.disconnect().catch(()=>{});aps=null;bleStatus('Not connected');bleBtnText();return}
+  aps=new AuraPeekSmith({lang:'en'});
+  aps.on('status',({state,name,attempt})=>{
+    if(state==='scanning')bleStatus('Searching…');if(state==='connecting')bleStatus('Connecting…');
+    if(state==='connected')bleStatus(name||'Connected');if(state==='reconnecting')bleStatus('Reconnecting ('+attempt+')');
+    if(state==='disconnected')bleStatus('Not connected');bleBtnText()});
+  aps.on('connect',()=>{aps.vibrate('.').catch(()=>{});if(S.conTxt)aps.text(S.conTxt,{raw:true}).catch(()=>{});bleBtnText()});
+  aps.on('button',({button,event})=>bleButton(button,event));
+  try{await aps.connect()}catch(e){bleStatus('Failed: '+e.message);aps=null}
+  bleBtnText()}
+function bleShow(t){if(!bleConnected())return;aps.text(String(t),{raw:true}).catch(()=>{});if(S.bleVib)aps.vibrate('.').catch(()=>{})}
+function pkText(c,w){const nm=dispName(c),t=c.tels[0]?fmtTel(c.tels[0].value):'';
+  if(w==='first')return c.first||nm.split(' ')[0];if(w==='num')return t||nm;if(w==='nameNum')return t?nm+'\n'+t:nm;return nm}
+function peekContact(c){hist.push(c);if(hist.length>30)hist.shift();back=0;bleShow(pkText(c,S.pkWhat))}
+const BACT={none:'Nothing',last:'Show last peek',prev:'Show previous peek',nameNum:'Last peek: name + number',num:'Last peek: number',clear:'Clear PeekSmith'};
+document.querySelectorAll('#sheet select[data-k]').forEach(s=>{
+  for(const[v,n]of Object.entries(BACT)){const o=document.createElement('option');o.value=v;o.textContent=n;s.appendChild(o)}
+  s.value=S.btns[s.dataset.k]||'none';s.onchange=()=>{S.btns[s.dataset.k]=s.value;saveS()}});
+function runBtn(a){
+  if(!a||a==='none')return;if(a==='clear'){aps&&aps.clear().catch(()=>{});return}
+  const last=hist[hist.length-1];if(!last){bleShow('No peek yet');return}
+  if(a!=='prev')back=0;
+  if(a==='last')bleShow(pkText(last,S.pkWhat));
+  else if(a==='nameNum'||a==='num')bleShow(pkText(last,a));
+  else if(a==='prev'){back=(back+1)%hist.length;bleShow(pkText(hist[hist.length-1-back],S.pkWhat))}}
+function bleButton(b,e){if(e!=='click'&&e!=='longpress')return;runBtn(S.btns[b+'.'+e])}
+$('bleBtn').onclick=bleConnect;
+$('bleTest').onclick=()=>{if(bleConnected())aps.text('Test 123',{raw:true}).catch(()=>{});else bleStatus(AURA?'Connect first':'Only in Aura')};
+if(!AURA){bleStatus('Only in Aura');$('bleNote').textContent='Bluetooth works only when this page is open in Aura or AuraClip.'}
+else if(S.bleAuto)setTimeout(bleConnect,500);
+addEventListener('pagehide',()=>{try{aps&&aps.disconnect()}catch(e){}});
 </script>
 <script>
 /* ---------- volume buttons (Aura 8): see ../vol.js ---------- */
@@ -507,6 +624,8 @@ FVTVol.setup({page:'contacts',
   actions:[
     {id:'back',label:'Close the contact / search',run:()=>{if(document.body.classList.contains('card'))closeCard();else if(document.body.classList.contains('searching'))closeSearch()}},
     {id:'top',label:'Go to the top of the list',run:()=>scrollTo({top:0,behavior:'smooth'})}],
+  psOptions:()=>document.querySelector('#sheet select[data-k]'),
+  psRun:a=>runBtn(a),
   defaults:{up:'none',down:'none'}});
 </script>
 <script src="../hui.js"></script>
