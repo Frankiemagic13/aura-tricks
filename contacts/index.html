@@ -78,29 +78,42 @@ body.none #idx,body.searching #idx{display:none}
 body.searching #tabs,body.searching #sbtn{display:none}
 body.searching #sfield,body.searching #sx{display:flex}
 
-/* ---------- contact card ---------- */
-#card{position:fixed;inset:0;z-index:8;background:#000;overflow-y:auto;-webkit-overflow-scrolling:touch;transform:translateX(100%);transition:transform .38s cubic-bezier(.2,.9,.25,1)}
+/* ---------- contact card (iOS 26 colored glass) ---------- */
+#card{position:fixed;inset:0;z-index:8;overflow-y:auto;-webkit-overflow-scrolling:touch;transform:translateX(100%);transition:transform .38s cubic-bezier(.2,.9,.25,1);
+  background:#1a1a2e;--c1:#6a6a8e;--c2:#2a2740;--ct:rgba(255,255,255,.92)}
+#card::before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(170deg,var(--c1) 0%,var(--c2) 55%,#17151f 100%)}
+#card.hasph::before{background:var(--phbg);background-size:cover;background-position:center}
+#card.hasph::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(10,8,18,.25),rgba(10,8,18,.72));-webkit-backdrop-filter:blur(60px) saturate(1.4) brightness(.8);backdrop-filter:blur(60px) saturate(1.4) brightness(.8)}
 body.card #card{transform:none}
 body.card #list{filter:brightness(.6);transition:filter .38s}
-#ctop{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 6px) 16px 10px;background:linear-gradient(#000 60%,rgba(0,0,0,0))}
-#edit{height:44px;border-radius:22px;padding:0 18px;font-size:17px;font-weight:600;display:flex;align-items:center}
-.hero{text-align:center;padding:4px 16px 18px}
-.hero .av{width:118px;height:118px;margin:0 auto 12px;font-size:50px}
-.hero h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.4px;line-height:1.15}
-.hero .org{font-size:16px;color:var(--dim);margin-top:4px}
-.acts{display:flex;gap:8px;padding:0 16px 18px}
-.acts button{flex:1;height:62px;border-radius:16px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:500}
-.acts button svg{width:22px;height:22px}
-.acts button.off{opacity:.4}
-.grpc{background:var(--card);border-radius:26px;margin:0 16px 14px;overflow:hidden}
-.it{padding:11px 18px;position:relative}
-.it+.it::before{content:"";position:absolute;top:0;left:18px;right:0;height:1px;background:var(--sep)}
-.it .l{font-size:15px;color:#fff}
-.it .v{font-size:17px;color:var(--blue);margin-top:2px;word-break:break-word}
-.it .v.p{color:#fff}
-.it.a{color:var(--blue);font-size:17px;padding:14px 18px}
-.it.red{color:#ff453a}
-.it:active{background:#2c2c2e}
+#ctop{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 6px) 16px 10px}
+#edit{height:44px;border-radius:22px;padding:0 18px;font-size:17px;font-weight:600;display:flex;align-items:center;color:#fff}
+.hero{text-align:center;padding:10px 16px 20px}
+.hero .av{width:210px;height:210px;margin:6px auto 18px;font-size:92px;font-weight:600;color:rgba(255,255,255,.92);
+  background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:inset 0 2px 1px rgba(255,255,255,.4),inset 0 -8px 24px rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,255,255,.14),0 16px 40px rgba(0,0,0,.35)}
+.hero .av.ph{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 16px 40px rgba(0,0,0,.4)}
+.hero h1{margin:0;font-size:32px;font-weight:700;letter-spacing:-.4px;line-height:1.1;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.25)}
+.hero .org{font-size:16px;color:rgba(255,255,255,.72);margin-top:5px}
+.acts{display:flex;gap:14px;padding:4px 26px 20px;justify-content:center}
+.acts button{width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 .5px rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;color:#fff}
+.acts button svg{width:26px;height:26px}
+.acts button.off{opacity:.45}
+.acts button:active{filter:brightness(1.25)}
+.grpc{background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);
+  border-radius:20px;margin:0 16px 14px;overflow:hidden;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1)}
+.it{padding:13px 18px;position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.it .tx{min-width:0}
+.it+.it::before{content:"";position:absolute;top:0;left:18px;right:0;height:1px;background:rgba(255,255,255,.12)}
+.it .l{font-size:14px;color:rgba(255,255,255,.75)}
+.it .v{font-size:19px;color:#fff;margin-top:2px;word-break:break-word;font-weight:500}
+.it .v.p{font-size:17px;font-weight:400}
+.it .g{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;color:#fff}
+.it .g svg{width:18px;height:18px}
+.it.a{color:#fff;font-size:17px;padding:15px 18px;display:block}
+.it.red{color:#ff6961}
+.it:active{background:rgba(255,255,255,.08)}
 .cpad{height:calc(env(safe-area-inset-bottom) + 30px)}
 
 /* ---------- settings ---------- */
@@ -174,7 +187,7 @@ input[type=file]{display:none}
 </div></div>
 
 <div id="bg"></div>
-<div id="sheet" data-hui='{"title":"Contacts","ver":"v4","v":"list","roll":"unroll","tabs":[{"n":"Import","i":"link","s":["import","ask to import","contacts on this phone"]},{"n":"My Card","i":"phone","s":["my card"]},{"n":"PeekSmith","i":"peek","s":["peeksmith"]},{"n":"Look","i":"look","s":["look","bottom bar"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"]}]}'>
+<div id="sheet" data-hui='{"title":"Contacts","ver":"v6","v":"list","roll":"unroll","tabs":[{"n":"Import","i":"link","s":["import","ask to import","contacts on this phone"]},{"n":"My Card","i":"phone","s":["my card"]},{"n":"Force","i":"magic","s":["force"]},{"n":"PeekSmith","i":"peek","s":["peeksmith"]},{"n":"Look","i":"look","s":["look","bottom bar"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"]}]}'>
   <div class="shead"><span></span><b>Settings</b><button class="btn" id="done">Done</button></div>
 
   <div class="lbl">Import</div>
@@ -212,6 +225,16 @@ input[type=file]{display:none}
     <div class="r">Photo<span style="display:flex;gap:12px;align-items:center"><span class="av" id="meAv"></span><button class="btn" id="mePhBtn">Choose</button><button class="btn" id="mePhDel">Remove</button></span></div>
   </div>
   <div class="note">Tip: open a contact, then hold its name for 1 second to make it My Card.</div>
+
+  <div class="lbl">Force</div>
+  <div class="grp">
+    <div class="r">Force on<input type="checkbox" id="fcOn"></div>
+    <div class="r">Forced contact<span id="fcNm" style="opacity:.6">None</span></div>
+    <div class="r"><button class="btn" id="fcClear" style="color:#ff453a">Turn force off</button></div>
+    <div class="r">When it shows<select id="fcTrig"><option value="tap">Any tap (right away)</option><option value="face">After the phone is face down</option></select></div>
+    <div class="r">Send the force to PeekSmith when set<input type="checkbox" id="fcPeek"></div>
+  </div>
+  <div class="note">Hold any contact in the list for about half a second to set it as the force (short buzz). Then every tap on the list opens that contact, wherever they touch. Hold the same contact again, or tap "Turn force off", to switch it off.</div>
 
   <div class="lbl">PeekSmith (Bluetooth, in Aura)</div>
   <div class="grp">
@@ -274,6 +297,14 @@ input[type=file]{display:none}
     <p><b>Pick from Contacts app</b> shows only if the browser lets a page pick contacts. Aura and Safari usually do not. Use the .vcf file.</p>
     <h4>Ask to import</h4>
     <p>When the page opens with no contacts, an alert asks to import. The spectator taps <b>Import</b> and chooses their .vcf file (they must export it first, see above). You can change the alert text, and you can make it ask every time.</p>
+    <h4>Force a contact</h4>
+    <ol>
+      <li>Hold any contact in the list for about half a second. A short buzz tells you it is set.</li>
+      <li>Turn the phone face down and hand it over, or keep it face up.</li>
+      <li>Now wherever the spectator taps the list, that one contact opens.</li>
+      <li>Hold the same contact again, or use the Force tab, to turn it off.</li>
+    </ol>
+    <p>"When it shows" can wait until the phone has been face down, so a tap before the flip opens the real contact.</p>
     <h4>Paste contacts</h4>
     <p>You can also copy the contacts and tap <b>Paste contacts</b>. This works only if iOS puts the contacts on the clipboard as text. Copying a file in the Files app often does not work this way. If Paste does nothing, use the file import, or paste the text into the box and tap <b>Add pasted</b>.</p>
     <h4>PeekSmith</h4>
@@ -299,14 +330,14 @@ input[type=file]{display:none}
 <script src="https://magicsplitter.fr/aura_peeksmith/aura-peeksmith.js"></script>
 <script>
 'use strict';
-const VERSION='v4';
+const VERSION='v6';
 const qp=new URLSearchParams(location.search);
 let pasteMode=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- storage: settings in localStorage, contacts + photos in IndexedDB ---------- */
-const DEF={ask:true,askAlways:false,askT:'Import Contacts',askM:'Choose your contacts file to see your contacts here.',bleAuto:true,pkOn:true,pkWhat:'name',bleVib:false,conTxt:'CONTACTS',btns:{'1.click':'last','1.longpress':'prev','2.click':'nameNum','2.longpress':'clear'},meShow:true,meName:'',bold:true,sortBy:'last',order:'first',real:false,badgeN:0,merge:false};
+const DEF={forceOn:true,forceTrig:'tap',forcePeek:false,ask:true,askAlways:false,askT:'Import Contacts',askM:'Choose your contacts file to see your contacts here.',bleAuto:true,pkOn:true,pkWhat:'name',bleVib:false,conTxt:'CONTACTS',btns:{'1.click':'last','1.longpress':'prev','2.click':'nameNum','2.longpress':'clear'},meShow:true,meName:'',bold:true,sortBy:'last',order:'first',real:false,badgeN:0,merge:false};
 let S=Object.assign({},DEF);try{Object.assign(S,JSON.parse(localStorage.getItem('fvtContacts')||'{}'))}catch(e){}
 const saveS=()=>{try{localStorage.setItem('fvtContacts',JSON.stringify(S))}catch(e){}};
 const mem={};
@@ -397,6 +428,7 @@ function initials(c){
   const w=fold(c.fn||c.org).split(/\s+/).map(x=>x.replace(/[^A-Za-z]/g,'')).filter(Boolean);
   return w.length?(w[0][0]+(w.length>1&&!c.org?w[w.length-1][0]:'')).toUpperCase():''}
 const PERSON='<svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8.5" r="4.2"/><path d="M4 20.5c.9-3.9 4.1-6.2 8-6.2s7.1 2.3 8 6.2z"/></svg>';
+function hueOf(c){let h=0;const s=fold(dispName(c))||'?';for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h%360}
 function avHTML(c,cls){const ph=c.photo;const i=initials(c);
   return ph?`<span class="av ph ${cls||''}" style="background-image:url('${ph}')"></span>`:`<span class="av ${cls||''}">${i?esc(i):PERSON}</span>`}
 function sorted(){
@@ -432,12 +464,44 @@ function render(){
 function buildIdx(){$('idx').innerHTML='ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map(l=>`<span data-l="${l}">${l}</span>`).join('')}
 
 /* list taps (no tap after a scroll) */
-let tStart=null;
-$('list').addEventListener('touchstart',e=>{const t=e.touches[0];tStart={x:t.clientX,y:t.clientY,s:scrollY}},{passive:true});
+let tStart=null,lpT=null,lpRow=null,lpFired=false;
+function cancelLP(){clearTimeout(lpT);lpT=null;lpRow=null}
+$('list').addEventListener('touchstart',e=>{const t=e.touches[0];tStart={x:t.clientX,y:t.clientY,s:scrollY};
+  lpFired=false;const r=e.target.closest('.row');lpRow=r;
+  if(r){lpT=setTimeout(()=>{lpFired=true;setForce(+r.dataset.i,r)},600)}},{passive:true});
+$('list').addEventListener('touchmove',e=>{const t=e.touches[0];if(tStart&&Math.hypot(t.clientX-tStart.x,t.clientY-tStart.y)>10)cancelLP()},{passive:true});
+$('list').addEventListener('touchend',cancelLP,{passive:true});
+$('list').addEventListener('touchcancel',cancelLP,{passive:true});
+/* desktop: right-click a row sets the force (for testing) */
+$('list').addEventListener('contextmenu',e=>{const r=e.target.closest('.row');if(r){e.preventDefault();setForce(+r.dataset.i,r)}});
 $('list').addEventListener('click',e=>{
+  if(lpFired){lpFired=false;return}
   if(tStart&&Math.abs(scrollY-tStart.s)>6)return;
-  const r=e.target.closest('.row');if(r){openCard(+r.dataset.i);return}
-  const m=e.target.closest('.me');if(m)openCard(-1)});
+  const r=e.target.closest('.row');
+  if(r){openCard(forceTarget(+r.dataset.i));return}
+  const m=e.target.closest('.me');if(m)openCard(forceTarget(-1))});
+
+/* ---------- force (hold a contact to set it; then any tap opens it) ---------- */
+let forceI=-1,forceArmed=false,faceReady=false;
+function setForce(i,rowEl){
+  if(i<0||!C[i]||!S.forceOn)return;
+  if(forceI===i&&forceArmed){clearForce();return}   /* hold the same one again = turn off */
+  forceI=i;forceArmed=true;faceReady=false;
+  try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+  try{window.AuraKit&&AuraKit.haptic&&AuraKit.haptic('success')}catch(e){}
+  if(rowEl){rowEl.style.transition='background .15s';rowEl.style.background='#0a84ff55';setTimeout(()=>{rowEl.style.background=''},260)}
+  if(S.forcePeek)peekContact(C[i]);
+  syncForceUI()}
+function clearForce(){forceI=-1;forceArmed=false;faceReady=false;syncForceUI()}
+function forceTarget(tapped){
+  if(!forceArmed||forceI<0||!C[forceI])return tapped;
+  if(S.forceTrig==='face'&&!faceReady)return tapped;   /* wait until the phone was face down */
+  return forceI}
+function syncForceUI(){const n=$('fcNm');if(n)n.textContent=forceArmed&&C[forceI]?dispName(C[forceI]):'None';
+  const b=$('fcClear');if(b)b.style.opacity=forceArmed?'1':'.4'}
+/* face-down detector (optional trigger): arm once the phone is turned face down */
+addEventListener('devicemotion',e=>{const g=e.accelerationIncludingGravity;if(!g||g.z==null)return;
+  if(g.z>7)faceReady=true},{passive:true});
 
 /* index bar: tap or drag */
 function jump(l){
@@ -480,22 +544,26 @@ function openCard(i){
   const c=i<0?{first:'',last:'',fn:S.meName||'My Card',org:'',title:'',tels:[],emails:[],adrs:[],urls:[],bday:'',note:'',photo:mePhoto}:C[i];
   const t0=c.tels[0],e0=c.emails[0];
   const num=t0?t0.value.replace(/[^\d+]/g,''):'';
-  const act=(k,lab,href,ok)=>`<button class="${ok?'':'off'}" data-href="${ok&&S.real?esc(href):''}">${IC[k]}${lab}</button>`;
+  const act=(k,lab,href,ok)=>`<button class="${ok?'':'off'}" data-href="${ok&&S.real?esc(href):''}" aria-label="${lab}">${IC[k]}</button>`;
+  const cd=$('card');const hu=hueOf(c);
+  if(c.photo){cd.classList.add('hasph');cd.style.setProperty('--phbg',`url('${c.photo}')`)}
+  else{cd.classList.remove('hasph');cd.style.setProperty('--c1',`hsl(${hu},26%,52%)`);cd.style.setProperty('--c2',`hsl(${hu},34%,26%)`)}
+  const CALLG='<span class="g"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 3.2c.6-.3 1.3-.1 1.7.4l2 2.7c.4.6.4 1.3-.1 1.8L8.8 9.5c.9 1.9 2.4 3.4 4.3 4.3l1.4-1.4c.5-.5 1.3-.5 1.8-.1l2.7 2c.5.4.7 1.1.4 1.7l-.7 1.5c-.5 1.1-1.7 1.7-2.9 1.5C9.8 18.1 5.9 14.2 5 8.2c-.2-1.2.4-2.4 1.5-2.9z"/></svg></span>';
   let h=`<div id="ctop"><button class="cbtn glass" id="cback" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="edit" class="glass">Edit</button></div>
   <div class="hero">${avHTML(c)}<h1 id="cname">${esc(i<0?(S.meName||'My Card'):dispName(c))}</h1>${c.org||c.title?`<div class="org">${esc([c.title,c.org].filter(Boolean).join(', '))}</div>`:''}</div>
   <div class="acts">${act('msg','message','sms:'+num,!!t0)}${act('call','call','tel:'+num,!!t0)}${act('video','video','facetime:'+num,!!(t0||e0))}${act('mail','mail',e0?'mailto:'+e0.value:'',!!e0)}</div>`;
   const grp=rows=>rows.length?`<div class="grpc">${rows.join('')}</div>`:'';
-  h+=grp(c.tels.map(t=>link('tel:'+t.value.replace(/[^\d+]/g,''),`<div class="it"><div class="l">${esc(t.label)}</div><div class="v">${esc(fmtTel(t.value))}</div></div>`)));
-  h+=grp(c.emails.map(m=>link('mailto:'+m.value,`<div class="it"><div class="l">${esc(m.label)}</div><div class="v">${esc(m.value)}</div></div>`)));
-  h+=grp(c.urls.map(u=>`<div class="it"><div class="l">${esc(u.label)}</div><div class="v">${esc(u.value)}</div></div>`));
-  h+=grp(c.adrs.map(a=>`<div class="it"><div class="l">${esc(a.label)}</div><div class="v p" style="white-space:pre-line">${esc(a.value)}</div></div>`));
-  if(c.bday)h+=grp([`<div class="it"><div class="l">birthday</div><div class="v">${esc(fmtBday(c.bday))}</div></div>`]);
-  h+=grp([`<div class="it" style="min-height:76px"><div class="l">Notes</div><div class="v p" style="white-space:pre-line">${esc(c.note||'')}</div></div>`]);
+  h+=grp(c.tels.map(t=>link('tel:'+t.value.replace(/[^\d+]/g,''),`<div class="it"><div class="tx"><div class="l">${esc(t.label)}</div><div class="v">${esc(fmtTel(t.value))}</div></div>${CALLG}</div>`)));
+  h+=grp(c.emails.map(m=>link('mailto:'+m.value,`<div class="it"><div class="tx"><div class="l">${esc(m.label)}</div><div class="v">${esc(m.value)}</div></div></div>`)));
+  h+=grp(c.urls.map(u=>`<div class="it"><div class="tx"><div class="l">${esc(u.label)}</div><div class="v">${esc(u.value)}</div></div></div>`));
+  h+=grp(c.adrs.map(a=>`<div class="it"><div class="tx"><div class="l">${esc(a.label)}</div><div class="v p" style="white-space:pre-line">${esc(a.value)}</div></div></div>`));
+  if(c.bday)h+=grp([`<div class="it"><div class="tx"><div class="l">birthday</div><div class="v">${esc(fmtBday(c.bday))}</div></div></div>`]);
+  h+=grp([`<div class="it" style="min-height:76px;display:block"><div class="l">Notes</div><div class="v p" style="white-space:pre-line">${esc(c.note||'')}</div></div>`]);
   if(i>=0)h+=grp(['<div class="it a">Send Message</div>','<div class="it a">Share Contact</div>','<div class="it a">Add to Favorites</div>','<div class="it a">Add to Emergency Contacts</div>']);
   h+=grp(['<div class="it a">Share My Location</div>']);
   if(i>=0)h+=grp(['<div class="it a red">Block Caller</div>']);
   h+='<div class="cpad"></div>';
-  const cd=$('card');cd.innerHTML=h;cd.scrollTop=0;
+  cd.innerHTML=h;cd.scrollTop=0;
   document.body.classList.add('card');
   $('cback').addEventListener('click',closeCard);
   cd.querySelectorAll('.acts button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.href)location.href=b.dataset.href}));
@@ -580,11 +648,16 @@ $('clearBtn').addEventListener('click',async()=>{C=[];await dbSet('contacts',C);
 function syncUI(){
   ['meShow','bold','real','merge','ask','askAlways','bleAuto','pkOn','bleVib'].forEach(k=>$(k).checked=!!S[k]);
   $('askT').value=S.askT;$('askM').value=S.askM;$('conTxt').value=S.conTxt||'';$('pkWhat').value=S.pkWhat;
+  $('fcOn').checked=!!S.forceOn;$('fcTrig').value=S.forceTrig;$('fcPeek').checked=!!S.forcePeek;syncForceUI();
   $('meName').value=S.meName||'';$('sortBy').value=S.sortBy;$('order').value=S.order;$('badgeN').value=S.badgeN||0;
   const a=$('meAv');a.style.backgroundImage=mePhoto?`url('${mePhoto}')`:'';a.innerHTML=mePhoto?'':PERSON;$('cnt').textContent=C.length}
 ['meShow','bold','real','merge','ask','askAlways','bleAuto','pkOn','bleVib'].forEach(k=>$(k).addEventListener('change',()=>{S[k]=$(k).checked;saveS();render()}));
 ['askT','askM','conTxt'].forEach(k=>$(k).addEventListener('input',()=>{S[k]=$(k).value;saveS()}));
 $('pkWhat').addEventListener('change',()=>{S.pkWhat=$('pkWhat').value;saveS()});
+$('fcOn').addEventListener('change',()=>{S.forceOn=$('fcOn').checked;saveS();if(!S.forceOn)clearForce()});
+$('fcTrig').addEventListener('change',()=>{S.forceTrig=$('fcTrig').value;saveS()});
+$('fcPeek').addEventListener('change',()=>{S.forcePeek=$('fcPeek').checked;saveS()});
+$('fcClear').addEventListener('click',()=>{clearForce()});
 $('meName').addEventListener('input',()=>{S.meName=$('meName').value;saveS();render()});
 $('sortBy').addEventListener('change',()=>{S.sortBy=$('sortBy').value;saveS();render()});
 $('order').addEventListener('change',()=>{S.order=$('order').value;saveS();render()});
@@ -668,7 +741,8 @@ addEventListener('pagehide',()=>{try{aps&&aps.disconnect()}catch(e){}});
 FVTVol.setup({page:'contacts',
   actions:[
     {id:'back',label:'Close the contact / search',run:()=>{if(document.body.classList.contains('card'))closeCard();else if(document.body.classList.contains('searching'))closeSearch()}},
-    {id:'top',label:'Go to the top of the list',run:()=>scrollTo({top:0,behavior:'smooth'})}],
+    {id:'top',label:'Go to the top of the list',run:()=>scrollTo({top:0,behavior:'smooth'})},
+    {id:'fcoff',label:'Turn the force off',run:()=>clearForce()}],
   psOptions:()=>document.querySelector('#sheet select[data-k]'),
   psRun:a=>runBtn(a),
   defaults:{up:'none',down:'none'}});
