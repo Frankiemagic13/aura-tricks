@@ -170,15 +170,19 @@ input[type=file]{display:none}
   <h3 id="aT">Import Contacts</h3>
   <p id="aM">Choose your contacts file to see your contacts here.</p>
   <div class="ab"><button id="aNo">Not Now</button><button id="aYes" class="pri">Import</button></div>
+  <button id="aPaste" style="margin-top:10px;width:100%;height:44px;border-radius:22px;background:none;color:var(--blue);font-size:16px;font-weight:600">Paste contacts</button>
 </div></div>
 
 <div id="bg"></div>
-<div id="sheet" data-hui='{"title":"Contacts","ver":"v2","v":"list","roll":"unroll","tabs":[{"n":"Import","i":"link","s":["import","ask to import","contacts on this phone"]},{"n":"My Card","i":"phone","s":["my card"]},{"n":"PeekSmith","i":"peek","s":["peeksmith"]},{"n":"Look","i":"look","s":["look","bottom bar"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"]}]}'>
+<div id="sheet" data-hui='{"title":"Contacts","ver":"v3","v":"list","roll":"unroll","tabs":[{"n":"Import","i":"link","s":["import","ask to import","contacts on this phone"]},{"n":"My Card","i":"phone","s":["my card"]},{"n":"PeekSmith","i":"peek","s":["peeksmith"]},{"n":"Look","i":"look","s":["look","bottom bar"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"]}]}'>
   <div class="shead"><span></span><b>Settings</b><button class="btn" id="done">Done</button></div>
 
   <div class="lbl">Import</div>
   <div class="grp">
     <div class="r"><button class="btn" id="impBtn">Import .vcf file</button></div>
+    <div class="r"><button class="btn" id="pasteBtn">Paste contacts</button></div>
+    <div class="r" style="display:block"><textarea id="pasteBox" placeholder="Or paste the contacts text here, then tap Add pasted" style="width:100%;min-height:70px;background:none;border:0;color:#fff;font-size:15px;outline:none;-webkit-user-select:text;user-select:text;resize:none"></textarea></div>
+    <div class="r"><button class="btn" id="pasteAdd">Add pasted</button></div>
     <div class="r" id="pickRow" style="display:none"><button class="btn" id="pickBtn">Pick from Contacts app</button></div>
     <div class="r">Add to the list (do not replace)<input type="checkbox" id="merge"></div>
     <div class="r">Status<span id="impSt" style="opacity:.6">—</span></div>
@@ -270,6 +274,8 @@ input[type=file]{display:none}
     <p><b>Pick from Contacts app</b> shows only if the browser lets a page pick contacts. Aura and Safari usually do not. Use the .vcf file.</p>
     <h4>Ask to import</h4>
     <p>When the page opens with no contacts, an alert asks to import. The spectator taps <b>Import</b> and chooses their .vcf file (they must export it first, see above). You can change the alert text, and you can make it ask every time.</p>
+    <h4>Paste contacts</h4>
+    <p>You can also copy the contacts and tap <b>Paste contacts</b>. This works only if iOS puts the contacts on the clipboard as text. Copying a file in the Files app often does not work this way. If Paste does nothing, use the file import, or paste the text into the box and tap <b>Add pasted</b>.</p>
     <h4>PeekSmith</h4>
     <ol>
       <li>Turn the PeekSmith on. Close the PeekSmith app.</li>
@@ -293,7 +299,7 @@ input[type=file]{display:none}
 <script src="https://magicsplitter.fr/aura_peeksmith/aura-peeksmith.js"></script>
 <script>
 'use strict';
-const VERSION='v2';
+const VERSION='v3';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -516,6 +522,36 @@ async function addContacts(list){
 const canPick='contacts' in navigator&&'ContactsManager' in window;
 function startImport(){if(canPick)pickContacts();else{$('file').value='';$('file').click()}}
 $('impBtn').addEventListener('click',()=>{$('file').value='';$('file').click()});
+function looksVcard(t){return /BEGIN:VCARD/i.test(t||'')}
+async function importText(t,src){
+  if(!looksVcard(t)){$('impSt').textContent='No contacts in the '+(src||'paste')+'. Export the contacts first.';return false}
+  const all=parseVcf(t);
+  if(!all.length){$('impSt').textContent='No contacts found';return false}
+  await addContacts(all);return true}
+async function pasteImport(){
+  $('impSt').textContent='Reading the clipboard…';
+  try{
+    if(navigator.clipboard&&navigator.clipboard.read){
+      const items=await navigator.clipboard.read();
+      for(const it of items){
+        for(const type of it.types){
+          if(type==='text/plain'||type.includes('vcard')||type.includes('directory')){
+            const blob=await it.getType(type);const txt=await blob.text();
+            if(looksVcard(txt))return importText(txt,'clipboard')}}}}
+    if(navigator.clipboard&&navigator.clipboard.readText){
+      const txt=await navigator.clipboard.readText();
+      if(looksVcard(txt))return importText(txt,'clipboard')}
+    $('impSt').textContent='Nothing to paste. Copy the contacts first, or use the paste box.';
+  }catch(e){$('impSt').textContent='Paste blocked. Use the paste box below.'}
+  return false}
+$('pasteBtn').addEventListener('click',pasteImport);
+$('pasteAdd').addEventListener('click',()=>{const t=$('pasteBox').value;importText(t,'box').then(ok=>{if(ok)$('pasteBox').value=''})});
+/* catch a real paste event (a copied file or text dropped onto the page) */
+addEventListener('paste',e=>{
+  const dt=e.clipboardData;if(!dt)return;
+  if(dt.files&&dt.files.length){const f=[...dt.files].find(x=>/vcard|vcf|directory|text/.test(x.type)||/\.vcf$/i.test(x.name));
+    if(f){e.preventDefault();f.text().then(t=>importText(t,'file'));return}}
+  const t=dt.getData('text/plain');if(looksVcard(t)){e.preventDefault();importText(t,'paste')}});
 $('file').addEventListener('change',async()=>{
   const files=[...$('file').files];if(!files.length)return;
   $('impSt').textContent='Reading…';
@@ -576,6 +612,7 @@ function showAsk(){$('aT').textContent=S.askT||'Import Contacts';$('aM').textCon
 function hideAsk(){$('alert').classList.remove('on')}
 $('aNo').addEventListener('click',hideAsk);
 $('aYes').addEventListener('click',()=>{hideAsk();startImport()});   /* the tap opens the picker (iOS needs a tap) */
+$('aPaste').addEventListener('click',()=>{hideAsk();pasteImport()});
 $('askTest').addEventListener('click',()=>{closeSheet();setTimeout(showAsk,350)});
 
 /* ---------- PeekSmith over Aura Bluetooth (AuraPeekSmith library by magicsplitter.fr) ---------- */
