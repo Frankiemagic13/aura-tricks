@@ -204,7 +204,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
   <div id="hList"></div>
 </div>
 <div id="sheetBg"></div>
-<div id="sheet" data-hui='{"title":"Calculator","v":"list","roll":"unroll","tabs":[{"n":"Force","i":"calc","s":["force","date","method"]},{"n":"Peeks","i":"peek","s":["peeksmith","online","aura peer"]},{"n":"Inject","i":"inject","s":["send to inject","proximity"]},{"n":"Screen","i":"phone","s":["status bar","when the phone"]},{"n":"Code","i":"magic","s":["codebreaker","pin math"]},{"n":"Vanish","i":"vanish","s":["vanish","ragdoll"]},{"n":"Print","i":"print","s":["cosmos"]},{"n":"API","i":"link","s":["calculator api"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"],"x":true}]}'>
+<div id="sheet" data-hui='{"title":"Calculator","v":"list","roll":"unroll","tabs":[{"n":"Force","i":"calc","s":["force","date","method"]},{"n":"Remainder","i":"routine","s":["remainder"]},{"n":"Audience","i":"people","s":["audience"]},{"n":"Peeks","i":"peek","s":["peeksmith","online","aura peer"]},{"n":"Inject","i":"inject","s":["send to inject","proximity"]},{"n":"Screen","i":"phone","s":["status bar","when the phone"]},{"n":"Code","i":"magic","s":["codebreaker","pin math"]},{"n":"Vanish","i":"vanish","s":["vanish","ragdoll"]},{"n":"Print","i":"print","s":["cosmos"]},{"n":"API","i":"link","s":["calculator api"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"],"x":true}]}'>
   <div class="grab"></div>
   <div class="shead"><span></span><b>Settings</b><button class="done" id="done">Done</button></div>
   <div class="seg" id="mode"><button data-v="date">Date &amp; Time</button><button data-v="custom">Custom</button><button data-v="off">Off</button></div>
@@ -451,7 +451,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
   <div class="note" id="pxDbg" style="word-break:break-word"></div>
   <div class="note" id="pxNote">Cover the sensor at the top of the screen. "Covered now" must change to Yes. If the sensor shows "Not available", use "Phone face down" or "= is tapped".</div>
   <div class="lbl">Method</div>
-  <div class="seg" id="method"><button data-v="add">4th number</button><button data-v="flip">Peek + face down</button></div>
+  <div class="seg" id="method"><button data-v="add">4th number</button><button data-v="flip">Peek + face down</button><button data-v="rem">Remainder</button></div>
   <div class="grp"><div class="r">Start after numbers<div class="step"><button data-s="n" data-d="-1">−</button><em id="nV">3</em><button data-s="n" data-d="1">+</button></div></div></div>
   <div id="addBox">
     <div class="note">The force starts when + is tapped after the last number. Each digit tapped shows the next digit of the necessary number. AC makes the force ready again.</div>
@@ -465,7 +465,33 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
     <div class="note">1. Type the numbers with + between them. 2. While the last number is typed, peek at the clock button (top left): the hand points right = tap +, the hand points down = tap −. 3. The force starts on that + or −. Turn the phone face down and tap the screen. Each tap enters the next digit. Before you turn the phone, look at the time in the top left corner: its LAST DIGIT is the number of taps needed (for 10 taps it shows 0). 4. Turn the phone face up and tap = (or let it tap = for you). "Start after numbers" sets how many numbers come first.</div>
     <div class="note">Enable the motion sensor here before the show. iOS shows a permission message one time.</div>
   </div>
-  <div class="note" style="text-align:center;margin-top:14px">Calculator v73</div>
+  <div id="remBox"><div class="note">Remainder: the page calculates the last number that makes the force total. Settings are in the Remainder tab. Hold <b>×</b> for 1 second to turn it on or off.</div></div>
+  <div class="note" style="text-align:center;margin-top:14px">Calculator v74</div>
+  <div class="lbl">Remainder force</div>
+  <div class="grp">
+    <div class="r">Remainder force on<label><input type="checkbox" id="remOn" style="width:auto;transform:scale(1.3)"></label></div>
+    <div class="r">Start<select id="remStart"><option value="n">After a number of numbers</option><option value="tap">When I tap the display</option></select></div>
+    <div class="r" id="remNRow">Numbers before<div class="step"><button data-s="n" data-d="-1">−</button><em id="nV2">3</em><button data-s="n" data-d="1">+</button></div></div>
+    <div class="r">The last number<select id="remEntry"><option value="keys">Any keys type it</option><option value="auto">It types by itself</option><option value="peek">I say it (peek only)</option></select></div>
+    <div class="r" id="remSpeedRow">Typing speed<select id="remSpeed"><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option></select></div>
+    <div class="r">Last number in parts<select id="remSplit"><option value="1">1 number</option><option value="2">2 numbers</option><option value="3">3 numbers</option><option value="auto">Auto (same size as the others)</option></select></div>
+    <div class="r">Total too high: use −<label><input type="checkbox" id="remNeg" style="width:auto;transform:scale(1.3)"></label></div>
+  </div>
+  <div class="note">1. Spectators type numbers with <b>+</b> between them. They can type any number of numbers.<br>2. The remainder starts on the <b>+</b> after the last number ("Numbers before"), or when you tap the display (top black area). A PeekSmith button or a volume button can also start it ("Remainder: start").<br>3. The PeekSmith shows "Rem 4,821": this is the last number.<br>4. <b>Any keys type it</b>: each digit that is tapped shows the next digit of the last number. <b>It types by itself</b>: after a short wait, the page types the last number with natural timing. <b>I say it</b>: the display does not change; you (or a spectator) say the number and someone types it.<br>5. Tap <b>=</b>: the total is the force (Force tab: date &amp; time or custom).<br><b>Last number in parts</b>: the last number becomes 2 or 3 numbers (for example "Rem 2,937 + 1,884"), so two people can say "random" numbers. Auto makes each part about the same size as the numbers that the spectators typed. If someone taps = early, the parts that are left go in together, so the total is still correct.<br><b>Total too high</b>: if the numbers are already more than the force, the page uses − for the last number (only when you start with a tap or a button).</div>
+  <div class="lbl">Remainder practice</div>
+  <div class="grp">
+    <div class="r">Numbers<input id="remTry" inputmode="numeric" autocorrect="off" placeholder="120 45 3008"></div>
+    <div class="r">Peek now<span id="remTryOut" style="color:rgba(235,235,245,.6)">—</span></div>
+  </div>
+  <div class="note">Type some numbers with spaces between them to see the last number for the force right now. The parts are random, so they change each time.</div>
+  <div class="lbl">Audience follow-along</div>
+  <div class="grp">
+    <div class="r">Audience mode<label><input type="checkbox" id="audOn" style="width:auto;transform:scale(1.3)"></label></div>
+    <div class="r">Running total in peeks<label><input type="checkbox" id="audRun" style="width:auto;transform:scale(1.3)"></label></div>
+    <div class="r">Time in the peek (Date &amp; time)<label><input type="checkbox" id="audTime" style="width:auto;transform:scale(1.3)"></label></div>
+    <div class="r">Set up for audience<button class="sbtn" id="audSetup" style="width:auto">Set up</button></div>
+  </div>
+  <div class="note">The whole audience follows along on their own phones, in their own calculator app. Nothing to open or install.<br>1. Tap <b>Set up</b> one time: Remainder force on, start when you tap the display, last number "I say it", 2 parts.<br>2. Everyone opens the calculator on their phone. Audience members call out numbers. Everyone types each number with <b>+</b>, and you type them too.<br>3. After the last called number, tap <b>+</b>, then tap the display (or press your PeekSmith or volume button). The PeekSmith shows "Say 2,937 + 1,884 (1:05)".<br>4. Ask two people for "one more random number each", or say them yourself. Everyone types them and taps <b>=</b>. Everyone has the force: with Date &amp; time, the total is the date and time shown in the peek ("Add minutes" in the Force tab gives the audience time to type).<br><b>Running total</b>: each peek also shows the total so far, for example "120 + 45 + (=165)", so you can check that you typed the numbers correctly.</div>
 <div data-tab="Help" class="hui-help">
   <h4>Open and close</h4>
   <p>Hold <b>0</b> for 1 second to open these settings. Tap <b>Done</b> to close.</p>
@@ -474,6 +500,13 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
   <li>The last person taps <b>+</b> and types "any" fourth number. Each digit they tap shows the next digit of the necessary number.</li>
   <li>They tap <b>=</b>. The total is the force: the date and time (1 minute ahead) or your custom number.</li></ol>
   <p>Quick force: type a number, then hold <b>1</b> for 1 second. Battery: type 1–100, then hold <b>8</b>. AC makes the force ready again.</p>
+  <h4>Remainder force</h4>
+  <p>Hold <b>×</b> for 1 second: "Remainder on" (or Force tab → Method → Remainder). Spectators add numbers. On the <b>+</b> after the last number (or when you tap the display), the page calculates the last number that makes the force, and the PeekSmith shows "Rem 4,821". Then any keys type it, the page types it by itself, or you say it (Remainder tab). The parts setting makes the last number 2 or 3 "random" numbers.</p>
+  <h4>Audience follow-along</h4>
+  <ol><li>Audience tab → <b>Set up</b>.</li>
+  <li>Everyone opens the calculator app on their own phone. Audience members call out numbers; everyone (you too) adds them.</li>
+  <li>After the last number, tap <b>+</b>, then tap the display. The PeekSmith shows "Say 2,937 + 1,884 (1:05)".</li>
+  <li>Say those numbers as "random" numbers (or get two people to say them). Everyone adds them and taps <b>=</b>: everyone has the force.</li></ol>
   <h4>Codebreaker</h4>
   <p>Hold <b>=</b> to turn it on or off. After an equation, tap C / AC, then each <b>=</b> shows the numbers of that equation one by one (default: last number first). Settings and steps are in the Codebreaker tab.</p>
   <h4>PIN math</h4>
@@ -531,6 +564,9 @@ if(!S.injWhatV){S.injWhat=Q.get('iw')||'last';S.injWhatV=1;saveS()}   // Inject:
 if(Q.get('inj')==='0')S.inj=false;
 if(Q.has('r')){S.mode='custom';S.custom=Q.get('r')}
 S.px=Q.get('px')!=='0';   // the sensor toggle is not kept: each page load starts with the sensor on
+/* Remainder force + Audience follow-along (defaults for settings saved before) */
+S.rem=Object.assign({start:'n',entry:'keys',speed:'normal',split:'1',neg:true},S.rem||{});
+S.aud=Object.assign({on:false,run:true,time:true},S.aud||{});
 function saveS(){try{localStorage.setItem('cset',JSON.stringify(S))}catch(e){}}
 
 const p2=v=>String(v).padStart(2,'0');
@@ -543,6 +579,7 @@ function dateTarget(){const d=new Date(Date.now()+S.a*60000);let s='';
 function target(){return S.mode==='custom'?Number(S.custom):S.mode==='date'?dateTarget():NaN}
 
 let toks=[],cur='',result=null,shownExpr='',armed=true,force=null,fi=0,before=0;
+let remPlan=null,remIdx=0,remMsg=null,remAutoId=0;   // Remainder force: the parts of the last number, the part now, the peek to send, the auto-typing run
 const OPS=['+','−','×','÷'],isOp=t=>OPS.includes(t);
 function evalToks(t){const a=t.map(x=>isOp(x)?x:parseFloat(x));if(a.length&&isOp(a.at(-1)))a.pop();
   const b=[];for(let i=0;i<a.length;i++){if(a[i]==='×'||a[i]==='÷'){const l=b.pop(),op=a[i],r=a[++i];b.push(op==='×'?l*r:(r===0?NaN:l/r))}else b.push(a[i])}
@@ -604,7 +641,7 @@ function cbNext(){   // one tap of = on an empty display
     if(S.cbEnd==='loop'&&cbSeq.length)cbIdx=0;
     else{cur='';cbShow=false;cbSeq=[];cbIdx=0;if(S.cbEnd==='off'){cbOn=false;S.cbOn=false;saveS()}return}}
   cur=cbSeq[cbIdx++];cbShow=true}
-function reset(){toks=[];cur='';result=null;shownExpr='';armed=true;force=null;fi=0;flipReady=false;flipOn=false;eqNums=[];forceTarget=null;peek(0);try{injSent=''}catch(e){}}
+function reset(){try{remReset()}catch(e){}toks=[];cur='';result=null;shownExpr='';armed=true;force=null;fi=0;flipReady=false;flipOn=false;eqNums=[];forceTarget=null;peek(0);try{injSent=''}catch(e){}}
 /* peek on the clock button: hand right = add, hand down = subtract */
 function peek(v){const el=document.getElementById('hand');if(el)el.setAttribute('d',v>0?'M13 6.8V13H17.4':v<0?'M13 6.8V19.2':'M13 6.8V13H8.6')}
 
@@ -659,13 +696,15 @@ function psAfter(k){
       const bp=pp?null:birthPeek(eqNums);psNow((pp||bp||lastExpr+' = '+fmtNum(result))+(wasOn?(pp?' off':' · PIN off'):''))
       if(wasOn)pmSet(false,true)}   // PIN math turns off after one =
     else pmT=null;return}
+  if(remMsg){const m=remMsg;remMsg=null;psNow(m);return}
   if(isOp(k)){const nn=toks.filter(x=>!isOp(x));const bp=birthPeek(nn);if(bp&&cur===''){psNow(bp);return}}
   if(force!==null&&fi>0)return;
   if(toks.length===0&&cur===''){psLast='';pmT=null;return}   // cleared: the same number typed again is sent again
   if(pmT===null&&toks.length===0&&cur!=='')pmT=pmTimeNow();   // PIN math: the time when the first number is typed   // cleared: the same number typed again is sent again
   let t=psExpr(toks.concat(cur!==''?[cur]:[]));
   if(S.method==='flip'&&armed&&S.mode!=='off'&&cur!==''&&toks.filter(x=>!isOp(x)).length===S.n-1){const d=target()-evalToks(toks.concat([cur]));t+=d>0?' (+)':d<0?' (-)':''}
-  if(force!==null&&fi===0)t+=' '+force.length+' taps';
+  if(force!==null&&fi===0&&!remPlan)t+=' '+force.length+' taps';
+  if(S.aud&&S.aud.on&&S.aud.run&&isOp(k)&&toks.filter(x=>!isOp(x)).length>1)t+=' (='+fmtNum(evalToks(toks))+')';
   if(isOp(k))psNow(t);else psDeb(t)}
 /* peek on the calculator key (bottom left): while the force is on, the number of dark dots = taps still needed */
 /* tap-count peek: while the force is on, the LAST DIGIT of the status bar time = taps still needed */
@@ -703,6 +742,8 @@ function press0(k){
   if(k==='pct'){if(force!==null)return;
     if(result!==null){const r=result;reset();cur=String(r/100)}else if(cur!=='')cur=String(parseFloat(cur)/100);return render()}
   if(isOp(k)){
+    if(force!==null&&remPlan&&fi===0)return render()   // remainder waiting: an operator before the first digit does nothing
+    const remPart=!!remPlan&&force!==null&&fi>0;   // a part of the remainder was typed
     if(force!==null){if(fi>0)cur=force;force=null}
     if(result!==null){const r=result;reset();toks=[String(r)]}
     if(cur!==''){toks.push(cur);cur=''}
@@ -710,11 +751,15 @@ function press0(k){
     if(isOp(toks.at(-1)))toks[toks.length-1]=k;else toks.push(k);
     const nums=toks.filter(t=>!isOp(t)).length;
     const ltOn=!!(S.lt&&S.lt.on);   // lottery ticket on: no force, every number is the spectator's own
-    if(!ltOn&&S.method==='add'&&armed&&k==='+'&&nums===S.n){armed=false;startForce()}
+    if(remPart){if(k===fOp&&remIdx+1<remPlan.length){remIdx++;force=String(remPlan[remIdx]);fi=0}else remPlan=null;return render()}
+    if(!ltOn&&S.method==='rem'&&armed&&S.rem.start==='n'&&(k==='+'||k==='−')&&nums===S.n){armed=false;remStart('')}
+    else if(!ltOn&&S.method==='add'&&armed&&k==='+'&&nums===S.n){armed=false;startForce()}
     else if(!ltOn&&S.method==='flip'&&(armed||flipOn)&&(k==='+'||k==='−')&&nums===S.n){armed=false;flipOn=true;peek(0);startForce()}
     return render()}
   if(k==='='){if(result!==null)return;
+    if(remPlan&&force!==null&&remIdx<remPlan.length-1)force=String(remPlan.slice(remIdx).reduce((a,b)=>a+b,0));
     if(force!==null){cur=force;force=null}
+    remPlan=null;remAutoId++;
     if(cur!=='')toks.push(cur);cur='';if(!toks.length)return render();
     if(isOp(toks.at(-1)))toks.pop();
     shownExpr=exprStr(toks);lastExpr=psExpr(toks);eqNums=toks.filter(t=>!isOp(t));result=evalToks(toks);toks=[];
@@ -745,7 +790,7 @@ function blindTap(e){if(!faceDown||document.body.classList.contains('open'))retu
 const keys=document.getElementById('keys');let holdT=null,held=false,zeroDown=false;
 /* secret: type a number, then hold 1 for 0.7 s = that number becomes the force (Custom).
    The held digit is taken back, the display goes back to 0, and the PeekSmith shows "Force: …". */
-let digT=null,eqT=null,eqDown=false,eqHeld=false,negT=null,negDown=false,negHeld=false,pctT=null,pctDown=false,pctHeld=false,divT=null,divDown=false,divHeld=false;
+let digT=null,eqT=null,eqDown=false,eqHeld=false,negT=null,negDown=false,negHeld=false,pctT=null,pctDown=false,pctHeld=false,divT=null,divDown=false,divHeld=false,mulT=null,mulDown=false,mulHeld=false;
 function snap(){return{toks:toks.slice(),cur,result,shownExpr,armed,force,fi,before,fOp,forceTarget,eqNums:eqNums.slice()}}
 function unsnap(z){toks=z.toks;cur=z.cur;result=z.result;shownExpr=z.shownExpr;armed=z.armed;force=z.force;fi=z.fi;before=z.before;fOp=z.fOp;forceTarget=z.forceTarget;eqNums=z.eqNums}
 /* quick force: type a number, then hold 1 for 0.7 s = that number becomes the force (Custom).
@@ -781,6 +826,7 @@ function down(b){
   if(negDown&&!negHeld){negDown=false;clearTimeout(negT);press('neg')}
   if(pctDown&&!pctHeld){pctDown=false;clearTimeout(pctT);press('pct')}
   if(divDown&&!divHeld){divDown=false;clearTimeout(divT);press('÷')}
+  if(mulDown&&!mulHeld){mulDown=false;clearTimeout(mulT);press('×')}
   b.classList.add('down');
   const k=b.dataset.k;
   if(k==='='){eqDown=true;eqHeld=false;clearTimeout(eqT);
@@ -794,6 +840,9 @@ function down(b){
   /* hold ÷ 0.7 s = lottery ticket on / off (Cosmos) */
   if(k==='÷'){divDown=true;divHeld=false;clearTimeout(divT);
     divT=setTimeout(()=>{divHeld=true;b.classList.remove('down');if(window.ltSet)ltSet(!S.lt.on)},700);return}
+  /* hold × 0.7 s = Remainder force on / off */
+  if(k==='×'){mulDown=true;mulHeld=false;clearTimeout(mulT);
+    mulT=setTimeout(()=>{mulHeld=true;b.classList.remove('down');remToggle()},700);return}
   if(k==='0'){zeroDown=true;held=false;holdT=setTimeout(()=>{held=true;b.classList.remove('down');openSheet()},700);return}
   if(k==='1'&&force===null){
     const z=snap();
@@ -818,7 +867,8 @@ function up(){document.querySelectorAll('.k.down').forEach(b=>b.classList.remove
   if(eqDown){eqDown=false;clearTimeout(eqT);if(!eqHeld)press('=')}
   if(negDown){negDown=false;clearTimeout(negT);if(!negHeld)press('neg')}
   if(pctDown){pctDown=false;clearTimeout(pctT);if(!pctHeld)press('pct')}
-  if(divDown){divDown=false;clearTimeout(divT);if(!divHeld)press('÷')}}
+  if(divDown){divDown=false;clearTimeout(divT);if(!divHeld)press('÷')}
+  if(mulDown){mulDown=false;clearTimeout(mulT);if(!mulHeld)press('×')}}
 keys.addEventListener('touchstart',e=>{const b=e.target.closest('.k');if(!b)return;e.preventDefault();down(b)},{passive:false});
 keys.addEventListener('touchend',e=>{e.preventDefault();up()},{passive:false});
 keys.addEventListener('touchcancel',up);
@@ -859,7 +909,7 @@ function syncSheet(){
   $('custom').value=S.custom;$('fmt').value=S.fmt;$('aV').textContent=S.a;$('nV').textContent=S.n;
   $('prev').textContent='Result now: '+fmtNum(String(dateTarget()));
   document.querySelectorAll('#method button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.method));
-  $('addBox').classList.toggle('hide',S.method!=='add');$('flipBox').classList.toggle('hide',S.method!=='flip');
+  $('addBox').classList.toggle('hide',S.method!=='add');$('flipBox').classList.toggle('hide',S.method!=='flip');$('remBox').classList.toggle('hide',S.method!=='rem');try{remSync()}catch(e){}
   $('autoEq').checked=!!S.autoEq;$('psOn').checked=!!S.ps;$('sbOn').checked=!!S.sb;$('batV').textContent=S.bat;$('barsV').textContent=S.bars;$('netSel').value=S.net;$('fdNow').textContent=faceDown?'Yes':'No';injSync();try{peerSync()}catch(e){}cbSync();try{pmSync()}catch(e){}try{vanSync()}catch(e){}try{rdSync()}catch(e){}}
 function cbSync(){$('cbOn').checked=cbOn;$('cbKeep').checked=S.cbKeep;$('cbOrder').value=S.cbOrder;$('cbEnd').value=S.cbEnd;
   $('cbTotal').checked=S.cbTotal;$('cbHold').value=String(S.cbHold);$('cbBuzz').value=S.cbBuzz;$('cbPs').checked=S.cbPs}
@@ -903,7 +953,7 @@ function openSheet(){syncSheet();document.body.classList.add('open')}
 function closeSheet(){
   S.custom=$('custom').value.replace(/\D/g,'');if(S.mode==='custom'&&!S.custom)S.mode='date';
   S.forceT=Date.now();saveS();try{cloudSave()}catch(e){}if(document.activeElement)document.activeElement.blur();document.body.classList.remove('open');
-  if(!armed&&(force!==null||(cur===''&&toks.length&&toks.at(-1)==='+')))computeForce();
+  if(!armed&&!remPlan&&S.method!=='rem'&&(force!==null||(cur===''&&toks.length&&toks.at(-1)==='+')))computeForce();
   render()}
 $('done').onclick=closeSheet;$('sheetBg').onclick=closeSheet;
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.v;syncSheet()});
@@ -969,7 +1019,7 @@ async function bleFlush(){bleSending=true;
   blePend=null;bleSending=false}
 function bleSend(t){psHist.push(t);if(psHist.length>50)psHist.shift();psBack=0;bleShow(t)}
 /* button actions */
-const BACT={none:'Nothing',inject:'Send to Inject',birthday:'Show birthday peek',lastInput:'Show last input',lastPeek:'Show full last peek',shortPeek:'Show short peek',previousPeek:'Show previous peek',clear:'Clear PeekSmith',cosmos:'Cosmos print',cosDays:'Cosmos print days since birth',cosSquare:'Cosmos print magic square',cosLotto:'Cosmos print lottery ticket',cosFeed:'Cosmos feed paper'};
+const BACT={none:'Nothing',inject:'Send to Inject',birthday:'Show birthday peek',lastInput:'Show last input',lastPeek:'Show full last peek',shortPeek:'Show short peek',previousPeek:'Show previous peek',clear:'Clear PeekSmith',cosmos:'Cosmos print',cosDays:'Cosmos print days since birth',cosSquare:'Cosmos print magic square',cosLotto:'Cosmos print lottery ticket',cosFeed:'Cosmos feed paper',remStart:'Remainder: start',remToggle:'Remainder on/off'};
 const BDEF={'1.click':'lastInput','1.longpress':'previousPeek','2.click':'lastPeek','2.longpress':'clear','0.click':'inject','0.longpress':'none'};
 S.btns=Object.assign({},BDEF,S.btns||{});
 document.querySelectorAll('#sheet select[data-k]').forEach(s=>{
@@ -977,7 +1027,7 @@ document.querySelectorAll('#sheet select[data-k]').forEach(s=>{
   s.value=S.btns[s.dataset.k]||'none';s.onchange=()=>{S.btns[s.dataset.k]=s.value;saveS()}});
 function lastInputOf(full){
   let t=(full||'').trim();const eq=t.lastIndexOf(' = ');if(eq>=0)return t.slice(eq+3).trim();
-  t=t.replace(/\s*\((\+|-)\)$/,'').replace(/\s+[+-]\s+\d+\s+taps$/,'');
+  t=t.replace(/\s*\(=[^)]*\)$/,'').replace(/\s*\((\+|-)\)$/,'').replace(/\s+[+-]\s+\d+\s+taps$/,'');
   const tok=t.split(' ');if(tok.some(x=>['+','-','x','/'].includes(x))){for(let i=tok.length-1;i>=0;i--)if(/\d/.test(tok[i]))return tok[i]}
   return t}
 function shortOf(full){
@@ -995,6 +1045,8 @@ function bleButton(b,e){
   if(a==='cosSquare'){if(window.msPrint)msPrint();return}
   if(a==='cosLotto'){if(window.ltPrint)ltPrint();return}
   if(a==='cosFeed'){if(window.czFeed)czFeed();return}
+  if(a==='remStart'){remStart('btn');return}
+  if(a==='remToggle'){remToggle();return}
   if(a==='inject'){injSend(true);return}   // sends the number chosen in Send to Inject
   if(a==='birthday'){const nn=result!==null?eqNums:toks.filter(x=>!isOp(x)).concat(cur!==''?[cur]:[]);bleShow(birthPeek(nn.slice(0,3))||lastBirth||'No birthday yet');return}
   if(!last){bleShow('No peek yet');return}
@@ -1831,6 +1883,96 @@ addEventListener('fvtperm',e=>{if(e.detail.name!=='motion')return;const ok=e.det
 })();
 </script>
 <script>
+/* ---------- Remainder force + Audience follow-along ----------
+   Remainder: on the + after the last spectator number (or a tap on the display, or a button),
+   the page calculates force − total and that becomes the last number: typed by any keys, typed by itself,
+   or only peeked so that you say it. It can be split into 2–3 "random" numbers.
+   Audience: everyone types the called numbers in their own calculator; the peek says the last number(s). */
+function remReset(){remPlan=null;remIdx=0;remMsg=null;remAutoId++}
+function remSay(t){try{bleShow(t)}catch(e){}}   // short status, only to this phone's PeekSmith
+function remParts(need,maxDig){
+  let k=Math.max(1,parseInt(S.rem.split,10)||1);
+  if(S.rem.split==='auto'){const cap=Math.pow(10,Math.max(2,maxDig))-1;k=Math.min(4,Math.max(1,Math.ceil(need/cap)))}
+  if(need<k*12)k=1;
+  const out=[];let r=need;
+  for(let m=k;m>1;m--){let p=Math.round(r/m*(0.65+Math.random()*0.7));
+    if(p%10===0&&p>20)p-=1+Math.floor(Math.random()*8);   // no round numbers: they do not look random
+    p=Math.max(1,Math.min(r-(m-1),p));out.push(p);r-=p}
+  out.push(r);return out}
+function remText(plan){
+  let t=(S.aud.on?'Say ':'Rem ')+(fOp==='−'?'− ':'')+plan.map(n=>fmtNum(String(n))).join(fOp==='−'?' − ':' + ');
+  if(S.aud.on&&S.aud.time&&S.mode==='date'){const d=new Date(Date.now()+S.a*60000);t+=' ('+(d.getHours()%12||12)+':'+p2(d.getMinutes())+')'}
+  return t}
+function remStart(src){
+  if(document.body.classList.contains('open'))return false;
+  if(S.mode==='off'){remSay('Rem: force is off');return false}
+  if(result!==null){remSay('Rem: tap AC first');return false}
+  if(remPlan||(!armed&&force!==null)){remSay('Rem: already on');return false}
+  if(src){
+    if(cur===''&&!toks.length){remSay('Rem: type numbers first');return false}
+    if(cur!==''&&cur!=='-'&&cur!=='-0'){toks.push(cur);cur='';toks.push('+')}}
+  const op=toks.at(-1);
+  if(op!=='+'&&op!=='−'){remSay('Rem: tap + first');return false}
+  fOp=op;before=evalToks(toks.slice(0,-1));forceTarget=target();
+  let need=forceTarget-before;if(fOp==='−')need=-need;
+  if(src&&S.rem.neg&&Number.isFinite(need)&&need<0){fOp=fOp==='+'?'−':'+';toks[toks.length-1]=fOp;need=-need}
+  if(!Number.isFinite(need)||!Number.isInteger(need)||need<=0){
+    armed=true;if(src)render();
+    remSay(need===0?'Rem: total = force now':!Number.isFinite(need)?'Rem: no force':!Number.isInteger(need)?'Rem: decimals':'Rem: over by '+fmtNum(String(-need)));
+    return false}
+  const maxDig=Math.max(2,...toks.filter(x=>!isOp(x)).map(x=>x.replace(/\D/g,'').length));
+  const plan=remParts(need,maxDig),msg=remText(plan);armed=false;
+  if(S.rem.entry==='peek'){remPlan=null;force=null}
+  else{remPlan=plan;remIdx=0;force=String(plan[0]);fi=0}
+  if(src){render();psNow(msg);buzz('light')}else remMsg=msg;   // from a key: psAfter sends it after this key
+  if(S.rem.entry==='auto')remAuto();
+  return true}
+/* "It types by itself": the digits come in with natural timing; between parts it taps + (or −) */
+function remAuto(){const id=++remAutoId;
+  const sp={slow:[380,800],normal:[200,480],fast:[110,260]}[S.rem.speed]||[200,480];
+  const w=ms=>new Promise(r=>setTimeout(r,ms)),rnd=()=>sp[0]+Math.random()*(sp[1]-sp[0]);
+  const flash=k=>{const b=document.querySelector('.k[data-k="'+k+'"]');if(b){b.classList.add('down');setTimeout(()=>b.classList.remove('down'),110)}};
+  (async()=>{await w(650+Math.random()*400);
+    while(id===remAutoId&&remPlan&&result===null){
+      if(force!==null&&fi<force.length){const d=force[fi];flash(d);press(d);await w(rnd());continue}
+      if(remIdx+1<remPlan.length){await w(rnd()*1.8);if(id!==remAutoId)return;flash(fOp);press(fOp);await w(rnd()*1.4);continue}
+      break}})()}
+function remToggle(){const on=S.method!=='rem';
+  if(on){S.remPrev=S.method;S.method='rem'}else S.method=(S.remPrev&&S.remPrev!=='rem')?S.remPrev:'add';
+  saveS();if(!remPlan&&force===null&&result===null)armed=true;
+  buzz('medium');toast(on?'Remainder on':'Remainder off');remSay(on?'Remainder on':'Remainder off');
+  if(document.body.classList.contains('open'))syncSheet()}
+/* tap on the display (the black area above the keys) = start, when Start is "When I tap the display" */
+document.querySelector('.disp').addEventListener('click',()=>{
+  if(rd||document.body.classList.contains('open'))return;
+  if(S.method==='rem'&&S.rem.start==='tap'&&armed&&!remPlan&&result===null&&(toks.length||cur!==''))remStart('tap')});
+/* settings */
+function remSync(){$('remOn').checked=S.method==='rem';$('remStart').value=S.rem.start;$('remEntry').value=S.rem.entry;
+  $('remSpeed').value=S.rem.speed;$('remSplit').value=S.rem.split;$('remNeg').checked=!!S.rem.neg;$('nV2').textContent=S.n;
+  $('remNRow').classList.toggle('hide',S.rem.start!=='n');$('remSpeedRow').classList.toggle('hide',S.rem.entry!=='auto');
+  $('audOn').checked=!!S.aud.on;$('audRun').checked=!!S.aud.run;$('audTime').checked=!!S.aud.time;remTryDraw()}
+function remTryDraw(){const el=$('remTryOut');if(!el)return;const v=($('remTry').value||'').match(/\d+/g);
+  if(!v){el.textContent='—';return}
+  if(S.mode==='off'){el.textContent='Force is off';return}
+  const sum=v.reduce((a,b)=>a+Number(b),0),tgt=target();let need=tgt-sum,op='+';
+  if(need<0&&S.rem.neg){need=-need;op='−'}
+  if(need<=0){el.textContent=need===0?'Total = force':'Over by '+fmtNum(String(sum-tgt));return}
+  const keep=fOp;fOp=op;el.textContent=remText(remParts(need,Math.max(2,...v.map(x=>x.length))));fOp=keep}
+$('remOn').onchange=()=>{const on=$('remOn').checked;
+  if(on!==(S.method==='rem')){if(on){S.remPrev=S.method;S.method='rem'}else S.method=(S.remPrev&&S.remPrev!=='rem')?S.remPrev:'add'}
+  saveS();syncSheet()};
+['remStart','remEntry','remSpeed','remSplit'].forEach(id=>$(id).onchange=()=>{S.rem[id.slice(3).toLowerCase()]=$(id).value;saveS();remSync()});
+$('remNeg').onchange=()=>{S.rem.neg=$('remNeg').checked;saveS();remTryDraw()};
+$('audOn').onchange=()=>{S.aud.on=$('audOn').checked;saveS();remTryDraw()};
+$('audRun').onchange=()=>{S.aud.run=$('audRun').checked;saveS()};
+$('audTime').onchange=()=>{S.aud.time=$('audTime').checked;saveS();remTryDraw()};
+$('audSetup').onclick=()=>{if(S.method!=='rem')S.remPrev=S.method;S.method='rem';
+  Object.assign(S.rem,{start:'tap',entry:'peek',split:'2'});S.aud.on=true;saveS();syncSheet();
+  const b=$('audSetup');b.textContent='Done ✓';setTimeout(()=>b.textContent='Set up',1800)};
+$('remTry').oninput=remTryDraw;
+setInterval(()=>{if(document.body.classList.contains('open'))remTryDraw()},30000);
+</script>
+<script>
 /* ---------- volume buttons (Aura 8): see ../vol.js ---------- */
 /* one time: Volume − two times = feed paper (only if that slot was empty) */
 try{if(!localStorage.getItem('fvtFeed2')){const v=JSON.parse(localStorage.getItem('fvtvol.calc')||'null');
@@ -1848,12 +1990,14 @@ FVTVol.setup({page:'calc',
     {id:'feed',label:'Cosmos feed paper (20 mm)',run:()=>{if(window.czFeed)czFeed(20)}},
     {id:'van',label:'Vanish one digit',run:()=>vanSwipe(['l','r','u','d'].includes(S.vanDir)?S.vanDir:'l')},
     {id:'rd',label:'Ragdoll',run:()=>rdShake()},
-    {id:'mirr',label:'Mirror on/off',run:()=>setMirr(!S.mirr)}],
+    {id:'mirr',label:'Mirror on/off',run:()=>setMirr(!S.mirr)},
+    {id:'rems',label:'Remainder: start',run:()=>remStart('btn')},
+    {id:'remt',label:'Remainder on/off',run:()=>remToggle()}],
   psOptions:()=>document.querySelector('#sheet select[data-k]'),
   psRun:a=>{const k='vol.click',o=S.btns[k];S.btns[k]=a;try{bleButton('vol','click')}finally{if(o===undefined)delete S.btns[k];else S.btns[k]=o}},
   defaults:{up:'ps:lastInput',down:'van',down2:'feed'}});
 </script>
 <script>try{NotesAPI.mount()}catch(e){}</script>
-<script src="../hui.js"></script>
+<script src="../hui.js?v=74"></script>
 </body>
 </html>
