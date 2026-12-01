@@ -174,7 +174,7 @@ input[type=file]{display:none}
 </div></div>
 
 <div id="bg"></div>
-<div id="sheet" data-hui='{"title":"Contacts","ver":"v3","v":"list","roll":"unroll","tabs":[{"n":"Import","i":"link","s":["import","ask to import","contacts on this phone"]},{"n":"My Card","i":"phone","s":["my card"]},{"n":"PeekSmith","i":"peek","s":["peeksmith"]},{"n":"Look","i":"look","s":["look","bottom bar"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"]}]}'>
+<div id="sheet" data-hui='{"title":"Contacts","ver":"v4","v":"list","roll":"unroll","tabs":[{"n":"Import","i":"link","s":["import","ask to import","contacts on this phone"]},{"n":"My Card","i":"phone","s":["my card"]},{"n":"PeekSmith","i":"peek","s":["peeksmith"]},{"n":"Look","i":"look","s":["look","bottom bar"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"]}]}'>
   <div class="shead"><span></span><b>Settings</b><button class="btn" id="done">Done</button></div>
 
   <div class="lbl">Import</div>
@@ -299,7 +299,9 @@ input[type=file]{display:none}
 <script src="https://magicsplitter.fr/aura_peeksmith/aura-peeksmith.js"></script>
 <script>
 'use strict';
-const VERSION='v3';
+const VERSION='v4';
+const qp=new URLSearchParams(location.search);
+let pasteMode=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -604,14 +606,20 @@ buildIdx();
 (async()=>{
   C=(await dbGet('contacts'))||[];mePhoto=(await dbGet('mePhoto'))||null;
   render();syncUI();
-  if(S.ask&&(!C.length||S.askAlways))setTimeout(showAsk,700)})();
+  const sc=/^(1|clip|shortcut|paste)$/i.test(qp.get('paste')||qp.get('import')||qp.get('src')||'');
+  if(sc){pasteMode=true;setTimeout(showAsk,500)}
+  else if(S.ask&&(!C.length||S.askAlways))setTimeout(showAsk,700)})();
 render();
 
 /* ---------- ask to import (alert) ---------- */
-function showAsk(){$('aT').textContent=S.askT||'Import Contacts';$('aM').textContent=S.askM||'';$('alert').classList.add('on')}
+function showAsk(){
+  if(pasteMode){$('aT').textContent='Import Contacts';$('aM').textContent='Tap Paste, then Allow Paste, to bring in your contacts.';
+    $('aYes').textContent='Paste';$('aPaste').style.display='none'}
+  else{$('aT').textContent=S.askT||'Import Contacts';$('aM').textContent=S.askM||'';$('aYes').textContent='Import';$('aPaste').style.display=''}
+  $('alert').classList.add('on')}
 function hideAsk(){$('alert').classList.remove('on')}
 $('aNo').addEventListener('click',hideAsk);
-$('aYes').addEventListener('click',()=>{hideAsk();startImport()});   /* the tap opens the picker (iOS needs a tap) */
+$('aYes').addEventListener('click',()=>{hideAsk();if(pasteMode)pasteImport();else startImport()});   /* the tap opens the picker, or pastes in shortcut mode (iOS needs a tap) */
 $('aPaste').addEventListener('click',()=>{hideAsk();pasteImport()});
 $('askTest').addEventListener('click',()=>{closeSheet();setTimeout(showAsk,350)});
 
