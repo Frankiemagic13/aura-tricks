@@ -378,7 +378,7 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
     <div class="r" style="display:block;padding:10px 18px"><div style="color:#8d919c;font-size:12px;margin-bottom:4px">Best word</div><div id="ocWord" style="font:700 26px -apple-system,system-ui;color:#ffd60a;word-break:break-word">—</div><div style="color:#8d919c;font-size:12px;margin:10px 0 4px">All text</div><div id="ocRaw" style="font:14px -apple-system,system-ui;white-space:pre-wrap;word-break:break-word;color:#e9eaee">—</div></div>
   </div>
   <div class="snote">Experimental. Tap <b>Test</b>: the camera opens (front by default). Hold the word in the yellow box. The page waits 1.5 s, takes one picture and reads it. Tap Test again to read again. The first test loads the text engine from the internet (about 5 MB, one time). Big, dark letters on white paper work best. The front camera reads less well than the back camera. The text stays on this phone (no peek yet).</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v39</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v40</div>
 <div data-tab="Help" class="hui-help">
   <h4>Fake lock</h4>
   <p>Volume tab: set a volume button to "Fake lock". One press: the lock sound plays (if on) and the screen goes black, like a locked phone. Hold the black screen: what the spectator wrote shows while you hold. Lift your finger: black again. Press the volume button again, or triple tap (if on): the note comes back. If the spectator deletes the note (all or part), the peek still shows what they wrote before they deleted it ("Peek deleted text", on by default). The "Fake lock" card in the Volume tab sets the sound and how the peek looks, with a preview.</p>
@@ -419,7 +419,7 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
 </div>
 </div>
 <script src="https://magicsplitter.fr/aura_peeksmith/aura-peeksmith.js"></script>
-<script src="../cosmos.js?v=2026112839"></script>
+<script src="../cosmos.js?v=2026120201"></script>
 <script src="../relay.js"></script>
 <script src="../notes-api.js?v=6"></script>
 <script src="pics.js?v=2"></script>
@@ -515,7 +515,8 @@ function bleTime(){let v=NaN;try{v=parseInt(localStorage.getItem('fvtBleTime'),1
 let bleEnd=0,bleManual=false;
 function bleWinStart(){const t=bleTime();bleEnd=t?Date.now()+t*1000:0}
 function bleWinOpen(){return !bleEnd||Date.now()<bleEnd}
-function bleScanT(){return bleEnd?Math.max(3,Math.min(15,Math.ceil((bleEnd-Date.now())/1000))):15}
+/* while Cosmos auto connect waits, PeekSmith searches are 8 s at most, so the two searches take turns faster */
+function bleScanT(){const mx=(window.Cosmos&&!Cosmos.connected&&P.czAuto!==false&&!bleManual)?8:15;return bleEnd?Math.max(3,Math.min(mx,Math.ceil((bleEnd-Date.now())/1000))):mx}
 function bleTimeUI(){const s=document.getElementById('bleTime');if(!s)return;
   for(const [v,n] of BLE_TIMES){const o=document.createElement('option');o.value=v;o.textContent=n;s.appendChild(o)}
   s.value=String(bleTime());if(!s.value)s.value='0';
@@ -1722,13 +1723,15 @@ FVTVol.setup({page:'notes',
   let trying=false;
   async function tick(){
     if(trying||!P.czAuto||czOff||C.connected||C.scanning||C.busy||!C.hasAura()||document.visibilityState!=='visible'){if(!trying)window.czWantScan=false;return}
-    if(Date.now()-lastTry<20000)return;
+    if(Date.now()-lastTry<10000)return;   /* a new try every 10 s */
     window.czWantScan=true;
     if(bleBusy){clog('auto: waiting for the PeekSmith search to end');return}
     trying=true;lastTry=Date.now();clog('auto: searching for the Cosmos');
-    try{await C.connect({quiet:true})}catch(e){}
+    try{await C.connect({quiet:true,scan:4})}catch(e){}
     trying=false;window.czWantScan=false;lastTry=Date.now()}
-  setTimeout(tick,1500);setInterval(tick,4000);
+  /* the Cosmos gets the first search when the page opens (before the PeekSmith search starts at 0.4 s) */
+  if(P.czAuto&&C.hasAura()&&!C.connected)window.czWantScan=true;
+  setTimeout(tick,200);setInterval(tick,3000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){lastTry=0;setTimeout(tick,600)}});
   C.on('change',()=>{if(!was&&C.connected){qbuzzN(2);glyphShow('cos')}if(was&&!C.connected&&!czOff){lastTry=Date.now()-17000}was=C.connected});
 })();

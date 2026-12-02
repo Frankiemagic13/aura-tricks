@@ -344,13 +344,13 @@ C.connect = async (opts = {}) => {
       for (const f of scanHooks) { try { await Promise.race([f(), sleep(2500)]); } catch(e){} }
       try { await Aura.bluetooth.stopScan(); } catch(e){}
       await sleep(300);
-      try { await connectAura(); }
+      try { await connectAura(opts.scan); }
       catch (e) {                                   /* one more try: a different search can stop the first one */
         if (/cancel|permission|off/i.test(e.message)) throw e;
         log('connect failed (' + e.message + '), trying again');
         try { if (auraId) await Aura.bluetooth.disconnect(auraId); } catch(x){}
         try { await Aura.bluetooth.stopScan(); } catch(x){}
-        await sleep(900); await connectAura();
+        await sleep(900); await connectAura(opts.scan);
       }
     } else await connectWeb();
     C.lastError = '';
@@ -362,7 +362,7 @@ C.connect = async (opts = {}) => {
     if (!opts.quiet) emit('toast', C.lastError); return false;
   } finally { C.scanning = false; emit('scan', false); }
 };
-async function connectAura(){
+async function connectAura(scanS){
   const A = Aura.bluetooth;
   try { const st = await A.state(); log('Aura bluetooth: ' + st);
     if (st === 'poweredOff') throw new Error('Bluetooth is off');
@@ -375,7 +375,7 @@ async function connectAura(){
     });
     Aura.on('bluetooth.disconnected', ({ id }) => { if (id === auraId) { log('disconnected'); setConnected(false); } });
   }
-  const d = await A.requestDevice({ namePrefix: 'LuckP' });
+  const d = await A.requestDevice(scanS ? { namePrefix: 'LuckP', timeout: scanS } : { namePrefix: 'LuckP' });   /* auto connect: a short search, so the PeekSmith gets its turn sooner */
   auraId = d.id; log('found ' + d.name + (d.rssi ? ' (' + d.rssi + ' dBm)' : ''));
   const info = await A.connect(auraId);
   const svcs = info && info.services || [];
