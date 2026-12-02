@@ -113,7 +113,7 @@ select{-webkit-appearance:none;appearance:none}
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>Cosmos<small style="font-size:12px;font-weight:500;opacity:.45;margin-left:6px">v10</small></h1>
+    <h1>Cosmos<small style="font-size:12px;font-weight:500;opacity:.45;margin-left:6px">v11</small></h1>
     <div class="row" style="gap:2px">
       <button class="ib" id="bRoutines" aria-label="Routines"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="9" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="5" rx="1.5"/><rect x="3" y="15" width="7.5" height="6" rx="1.5"/><rect x="13.5" y="11" width="7.5" height="10" rx="1.5"/></svg></button>
       <button class="ib" id="bSettings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -503,14 +503,20 @@ C.on('status', t => { if (/Printing|Waiting/.test(t)) $('bPrint').textContent = 
 C.on('printed', ok => { psShow(ok ? 'Printed' : 'Sent'); if (ok) toast('Printed ✓'); });
 let cosOff = false, cosTry = false;   /* cosOff: you tapped Disconnect, so auto connect waits for Connect */
 const cosToggle = () => { if (C.connected) { cosOff = true; C.disconnect(); } else { cosOff = false; C.connect(); } };
+/* Aura can do one Bluetooth search at a time. The Cosmos searches first when the page opens; later it waits for the
+   PeekSmith search to end (cosWant stops the next one), then does a short 4 s search. A try every 10 s. */
+let cosWant = false, cosLast = 0;
 async function cosAuto(){
-  if (!P.cosAuto || cosOff || cosTry || C.connected || C.busy || !C.hasAura() || document.visibilityState !== 'visible') return;
-  cosTry = true; try { await C.connect({ quiet: true }); } catch(e){} cosTry = false;
+  if (!P.cosAuto || cosOff || cosTry || C.connected || C.scanning || C.busy || !C.hasAura() || document.visibilityState !== 'visible') { if (!cosTry) cosWant = false; return; }
+  if (Date.now() - cosLast < 10000) return;
+  cosWant = true; if (psBusy) return;
+  cosTry = true; cosLast = Date.now(); try { await C.connect({ quiet: true, scan: 4 }); } catch(e){} cosTry = false; cosWant = false; cosLast = Date.now();
 }
-setTimeout(cosAuto, 800); setInterval(cosAuto, 10000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(cosAuto, 500); });
+setTimeout(() => { if (P.cosAuto && C.hasAura() && !C.connected) cosWant = true; }, 0);
+setTimeout(cosAuto, 200); setInterval(cosAuto, 3000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { cosLast = 0; setTimeout(cosAuto, 500); } });
 let cosWas = false;
-C.on('change', () => { if (cosWas && !C.connected && P.cosAuto && !cosOff) setTimeout(cosAuto, 3000); cosWas = C.connected; });
+C.on('change', () => { if (cosWas && !C.connected && P.cosAuto && !cosOff) cosLast = Date.now() - 7000; cosWas = C.connected; });
 $('pCos').onclick = cosToggle; $('bConnect').onclick = cosToggle;
 
 /* ---------- printing ---------- */
@@ -573,7 +579,8 @@ const PS_TIMES = [[10,'10 s'],[15,'15 s'],[30,'30 s'],[60,'1 min'],[120,'2 min']
 function psTime(){ let v = NaN; try { v = parseInt(localStorage.getItem('fvtBleTime'), 10); } catch(_){} return Number.isFinite(v) && v >= 0 ? v : 0; }
 let psEnd = 0; function psWinStart(){ const t = psTime(); psEnd = t ? Date.now() + t*1000 : 0; }
 const psWinOpen = () => !psEnd || Date.now() < psEnd;
-const psScanT = () => psEnd ? Math.max(3, Math.min(15, Math.ceil((psEnd - Date.now())/1000))) : 15;
+/* while Cosmos auto connect waits, PeekSmith searches are 8 s at most, so the two searches take turns faster */
+const psScanT = () => { const mx = (P.cosAuto && !cosOff && !C.connected && !psManual) ? 8 : 15; return psEnd ? Math.max(3, Math.min(mx, Math.ceil((psEnd - Date.now())/1000))) : mx; };
 let aps = null, psBusy = false, psManualOff = false, psManual = false;
 function psOn(){ return !!(aps && aps.connected); }
 function psStatus(t){ $('psSt').textContent = t; pills(); }
@@ -583,7 +590,7 @@ async function psConnect(){
   psManualOff = false; psManual = true; psWinStart(); return psSearch();
 }
 async function psSearch(){
-  if (psBusy || psOn() || C.scanning) return; psBusy = true; pills();
+  if (psBusy || psOn() || C.scanning || (cosWant && !psManual)) return; psBusy = true; pills();
   aps = new AuraPeekSmith({ lang:'en', timeout: psScanT() });
   aps.on('status', ({ state, name, attempt }) => {
     if (state === 'scanning') psStatus('Searching…'); if (state === 'connecting') psStatus('Connecting…');
@@ -636,7 +643,7 @@ document.querySelectorAll('select[data-k]').forEach(s => {
 (() => { const s = $('psTime'); for (const [v, n] of PS_TIMES) { const o = document.createElement('option'); o.value = v; o.textContent = n; s.appendChild(o); }
   s.value = String(psTime()); if (!s.value) s.value = '0';
   s.onchange = () => { try { localStorage.setItem('fvtBleTime', s.value); } catch(_){} psWinStart(); }; })();
-$('cosAuto').checked = !!P.cosAuto; $('cosAuto').onchange = e => { P.cosAuto = e.target.checked; saveP(); if (P.cosAuto) { cosOff = false; cosAuto(); } };
+$('cosAuto').checked = !!P.cosAuto; $('cosAuto').onchange = e => { P.cosAuto = e.target.checked; saveP(); if (P.cosAuto) { cosOff = false; cosLast = 0; cosAuto(); } };
 $('psAuto').checked = !!P.auto; $('psAuto').onchange = e => { P.auto = e.target.checked; saveP(); };
 $('psVib').checked = !!P.vib; $('psVib').onchange = e => { P.vib = e.target.checked; saveP(); };
 $('psCon').value = P.con || ''; $('psCon').onchange = e => { P.con = e.target.value; saveP(); if (P.con) psShow(P.con, true); };
