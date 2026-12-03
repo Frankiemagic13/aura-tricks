@@ -113,6 +113,8 @@ body:not(.drawing) #colorPop{display:none}
 /* secret settings sheet (hold the share button) */
 #cglyph{position:fixed;left:78px;top:calc(max(env(safe-area-inset-top),12px) + 9px);height:26px;display:flex;align-items:center;gap:5px;z-index:21;opacity:0;pointer-events:none;transition:opacity .3s}
 #cglyph svg{display:block;width:26px;height:26px;flex:none}
+#cglyph .gd{display:flex;align-items:center;gap:3px;margin-right:4px}#cglyph .gd i{width:4px;height:4px;border-radius:50%;animation:gdot 1s infinite}#cglyph .gd i:nth-child(2){animation-delay:.15s}#cglyph .gd i:nth-child(3){animation-delay:.3s}
+@keyframes gdot{0%,100%{opacity:.2}40%{opacity:1}}
 #cglyph .gp{font:600 13px -apple-system,system-ui,sans-serif;letter-spacing:-.2px;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .3s}
 #qtoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%) scale(.9);opacity:0;pointer-events:none;z-index:20;
   padding:9px 18px;border-radius:999px;background:#212121;color:#fff;font:600 16px/1 -apple-system,system-ui;box-shadow:inset 0 0 0 .6px rgba(255,255,255,.09);transition:opacity .25s,transform .25s}
@@ -406,7 +408,7 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
     <div class="r"><button class="sbtn" id="tlTest" style="width:auto;text-align:left">Make + save now</button><span id="tlSt" class="dim">—</span></div>
   </div>
   <div class="snote">Photo: each reveal uses a random photo, not the same as the last one. The preview shows the photo for the next reveal (tap Next photo for another). Tap a photo in the list to remove it. <b>Add stock photos</b>: downloads 22 free photos (Unsplash license) of tall forests, city skyscrapers, bamboo and birch trees into My photos. They stay on this phone, so the show needs no internet. Built-in scenes are drawn new each time (forest, city, birch trees). The page writes the word very tall into the photo. The word is always hidden: its letter edges are torn and broken into streaks, so upright they look like trees; tilted, the word still reads. Upright, the word is only tall streaks. Tilt the phone flat and look from the bottom edge: the word shows. Trigger: set a volume button (Volume tab) or a PeekSmith button (Peeks tab) to <b>Tilt wallpaper</b>. The page makes the wallpaper and sends it to the Shortcut.<br><b>Shortcut:</b> the same one as the cube page (<b>Cube Photo</b>). It saves the wallpaper in Photos and comes back to Aura. Then set it as your wallpaper from Photos. If you do not have it yet (Shortcuts app → +):<br>1. Name it <b>Cube Photo</b>.<br>2. Add <b>Base64 Encode</b>. Tap it and set Mode to <b>Decode</b>. Input: <b>Shortcut Input</b>.<br>3. Add <b>Save to Photo Album</b> (album: Recents).<br>4. Add <b>Open App</b> → <b>Aura</b>, so you come back to this page.<br>In the Shortcut settings, turn off "Show When Run" if you see it. The first time, iOS asks to let the Shortcut open links and use Photos: tap Always Allow. If the Shortcut gets nothing, set Image size to Medium or Small.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v50</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v51</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -572,10 +574,12 @@ async function bleSearch(){
     if(state==='connected')bleStatus(name||'Connected');
     if(state==='reconnecting')bleStatus('Reconnecting ('+attempt+')');
     if(state==='disconnected')bleStatus('Not connected');
+    if((state==='scanning'||state==='connecting')&&bleManual||state==='reconnecting')glySearch('ps',true);
+    if(state==='connected'||state==='disconnected')glySearch('ps',false);
     bleBtnText()});
-  aps.on('connect',()=>{qbuzzN(3);glyphShow('ps');aps.vibrate("''").catch(()=>{});bleBtnText();setTimeout(conShow,250)});
+  aps.on('connect',()=>{glySearch('ps',false);qbuzzN(3);glyphShow('ps');aps.vibrate("''").catch(()=>{});bleBtnText();setTimeout(conShow,250)});
   aps.on('button',({button,event})=>bleButton(button,event));
-  try{await aps.connect()}catch(e){bleStatus(bleWinOpen()?'Searching again…':BLE_NF);aps=null}
+  try{await aps.connect()}catch(e){bleStatus(bleWinOpen()?'Searching again…':BLE_NF);aps=null;glySearch('ps',false)}
   bleBusy=false;bleBtnText()}
 /* the Cosmos search: stop the PeekSmith search first (Aura can not do the two searches at the same time) */
 if(window.Cosmos&&Cosmos.beforeScan)Cosmos.beforeScan(async()=>{
@@ -1391,13 +1395,21 @@ function glyphShow(k){
   try{if(typeof P!=='undefined'&&P.glyph===false)return}catch(e){}
   const el=document.getElementById('cglyph');if(!el)return;
   if(el.dataset.on){glyQ.push(k);return}   /* one at a time: the second device waits */
-  el.dataset.on='1';const id=Date.now();el.dataset.id=id;el.innerHTML='<span class="gp"></span>'+GLY[k];el.style.opacity=1;
+  delete el.dataset.s;el.dataset.on='1';const id=Date.now();el.dataset.id=id;el.innerHTML='<span class="gp"></span>'+GLY[k];el.style.opacity=1;
   /* battery percentage next to the glyph (colored like the glyph, red under 20 %) */
   glyBatt(k).then(p=>{if(el.dataset.id!=String(id)||p==null||!Number.isFinite(+p))return;const g=el.querySelector('.gp');if(!g)return;
     p=Math.round(+p);g.textContent=p+'%';g.style.color=p<20?'#FF453A':(k==='ps'?'#0A84FF':'#FF9F0A');g.style.opacity=1});
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const a=el.querySelector('.g1'),b=el.querySelector('.g2');
     if(k==='ps'){a.setAttribute('opacity','1');if(b)b.setAttribute('opacity','1')}else a.style.transform='translateY(0)'}));
-  clearTimeout(glyT);glyT=setTimeout(()=>{el.style.opacity=0;setTimeout(()=>{delete el.dataset.on;delete el.dataset.id;el.innerHTML='';if(glyQ.length)glyphShow(glyQ.shift())},350)},2800)}
+  clearTimeout(glyT);glyT=setTimeout(()=>{el.style.opacity=0;setTimeout(()=>{delete el.dataset.on;delete el.dataset.id;el.innerHTML='';if(glyQ.length)glyphShow(glyQ.shift());else glyDraw()},350)},2800)}
+/* connecting: the glyph (not connected look) + three dots, until it connects or the search ends */
+const glySrch=new Set();
+function glySearch(k,on){if(on){try{if(typeof P!=='undefined'&&P.glyph===false)return}catch(e){}glySrch.add(k)}else glySrch.delete(k);glyDraw()}
+function glyDraw(){const el=document.getElementById('cglyph');if(!el||el.dataset.on)return;
+  if(!glySrch.size){if(el.dataset.s){delete el.dataset.s;el.style.opacity=0;setTimeout(()=>{if(!el.dataset.on&&!el.dataset.s)el.innerHTML=''},350)}return}
+  const key=[...glySrch].sort().join();if(el.dataset.s===key)return;el.dataset.s=key;
+  el.innerHTML=['cos','ps'].filter(k=>glySrch.has(k)).map(k=>{const c=k==='ps'?'#0A84FF':'#FF9F0A';return GLY[k]+'<span class="gd">'+('<i style="background:'+c+'"></i>').repeat(3)+'</span>'}).join('');
+  el.style.opacity=1}
 async function glyBatt(k){
   const lim=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
   try{
@@ -1790,7 +1802,7 @@ FVTVol.setup({page:'notes',
     {id:'swap',label:'Swap roles (both phones)',run:()=>swapBoth()},
     {id:'cleardraw',label:'Clear the drawing',run:()=>clearDrawing()},
     {id:'tilt',label:'Tilt wallpaper (make + save)',run:()=>{if(window.Tilt)Tilt.run('volume')}},
-    {id:'connBoth',label:'Connect Cosmos + PeekSmith',run:()=>{connCZ();setTimeout(connPS,600)}}],
+    {id:'connBoth',label:'Connect Cosmos + PeekSmith',run:()=>connBoth()}],
   psOptions:()=>document.querySelector('#sheet select[data-k]'),
   psRun:a=>{const k='vol.click',o=P.btns[k];P.btns[k]=a;try{bleButton('vol','click')}finally{if(o===undefined)delete P.btns[k];else P.btns[k]=o}},
   tabWords:['fake lock'],
@@ -1818,8 +1830,14 @@ FVTVol.setup({page:'notes',
     '<div class="snote">Fake lock: set a volume button to "Fake lock". Press it: the lock sound plays and the screen goes black. Hold the black screen: the peek shows while you hold. Press the button again (or triple tap, if on) to see the note again. Peek deleted text (on): if the spectator deletes the note (all or part), the peek still shows what they wrote before they deleted it. Show deleted + new note (on): if they delete the note and write a new one, the peek shows both (up to 3 deleted notes, oldest first, then the new note), with · · · between them. Forget deleted text: clears it (for example, before a new spectator). Holding ••• to clear the note also forgets it. The lock sound plays only after you touched the page one time, and not when the silent switch is on (the same as the real lock sound). My sound file: choose any short sound file on your phone (.m4a, .mp3 or .wav, max 400 KB). It is kept only on this phone, not on GitHub. The silence at the start is cut off.</div>',
   defaults:{up:'ps:lastWord',down:'lock',down3:'connBoth'}});
 /* start pairing from a volume button: nothing happens if it is connected already (one buzz) */
-function connPS(){if(!AURA)return;if(bleOn()){qbuzz('light');return}qbuzz('medium');bleOff=false;bleManual=true;bleWinStart();bleSearch()}
-function connCZ(){if(!window.Cosmos)return;if(Cosmos.connected){qbuzz('light');return}qbuzz('medium');try{Cosmos.connect()}catch(e){}}
+async function connCZ(){if(!window.Cosmos)return;if(Cosmos.connected)return;window.czDots=true;try{await Cosmos.connect()}catch(e){}}
+/* Aura can do one Bluetooth search at a time: the Cosmos first, then the PeekSmith. Both show dots from the start. */
+async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=AURA&&!bleOn();
+  if(!czNeed&&!psNeed){qbuzz('light');return}qbuzz('medium');
+  if(czNeed)glySearch('cos',true);if(psNeed)glySearch('ps',true);
+  if(czNeed)await connCZ();
+  if(psNeed&&!bleOn()){bleManual=true;bleOff=false;bleWinStart();for(let i=0;i<30&&bleBusy;i++)await new Promise(r=>setTimeout(r,100));bleSearch()}
+  setTimeout(()=>{if(!bleOn()&&!bleBusy)glySearch('ps',false)},1500)}
 (function(){
   const $f=id=>document.getElementById(id),F=P.fl;
   const sel={flSType:'sType',flSVol:'sVol',flWhat:'what',flLines:'lines',flSize:'size',flColor:'color',flPos:'pos',flAlign:'align',flFont:'font',flHold:'hold'};
@@ -1945,7 +1963,8 @@ function connCZ(){if(!window.Cosmos)return;if(Cosmos.connected){qbuzz('light');r
   au.onchange=()=>{P.czAuto=au.checked;saveP();if(P.czAuto){czOff=false;lastTry=0;tick()}};
   let czOff=false,lastTry=0,was=false;
   /* tapping Disconnect stops auto connect until you tap Connect Cosmos */
-  $('czCon').addEventListener('click',()=>{czOff=C.connected},true);
+  $('czCon').addEventListener('click',()=>{czOff=C.connected;if(!C.connected)window.czDots=true},true);
+  C.on('scan',on=>{if(on&&window.czDots)glySearch('cos',true);if(!on){window.czDots=false;if(!C.connected)glySearch('cos',false)}});
   /* Aura can do one Bluetooth search at a time. Auto connect does not stop a PeekSmith search:
      it waits for it to end (window.czWantScan stops the next PeekSmith search), then searches for the Cosmos. */
   let trying=false;
@@ -1961,7 +1980,7 @@ function connCZ(){if(!window.Cosmos)return;if(Cosmos.connected){qbuzz('light');r
   if(P.czAuto&&C.hasAura()&&!C.connected)window.czWantScan=true;
   setTimeout(tick,200);setInterval(tick,3000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){lastTry=0;setTimeout(tick,600)}});
-  C.on('change',()=>{if(!was&&C.connected){qbuzzN(2);glyphShow('cos')}if(was&&!C.connected&&!czOff){lastTry=Date.now()-17000}was=C.connected});
+  C.on('change',()=>{if(!was&&C.connected){glySearch('cos',false);qbuzzN(2);glyphShow('cos')}if(was&&!C.connected&&!czOff){lastTry=Date.now()-17000}was=C.connected});
 })();
 </script>
 <script src="../hui.js?v=13"></script>
