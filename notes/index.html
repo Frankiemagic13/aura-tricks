@@ -406,7 +406,7 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
     <div class="r"><button class="sbtn" id="tlTest" style="width:auto;text-align:left">Make + save now</button><span id="tlSt" class="dim">—</span></div>
   </div>
   <div class="snote">Photo: each reveal uses a random photo, not the same as the last one. The preview shows the photo for the next reveal (tap Next photo for another). Tap a photo in the list to remove it. <b>Add stock photos</b>: downloads 22 free photos (Unsplash license) of tall forests, city skyscrapers, bamboo and birch trees into My photos. They stay on this phone, so the show needs no internet. Built-in scenes are drawn new each time (forest, city, birch trees). The page writes the word very tall into the photo. The word is always hidden: its letter edges are torn and broken into streaks, so upright they look like trees; tilted, the word still reads. Upright, the word is only tall streaks. Tilt the phone flat and look from the bottom edge: the word shows. Trigger: set a volume button (Volume tab) or a PeekSmith button (Peeks tab) to <b>Tilt wallpaper</b>. The page makes the wallpaper and sends it to the Shortcut.<br><b>Shortcut:</b> the same one as the cube page (<b>Cube Photo</b>). It saves the wallpaper in Photos and comes back to Aura. Then set it as your wallpaper from Photos. If you do not have it yet (Shortcuts app → +):<br>1. Name it <b>Cube Photo</b>.<br>2. Add <b>Base64 Encode</b>. Tap it and set Mode to <b>Decode</b>. Input: <b>Shortcut Input</b>.<br>3. Add <b>Save to Photo Album</b> (album: Recents).<br>4. Add <b>Open App</b> → <b>Aura</b>, so you come back to this page.<br>In the Shortcut settings, turn off "Show When Run" if you see it. The first time, iOS asks to let the Shortcut open links and use Photos: tap Always Allow. If the Shortcut gets nothing, set Image size to Medium or Small.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v47</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v48</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -1694,7 +1694,8 @@ const Tilt=(function(){
     const font=z=>`900 ${z}px -apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif`;
     mx.font=font(100);const tw=mx.measureText(txt).width||1;
     const z=Math.min(100*(W*T.size/100)/tw,ch*.85*T.size/100);
-    const H3=HIDE.strong;   // always on (no setting)let sd=(Math.random()*2e9)|1;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+    const H3=HIDE.strong;   /* always on (no setting) */
+    let sd=(Math.random()*2e9)|1;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
     if(H3.jit>0){ /* each thin column moves up or down a little: tilted it reads, upright (×k) the letter tops and bottoms are torn */
       const t=mk(W,ch),tc=t.getContext('2d');tc.font=font(z);tc.textAlign='center';tc.textBaseline='middle';tc.fillStyle='#fff';tc.fillText(txt,W/2,ch/2+z*.04);
       const amp=z*H3.jit;let off=0,vel=0;
@@ -1774,7 +1775,7 @@ const Tilt=(function(){
     preview()})();
   /* new preview when the note changes (cheap, small canvas) */
   try{new MutationObserver(()=>{if(document.body.classList.contains('open'))preview()}).observe(note,{childList:true,subtree:true,characterData:true})}catch(e){}
-  return{run,preview,_render:render,_scene:(k,sd)=>{next={key:'b'+k,img:scene(k,sd)}}}})();
+  return{run,preview,_render:render,_scene:(k,sd)=>{next={key:'b'+k,img:scene(k,sd)}},_use:img=>{next={key:'t',img}}}})();
 window.Tilt=Tilt;
 </script>
 <script>
