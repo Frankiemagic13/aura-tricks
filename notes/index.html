@@ -203,7 +203,7 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
 <div id="cglyph" aria-hidden="true"></div>
 <div id="acroHint"></div>
 <div id="sheetBg"></div>
-<div id="sheet" data-hui='{"title":"Notes","v":"list","roll":"unroll","tabs":[{"n":"Peeks","i":"peek","s":["peeksmith","online","aura peer"]},{"n":"Predictions","i":"magic","s":["predictions","acrostic","drawings"]},{"n":"Inject","i":"inject","s":["send to inject","proximity"]},{"n":"Print","i":"print","s":["cosmos"]},{"n":"API","i":"link","s":["notes api"]},{"n":"Experimental","i":"lab","s":["text recognition"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"],"x":true}]}'>
+<div id="sheet" data-hui='{"title":"Notes","v":"list","roll":"unroll","tabs":[{"n":"Peeks","i":"peek","s":["peeksmith","online","aura peer"]},{"n":"Predictions","i":"magic","s":["predictions","acrostic","drawings"]},{"n":"Inject","i":"inject","s":["send to inject","proximity"]},{"n":"Print","i":"print","s":["cosmos"]},{"n":"API","i":"link","s":["notes api"]},{"n":"Experimental","i":"lab","s":["text recognition"]},{"n":"Tilt","i":"phone","s":["tilt"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"],"x":true}]}'>
   <div class="grab"></div>
   <div class="shead"><span></span><b>Settings</b><button class="sbtn" id="sDone">Done</button></div>
   <div class="lbl">Cosmos printer</div>
@@ -378,8 +378,35 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
     <div class="r" style="display:block;padding:10px 18px"><div style="color:#8d919c;font-size:12px;margin-bottom:4px">Best word</div><div id="ocWord" style="font:700 26px -apple-system,system-ui;color:#ffd60a;word-break:break-word">—</div><div style="color:#8d919c;font-size:12px;margin:10px 0 4px">All text</div><div id="ocRaw" style="font:14px -apple-system,system-ui;white-space:pre-wrap;word-break:break-word;color:#e9eaee">—</div></div>
   </div>
   <div class="snote">Experimental. Tap <b>Test</b>: the camera opens (front by default). Hold the word in the yellow box. The page waits 1.5 s, takes one picture and reads it. Tap Test again to read again. The first test loads the text engine from the internet (about 5 MB, one time). Big, dark letters on white paper work best. The front camera reads less well than the back camera. The text stays on this phone (no peek yet).</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v40</div>
+  <div class="lbl">Tilt reveal</div>
+  <div class="grp">
+    <div class="r" style="display:block;padding:10px 18px"><div style="display:flex;gap:14px;justify-content:center;align-items:flex-end">
+      <div style="text-align:center;color:#8d919c;font-size:12px"><canvas id="tlUp" width="110" height="240" style="display:block;background:#000;border-radius:12px;margin-bottom:4px"></canvas>Upright</div>
+      <div style="text-align:center;color:#8d919c;font-size:12px"><canvas id="tlTi" width="110" height="240" style="display:block;background:#000;border-radius:12px;margin-bottom:4px"></canvas>Tilted</div>
+    </div></div>
+    <div class="r">Word from<select id="tlFrom"><option value="lastWord">Last word of the note</option><option value="lastLine">Last line of the note</option><option value="full">Whole note</option><option value="peek">Last peek</option><option value="inject">Text to send (Inject tab)</option><option value="custom">Custom word</option></select></div>
+    <div class="r" id="tlCustRow">Custom word<input class="tx" id="tlCust" autocapitalize="characters" autocorrect="off" placeholder="MAGIC"></div>
+    <div class="r">All caps<input type="checkbox" id="tlCaps"></div>
+    <div class="r"><span>Cover photo</span><img id="tlThumb" alt="" style="width:46px;height:46px;border-radius:10px;object-fit:cover;background:#000"></div>
+    <div class="r"><button class="sbtn" id="tlPick" style="width:auto;text-align:left">Choose photo</button><button class="sbtn" id="tlForest" style="width:auto">Built-in forest</button></div>
+    <input type="file" id="tlFile" accept="image/*" style="display:none">
+    <div class="r">Stretch the photo too<input type="checkbox" id="tlStretchP"></div>
+    <div class="r">Stretch (tilt angle)<select id="tlK"><option value="3">3× (about 20°)</option><option value="4">4× (about 15°)</option><option value="5">5× (about 12°)</option><option value="6">6× (about 10°)</option><option value="8">8× (about 7°)</option><option value="10">10× (about 6°)</option></select></div>
+    <div class="r">Word strength<select id="tlStr"><option value="25">25 %</option><option value="35">35 %</option><option value="45">45 %</option><option value="55">55 %</option><option value="65">65 %</option><option value="80">80 %</option></select></div>
+    <div class="r">Word softness<select id="tlSoft"><option value="0">Sharp</option><option value="2">Low</option><option value="4">Medium</option><option value="7">High</option></select></div>
+    <div class="r">Word size<select id="tlSize"><option value="60">Small</option><option value="80">Medium</option><option value="95">Large</option></select></div>
+    <div class="r">Word tone<select id="tlTone"><option value="light">Light word</option><option value="dark">Dark word</option></select></div>
+    <div class="r">Layout<select id="tlLayout"><option value="full">Full screen</option><option value="band">Band (black top + bottom)</option></select></div>
+    <div class="r">Image size<select id="tlRes"><option value="1">Full (this phone)</option><option value="0.75">Medium (faster)</option><option value="0.6">Small (fastest)</option></select></div>
+    <div class="r">Shortcut name<input class="tx" id="tlSc" autocapitalize="off" autocorrect="off" placeholder="Tilt Wallpaper"></div>
+    <div class="r">Black screen while it saves<input type="checkbox" id="tlBlack"></div>
+    <div class="r"><button class="sbtn" id="tlTest" style="width:auto;text-align:left">Make + save now</button><span id="tlSt" class="dim">—</span></div>
+  </div>
+  <div class="snote">The page writes the word very tall into the photo. Upright, the word is only tall streaks. Tilt the phone flat and look from the bottom edge: the word shows. Trigger: set a volume button (Volume tab) or a PeekSmith button (Peeks tab) to <b>Tilt wallpaper</b>. The page makes the wallpaper and sends it to your Shortcut.<br><b>Make the Shortcut one time</b> (Shortcuts app → +):<br>1. Name it <b>Tilt Wallpaper</b> (the same as Shortcut name above).<br>2. Add <b>Base64 Encode</b>. Tap it and set Mode to <b>Decode</b>. Input: <b>Shortcut Input</b>.<br>3. Add <b>Set Wallpaper</b> (Lock Screen). Turn off Show Preview and Crop to Subject. Or use <b>Save to Photo Album</b>.<br>4. Add <b>Open App</b> → <b>Aura</b>, so you come back to this page.<br>The first time, iOS asks to let the Shortcut open links and use Photos: tap Always Allow. If the Shortcut gets nothing, set Image size to Medium or Small.</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v41</div>
 <div data-tab="Help" class="hui-help">
+  <h4>Tilt reveal</h4>
+  <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. Make the Shortcut one time (steps in the Tilt tab). Use a photo with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
   <h4>Fake lock</h4>
   <p>Volume tab: set a volume button to "Fake lock". One press: the lock sound plays (if on) and the screen goes black, like a locked phone. Hold the black screen: what the spectator wrote shows while you hold. Lift your finger: black again. Press the volume button again, or triple tap (if on): the note comes back. If the spectator deletes the note (all or part), the peek still shows what they wrote before they deleted it ("Peek deleted text", on by default). The "Fake lock" card in the Volume tab sets the sound and how the peek looks, with a preview.</p>
   <h4>Text recognition (experimental)</h4>
@@ -525,7 +552,7 @@ bleWinStart();
 const BLE_NF='Not found – tap Connect';
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const P=Object.assign({auto:Q.get('ble')!=='0',vib:false,online:SEND,live:true,words:4,drawPS:true,drawSize:0.55,btns:{}},store.get('tset',{}));
-const BACT={none:'Nothing',inject:'Send to Inject',lastWord:'Show last word',lastLine:'Show last line',full:'Show full note',previous:'Show previous peek',clear:'Clear PeekSmith',cosmos:'Cosmos print',cosFeed:'Cosmos feed',cosAcro:'Cosmos print acrostic'};
+const BACT={none:'Nothing',inject:'Send to Inject',lastWord:'Show last word',lastLine:'Show last line',full:'Show full note',previous:'Show previous peek',clear:'Clear PeekSmith',cosmos:'Cosmos print',cosFeed:'Cosmos feed',cosAcro:'Cosmos print acrostic',tilt:'Tilt wallpaper (make + save)'};
 P.btns=Object.assign({'1.click':'lastWord','1.longpress':'previous','2.click':'full','2.longpress':'clear','0.click':'inject','0.longpress':'none'},P.btns);
 const saveP=()=>store.set('tset',P);
 let aps=null,bleBusy=false,bleOff=false;const hist=[];let back=0;
@@ -576,6 +603,7 @@ function bleButton(b,e){
   if(a==='cosmos'){if(window.czPanel)czPanel.print();return}
   if(a==='cosFeed'){if(window.Cosmos){if(Cosmos.connected)Cosmos.feed(80);else Cosmos.connect()}return}
   if(a==='cosAcro'){if(window.czPanel)czPanel.printId('_acro');return}
+  if(a==='tilt'){if(window.Tilt)Tilt.run('peeksmith');return}
   if(a==='inject'){iSend(true);return}   // sends the text chosen in Send to Inject
   if(!last){bleShow('No peek yet');return}
   const lines=last.split(' | ');
@@ -1556,6 +1584,114 @@ const FakeLock=(function(){
   return{toggle,set,forget:()=>{memo='';dir='';old=[]},lockSound,preview,setFile,clearFile,fileInfo,get on(){return on}}})();
 </script>
 <script>
+/* ---------- Tilt reveal: hide the word in a stretched photo, save it as the wallpaper through a Shortcut ----------
+   The word is drawn in "tilted" space (height / k), then stretched k times. Upright it is tall streaks;
+   seen at a flat angle (sin a ≈ 1/k) the height is short again and the word shows.
+   Settings in P.tilt. The photo is kept in IndexedDB (notesTilt). Same Shortcut method as the cube page (base64 text input). */
+const Tilt=(function(){
+  const D={from:'lastWord',cust:'MAGIC',caps:true,stretchP:false,k:6,str:40,soft:4,size:80,tone:'light',layout:'full',res:0.75,sc:'Tilt Wallpaper',black:true};
+  P.tilt=Object.assign({},D,P.tilt||{});const T=P.tilt;
+  const $t=id=>document.getElementById(id);
+  let photo=null,busy=false;
+  /* photo storage */
+  function db(){return new Promise((ok,no)=>{const r=indexedDB.open('notesTilt',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+  async function put(b){try{const d=await db();await new Promise(r=>{const t=d.transaction('f','readwrite');b?t.objectStore('f').put(b,'photo'):t.objectStore('f').delete('photo');t.oncomplete=r;t.onerror=r})}catch(e){}}
+  async function get(){try{const d=await db();return await new Promise(r=>{const q=d.transaction('f').objectStore('f').get('photo');q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}catch(e){return null}}
+  const load=b=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(b)});
+  /* built-in forest, so it works with no photo */
+  const FOREST=(()=>{const c=document.createElement('canvas');c.width=600;c.height=900;const x=c.getContext('2d');
+    const g=x.createLinearGradient(0,0,0,900);g.addColorStop(0,'#cfd6d2');g.addColorStop(.6,'#7f8c86');g.addColorStop(1,'#3a2e25');x.fillStyle=g;x.fillRect(0,0,600,900);
+    let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+    [[40,4,120],[22,10,70],[10,26,25]].forEach(([n,w,v])=>{for(let i=0;i<n;i++){x.fillStyle=`rgb(${v},${v+8},${v+4})`;x.fillRect(rnd()*600,0,w*(.6+rnd()*.8),900*(.85+rnd()*.15))}});
+    x.fillStyle='rgba(40,30,22,.85)';x.fillRect(0,780,600,120);return c})();
+  const src=()=>photo||FOREST;
+  /* word */
+  function word(){
+    let w='';const words=noteWords(),lines=noteLines(),last=hist[hist.length-1]||'';
+    if(T.from==='lastWord')w=words[words.length-1]||'';
+    else if(T.from==='lastLine')w=lines[lines.length-1]||'';
+    else if(T.from==='full')w=lines.join(' ');
+    else if(T.from==='peek')w=last.split(' | ').pop().split(' ').pop()||'';
+    else if(T.from==='inject')w=(typeof iValue==='function'?iValue():'')||'';
+    else w=T.cust||'';
+    if(!w&&T.from!=='custom'&&last)w=last.split(' | ').pop().split(' ').pop();   // empty note: use the last peek
+    if(!w)w=T.cust||'MAGIC';
+    w=w.replace(/\s+/g,' ').trim();return T.caps?w.toUpperCase():w}
+  /* render */
+  const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
+  function cover(x,img,dx,dy,dw,dh){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,s=Math.max(dw/iw,dh/ih),sw=dw/s,sh=dh/s;x.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,dx,dy,dw,dh)}
+  function size(){const d=window.devicePixelRatio||3;let w=Math.round(screen.width*d),h=Math.round(screen.height*d);if(w>h)[w,h]=[h,w];const f=+T.res||1;return{W:Math.round(w*f),H:Math.round(h*f)}}
+  function render(txt,W,H){
+    const k=+T.k,s=T.str/100,out=mk(W,H),x=out.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,W,H);
+    const rh=T.layout==='band'?Math.round(H*.7):H,top=Math.round((H-rh)/2),ch=Math.max(8,Math.round(rh/k));
+    x.imageSmoothingQuality='high';
+    if(T.stretchP){const p=mk(W,ch);cover(p.getContext('2d'),src(),0,0,W,ch);x.drawImage(p,0,0,W,ch,0,top,W,rh)}else cover(x,src(),0,top,W,rh);
+    const m=mk(W,ch),mx=m.getContext('2d');mx.fillStyle='#000';mx.fillRect(0,0,W,ch);
+    const font=z=>`900 ${z}px -apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif`;
+    mx.font=font(100);const tw=mx.measureText(txt).width||1;
+    const z=Math.min(100*(W*T.size/100)/tw,ch*.85*T.size/100);
+    mx.font=font(z);mx.textAlign='center';mx.textBaseline='middle';mx.fillStyle='#fff';mx.fillText(txt,W/2,ch/2+z*.04);
+    if(+T.soft>0){const f=1+T.soft*1.4,sm=mk(W/f,ch/f),sx=sm.getContext('2d');sx.imageSmoothingQuality='high';sx.drawImage(m,0,0,sm.width,sm.height);
+      mx.clearRect(0,0,W,ch);mx.imageSmoothingQuality='high';mx.drawImage(sm,0,0,W,ch)}
+    const big=mk(W,rh),bx=big.getContext('2d');bx.imageSmoothingQuality='high';bx.drawImage(m,0,0,W,ch,0,0,W,rh);
+    const md=bx.getImageData(0,0,W,rh).data,im=x.getImageData(0,top,W,rh),d=im.data,dark=T.tone==='dark';
+    for(let i=0;i<d.length;i+=4){const mm=md[i]/255,L=.299*d[i]+.587*d[i+1]+.114*d[i+2],dl=((dark?1-mm:mm)*255-L)*s;d[i]+=dl;d[i+1]+=dl;d[i+2]+=dl}
+    x.putImageData(im,0,top);return out}
+  /* preview in the settings */
+  let pvT=0;
+  function preview(){clearTimeout(pvT);pvT=setTimeout(()=>{const up=$t('tlUp'),ti=$t('tlTi');if(!up)return;
+    const {W,H}=size(),h=240,w=Math.round(h*W/H);up.width=ti.width=w;up.height=ti.height=h;
+    const c=render(word(),w*2,h*2);up.getContext('2d').drawImage(c,0,0,w,h);
+    const tx=ti.getContext('2d'),th=Math.max(12,h/T.k);tx.fillStyle='#000';tx.fillRect(0,0,w,h);tx.drawImage(c,0,0,c.width,c.height,0,(h-th)/2,w,th)},80)}
+  /* open a shortcuts:// link without changing this page's address (same as the cube page) */
+  const PAGE_URL=location.href.split('#')[0];
+  function openOutside(url){let left=false;
+    const vis=()=>{if(document.visibilityState==='hidden')left=true;else{try{history.replaceState(null,'',PAGE_URL)}catch(e){}document.removeEventListener('visibilitychange',vis)}};
+    document.addEventListener('visibilitychange',vis);
+    const f=document.createElement('iframe');f.style.cssText='display:none;width:0;height:0;border:0';f.src=url;document.body.appendChild(f);
+    setTimeout(()=>f.remove(),4000);
+    setTimeout(()=>{if(!left&&document.visibilityState==='visible'){try{location.href=url}catch(e){}}},1500)}
+  let blk=null;
+  function black(on){if(!blk){blk=document.createElement('div');blk.style.cssText='position:fixed;inset:0;background:#000;z-index:2147483000;display:none';blk.addEventListener('click',()=>black(false));document.body.appendChild(blk)}
+    blk.style.display=on?'block':'none'}
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>black(false),600)});
+  function st(t){const e=$t('tlSt');if(e)e.textContent=t}
+  async function run(source){
+    if(busy)return;busy=true;
+    try{
+      const w=word(),{W,H}=size();
+      const b64=render(w,W,H).toDataURL('image/jpeg',.85).split(',')[1];
+      st(w+' · '+Math.round(b64.length/1024)+' KB');
+      qbuzz('light');
+      if(T.black&&source!=='test'){black(true);await new Promise(r=>setTimeout(r,250))}
+      openOutside('shortcuts://run-shortcut?name='+encodeURIComponent((T.sc||'Tilt Wallpaper').trim())+'&input=text&text='+encodeURIComponent(b64));
+    }catch(e){st('Error: '+(e&&e.message||e))}
+    finally{setTimeout(()=>busy=false,1500)}}
+  /* settings UI */
+  function sync(){
+    $t('tlFrom').value=T.from;$t('tlCust').value=T.cust;$t('tlCaps').checked=!!T.caps;$t('tlStretchP').checked=!!T.stretchP;
+    $t('tlK').value=String(T.k);$t('tlStr').value=String(T.str);$t('tlSoft').value=String(T.soft);$t('tlSize').value=String(T.size);
+    $t('tlTone').value=T.tone;$t('tlLayout').value=T.layout;$t('tlRes').value=String(T.res);$t('tlSc').value=T.sc;$t('tlBlack').checked=!!T.black;
+    $t('tlCustRow').style.display=T.from==='custom'?'':'none'}
+  const sel={tlFrom:'from',tlK:'k',tlStr:'str',tlSoft:'soft',tlSize:'size',tlTone:'tone',tlLayout:'layout',tlRes:'res'},num=new Set(['k','str','soft','size','res']);
+  for(const id in sel)$t(id).onchange=e=>{const k=sel[id];T[k]=num.has(k)?+e.target.value:e.target.value;saveP();sync();preview()};
+  const chk={tlCaps:'caps',tlStretchP:'stretchP',tlBlack:'black'};
+  for(const id in chk)$t(id).onchange=e=>{T[chk[id]]=e.target.checked;saveP();preview()};
+  $t('tlCust').onchange=e=>{T.cust=e.target.value.trim();saveP();preview()};
+  $t('tlSc').onchange=e=>{T.sc=e.target.value.trim()||'Tilt Wallpaper';saveP()};
+  $t('tlPick').onclick=()=>$t('tlFile').click();
+  $t('tlFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+    try{photo=await load(f);await put(f);$t('tlThumb').src=photo.src;preview()}catch(err){st('Could not open the photo')}};
+  $t('tlForest').onclick=async()=>{photo=null;await put(null);$t('tlThumb').src=FOREST.toDataURL('image/jpeg',.7);preview()};
+  $t('tlTest').onclick=()=>run('test');
+  sync();
+  (async()=>{const b=await get();if(b){try{photo=await load(b)}catch(e){}}$t('tlThumb').src=photo?photo.src:FOREST.toDataURL('image/jpeg',.7);preview()})();
+  /* new preview when the note changes (cheap, small canvas) */
+  try{new MutationObserver(()=>{if(document.body.classList.contains('open'))preview()}).observe(note,{childList:true,subtree:true,characterData:true})}catch(e){}
+  return{run,preview}})();
+window.Tilt=Tilt;
+</script>
+<script>
 /* ---------- volume buttons (Aura 8): see ../vol.js ---------- */
 FVTVol.setup({page:'notes',
   actions:[
@@ -1565,7 +1701,8 @@ FVTVol.setup({page:'notes',
     {id:'inj',label:'Inject prediction',run:()=>injStart()},
     {id:'mirr',label:'Mirror on/off',run:()=>mirrorToggle()},
     {id:'swap',label:'Swap roles (both phones)',run:()=>swapBoth()},
-    {id:'cleardraw',label:'Clear the drawing',run:()=>clearDrawing()}],
+    {id:'cleardraw',label:'Clear the drawing',run:()=>clearDrawing()},
+    {id:'tilt',label:'Tilt wallpaper (make + save)',run:()=>{if(window.Tilt)Tilt.run('volume')}}],
   psOptions:()=>document.querySelector('#sheet select[data-k]'),
   psRun:a=>{const k='vol.click',o=P.btns[k];P.btns[k]=a;try{bleButton('vol','click')}finally{if(o===undefined)delete P.btns[k];else P.btns[k]=o}},
   tabWords:['fake lock'],
