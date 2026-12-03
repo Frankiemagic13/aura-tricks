@@ -398,15 +398,15 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
     <div class="r">Word tone<select id="tlTone"><option value="light">Light word</option><option value="dark">Dark word</option></select></div>
     <div class="r">Layout<select id="tlLayout"><option value="full">Full screen</option><option value="band">Band (black top + bottom)</option></select></div>
     <div class="r">Image size<select id="tlRes"><option value="1">Full (this phone)</option><option value="0.75">Medium (faster)</option><option value="0.6">Small (fastest)</option></select></div>
-    <div class="r">Shortcut name<input class="tx" id="tlSc" autocapitalize="off" autocorrect="off" placeholder="Tilt Wallpaper"></div>
+    <div class="r">Shortcut name<input class="tx" id="tlSc" autocapitalize="off" autocorrect="off" placeholder="Cube Photo"></div>
     <div class="r">Black screen while it saves<input type="checkbox" id="tlBlack"></div>
     <div class="r"><button class="sbtn" id="tlTest" style="width:auto;text-align:left">Make + save now</button><span id="tlSt" class="dim">—</span></div>
   </div>
-  <div class="snote">The page writes the word very tall into the photo. Upright, the word is only tall streaks. Tilt the phone flat and look from the bottom edge: the word shows. Trigger: set a volume button (Volume tab) or a PeekSmith button (Peeks tab) to <b>Tilt wallpaper</b>. The page makes the wallpaper and sends it to your Shortcut.<br><b>Make the Shortcut one time</b> (Shortcuts app → +):<br>1. Name it <b>Tilt Wallpaper</b> (the same as Shortcut name above).<br>2. Add <b>Base64 Encode</b>. Tap it and set Mode to <b>Decode</b>. Input: <b>Shortcut Input</b>.<br>3. Add <b>Set Wallpaper</b> (Lock Screen). Turn off Show Preview and Crop to Subject. Or use <b>Save to Photo Album</b>.<br>4. Add <b>Open App</b> → <b>Aura</b>, so you come back to this page.<br>The first time, iOS asks to let the Shortcut open links and use Photos: tap Always Allow. If the Shortcut gets nothing, set Image size to Medium or Small.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v41</div>
+  <div class="snote">The page writes the word very tall into the photo. Upright, the word is only tall streaks. Tilt the phone flat and look from the bottom edge: the word shows. Trigger: set a volume button (Volume tab) or a PeekSmith button (Peeks tab) to <b>Tilt wallpaper</b>. The page makes the wallpaper and sends it to the Shortcut.<br><b>Shortcut:</b> the same one as the cube page (<b>Cube Photo</b>). It saves the wallpaper in Photos and comes back to Aura. Then set it as your wallpaper from Photos. If you do not have it yet (Shortcuts app → +):<br>1. Name it <b>Cube Photo</b>.<br>2. Add <b>Base64 Encode</b>. Tap it and set Mode to <b>Decode</b>. Input: <b>Shortcut Input</b>.<br>3. Add <b>Save to Photo Album</b> (album: Recents).<br>4. Add <b>Open App</b> → <b>Aura</b>, so you come back to this page.<br>In the Shortcut settings, turn off "Show When Run" if you see it. The first time, iOS asks to let the Shortcut open links and use Photos: tap Always Allow. If the Shortcut gets nothing, set Image size to Medium or Small.</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v42</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
-  <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. Make the Shortcut one time (steps in the Tilt tab). Use a photo with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
+  <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Use a photo with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
   <h4>Fake lock</h4>
   <p>Volume tab: set a volume button to "Fake lock". One press: the lock sound plays (if on) and the screen goes black, like a locked phone. Hold the black screen: what the spectator wrote shows while you hold. Lift your finger: black again. Press the volume button again, or triple tap (if on): the note comes back. If the spectator deletes the note (all or part), the peek still shows what they wrote before they deleted it ("Peek deleted text", on by default). The "Fake lock" card in the Volume tab sets the sound and how the peek looks, with a preview.</p>
   <h4>Text recognition (experimental)</h4>
@@ -1589,8 +1589,9 @@ const FakeLock=(function(){
    seen at a flat angle (sin a ≈ 1/k) the height is short again and the word shows.
    Settings in P.tilt. The photo is kept in IndexedDB (notesTilt). Same Shortcut method as the cube page (base64 text input). */
 const Tilt=(function(){
-  const D={from:'lastWord',cust:'MAGIC',caps:true,stretchP:false,k:6,str:40,soft:4,size:80,tone:'light',layout:'full',res:0.75,sc:'Tilt Wallpaper',black:true};
+  const D={from:'lastWord',cust:'MAGIC',caps:true,stretchP:false,k:6,str:40,soft:4,size:80,tone:'light',layout:'full',res:0.75,sc:'Cube Photo',black:true};
   P.tilt=Object.assign({},D,P.tilt||{});const T=P.tilt;
+  if(!T.sc||T.sc==='Tilt Wallpaper')T.sc='Cube Photo';   // same Shortcut as the cube page
   const $t=id=>document.getElementById(id);
   let photo=null,busy=false;
   /* photo storage */
@@ -1664,7 +1665,7 @@ const Tilt=(function(){
       st(w+' · '+Math.round(b64.length/1024)+' KB');
       qbuzz('light');
       if(T.black&&source!=='test'){black(true);await new Promise(r=>setTimeout(r,250))}
-      openOutside('shortcuts://run-shortcut?name='+encodeURIComponent((T.sc||'Tilt Wallpaper').trim())+'&input=text&text='+encodeURIComponent(b64));
+      openOutside('shortcuts://run-shortcut?name='+encodeURIComponent((T.sc||'Cube Photo').trim())+'&input=text&text='+encodeURIComponent(b64));
     }catch(e){st('Error: '+(e&&e.message||e))}
     finally{setTimeout(()=>busy=false,1500)}}
   /* settings UI */
@@ -1678,7 +1679,7 @@ const Tilt=(function(){
   const chk={tlCaps:'caps',tlStretchP:'stretchP',tlBlack:'black'};
   for(const id in chk)$t(id).onchange=e=>{T[chk[id]]=e.target.checked;saveP();preview()};
   $t('tlCust').onchange=e=>{T.cust=e.target.value.trim();saveP();preview()};
-  $t('tlSc').onchange=e=>{T.sc=e.target.value.trim()||'Tilt Wallpaper';saveP()};
+  $t('tlSc').onchange=e=>{T.sc=e.target.value.trim()||'Cube Photo';saveP()};
   $t('tlPick').onclick=()=>$t('tlFile').click();
   $t('tlFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
     try{photo=await load(f);await put(f);$t('tlThumb').src=photo.src;preview()}catch(err){st('Could not open the photo')}};
