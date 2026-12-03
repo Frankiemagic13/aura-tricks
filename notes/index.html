@@ -408,7 +408,7 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
     <div class="r"><button class="sbtn" id="tlTest" style="width:auto;text-align:left">Make + save now</button><span id="tlSt" class="dim">—</span></div>
   </div>
   <div class="snote">Photo: each reveal uses a random photo, not the same as the last one. The preview shows the photo for the next reveal (tap Next photo for another). Tap a photo in the list to remove it. <b>Add stock photos</b>: downloads 22 free photos (Unsplash license) of tall forests, city skyscrapers, bamboo and birch trees into My photos. They stay on this phone, so the show needs no internet. Built-in scenes are drawn new each time (forest, city, birch trees). The page writes the word very tall into the photo. The word is always hidden: its letter edges are torn and broken into streaks, so upright they look like trees; tilted, the word still reads. Upright, the word is only tall streaks. Tilt the phone flat and look from the bottom edge: the word shows. Trigger: set a volume button (Volume tab) or a PeekSmith button (Peeks tab) to <b>Tilt wallpaper</b>. The page makes the wallpaper and sends it to the Shortcut.<br><b>Shortcut:</b> the same one as the cube page (<b>Cube Photo</b>). It saves the wallpaper in Photos and comes back to Aura. Then set it as your wallpaper from Photos. If you do not have it yet (Shortcuts app → +):<br>1. Name it <b>Cube Photo</b>.<br>2. Add <b>Base64 Encode</b>. Tap it and set Mode to <b>Decode</b>. Input: <b>Shortcut Input</b>.<br>3. Add <b>Save to Photo Album</b> (album: Recents).<br>4. Add <b>Open App</b> → <b>Aura</b>, so you come back to this page.<br>In the Shortcut settings, turn off "Show When Run" if you see it. The first time, iOS asks to let the Shortcut open links and use Photos: tap Always Allow. If the Shortcut gets nothing, set Image size to Medium or Small.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v51</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v52</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -560,7 +560,7 @@ const P=Object.assign({auto:Q.get('ble')!=='0',vib:false,online:SEND,live:true,w
 const BACT={none:'Nothing',inject:'Send to Inject',lastWord:'Show last word',lastLine:'Show last line',full:'Show full note',previous:'Show previous peek',clear:'Clear PeekSmith',cosmos:'Cosmos print',cosFeed:'Cosmos feed',cosAcro:'Cosmos print acrostic',tilt:'Tilt wallpaper (make + save)'};
 P.btns=Object.assign({'1.click':'lastWord','1.longpress':'previous','2.click':'full','2.longpress':'clear','0.click':'inject','0.longpress':'none'},P.btns);
 const saveP=()=>store.set('tset',P);
-let aps=null,bleBusy=false,bleOff=false;const hist=[];let back=0;
+let aps=null,bleBusy=false,bleOff=false,psWas=false;const hist=[];let back=0;
 const $=id=>document.getElementById(id);
 function bleStatus(t){$('bleSt').textContent=t}
 const bleOn=()=>!!(aps&&aps.connected);
@@ -574,10 +574,12 @@ async function bleSearch(){
     if(state==='connected')bleStatus(name||'Connected');
     if(state==='reconnecting')bleStatus('Reconnecting ('+attempt+')');
     if(state==='disconnected')bleStatus('Not connected');
+    if(state==='connected')psWas=true;
+    if((state==='disconnected'||state==='reconnecting')&&psWas){psWas=false;glyphShow('ps','off')}
     if((state==='scanning'||state==='connecting')&&bleManual||state==='reconnecting')glySearch('ps',true);
     if(state==='connected'||state==='disconnected')glySearch('ps',false);
     bleBtnText()});
-  aps.on('connect',()=>{glySearch('ps',false);qbuzzN(3);glyphShow('ps');aps.vibrate("''").catch(()=>{});bleBtnText();setTimeout(conShow,250)});
+  aps.on('connect',()=>{psWas=true;glySearch('ps',false);qbuzzN(3);glyphShow('ps');aps.vibrate("''").catch(()=>{});bleBtnText();setTimeout(conShow,250)});
   aps.on('button',({button,event})=>bleButton(button,event));
   try{await aps.connect()}catch(e){bleStatus(bleWinOpen()?'Searching again…':BLE_NF);aps=null;glySearch('ps',false)}
   bleBusy=false;bleBtnText()}
@@ -587,7 +589,7 @@ if(window.Cosmos&&Cosmos.beforeScan)Cosmos.beforeScan(async()=>{
   for(let i=0;i<20&&bleBusy;i++)await new Promise(r=>setTimeout(r,100))});
 async function bleToggle(){
   if(!AURA){bleStatus('Only in Aura');return}
-  if(bleOn()){bleOff=true;bleManual=false;await aps.disconnect().catch(()=>{});aps=null;bleStatus('Not connected');bleBtnText();return}
+  if(bleOn()){bleOff=true;bleManual=false;await aps.disconnect().catch(()=>{});aps=null;if(psWas){psWas=false;glyphShow('ps','off')}bleStatus('Not connected');bleBtnText();return}
   bleOff=false;bleManual=true;bleWinStart();bleSearch()}
 /* PeekSmith screen text: the last N words of the note (all lines), N from the settings */
 function tail(full){
@@ -1391,17 +1393,30 @@ const GLY={
  ps:'<svg viewBox="0 0 40 40" fill="none" stroke="#0A84FF" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="10" width="30" height="20" rx="5"/><rect class="g1" x="9" y="14" width="22" height="12" rx="2" fill="#0A84FF" stroke="none" opacity=".25" style="transition:opacity .4s .3s"/><path class="g2" d="M12 20h10" stroke="var(--page)" stroke-width="2.6" opacity="0" style="transition:opacity .4s .3s"/><path d="M12 7v3M28 7v3M36.5 17v6"/></svg>',
  cos:'<svg viewBox="0 0 40 40" fill="none" stroke="#FF9F0A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><g class="g1" style="transform:translateY(10px);transition:transform .9s cubic-bezier(.2,.8,.3,1) .2s"><path d="M13 6h14v12H13z" fill="var(--label)" stroke="none"/><path d="M16 10h8M16 13.5h6" stroke="var(--page)" stroke-width="1.6"/></g><rect x="7" y="15" width="26" height="19" rx="5" fill="var(--page)"/><path d="M11 18.5h18"/><circle cx="28" cy="29" r="1.6" fill="#FF9F0A" stroke="none"/></svg>'};
 let glyT=null,glyQ=[];
-function glyphShow(k){
+function glyphShow(k,mode){
   try{if(typeof P!=='undefined'&&P.glyph===false)return}catch(e){}
   const el=document.getElementById('cglyph');if(!el)return;
-  if(el.dataset.on){glyQ.push(k);return}   /* one at a time: the second device waits */
+  if(el.dataset.on){glyQ.push([k,mode]);return}   /* one at a time: the second device waits */
+  if(mode==='off'){glyphOff(el,k);return}
   delete el.dataset.s;el.dataset.on='1';const id=Date.now();el.dataset.id=id;el.innerHTML='<span class="gp"></span>'+GLY[k];el.style.opacity=1;
   /* battery percentage next to the glyph (colored like the glyph, red under 20 %) */
   glyBatt(k).then(p=>{if(el.dataset.id!=String(id)||p==null||!Number.isFinite(+p))return;const g=el.querySelector('.gp');if(!g)return;
     p=Math.round(+p);g.textContent=p+'%';g.style.color=p<20?'#FF453A':(k==='ps'?'#0A84FF':'#FF9F0A');g.style.opacity=1});
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const a=el.querySelector('.g1'),b=el.querySelector('.g2');
     if(k==='ps'){a.setAttribute('opacity','1');if(b)b.setAttribute('opacity','1')}else a.style.transform='translateY(0)'}));
-  clearTimeout(glyT);glyT=setTimeout(()=>{el.style.opacity=0;setTimeout(()=>{delete el.dataset.on;delete el.dataset.id;el.innerHTML='';if(glyQ.length)glyphShow(glyQ.shift());else glyDraw()},350)},2800)}
+  clearTimeout(glyT);glyT=setTimeout(()=>{el.style.opacity=0;setTimeout(()=>{delete el.dataset.on;delete el.dataset.id;el.innerHTML='';glyNext()},350)},2800)}
+function glyNext(){if(glyQ.length){const q=glyQ.shift();glyphShow(q[0],q[1])}else glyDraw()}
+/* disconnect: the glyph shows connected, then a red line wipes it off from top to bottom */
+function glyphOff(el,k){
+  delete el.dataset.s;el.dataset.on='1';el.innerHTML=GLY[k];el.style.opacity=1;
+  const svg=el.querySelector('svg'),a=el.querySelector('.g1'),b=el.querySelector('.g2');
+  if(k==='ps'){a.style.transition='none';a.setAttribute('opacity','1');if(b){b.style.transition='none';b.setAttribute('opacity','1')}}
+  else{a.style.transition='none';a.style.transform='translateY(0)'}
+  svg.style.overflow='visible';
+  svg.insertAdjacentHTML('beforeend','<rect class="wp" x="-2" y="0" width="44" height="0" fill="var(--page)" stroke="none" style="transition:height .7s linear"/><path class="ln" d="M1 0h38" stroke="#FF453A" stroke-width="2.4" style="opacity:0;transition:transform .7s linear"/>');
+  setTimeout(()=>{if(k==='ps'){a.style.transition='opacity .3s';a.setAttribute('opacity','.25');if(b){b.style.transition='opacity .3s';b.setAttribute('opacity','0')}}
+    svg.querySelector('.wp').setAttribute('height','42');const ln=svg.querySelector('.ln');ln.style.opacity=1;ln.style.transform='translateY(41px)';setTimeout(()=>{ln.style.transition='opacity .2s';ln.style.opacity=0},700)},450);
+  clearTimeout(glyT);glyT=setTimeout(()=>{el.style.opacity=0;setTimeout(()=>{delete el.dataset.on;el.innerHTML='';glyNext()},350)},1700)}
 /* connecting: the glyph (not connected look) + three dots, until it connects or the search ends */
 const glySrch=new Set();
 function glySearch(k,on){if(on){try{if(typeof P!=='undefined'&&P.glyph===false)return}catch(e){}glySrch.add(k)}else glySrch.delete(k);glyDraw()}
@@ -1980,7 +1995,7 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
   if(P.czAuto&&C.hasAura()&&!C.connected)window.czWantScan=true;
   setTimeout(tick,200);setInterval(tick,3000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){lastTry=0;setTimeout(tick,600)}});
-  C.on('change',()=>{if(!was&&C.connected){glySearch('cos',false);qbuzzN(2);glyphShow('cos')}if(was&&!C.connected&&!czOff){lastTry=Date.now()-17000}was=C.connected});
+  C.on('change',()=>{if(!was&&C.connected){glySearch('cos',false);qbuzzN(2);glyphShow('cos')}if(was&&!C.connected){glyphShow('cos','off');if(!czOff)lastTry=Date.now()-17000}was=C.connected});
 })();
 </script>
 <script src="../hui.js?v=13"></script>
