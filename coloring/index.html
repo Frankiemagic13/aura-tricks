@@ -29,7 +29,7 @@ h1{font:700 21px -apple-system,system-ui;margin:16px 16px 2px}
 .chip.on{background:#ff7a59;border-color:#ff7a59;color:#fff}
 #grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:10px 16px 24px}
 .card{background:#fff;border:1px solid #f0dcc4;border-radius:14px;padding:12px 8px 10px;text-align:center}
-.card svg{display:block;width:80%;margin:0 auto}
+.card svg{display:block;width:100%;height:150px;margin:0 auto}
 .card b{display:block;font-size:15px;margin-top:8px}
 .card span{font-size:13px;color:#ff7a59}
 .ad{margin:0 16px 24px;border:1px dashed #e6cfb3;border-radius:12px;padding:14px;text-align:center;font-size:13px;color:#a89a88}
@@ -44,7 +44,8 @@ body.coloring #gal{display:none}body.coloring #col{display:block}
 #dots{display:flex;justify-content:center;gap:16px;margin-top:18px}
 .dot{width:42px;height:42px;border-radius:50%;border:0;transition:transform .15s}
 .dot.on{box-shadow:0 0 0 3px #fff,0 0 0 5.5px #2b2b2b;transform:scale(1.06)}
-.tools{display:flex;justify-content:center;gap:10px;margin-top:16px}
+.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
+@media print{header,#sbar,#gal,#back,#dots,.tools,#set,#toast{display:none!important}body,html{background:#fff}#col{display:block!important;padding:0}.paper{border:0}#big svg{width:80%;max-width:none}}
 .tools button{background:#fff;border:1px solid #e6cfb3;border-radius:999px;padding:8px 16px;font:15px -apple-system,system-ui;color:#2b2b2b;display:inline-flex;align-items:center;gap:6px}
 /* settings */
 #set{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:none}
@@ -71,14 +72,21 @@ body.coloring #gal{display:none}body.coloring #col{display:block}
 <body>
 <header>
   <span id="logo">Color Corner</span>
-  <span class="hic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><svg id="menuIc" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 17h16"/><path id="menuMid" d="M4 12h16"/></svg></span>
+  <span class="hic"><svg id="srchIc" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><svg id="menuIc" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 17h16"/><path id="menuMid" d="M4 12h16"/></svg></span>
 </header>
+<div id="sbar" style="display:none;align-items:center;gap:8px;background:#fff;border-bottom:1px solid #f0dcc4;padding:10px 16px;position:sticky;top:calc(max(env(safe-area-inset-top),10px) + 46px);z-index:4">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a89a88" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+  <input id="q" type="search" placeholder="Search coloring pages" autocomplete="off" style="flex:1;min-width:0;border:0;outline:none;font:16px -apple-system,system-ui;background:none;color:#2b2b2b">
+  <button id="qx" aria-label="Clear" style="border:0;background:#eee;border-radius:50%;width:22px;height:22px;color:#777;font-size:13px">✕</button>
+</div>
 
 <div id="gal">
   <h1>Free coloring pages</h1>
   <p class="sub">Tap a picture to color it online</p>
-  <div class="chips"><span class="chip on">All</span><span class="chip">People</span><span class="chip">Holiday</span><span class="chip">Nature</span><span class="chip">Space</span></div>
+  <div class="chips"><span class="chip on">All</span><span class="chip">Animals</span><span class="chip">People</span><span class="chip">Nature</span><span class="chip">Food</span><span class="chip">Holiday</span><span class="chip">Vehicles</span><span class="chip">Space</span></div>
+  <div style="font-size:13px;color:#a89a88;margin:4px 16px 0" id="count"></div>
   <div id="grid"></div>
+  <div id="none" style="display:none;text-align:center;color:#a89a88;font-size:15px;padding:30px 16px 40px">No pages found. Try "cat", "car" or "holiday".</div>
   <div class="ad">New pages every week</div>
   <footer>© Color Corner · Free printable coloring pages for kids</footer>
 </div>
@@ -89,6 +97,8 @@ body.coloring #gal{display:none}body.coloring #col{display:block}
   <div id="dots"></div>
   <div class="tools">
     <button id="undo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
+    <button id="save"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Save</button>
+    <button id="print"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg>Print</button>
     <button id="clear"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Start over</button>
   </div>
 </div>
@@ -113,7 +123,7 @@ body.coloring #gal{display:none}body.coloring #col{display:block}
     <div class="r"><button class="sbtn" id="sCopy" style="font-weight:400">Copy link</button><button class="sbtn" id="sShare" style="font-weight:400">Share</button></div>
   </div>
   <div class="snote">The settings are in the link, so the spectator's phone gets your setup. Open or send this link (or make a QR code of it). The settings are also kept on this phone.</div>
-  <div class="snote" style="text-align:center;margin-top:16px">Color Corner v2</div>
+  <div class="snote" style="text-align:center;margin-top:16px">Color Corner v3</div>
 </div></div>
 <div id="toast"></div>
 
@@ -168,7 +178,113 @@ rocket:{t:'Rocket',vb:'0 0 100 160',parts:['NOSE CONE','BODY','WINDOW','FINS','F
 <g data-p="2"><circle cx="50" cy="66" r="10"/></g>
 <g data-p="3"><path d="M33 82Q18 90 16 118L33 108Z"/><path d="M67 82Q82 90 84 118L67 108Z"/><path d="M47 98H53V120H47Z"/></g>
 <g data-p="4"><path d="M39 117Q37 132 44 144Q45 134 50 130Q55 134 56 144Q63 132 61 117Z"/></g>`}};
-const ORDER=['outfit','house','snowman','flower','rocket'];
+/* ---------- more pages (normal coloring only; they do not send to Inject) ---------- */
+Object.assign(DR,{
+cat:{t:'Kitty cat',c:'Animals',vb:'0 0 100 110',svg:`
+<g data-p="0"><path d="M70 92Q94 90 90 64Q88 57 83 61Q85 80 69 84Z"/></g>
+<g data-p="1"><ellipse cx="50" cy="84" rx="24" ry="21"/></g>
+<path d="M40 104V94M60 104V94" fill="none"/>
+<g data-p="2"><path d="M31 32 33 10 47 24Z"/><path d="M69 32 67 10 53 24Z"/></g>
+<g data-p="3"><circle cx="50" cy="40" r="21"/></g>
+<path d="M35 25 36 16 41 22M65 25 64 16 59 22" fill="none"/>
+<ellipse cx="42" cy="37" rx="2.6" ry="3.6" fill="#222"/><ellipse cx="58" cy="37" rx="2.6" ry="3.6" fill="#222"/>
+<path d="M47 45H53L50 48.5Z" fill="#222"/><path d="M50 48.5Q50 53 45 53M50 48.5Q50 53 55 53M30 44H40M30 49 40 47M70 44H60M70 49 60 47" fill="none"/>`},
+fish:{t:'Happy fish',c:'Animals',vb:'0 0 100 100',svg:`
+<g data-p="0"><path d="M74 50 95 33 92 67Z"/></g>
+<g data-p="1"><path d="M8 50Q28 23 58 29Q76 35 78 50Q76 65 58 71Q28 77 8 50Z"/></g>
+<g data-p="2"><path d="M38 31Q46 14 60 30Z"/><path d="M40 69Q49 84 60 70Z"/></g>
+<g data-p="3"><path d="M44 29Q37 50 44 72L52 71Q45 50 52 29Z"/></g>
+<circle cx="24" cy="46" r="4.5" fill="#fff"/><circle cx="23" cy="46" r="2" fill="#222"/><path d="M12 54Q16 57 20 55" fill="none"/>
+<g data-p="4"><circle cx="20" cy="22" r="4"/><circle cx="28" cy="12" r="2.6"/><circle cx="16" cy="9" r="1.8"/></g>`},
+sun:{t:'Sunshine',c:'Nature',vb:'0 0 100 100',svg:`
+<g data-p="0"><path d="M76.6 45.4 96 50 76.6 54.6Z"/><path d="M74.2 61.9 87.2 77 68.8 69.3Z"/><path d="M62.6 73.9 64.2 93.7 53.9 76.7Z"/><path d="M46.1 76.7 35.8 93.7 37.4 73.9Z"/><path d="M31.2 69.3 12.8 77 25.8 61.9Z"/><path d="M23.4 54.6 4 50 23.4 45.4Z"/><path d="M25.8 38.1 12.8 23 31.2 30.7Z"/><path d="M37.4 26.1 35.8 6.3 46.1 23.3Z"/><path d="M53.9 23.3 64.2 6.3 62.6 26.1Z"/><path d="M68.8 30.7 87.2 23 74.2 38.1Z"/></g>
+<g data-p="1"><circle cx="50" cy="50" r="25"/></g>
+<g data-p="2"><circle cx="38" cy="55" r="4"/><circle cx="62" cy="55" r="4"/></g>
+<path d="M40 44Q43 40 46 44M54 44Q57 40 60 44M42 58Q50 66 58 58" fill="none"/>`},
+butterfly:{t:'Butterfly',c:'Nature',vb:'0 0 100 100',svg:`
+<g data-p="0"><path d="M48 46Q30 10 12 18Q2 26 14 42Q26 52 48 48Z"/><path d="M52 46Q70 10 88 18Q98 26 86 42Q74 52 52 48Z"/></g>
+<g data-p="1"><path d="M48 52Q26 52 18 66Q16 82 30 80Q44 74 48 56Z"/><path d="M52 52Q74 52 82 66Q84 82 70 80Q56 74 52 56Z"/></g>
+<g data-p="2"><circle cx="26" cy="30" r="6"/><circle cx="74" cy="30" r="6"/><circle cx="30" cy="68" r="4"/><circle cx="70" cy="68" r="4"/></g>
+<g data-p="3"><ellipse cx="50" cy="52" rx="4" ry="22"/></g>
+<path d="M48 31Q42 18 36 14M52 31Q58 18 64 14" fill="none"/><circle cx="36" cy="14" r="2" fill="#222"/><circle cx="64" cy="14" r="2" fill="#222"/>`},
+car:{t:'Race car',c:'Vehicles',vb:'0 0 120 80',svg:`
+<g data-p="0"><path d="M8 52Q8 44 16 42L34 40 46 24Q50 20 56 20H78Q84 20 88 26L98 40 108 42Q114 44 114 52V58H8Z"/></g>
+<g data-p="1"><path d="M50 26H64V40H40Z"/><path d="M70 26H80Q83 26 85 29L92 40H70Z"/></g>
+<g data-p="2"><circle cx="30" cy="60" r="11"/><circle cx="92" cy="60" r="11"/></g>
+<circle cx="30" cy="60" r="4.5" fill="#fff"/><circle cx="92" cy="60" r="4.5" fill="#fff"/>
+<g data-p="3"><path d="M104 46H112V51H104Z"/></g>
+<path d="M2 72H118M58 44V54" fill="none"/>`},
+boat:{t:'Sailboat',c:'Vehicles',vb:'0 0 100 100',svg:`
+<g data-p="0"><path d="M50 14V64H18Z"/><path d="M54 24 78 64H54Z"/></g>
+<path d="M52 8V68" fill="none"/>
+<g data-p="1"><path d="M52 8 66 12 52 16Z"/></g>
+<g data-p="2"><path d="M12 68H90L80 84H22Z"/></g>
+<g data-p="3"><path d="M2 90Q10 84 18 90T34 90T50 90T66 90T82 90T98 90V98H2Z"/></g>`},
+turtle:{t:'Turtle',c:'Animals',vb:'0 0 110 80',svg:`
+<g data-p="0"><ellipse cx="22" cy="50" rx="10" ry="8"/><ellipse cx="36" cy="64" rx="7" ry="9"/><ellipse cx="74" cy="64" rx="7" ry="9"/><path d="M88 54 104 58 90 60Z"/></g>
+<g data-p="1"><path d="M28 58Q30 22 56 20Q82 22 86 58Z"/></g>
+<g data-p="2"><path d="M48 32 56 28 64 32 64 42 56 46 48 42Z"/><path d="M38 44 44 40 46 50 40 54Z"/><path d="M74 44 68 40 66 50 72 54Z"/></g>
+<path d="M26 58H88" fill="none"/><circle cx="18" cy="48" r="1.6" fill="#222"/><path d="M14 53Q18 55 21 53" fill="none"/>`},
+apple:{t:'Apple',c:'Food',vb:'0 0 100 100',svg:`
+<g data-p="0"><path d="M50 30Q36 20 24 30Q12 44 20 66Q30 92 44 90Q50 86 56 90Q70 92 80 66Q88 44 76 30Q64 20 50 30Z"/></g>
+<g data-p="1"><path d="M51 28Q48 16 54 8L58 10Q53 18 55 28Z"/></g>
+<g data-p="2"><path d="M56 20Q66 6 80 12Q72 26 56 20Z"/></g>
+<path d="M30 44Q28 52 30 58" fill="none"/>`},
+cupcake:{t:'Cupcake',c:'Food',vb:'0 0 100 110',svg:`
+<g data-p="0"><path d="M22 62H78L70 104H30Z"/></g>
+<path d="M34 62 38 104M46 62 48 104M58 62 56 104M70 62 64 104" fill="none"/>
+<g data-p="1"><path d="M18 62Q12 52 22 46Q20 34 34 34Q38 22 52 26Q64 20 70 32Q84 32 82 46Q90 54 82 62Z"/></g>
+<g data-p="2"><circle cx="52" cy="20" r="7"/></g>
+<path d="M52 13Q54 6 60 4" fill="none"/>
+<path d="M32 46 36 44M48 40 52 42M64 46 68 43M42 54 45 56M60 55 63 53M26 54 29 52M72 52 75 55" fill="none"/>`},
+icecream:{t:'Ice cream',c:'Food',vb:'0 0 100 120',svg:`
+<g data-p="0"><path d="M30 60H70L50 116Z"/></g>
+<path d="M36 70 60 90M42 64 66 84M34 82 54 100M64 70 40 90M58 64 34 84M66 82 46 100" fill="none" stroke-width="1"/>
+<g data-p="1"><path d="M26 62Q20 48 34 44Q40 36 50 40Q60 36 66 44Q80 48 74 62Z"/></g>
+<g data-p="2"><path d="M32 44Q30 26 50 24Q70 26 68 44Q60 38 50 42Q40 38 32 44Z"/></g>
+<g data-p="3"><circle cx="50" cy="18" r="7"/></g>
+<path d="M50 11Q52 4 58 2" fill="none"/>`},
+xmastree:{t:'Holiday tree',c:'Holiday',vb:'0 0 100 120',svg:`
+<g data-p="0"><path d="M50 14 70 44H60L78 70H66L86 98H14L34 70H22L40 44H30Z"/></g>
+<g data-p="1"><path d="M42 98H58V114H42Z"/></g>
+<g data-p="2"><path d="M50 2 53.5 9.6 61.8 10.4 55.6 16 57.4 24.2 50 20 42.6 24.2 44.4 16 38.2 10.4 46.5 9.6Z"/></g>
+<g data-p="3"><circle cx="44" cy="40" r="3.5"/><circle cx="58" cy="56" r="3.5"/><circle cx="38" cy="66" r="3.5"/><circle cx="62" cy="80" r="3.5"/><circle cx="30" cy="90" r="3.5"/><circle cx="48" cy="84" r="3.5"/><circle cx="72" cy="94" r="3.5"/></g>`},
+pumpkin:{t:'Pumpkin',c:'Holiday',vb:'0 0 100 100',svg:`
+<g data-p="0"><ellipse cx="34" cy="62" rx="24" ry="30"/><ellipse cx="66" cy="62" rx="24" ry="30"/><ellipse cx="50" cy="62" rx="20" ry="32"/></g>
+<g data-p="1"><path d="M46 32Q44 18 52 10L58 13Q52 20 54 32Z"/></g>
+<g data-p="2"><path d="M56 18Q70 8 82 16Q72 28 56 22Z"/></g>
+<path d="M36 52 44 52 40 45ZM56 52 64 52 60 45ZM34 70Q50 84 66 70L60 72 56 68 50 72 44 68 40 72Z" fill="#222"/>`},
+planet:{t:'Planet',c:'Space',vb:'0 0 100 100',svg:`
+<g data-p="0"><circle cx="50" cy="52" r="24"/></g>
+<g data-p="1"><path d="M8 62Q4 52 30 44Q32 48 28 50Q14 56 16 59Q22 64 50 58Q80 50 84 44Q88 41 76 40Q76 36 72 34Q96 34 92 44Q86 56 50 66Q14 74 8 62Z"/></g>
+<path d="M38 40Q44 34 52 36M34 58Q36 64 44 68" fill="none"/>
+<g data-p="2"><path d="M14 10 15.5 14 19.7 14.1 16.4 16.8 17.5 20.9 14 18.5 10.5 20.9 11.6 16.8 8.3 14.1 12.5 14Z"/><path d="M86 17 87.2 20.4 90.8 20.5 87.9 22.6 88.9 26 86 24 83.1 26 84.1 22.6 81.2 20.5 84.8 20.4Z"/><path d="M82 78 83.5 82 87.7 82.1 84.4 84.8 85.5 88.9 82 86.5 78.5 88.9 79.6 84.8 76.3 82.1 80.5 82Z"/><path d="M16 76 17 78.6 19.8 78.8 17.6 80.5 18.4 83.2 16 81.7 13.6 83.2 14.4 80.5 12.2 78.8 15 78.6Z"/></g>`},
+balloons:{t:'Party balloons',c:'Holiday',vb:'0 0 100 120',svg:`
+<path d="M30 58Q38 80 50 112M70 54Q62 80 50 112M50 50Q48 80 50 112" fill="none"/>
+<g data-p="0"><ellipse cx="30" cy="38" rx="17" ry="21"/><path d="M27 58H33L30 62Z"/></g>
+<g data-p="1"><ellipse cx="70" cy="34" rx="17" ry="21"/><path d="M67 54H73L70 58Z"/></g>
+<g data-p="2"><ellipse cx="50" cy="28" rx="16" ry="20"/><path d="M47 47H53L50 51Z"/></g>
+<g data-p="3"><path d="M40 104H60L56 114H44Z"/></g>
+<path d="M24 28Q26 22 31 21M64 24Q66 18 71 17M44 18Q46 12 51 11" fill="none"/>`},
+heart:{t:'Big heart',c:'Holiday',vb:'0 0 100 100',svg:`
+<g data-p="0"><path d="M50 88Q8 60 12 34Q16 14 34 16Q46 18 50 30Q54 18 66 16Q84 14 88 34Q92 60 50 88Z"/></g>
+<g data-p="1"><path d="M16 10Q12 4 8 7Q5 11 16 18Q27 11 24 7Q20 4 16 10Z"/><path d="M86 70Q82 64 78 67Q75 71 86 78Q97 71 94 67Q90 64 86 70Z"/></g>
+<path d="M28 30Q26 40 32 48" fill="none"/>`},
+owl:{t:'Night owl',c:'Animals',vb:'0 0 100 110',svg:`
+<g data-p="0"><path d="M6 96H94V104H6Z"/></g>
+<g data-p="1"><path d="M22 30 28 10 40 22Q50 18 60 22L72 10 78 30Q86 48 80 74Q72 96 50 96Q28 96 20 74Q14 48 22 30Z"/></g>
+<g data-p="2"><path d="M34 60Q50 48 66 60Q68 84 50 90Q32 84 34 60Z"/></g>
+<path d="M42 66Q45 69 48 66M52 66Q55 69 58 66M44 74Q47 77 50 74M50 74Q53 77 56 74" fill="none"/>
+<g data-p="3"><circle cx="38" cy="38" r="10"/><circle cx="62" cy="38" r="10"/></g>
+<circle cx="38" cy="38" r="4" fill="#222"/><circle cx="62" cy="38" r="4" fill="#222"/>
+<g data-p="4"><path d="M46 48H54L50 56Z"/></g>
+<path d="M40 96V92M46 96V92M54 96V92M60 96V92" fill="none"/>`},
+});
+/* categories for the 5 trick pages */
+DR.outfit.c='People';DR.house.c='Nature';DR.snowman.c='Holiday';DR.flower.c='Nature';DR.rocket.c='Space';
+Object.keys(DR).forEach(k=>DR[k].trick=!!DR[k].parts);
+const ORDER=['cat','outfit','sun','butterfly','house','car','icecream','snowman','fish','balloons','flower','turtle','planet','rocket','cupcake','xmastree','apple','owl','boat','pumpkin','heart'];
+const TRICK=ORDER.filter(k=>DR[k].trick);
 /* the 5 colors, in buzz / number order */
 const COL={R:['Red','#E0322B'],B:['Blue','#1F63CF'],G:['Green','#25964A'],P:['Purple','#7F3BAA'],Y:['Yellow','#F5CB1D']};
 const LET=['R','B','G','P','Y'];
@@ -189,7 +305,16 @@ if(Q.toString())save();
 /* ---------- gallery ---------- */
 const $=id=>document.getElementById(id);
 const svgOf=k=>`<svg viewBox="${DR[k].vb}"><g fill="#fff" ${STROKE}>${DR[k].svg}</g></svg>`;
-ORDER.forEach(k=>{const c=document.createElement('div');c.className='card';c.innerHTML=svgOf(k)+`<b>${DR[k].t}</b><span>Color online</span>`;c.onclick=()=>openPage(k);$('grid').appendChild(c)});
+let cat='All',qry='';
+function grid(){const g=$('grid');g.innerHTML='';const q=qry.trim().toLowerCase();
+  const list=ORDER.filter(k=>(cat==='All'||DR[k].c===cat)&&(!q||(DR[k].t+' '+DR[k].c).toLowerCase().includes(q)));
+  list.forEach(k=>{const c=document.createElement('div');c.className='card';c.innerHTML=svgOf(k)+`<b>${DR[k].t}</b><span>Color online</span>`;c.onclick=()=>openPage(k);g.appendChild(c)});
+  $('none').style.display=list.length?'none':'block';$('count').textContent=list.length+(list.length===1?' page':' pages')}
+document.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{cat=ch.textContent;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===ch));grid()});
+$('srchIc').addEventListener('click',()=>{const b=$('sbar');const open=b.style.display!=='flex';b.style.display=open?'flex':'none';if(document.body.classList.contains('coloring'))closePage();if(open)setTimeout(()=>$('q').focus(),50);else{qry='';$('q').value='';grid()}});
+$('q').addEventListener('input',e=>{qry=e.target.value;grid()});
+$('qx').onclick=()=>{qry='';$('q').value='';grid();$('q').focus()};
+grid();
 
 /* ---------- coloring ---------- */
 let cur=null,pick='R',hist=[];
@@ -230,11 +355,25 @@ function paint(g){
 }
 $('undo').onclick=()=>{const h=hist.pop();if(!h)return;const svg=h.g.ownerSVGElement;h.g.remove();if(h.old&&svg){const g=svg.querySelector(`[data-p="${h.old.dataset.for}"]`);if(g)g.after(h.old)}};
 $('clear').onclick=()=>{if(cur)openPage(cur)};
+/* save the picture as a PNG (iPhone: share sheet with Save Image) */
+$('save').onclick=async()=>{const svg=$('big').querySelector('svg');if(!svg)return;
+  const vb=svg.viewBox.baseVal,W=1200,H=Math.round(W*vb.height/vb.width)+160;
+  const clone=svg.cloneNode(true);clone.setAttribute('xmlns','http://www.w3.org/2000/svg');clone.setAttribute('width',W-160);clone.setAttribute('height',(W-160)*vb.height/vb.width);
+  const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(clone));
+  const img=new Image();img.onload=async()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+    g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(img,80,90,W-160,(W-160)*vb.height/vb.width);
+    g.fillStyle='#2b2b2b';g.font='bold 48px "Chalkboard SE","Comic Sans MS",cursive';g.textAlign='center';g.fillText(DR[cur].t,W/2,64);
+    g.fillStyle='#c9b9a5';g.font='26px -apple-system,system-ui,sans-serif';g.fillText('Color Corner',W/2,H-30);
+    c.toBlob(async b=>{const name=DR[cur].t.replace(/\s+/g,'-').toLowerCase()+'.png';const f=new File([b],name,{type:'image/png'});
+      try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:DR[cur].t});return}}catch(e){if(e&&e.name==='AbortError')return}
+      const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Saved')},'image/png')};
+  img.src=url};
+$('print').onclick=()=>{try{window.print()}catch(e){}};
 
 /* ---------- color dots: tap = send the part to Inject (the PeekSmith app shows it with Web Polling) ---------- */
 LET.forEach((L,i)=>{const b=document.createElement('button');b.className='dot'+(i?'':' on');b.style.background=COL[L][1];b.setAttribute('aria-label',COL[L][0]);
   b.onclick=()=>{pick=L;document.querySelectorAll('.dot').forEach(x=>x.classList.remove('on'));b.classList.add('on');if(cur)sendPart(L)};$('dots').appendChild(b)});
-function textFor(k,L){const c=code(k),i=c.indexOf(L),part=i<0?'':DR[k].parts[i];
+function textFor(k,L){if(!DR[k]||!DR[k].parts)return '';const c=code(k),i=c.indexOf(L),part=i<0?'':DR[k].parts[i];
   if(!part)return '';
   if(S.f==='1')return part+' '+(LET.indexOf(L)+1);
   if(S.f==='2')return COL[L][0].toUpperCase()+' '+part;
@@ -257,10 +396,10 @@ onLook();
   el.addEventListener('mousedown',go);el.addEventListener('mouseup',stop);el.addEventListener('contextmenu',e=>e.preventDefault())})();
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1400)}
 function linkOf(){const u=new URL(location.href.split('?')[0].split('#')[0]);u.searchParams.set('i',S.i||'');
-  const m=ORDER.filter(k=>code(k)!==DR[k].def).map(k=>k+':'+code(k));if(m.length)u.searchParams.set('m',m.join(','));
+  const m=TRICK.filter(k=>code(k)!==DR[k].def).map(k=>k+':'+code(k));if(m.length)u.searchParams.set('m',m.join(','));
   if(S.f&&S.f!=='0')u.searchParams.set('f',S.f);if(S.on===false)u.searchParams.set('s','0');return u.toString()}
 function maps(){const box=$('maps');box.innerHTML='';
-  ORDER.forEach(k=>{const c=code(k);const g=document.createElement('div');g.className='grp';g.style.marginBottom='10px';
+  TRICK.forEach(k=>{const c=code(k);const g=document.createElement('div');g.className='grp';g.style.marginBottom='10px';
     g.innerHTML=`<div class="r"><b style="font-size:16px">${DR[k].t}</b><span style="font:13px ui-monospace,Menlo,monospace;color:rgba(235,235,245,.6)">${c}</span></div>`;
     DR[k].parts.forEach((p,i)=>{const r=document.createElement('div');r.className='r';r.innerHTML=`<span style="font-size:15px">${p}</span>`;
       const row=document.createElement('span');row.className='cdrow';
