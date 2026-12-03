@@ -153,6 +153,7 @@ body.home #home{display:block}
 #hScroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(max(env(safe-area-inset-top),12px) + 70px) 20px calc(env(safe-area-inset-bottom) + 110px)}
 #hNav{position:absolute;left:0;right:0;top:0;z-index:2;padding:max(env(safe-area-inset-top),12px) 20px 10px;display:flex;justify-content:space-between;pointer-events:none}
 #hNav>*{pointer-events:auto}
+#hBack{visibility:hidden}   /* main page: no back arrow (••• stays on the right) */
 #home .hb{width:56px;height:56px;border-radius:50%;background:var(--hg);-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);border:.5px solid var(--hgb);display:flex;align-items:center;justify-content:center;color:inherit;transition:transform .15s}
 #home .hb:active{transform:scale(.92)}
 #hTitle{font-size:38px;line-height:44px;font-weight:800;letter-spacing:.2px}
@@ -513,7 +514,7 @@ body.home #home{display:block}
     <div class="r"><button class="sbtn" id="hmClear" style="width:auto;text-align:left;color:#FF453A">Delete all saved notes</button><span id="hmN" style="color:rgba(235,235,245,.6)"></span></div>
   </div>
   <div class="snote">The Back button (top left of a note) opens the main page. It shows all notes on this phone, like the iOS Notes app. Tap a note to open it. Hold a note to pin or delete it. The compose button makes a new note. Type in Search to find a note. Tap the <b>magnifying glass</b> to open these settings. A note with no text is not kept. Notes stay only on this phone. <b>Fill with random notes</b>: adds about 25 everyday notes (groceries, passwords, ideas, lists…) with random dates over the last year, and one pinned note. Each tap makes a new random set and replaces the last random set; your own notes stay. The random notes are normal notes: tap one to open and change it, hold it to pin or delete it. A random note you change stays when you tap Fill again.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v61</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v62</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
