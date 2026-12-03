@@ -29,6 +29,7 @@ h1{font:700 21px -apple-system,system-ui;margin:16px 16px 2px}
 .chip.on{background:#ff7a59;border-color:#ff7a59;color:#fff}
 #grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:10px 16px 24px}
 .card{background:#fff;border:1px solid #f0dcc4;border-radius:14px;padding:12px 8px 10px;text-align:center}
+.card{position:relative}.pop{position:absolute;top:8px;left:8px;background:#ffe3d6;color:#c2410c;font:600 11px -apple-system,system-ui;font-style:normal;padding:3px 8px;border-radius:999px}
 .card svg{display:block;width:100%;height:150px;margin:0 auto}
 .card b{display:block;font-size:15px;margin-top:8px}
 .card span{font-size:13px;color:#ff7a59}
@@ -83,7 +84,7 @@ body.coloring #gal{display:none}body.coloring #col{display:block}
 <div id="gal">
   <h1>Free coloring pages</h1>
   <p class="sub">Tap a picture to color it online</p>
-  <div class="chips"><span class="chip on">All</span><span class="chip">Animals</span><span class="chip">People</span><span class="chip">Nature</span><span class="chip">Food</span><span class="chip">Holiday</span><span class="chip">Vehicles</span><span class="chip">Space</span></div>
+  <div class="chips"><span class="chip on">All</span><span class="chip">Popular</span><span class="chip">Animals</span><span class="chip">People</span><span class="chip">Nature</span><span class="chip">Food</span><span class="chip">Holiday</span><span class="chip">Vehicles</span><span class="chip">Space</span></div>
   <div style="font-size:13px;color:#a89a88;margin:4px 16px 0" id="count"></div>
   <div id="grid"></div>
   <div id="none" style="display:none;text-align:center;color:#a89a88;font-size:15px;padding:30px 16px 40px">No pages found. Try "cat", "car" or "holiday".</div>
@@ -123,7 +124,7 @@ body.coloring #gal{display:none}body.coloring #col{display:block}
     <div class="r"><button class="sbtn" id="sCopy" style="font-weight:400">Copy link</button><button class="sbtn" id="sShare" style="font-weight:400">Share</button></div>
   </div>
   <div class="snote">The settings are in the link, so the spectator's phone gets your setup. Open or send this link (or make a QR code of it). The settings are also kept on this phone.</div>
-  <div class="snote" style="text-align:center;margin-top:16px">Color Corner v3</div>
+  <div class="snote" style="text-align:center;margin-top:16px">Color Corner v4</div>
 </div></div>
 <div id="toast"></div>
 
@@ -206,7 +207,7 @@ butterfly:{t:'Butterfly',c:'Nature',vb:'0 0 100 100',svg:`
 <g data-p="1"><path d="M48 52Q26 52 18 66Q16 82 30 80Q44 74 48 56Z"/><path d="M52 52Q74 52 82 66Q84 82 70 80Q56 74 52 56Z"/></g>
 <g data-p="2"><circle cx="26" cy="30" r="6"/><circle cx="74" cy="30" r="6"/><circle cx="30" cy="68" r="4"/><circle cx="70" cy="68" r="4"/></g>
 <g data-p="3"><ellipse cx="50" cy="52" rx="4" ry="22"/></g>
-<path d="M48 31Q42 18 36 14M52 31Q58 18 64 14" fill="none"/><circle cx="36" cy="14" r="2" fill="#222"/><circle cx="64" cy="14" r="2" fill="#222"/>`},
+<path d="M48 31Q42 18 36 14M52 31Q58 18 64 14" fill="none"/><g data-p="4"><circle cx="36" cy="14" r="3.2"/><circle cx="64" cy="14" r="3.2"/></g>`},
 car:{t:'Race car',c:'Vehicles',vb:'0 0 120 80',svg:`
 <g data-p="0"><path d="M8 52Q8 44 16 42L34 40 46 24Q50 20 56 20H78Q84 20 88 26L98 40 108 42Q114 44 114 52V58H8Z"/></g>
 <g data-p="1"><path d="M50 26H64V40H40Z"/><path d="M70 26H80Q83 26 85 29L92 40H70Z"/></g>
@@ -243,12 +244,14 @@ icecream:{t:'Ice cream',c:'Food',vb:'0 0 100 120',svg:`
 <g data-p="1"><path d="M26 62Q20 48 34 44Q40 36 50 40Q60 36 66 44Q80 48 74 62Z"/></g>
 <g data-p="2"><path d="M32 44Q30 26 50 24Q70 26 68 44Q60 38 50 42Q40 38 32 44Z"/></g>
 <g data-p="3"><circle cx="50" cy="18" r="7"/></g>
+<g data-p="4"><ellipse cx="42" cy="32" rx="2.2" ry="1.2"/><ellipse cx="56" cy="30" rx="2.2" ry="1.2" transform="rotate(30 56 30)"/><ellipse cx="48" cy="38" rx="2.2" ry="1.2" transform="rotate(-30 48 38)"/><ellipse cx="62" cy="38" rx="2.2" ry="1.2"/><ellipse cx="38" cy="40" rx="2.2" ry="1.2" transform="rotate(40 38 40)"/></g>
 <path d="M50 11Q52 4 58 2" fill="none"/>`},
 xmastree:{t:'Holiday tree',c:'Holiday',vb:'0 0 100 120',svg:`
 <g data-p="0"><path d="M50 14 70 44H60L78 70H66L86 98H14L34 70H22L40 44H30Z"/></g>
 <g data-p="1"><path d="M42 98H58V114H42Z"/></g>
 <g data-p="2"><path d="M50 2 53.5 9.6 61.8 10.4 55.6 16 57.4 24.2 50 20 42.6 24.2 44.4 16 38.2 10.4 46.5 9.6Z"/></g>
-<g data-p="3"><circle cx="44" cy="40" r="3.5"/><circle cx="58" cy="56" r="3.5"/><circle cx="38" cy="66" r="3.5"/><circle cx="62" cy="80" r="3.5"/><circle cx="30" cy="90" r="3.5"/><circle cx="48" cy="84" r="3.5"/><circle cx="72" cy="94" r="3.5"/></g>`},
+<g data-p="3"><circle cx="44" cy="40" r="3.5"/><circle cx="58" cy="56" r="3.5"/><circle cx="38" cy="66" r="3.5"/><circle cx="62" cy="80" r="3.5"/><circle cx="30" cy="90" r="3.5"/><circle cx="48" cy="84" r="3.5"/><circle cx="66" cy="94" r="3.5"/></g>
+<g data-p="4"><path d="M70 100H90V116H70Z"/><path d="M68 96H92V101H68Z"/></g><path d="M80 96V116M74 96Q80 88 80 96Q80 88 86 96" fill="none"/>`},
 pumpkin:{t:'Pumpkin',c:'Holiday',vb:'0 0 100 100',svg:`
 <g data-p="0"><ellipse cx="34" cy="62" rx="24" ry="30"/><ellipse cx="66" cy="62" rx="24" ry="30"/><ellipse cx="50" cy="62" rx="20" ry="32"/></g>
 <g data-p="1"><path d="M46 32Q44 18 52 10L58 13Q52 20 54 32Z"/></g>
@@ -265,6 +268,7 @@ balloons:{t:'Party balloons',c:'Holiday',vb:'0 0 100 120',svg:`
 <g data-p="1"><ellipse cx="70" cy="34" rx="17" ry="21"/><path d="M67 54H73L70 58Z"/></g>
 <g data-p="2"><ellipse cx="50" cy="28" rx="16" ry="20"/><path d="M47 47H53L50 51Z"/></g>
 <g data-p="3"><path d="M40 104H60L56 114H44Z"/></g>
+<g data-p="4"><path d="M50 104 40 98 41 108Z"/><path d="M50 104 60 98 59 108Z"/></g>
 <path d="M24 28Q26 22 31 21M64 24Q66 18 71 17M44 18Q46 12 51 11" fill="none"/>`},
 heart:{t:'Big heart',c:'Holiday',vb:'0 0 100 100',svg:`
 <g data-p="0"><path d="M50 88Q8 60 12 34Q16 14 34 16Q46 18 50 30Q54 18 66 16Q84 14 88 34Q92 60 50 88Z"/></g>
@@ -280,6 +284,13 @@ owl:{t:'Night owl',c:'Animals',vb:'0 0 100 110',svg:`
 <g data-p="4"><path d="M46 48H54L50 56Z"/></g>
 <path d="M40 96V92M46 96V92M54 96V92M60 96V92" fill="none"/>`},
 });
+/* more 5-part trick pages (Popular tab) */
+Object.assign(DR.fish,{parts:['TAIL','BODY','FINS','STRIPE','BUBBLES'],def:'YBGRP'});
+Object.assign(DR.owl,{parts:['BRANCH','BODY','BELLY','EYES','BEAK'],def:'GPBYR'});
+Object.assign(DR.icecream,{parts:['CONE','BOTTOM SCOOP','TOP SCOOP','CHERRY','SPRINKLES'],def:'YGPRB'});
+Object.assign(DR.butterfly,{parts:['TOP WINGS','BOTTOM WINGS','SPOTS','BODY','ANTENNA TIPS'],def:'BPYGR'});
+Object.assign(DR.xmastree,{parts:['TREE','TRUNK','STAR','ORNAMENTS','GIFT'],def:'GPYRB'});
+Object.assign(DR.balloons,{parts:['LEFT BALLOON','RIGHT BALLOON','MIDDLE BALLOON','HOLDER','BOW'],def:'RBYGP'});
 /* categories for the 5 trick pages */
 DR.outfit.c='People';DR.house.c='Nature';DR.snowman.c='Holiday';DR.flower.c='Nature';DR.rocket.c='Space';
 Object.keys(DR).forEach(k=>DR[k].trick=!!DR[k].parts);
@@ -307,8 +318,8 @@ const $=id=>document.getElementById(id);
 const svgOf=k=>`<svg viewBox="${DR[k].vb}"><g fill="#fff" ${STROKE}>${DR[k].svg}</g></svg>`;
 let cat='All',qry='';
 function grid(){const g=$('grid');g.innerHTML='';const q=qry.trim().toLowerCase();
-  const list=ORDER.filter(k=>(cat==='All'||DR[k].c===cat)&&(!q||(DR[k].t+' '+DR[k].c).toLowerCase().includes(q)));
-  list.forEach(k=>{const c=document.createElement('div');c.className='card';c.innerHTML=svgOf(k)+`<b>${DR[k].t}</b><span>Color online</span>`;c.onclick=()=>openPage(k);g.appendChild(c)});
+  const list=ORDER.filter(k=>(cat==='All'||(cat==='Popular'?DR[k].trick:DR[k].c===cat))&&(!q||(DR[k].t+' '+DR[k].c).toLowerCase().includes(q)));
+  list.forEach(k=>{const c=document.createElement('div');c.className='card';c.innerHTML=(DR[k].trick?'<i class="pop">Popular</i>':'')+svgOf(k)+`<b>${DR[k].t}</b><span>Color online</span>`;c.onclick=()=>openPage(k);g.appendChild(c)});
   $('none').style.display=list.length?'none':'block';$('count').textContent=list.length+(list.length===1?' page':' pages')}
 document.querySelectorAll('.chip').forEach(ch=>ch.onclick=()=>{cat=ch.textContent;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===ch));grid()});
 $('srchIc').addEventListener('click',()=>{const b=$('sbar');const open=b.style.display!=='flex';b.style.display=open?'flex':'none';if(document.body.classList.contains('coloring'))closePage();if(open)setTimeout(()=>$('q').focus(),50);else{qry='';$('q').value='';grid()}});
