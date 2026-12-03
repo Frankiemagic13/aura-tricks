@@ -257,6 +257,40 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
   <div class="lbl">Cosmos auto print</div>
   <div class="grp"><div class="r">Print the acrostic when it is done<label><input type="checkbox" id="czAcro" style="width:auto;transform:scale(1.3)"></label></div></div>
   <div class="note">When the acrostic is complete, the Cosmos prints it (template "Acrostic"). You can also choose the template "Acrostic" above and tap Print now, or use the PeekSmith action "Cosmos print acrostic". If no acrostic is on screen, it prints an acrostic of the last word.</div>
+  <div class="lbl">Cosmos ticket fold</div>
+  <div class="grp"><div class="r" style="display:block;padding:12px 10px">
+    <style>
+    #tfWrap{position:relative;width:100%;overflow:hidden}
+    #tfSt{position:relative;width:360px;height:520px;perspective:900px;transform-origin:0 0}
+    #tfSt .tf-cos{position:absolute;left:66px;top:0;width:250px;height:150px;background:#2C2C2A;border-radius:12px;z-index:5;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;box-sizing:border-box;color:#D3D1C7;font-size:13px}
+    #tfSt .tf-cos:after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:4px;background:#444441;border-radius:2px}
+    #tfSt .tf-tk{position:absolute;left:0;top:175px;width:360px;height:333px;transform-style:preserve-3d;transition:transform 1.1s ease-in-out}
+    #tfSt .tf-p{position:absolute;top:0;height:333px;transform-style:preserve-3d;transition:transform 1.1s ease-in-out}
+    #tfSt .tf-f,#tfSt .tf-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+    #tfSt .tf-f{background-image:url(fold-ca.jpg);background-size:360px 333px}
+    #tfSt .tf-b{background:#fbfaf7;transform:rotateY(180deg);background-image:repeating-linear-gradient(0deg,transparent 0 22px,#F0997B 22px 23px)}
+    #tfSt .tf-L{left:0;width:90px;transform-origin:right center}#tfSt .tf-L .tf-f{background-position:0 0}
+    #tfSt .tf-M{left:90px;width:208px}#tfSt .tf-M .tf-f{background-position:-90px 0}
+    #tfSt .tf-R{left:298px;width:62px;transform-origin:left center}#tfSt .tf-R .tf-f{background-position:-298px 0}
+    #tfSt .tf-fl{position:absolute;top:-8px;height:349px;border-left:2px dashed #D85A30;z-index:3;transition:opacity .4s}
+    #tfSt.s1 .tf-L{transform:rotateY(-179deg)}#tfSt.s2 .tf-R{transform:rotateY(179deg)}
+    #tfSt.s3 .tf-tk{transform:translateY(-150px)}
+    #tfSt.s1 .tf-f1,#tfSt.s2 .tf-f2{opacity:0}
+    #tfCap{text-align:center;font-size:15px;min-height:44px;margin:0 0 6px}
+    @media (prefers-reduced-motion: reduce){#tfSt .tf-tk,#tfSt .tf-p{transition:none}}
+    </style>
+    <div id="tfCap">Two fold lines: barcode edge and POWER circles</div>
+    <div id="tfWrap"><div id="tfSt">
+      <div class="tf-cos">Cosmos</div>
+      <div class="tf-tk">
+        <div class="tf-p tf-L"><div class="tf-f"></div><div class="tf-b"></div></div>
+        <div class="tf-p tf-M"><div class="tf-f"></div></div>
+        <div class="tf-p tf-R"><div class="tf-f"></div><div class="tf-b"></div></div>
+        <div class="tf-fl tf-f1" style="left:89px"></div><div class="tf-fl tf-f2" style="left:297px"></div>
+      </div></div></div>
+  </div>
+  <div class="r"><button class="sbtn" id="tfPlay">Play</button><button class="sbtn" id="tfNext">Next step</button></div></div>
+  <div class="note">How to fold a blank CA Powerball ticket before it goes into the Cosmos (sideways): fold the barcode side behind, fold the POWER circles behind, then put it in colored side up, calottery.com edge first.</div>
   <div class="lbl">Notes API</div>
   <div class="grp">
     <div class="r">Send the note to my API<input type="checkbox" id="naOn"></div>
@@ -410,7 +444,7 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
     <div class="r"><button class="sbtn" id="tlTest" style="width:auto;text-align:left">Make + save now</button><span id="tlSt" class="dim">—</span></div>
   </div>
   <div class="snote">Photo: each reveal uses a random photo, not the same as the last one. The preview shows the photo for the next reveal (tap Next photo for another). Tap a photo in the list to remove it. <b>Add stock photos</b>: downloads 22 free photos (Unsplash license) of tall forests, city skyscrapers, bamboo and birch trees into My photos. They stay on this phone, so the show needs no internet. Built-in scenes are drawn new each time (forest, city, birch trees). The page writes the word very tall into the photo. The word is always hidden: its letter edges are torn and broken into streaks, so upright they look like trees; tilted, the word still reads. Upright, the word is only tall streaks. Tilt the phone flat and look from the bottom edge: the word shows. Trigger: set a volume button (Volume tab) or a PeekSmith button (Peeks tab) to <b>Tilt wallpaper</b>. The page makes the wallpaper and sends it to the Shortcut.<br><b>Shortcut:</b> the same one as the cube page (<b>Cube Photo</b>). It saves the wallpaper in Photos and comes back to Aura. Then set it as your wallpaper from Photos. If you do not have it yet (Shortcuts app → +):<br>1. Name it <b>Cube Photo</b>.<br>2. Add <b>Base64 Encode</b>. Tap it and set Mode to <b>Decode</b>. Input: <b>Shortcut Input</b>.<br>3. Add <b>Save to Photo Album</b> (album: Recents).<br>4. Add <b>Open App</b> → <b>Aura</b>, so you come back to this page.<br>In the Shortcut settings, turn off "Show When Run" if you see it. The first time, iOS asks to let the Shortcut open links and use Photos: tap Always Allow. If the Shortcut gets nothing, set Image size to Medium or Small.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v54</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v55</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -1821,6 +1855,22 @@ const Tilt=(function(){
   try{new MutationObserver(()=>{if(document.body.classList.contains('open'))preview()}).observe(note,{childList:true,subtree:true,characterData:true})}catch(e){}
   return{run,preview,_render:render,_scene:(k,sd)=>{next={key:'b'+k,img:scene(k,sd)}},_use:img=>{next={key:'t',img}}}})();
 window.Tilt=Tilt;
+</script>
+<script>
+/* ---------- Cosmos ticket fold animation (Print tab), same as the "Fold the lottery ticket" page ---------- */
+(function(){
+  const st=document.getElementById('tfSt'),cap=document.getElementById('tfCap'),wrap=document.getElementById('tfWrap');if(!st)return;
+  const caps=['Two fold lines: barcode edge and POWER circles','1. Fold the barcode side behind','2. Fold the POWER circles behind','3. Colored side up, calottery.com edge in first'];
+  let s=0,tm=[],played=false;
+  const go=n=>{s=n;st.className=(n>=1?'s1 ':'')+(n>=2?'s2 ':'')+(n>=3?'s3':'');cap.textContent=caps[n]};
+  const play=()=>{tm.forEach(clearTimeout);go(0);tm=[setTimeout(()=>go(1),700),setTimeout(()=>go(2),2300),setTimeout(()=>go(3),3900)]};
+  /* fit the 360 px stage to the settings width */
+  const fit=()=>{const w=wrap.clientWidth;if(!w)return;const k=Math.min(1,w/360);st.style.transform='scale('+k+')';st.style.marginLeft=Math.max(0,(w-360*k)/2)+'px';wrap.style.height=Math.round(520*k)+'px';
+    if(!played){played=true;setTimeout(play,400)}};
+  try{new ResizeObserver(fit).observe(wrap)}catch(e){addEventListener('resize',fit)}
+  document.getElementById('tfPlay').onclick=play;
+  document.getElementById('tfNext').onclick=()=>{tm.forEach(clearTimeout);go((s+1)%4)};
+})();
 </script>
 <script>
 /* ---------- volume buttons (Aura 8): see ../vol.js ---------- */
