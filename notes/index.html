@@ -387,8 +387,10 @@ body.home #home{display:block}
     <div class="r" id="conTextRow">Text<input class="tx" id="conText" autocapitalize="off" autocorrect="off" placeholder="NOTES"></div>
     <div class="r">Send drawings to PeekSmith<input type="checkbox" id="sDraw"></div>
     <div class="r">Drawing size on PeekSmith<select id="sDrawSize"><option value="0.35">Small</option><option value="0.55">Medium</option><option value="0.75">Large</option><option value="1">Fill screen</option></select></div>
+    <div class="r">Drawing send speed<select id="sDrawGap"><option value="200">Safe (slow)</option><option value="80">Normal</option><option value="40">Fast</option></select></div>
+    <div class="r"><button class="sbtn" id="sDrawTest" style="width:auto;text-align:left">Send test picture</button><span id="sDrawSt" style="color:rgba(235,235,245,.6)"></span></div>
   </div>
-  <div class="snote" id="bleNote">Turn the PeekSmith on and close the PeekSmith app first. Search time: how long the page looks for the PeekSmith (one setting for all pages). Vibrate phone on each peek: "My phone (Magician)" buzzes your phone (Magician, Aura peer) when a peek comes from the spectator; set it on your phone. "The phone that sends it" buzzes the phone that is typing. The phone buzz needs Aura (Safari cannot vibrate an iPhone).</div>
+  <div class="snote" id="bleNote">Drawings: the PeekSmith gets the drawing when you tap ✓ in Markup. Drawing send speed: Normal takes about 2–5 s for a drawing. If the picture comes in with stripes or wrong colours, set Safe (slow). Send test picture: a frame with an X across the screen. If you see the full frame and X, drawings work. Turn the PeekSmith on and close the PeekSmith app first. Search time: how long the page looks for the PeekSmith (one setting for all pages). Vibrate phone on each peek: "My phone (Magician)" buzzes your phone (Magician, Aura peer) when a peek comes from the spectator; set it on your phone. "The phone that sends it" buzzes the phone that is typing. The phone buzz needs Aura (Safari cannot vibrate an iPhone).</div>
   <div class="lbl">PeekSmith buttons</div>
   <div class="grp">
     <div class="r">Left – tap<select data-k="1.click"></select></div>
@@ -514,7 +516,7 @@ body.home #home{display:block}
     <div class="r"><button class="sbtn" id="hmClear" style="width:auto;text-align:left;color:#FF453A">Delete all saved notes</button><span id="hmN" style="color:rgba(235,235,245,.6)"></span></div>
   </div>
   <div class="snote">The Back button (top left of a note) opens the main page. It shows all notes on this phone, like the iOS Notes app. Tap a note to open it. Hold a note to pin or delete it. The compose button makes a new note. Type in Search to find a note. Tap the <b>magnifying glass</b> to open these settings. A note with no text is not kept. Notes stay only on this phone. <b>Fill with random notes</b>: adds about 25 everyday notes (groceries, passwords, ideas, lists…) with random dates over the last year, and one pinned note. Each tap makes a new random set and replaces the last random set; your own notes stay. The random notes are normal notes: tap one to open and change it, hold it to pin or delete it. A random note you change stays when you tap Fill again.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v62</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v63</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -663,7 +665,7 @@ function bleTimeUI(){const s=document.getElementById('bleTime');if(!s)return;
 bleWinStart();
 const BLE_NF='Not found – tap Connect';
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const P=Object.assign({auto:Q.get('ble')!=='0',vib:false,online:SEND,live:true,words:4,drawPS:true,drawSize:0.55,btns:{}},store.get('tset',{}));
+const P=Object.assign({auto:Q.get('ble')!=='0',vib:false,online:SEND,live:true,words:4,drawPS:true,drawSize:0.55,drawGap:80,btns:{}},store.get('tset',{}));
 const BACT={none:'Nothing',inject:'Send to Inject',lastWord:'Show last word',lastLine:'Show last line',full:'Show full note',previous:'Show previous peek',clear:'Clear PeekSmith',cosmos:'Cosmos print',cosFeed:'Cosmos feed',cosAcro:'Cosmos print acrostic',batt:'Show battery (glyphs)',tilt:'Tilt wallpaper (make + save)'};
 P.btns=Object.assign({'1.click':'lastWord','1.longpress':'previous','2.click':'full','2.longpress':'clear','0.click':'inject','0.longpress':'none'},P.btns);
 const saveP=()=>store.set('tset',P);
@@ -749,6 +751,18 @@ $('sLive').onchange=e=>{P.live=e.target.checked;saveP()};
 $('sWords').onchange=e=>{P.words=+e.target.value;saveP()};
 $('sDrawSize').value=String(P.drawSize);$('sDrawSize').onchange=e=>{P.drawSize=+e.target.value;saveP();drawToPS()};
 $('sDraw').checked=!!P.drawPS;$('sDraw').onchange=e=>{P.drawPS=e.target.checked;saveP()};
+$('sDrawGap').value=String(P.drawGap||80);$('sDrawGap').onchange=e=>{P.drawGap=+e.target.value;saveP()};
+/* test picture: a frame, an X and a dot in each corner, so you can see if the picture comes in whole */
+$('sDrawTest').onclick=async()=>{const st=$('sDrawSt');
+  if(!bleOn()||!window.Aura||!Aura.bluetooth||!aps.id){st.textContent='PeekSmith not connected';return}
+  if(imgBusy){st.textContent='Busy';return}
+  const px=new Uint8Array(PSW*PSH);const set=(x,y)=>{if(x>=0&&y>=0&&x<PSW&&y<PSH)px[y*PSW+x]=1};
+  for(let x=0;x<PSW;x++)for(let t=0;t<3;t++){set(x,t);set(x,PSH-1-t)}
+  for(let y=0;y<PSH;y++)for(let t=0;t<3;t++){set(t,y);set(PSW-1-t,y)}
+  for(let x=0;x<PSW;x++){const y=Math.round(x*(PSH-1)/(PSW-1));for(let t=-1;t<=1;t++){set(x,y+t);set(x,PSH-1-y+t)}}
+  imgBusy=true;st.textContent='Sending…';const t0=Date.now();
+  try{await sendImage(px);st.textContent='Sent in '+((Date.now()-t0)/1000).toFixed(1)+' s'}catch(e){st.textContent='Failed: '+(e&&e.message||e)}
+  bleOnScreen='';imgBusy=false};
 $('sOnline').onchange=e=>{P.online=e.target.checked;saveP()};
 document.querySelectorAll('#sheet select[data-k]').forEach(s=>{
   for(const [v,n] of Object.entries(BACT)){const o=document.createElement('option');o.value=v;o.textContent=n;s.appendChild(o)}
@@ -882,11 +896,13 @@ async function sendImage(px){
   await ensureImgNotify();
   const stream=encodeRLE(px);
   await imgWrite(new Uint8Array([32,255,PSW>>8,PSW&255,PSH>>8,PSH&255,0]));await sleep(60);
-  const SLICE=150;let n=0;
+  /* The PeekSmith takes writes under 19 bytes only (Electricks docs); longer writes were cut and the picture came out as stripes.
+     Each packet: 34, 0x09 + 16 bytes of the stream = 18 bytes. Gap between writes: "Drawing send speed". */
+  const SLICE=16,gap=Math.max(20,+P.drawGap||80);let n=0;
   for(let i=0;i<stream.length;i+=SLICE){
     const part=stream.subarray(i,i+SLICE);const pkt=new Uint8Array(2+part.length);pkt[0]=34;pkt[1]=0x09;pkt.set(part,2);
-    await imgWrite(pkt);await sleep(25);n++;
-    if(n%20===0)await waitAck(0xFE,1500)}
+    await imgWrite(pkt);await sleep(gap);n++;
+    if(n%20===0)await waitAck(0xFE,600)}
   await waitAck(0xFF,1500);
   await imgWrite(new Uint8Array([100,8]));await sleep(60);
   await imgWrite(new Uint8Array([31,255]))}
