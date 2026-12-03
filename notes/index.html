@@ -519,10 +519,14 @@ body.home #home{display:block}
     <div class="r">Tie<select class="cmSel" data-part="tie"><option value="#FFFFFF">White</option><option value="#0A84FF">Blue</option><option value="#30D158">Green</option><option value="#FFD60A">Yellow</option><option value="#FF9F0A">Orange</option><option value="#FF453A">Red</option><option value="#BF5AF2">Purple</option><option value="">None</option></select></div>
     <div class="r">Pants<select class="cmSel" data-part="pants"><option value="#FFFFFF">White</option><option value="#0A84FF">Blue</option><option value="#30D158">Green</option><option value="#FFD60A">Yellow</option><option value="#FF9F0A">Orange</option><option value="#FF453A">Red</option><option value="#BF5AF2">Purple</option><option value="">None</option></select></div>
     <div class="r">Shoes<select class="cmSel" data-part="shoes"><option value="#FFFFFF">White</option><option value="#0A84FF">Blue</option><option value="#30D158">Green</option><option value="#FFD60A">Yellow</option><option value="#FF9F0A">Orange</option><option value="#FF453A">Red</option><option value="#BF5AF2">Purple</option><option value="">None</option></select></div>
+    <div class="r">Buzz the PeekSmith<input type="checkbox" class="sw" id="cmBuzz"></div>
+    <div class="r">Buzz count<select id="cmBuzzN"><option value="color">Color order (White 1 … Purple 7)</option><option value="part">Part order (Hat 1 … Shoes 5)</option></select></div>
+    <div class="r">Buzz type<select id="cmBuzzT"><option value="'">Very quick</option><option value=".">Quick</option><option value="-">Long</option></select></div>
+    <div class="r">Buzz text too<select id="cmBuzzOnly"><option value="both">Buzz + text on screen</option><option value="buzz">Buzz only (screen stays)</option></select></div>
     <div class="r">PeekSmith shows<select id="cmShow"><option value="pic">Part name in its color</option><option value="text">Plain text</option></select></div>
-    <div class="r"><button class="sbtn" id="cmMake" style="width:auto;text-align:left">Make stick man note</button><button class="sbtn" id="cmTest" style="width:auto">Test</button></div>
+    <div class="r"><button class="sbtn" id="cmMake" style="width:auto;text-align:left">Make stick man note</button><button class="sbtn" id="cmTest" style="width:auto">Test</button><button class="sbtn" id="cmBuzzTest" style="width:auto">Buzz test</button></div>
   </div>
-  <div class="snote">Tap <b>Make stick man note</b>: a new note with a stick man (hat, shirt, tie, pants, shoes) drawn in white. It is kept in the main page list as "Outfit" (open it from there at the show). The spectator taps Markup and picks a color in the color wheel. Each time, the PeekSmith shows the part for that color (for example SHIRT in red), so you can tell them "color the shirt". A color set to no part shows NONE. Set your prediction (a drawing or Cosmos print) with the same colors. "Part name in its color" sends a picture to the PeekSmith (Drawing format and Swap settings in the Peeks tab apply); if the picture is wrong, use Plain text. While Color match is on, drawings on the stick man note do not go to the PeekSmith. Test: shows each part on the PeekSmith one after the other.</div>
+  <div class="snote">Tap <b>Make stick man note</b>: a new note with a stick man (hat, shirt, tie, pants, shoes) drawn in white. It is kept in the main page list as "Outfit" (open it from there at the show). The spectator taps Markup and picks a color in the color wheel. Each time, the PeekSmith shows the part for that color (for example SHIRT in red), so you can tell them "color the shirt". A color set to no part shows NONE. Buzz the PeekSmith: quick buzzes when a color is picked. Color order: the place of the color in the color wheel (White 1, Blue 2, Green 3, Yellow 4, Orange 5, Red 6, Purple 7). Part order: the part for that color (Hat 1, Shirt 2, Tie 3, Pants 4, Shoes 5); a color with no part does not buzz. Buzz type: very quick, quick (0.1 s) or long (0.25 s) buzzes. Buzz only: the PeekSmith screen does not change (no text). Buzz test: buzzes for Blue. Set your prediction (a drawing or Cosmos print) with the same colors. "Part name in its color" sends a picture to the PeekSmith (Drawing format and Swap settings in the Peeks tab apply); if the picture is wrong, use Plain text. While Color match is on, drawings on the stick man note do not go to the PeekSmith. Test: shows each part on the PeekSmith one after the other.</div>
 <div class="lbl">Main page</div>
   <div class="grp">
     <div class="r">Start on<select id="hmStart"><option value="note">New note</option><option value="home">Main page</option></select></div>
@@ -530,7 +534,7 @@ body.home #home{display:block}
     <div class="r"><button class="sbtn" id="hmClear" style="width:auto;text-align:left;color:#FF453A">Delete all saved notes</button><span id="hmN" style="color:rgba(235,235,245,.6)"></span></div>
   </div>
   <div class="snote">The Back button (top left of a note) opens the main page. It shows all notes on this phone, like the iOS Notes app. Tap a note to open it. Hold a note to pin or delete it. The compose button makes a new note. Type in Search to find a note. Tap the <b>magnifying glass</b> to open these settings. A note with no text is not kept. Notes stay only on this phone. <b>Fill with random notes</b>: adds about 25 everyday notes (groceries, passwords, ideas, lists…) with random dates over the last year, and one pinned note. Each tap makes a new random set and replaces the last random set; your own notes stay. The random notes are normal notes: tap one to open and change it, hold it to pin or delete it. A random note you change stays when you tap Fill again.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v65</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v66</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -2480,10 +2484,25 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
     const m=PARTS.filter(([k])=>String(P.cmMap[k]||'').toUpperCase()===String(hex).toUpperCase()).map(([,n])=>n);
     show(m.length?m.join(' + '):'NONE',m.length?hex:'#FFFFFF')}
   window.cmPick=pick;
+  /* buzzes: count = place of the color in the wheel, or the part number */
+  const WHEEL=['#FFFFFF','#0A84FF','#30D158','#FFD60A','#FF9F0A','#FF453A','#BF5AF2'];
+  const bz=document.getElementById('cmBuzz');bz.checked=!!P.cmBuzz;bz.onchange=()=>{P.cmBuzz=bz.checked;saveP()};
+  const bn=document.getElementById('cmBuzzN');bn.value=P.cmBuzzN==='part'?'part':'color';bn.onchange=()=>{P.cmBuzzN=bn.value;saveP()};
+  const bt=document.getElementById('cmBuzzT');bt.value=["'",'.','-'].includes(P.cmBuzzT)?P.cmBuzzT:"'";bt.onchange=()=>{P.cmBuzzT=bt.value;saveP()};
+  const bo=document.getElementById('cmBuzzOnly');bo.value=P.cmBuzzOnly==='buzz'?'buzz':'both';bo.onchange=()=>{P.cmBuzzOnly=bo.value;saveP()};
+  function buzzN(hex){const H=String(hex).toUpperCase();
+    if(P.cmBuzzN==='part'){const i=PARTS.findIndex(([k])=>String(P.cmMap[k]||'').toUpperCase()===H);return i+1}
+    return WHEEL.indexOf(H)+1}
+  function buzz(hex){const n=buzzN(hex);if(n<1)return;
+    const ch=["'",'.','-'].includes(P.cmBuzzT)?P.cmBuzzT:"'";
+    try{if(bleOn())aps.vibrate(ch.repeat(n)).catch(()=>{})}catch(e){}}
+  document.getElementById('cmBuzzTest').onclick=()=>buzz('#0A84FF');
   /* the color wheel in Markup (ink = white) */
   document.querySelectorAll('.cdot').forEach(d=>d.addEventListener('click',()=>{
     if(!P.cmOn||!window.cmActive)return;
-    pick(d.dataset.c==='ink'?'#FFFFFF':d.dataset.c)}));
+    const hex=d.dataset.c==='ink'?'#FFFFFF':d.dataset.c;
+    if(P.cmBuzz)buzz(hex);
+    if(!(P.cmBuzz&&P.cmBuzzOnly==='buzz'))setTimeout(()=>pick(hex),P.cmBuzz?250:0)}));
   document.getElementById('cmTest').onclick=async()=>{
     for(const [k,n] of PARTS){if(!P.cmMap[k])continue;await show(n,P.cmMap[k]);await new Promise(z=>setTimeout(z,1500))}};
 })();
