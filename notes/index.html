@@ -540,7 +540,7 @@ body.home #home{display:block}
     <div class="r">PeekSmith shows<select id="cmShow"><option value="pic">Part name in its color</option><option value="text">Plain text</option></select></div>
     <div class="r"><button class="sbtn" id="cmMake" style="width:auto;text-align:left">Make stick man note</button><button class="sbtn" id="cmTest" style="width:auto">Test</button><button class="sbtn" id="cmBuzzTest" style="width:auto">Buzz test</button></div>
   </div>
-  <div class="snote">Tap <b>Make stick man note</b>: a new note with a stick man (hat, shirt, tie, pants, shoes) drawn in white. It is kept in the main page list as "Outfit" (open it from there at the show). The spectator taps Markup and picks a color in the color wheel. Each time, the PeekSmith shows the part for that color (for example SHIRT in red), so you can tell them "color the shirt". Parts: tap a name to rename it (the PeekSmith shows this name); tap the circle to pick any color. Reset to default: HAT blue, SHIRT red, TIE yellow, PANTS green, SHOES purple. On the Outfit note, Markup shows only your 5 part colors, in the parts order. Buzz the PeekSmith: quick buzzes when a color is picked. The number of buzzes is the place of the color in the Outfit note's Markup colors, left to right (the same order as the parts list: 1st part 1 buzz … 5th part 5 buzzes). Buzz type: very quick, quick (0.1 s) or long (0.25 s) buzzes. Buzz only: the PeekSmith screen does not change (no text). Buzz test: buzzes for the 2nd part. Set your prediction (a drawing or Cosmos print) with the same colors. "Part name in its color" sends a picture to the PeekSmith (Drawing format and Swap settings in the Peeks tab apply); if the picture is wrong, use Plain text. While Color match is on, drawings on the stick man note do not go to the PeekSmith. Test: shows each part on the PeekSmith one after the other.</div>
+  <div class="snote">Tap <b>Make stick man note</b>: a new note with a stick man (hat, shirt, tie, pants, shoes) drawn in white. It is kept in the main page list as "Outfit" (open it from there at the show). The spectator taps Markup and picks a color in the color wheel. Each time, the PeekSmith shows the part for that color (for example SHIRT in red), so you can tell them "color the shirt". Parts: tap a name to rename it (the PeekSmith shows this name); tap the circle to pick any color. Reset to default: HAT blue, SHIRT red, TIE yellow, PANTS green, SHOES purple. On the Outfit note, Markup shows only your 5 part colors, in the parts order. Buzz the PeekSmith: quick buzzes when a color is picked. Buzzes by color: Red 1, Blue 2, Green 3, Purple 4, Yellow 5 (a color you add from the picker comes after these, in parts order). The Markup colors on the Outfit note are in this order, and each part shows its buzz count next to its color. Buzz type: very quick, quick (0.1 s) or long (0.25 s) buzzes. Buzz only: the PeekSmith screen does not change (no text). Buzz test: 2 buzzes (Blue). Set your prediction (a drawing or Cosmos print) with the same colors. "Part name in its color" sends a picture to the PeekSmith (Drawing format and Swap settings in the Peeks tab apply); if the picture is wrong, use Plain text. While Color match is on, drawings on the stick man note do not go to the PeekSmith. Test: shows each part on the PeekSmith one after the other.</div>
 <div class="lbl">Main page</div>
   <div class="grp">
     <div class="r">Start on<select id="hmStart"><option value="note">New note</option><option value="home">Main page</option></select></div>
@@ -548,7 +548,7 @@ body.home #home{display:block}
     <div class="r"><button class="sbtn" id="hmClear" style="width:auto;text-align:left;color:#FF453A">Delete all saved notes</button><span id="hmN" style="color:rgba(235,235,245,.6)"></span></div>
   </div>
   <div class="snote">The Back button (top left of a note) opens the main page. It shows all notes on this phone, like the iOS Notes app. Tap a note to open it. Hold a note to pin or delete it. The compose button makes a new note. Type in Search to find a note. Tap the <b>magnifying glass</b> to open these settings. A note with no text is not kept. Notes stay only on this phone. <b>Fill with random notes</b>: adds about 25 everyday notes (groceries, passwords, ideas, lists…) with random dates over the last year, and one pinned note. Each tap makes a new random set and replaces the last random set; your own notes stay. The random notes are normal notes: tap one to open and change it, hold it to pin or delete it. A random note you change stays when you tap Fill again.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v68</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v69</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -2445,11 +2445,16 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
   const nm=k=>String(P.cmNames[k]||DEFN[k]).trim().toUpperCase()||DEFN[k];
   let PARTS=[];const parts=()=>{PARTS=KEYS.map(k=>[k,nm(k)]);return PARTS};parts();
   const DEF={hat:'#0A84FF',shirt:'#FF453A',tie:'#FFD60A',pants:'#30D158',shoes:'#BF5AF2'};
+  /* buzz order by color (like the marker routine): Red 1, Blue 2, Green 3, Purple 4, Yellow 5 */
+  const RANK=['#FF453A','#0A84FF','#30D158','#BF5AF2','#FFD60A'];
+  if(!P.cmV2){P.cmMap=Object.assign({},DEF);P.cmV2=true;try{saveP()}catch(e){}}   // one time: set the 5 routine colors
   P.cmMap=Object.assign({},DEF,P.cmMap||{});KEYS.forEach(k=>{if(!/^#[0-9a-f]{6}$/i.test(P.cmMap[k]||''))P.cmMap[k]=DEF[k]});
   const on=document.getElementById('cmOn');on.checked=!!P.cmOn;on.onchange=()=>{P.cmOn=on.checked;saveP()};
   /* parts: name field + color circle (opens the picker) */
   function partsUI(){document.querySelectorAll('.cmName').forEach(i=>{i.value=P.cmNames[i.dataset.part]||''});
-    document.querySelectorAll('.cmCol').forEach(b=>{b.style.background=P.cmMap[b.dataset.part]})}
+    const o=order();document.querySelectorAll('.cmCol').forEach(b=>{b.style.background=P.cmMap[b.dataset.part];
+      let l=b.previousElementSibling;if(!l||!l.classList.contains('cmBz')){l=document.createElement('span');l.className='cmBz';l.style.cssText='color:rgba(235,235,245,.6);font-size:14px;margin:0 10px 0 auto';b.parentNode.insertBefore(l,b)}
+      const n=o.indexOf(P.cmMap[b.dataset.part].toUpperCase())+1;l.textContent=n+(n===1?' buzz':' buzzes')})}
   document.querySelectorAll('.cmName').forEach(i=>i.addEventListener('change',()=>{const v=i.value.trim().toUpperCase();if(v&&v!==DEFN[i.dataset.part])P.cmNames[i.dataset.part]=v;else delete P.cmNames[i.dataset.part];i.value=P.cmNames[i.dataset.part]||'';parts();saveP()}));
   document.getElementById('cmReset').onclick=()=>{P.cmMap=Object.assign({},DEF);P.cmNames={};parts();saveP();partsUI();try{dots()}catch(e){}try{qtoast('Colors reset')}catch(e){}};
   partsUI();
@@ -2520,7 +2525,8 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
     show(m.length?m.join(' + '):'NONE',m.length?hex:'#FFFFFF')}
   window.cmPick=pick;
   /* buzzes: count = place of the color in the Outfit note's Markup colors (= parts order) */
-  const order=()=>[...new Set(KEYS.map(k=>P.cmMap[k].toUpperCase()))];
+  function order(){const u=[...new Set(KEYS.map(k=>P.cmMap[k].toUpperCase()))];
+    const r=c=>{const i=RANK.indexOf(c);return i<0?99:i};return u.map((c,i)=>[c,r(c),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(a=>a[0])}
   const bz=document.getElementById('cmBuzz');bz.checked=!!P.cmBuzz;bz.onchange=()=>{P.cmBuzz=bz.checked;saveP()};
   const bt=document.getElementById('cmBuzzT');bt.value=["'",'.','-'].includes(P.cmBuzzT)?P.cmBuzzT:"'";bt.onchange=()=>{P.cmBuzzT=bt.value;saveP()};
   const bo=document.getElementById('cmBuzzOnly');bo.value=P.cmBuzzOnly==='buzz'?'buzz':'both';bo.onchange=()=>{P.cmBuzzOnly=bo.value;saveP()};
@@ -2528,7 +2534,7 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
   function buzz(hex){const n=buzzN(hex);if(n<1)return;
     const ch=["'",'.','-'].includes(P.cmBuzzT)?P.cmBuzzT:"'";
     try{if(bleOn())aps.vibrate(ch.repeat(n)).catch(()=>{})}catch(e){}}
-  document.getElementById('cmBuzzTest').onclick=()=>buzz(order()[1]||order()[0]);
+  document.getElementById('cmBuzzTest').onclick=()=>{const o=order();buzz(o[1]||o[0])};
   /* Outfit note: Markup shows only the 5 part colors (your own colors, parts order); other notes: the normal colors */
   function onPick(hex){if(!P.cmOn||!window.cmActive)return;
     if(P.cmBuzz)buzz(hex);
