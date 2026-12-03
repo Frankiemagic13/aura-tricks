@@ -11,11 +11,11 @@
        black: false                                   // optional: hide the simple black screen action
      });
    The page gets a "Volume" settings tab: on/off, App Clip, keep volume, buzz, and an action for
-   Volume +, Volume + twice, Volume −, Volume − twice. Presses do nothing while the settings are open. */
+   Volume +, Volume + twice / three times, Volume −, Volume − twice / three times. Presses do nothing while the settings are open. */
 (function () {
   'use strict';
   const DOUBLE_MS = 400;
-  let cfg = null, S = null, watcher = null, starting = false, pend = { up: null, down: null }, lastSt = '';
+  let cfg = null, S = null, watcher = null, starting = false, pend = { up: null, down: null }, cnt = { up: 0, down: 0 }, lastSt = '';
   const $ = id => document.getElementById(id);
   const ls = {
     get(k) { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } },
@@ -64,12 +64,16 @@
     /* one press can come 2 times (press + the volume reset of "Keep the volume"): skip a copy that comes very fast */
     const t = Date.now(); if (t - lastPress[b] < 150) return; lastPress[b] = t;
     if (S.buzz) buzz('light');
-    if (blk && blk.style.display !== 'none' && (S.map[b] !== 'g:black' && S.map[b + '2'] !== 'g:black')) return; // black screen: only the black action works
+    if (blk && blk.style.display !== 'none' && ![S.map[b], S.map[b + '2'], S.map[b + '3']].includes('g:black')) return; // black screen: only the black action works
     if (sheetOpen() || (cfg.blocked && cfg.blocked())) return;
-    const dbl = S.map[b + '2'];
-    if (!dbl || dbl === 'none') { run(S.map[b]); return }
-    if (pend[b]) { clearTimeout(pend[b]); pend[b] = null; run(dbl); return }
-    pend[b] = setTimeout(() => { pend[b] = null; run(S.map[b]) }, DOUBLE_MS);
+    /* 1, 2 or 3 quick presses: wait only as long as a longer action is set */
+    const set = k => S.map[k] && S.map[k] !== 'none';
+    const max = set(b + '3') ? 3 : set(b + '2') ? 2 : 1;
+    const slot = n => n >= 3 ? S.map[b + '3'] : n === 2 ? S.map[b + '2'] : S.map[b];
+    if (max === 1) { run(S.map[b]); return }
+    cnt[b]++; clearTimeout(pend[b]); pend[b] = null;
+    if (cnt[b] >= max) { const n = cnt[b]; cnt[b] = 0; run(slot(n)); return }
+    pend[b] = setTimeout(() => { const n = cnt[b]; cnt[b] = 0; pend[b] = null; run(slot(n)) }, DOUBLE_MS);
   }
 
   /* ---------- start / stop ---------- */
@@ -95,7 +99,7 @@
   }
 
   /* ---------- settings UI ---------- */
-  const SLOTS = [['up', 'Volume +'], ['up2', 'Volume + twice'], ['down', 'Volume −'], ['down2', 'Volume − twice']];
+  const SLOTS = [['up', 'Volume +'], ['up2', 'Volume + twice'], ['up3', 'Volume + three times'], ['down', 'Volume −'], ['down2', 'Volume − twice'], ['down3', 'Volume − three times']];
   function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])) }
   function optionsHTML() {
     let h = '<option value="none">Nothing</option>';
@@ -141,8 +145,8 @@
       '<div class="r">Keep the volume<input type="checkbox" id="volKeep"></div>' +
       '<div class="r">In the App Clip<input type="checkbox" id="volClip"></div>' +
       '<div class="r">Status<span id="volSt" class="dim" style="color:#8d919c">…</span></div></div>' +
-      '<div class="snote">Needs Aura 8. The volume buttons do the action you choose. "Twice" = two quick presses; ' +
-      'when a "twice" action is set, one press waits ' + DOUBLE_MS / 1000 + ' s. Keep the volume: the volume does not change and iOS shows no volume bar. ' +
+      '<div class="snote">Needs Aura 8. The volume buttons do the action you choose. "Twice" / "three times" = two or three quick presses; ' +
+      'when a "twice" or "three times" action is set, the page waits ' + DOUBLE_MS / 1000 + ' s after each press for the next one. Keep the volume: the volume does not change and iOS shows no volume bar. ' +
       'Presses do nothing while these settings are open, and only while the page is on screen (not when the phone is locked). ' +
       'In the App Clip (spectator phones) Apple does not let Aura hide the volume bar, so it is off by default.</div>' + (cfg.extraHTML || '');
     /* put it before the Kill switch section if there is one, else at the end */
@@ -150,7 +154,7 @@
     const before = kill || sheet.querySelector('[data-tab="Help"]');
     [...box.childNodes].forEach(n => before ? sheet.insertBefore(n, before) : sheet.appendChild(n));
     const help = sheet.querySelector('[data-tab="Help"]');
-    if (help) help.insertAdjacentHTML('beforeend', '<h4>Volume buttons</h4><p>Volume tab: choose what Volume +, Volume −, and two quick presses of each do. Needs Aura 8. Off while the settings are open.</p>');
+    if (help) help.insertAdjacentHTML('beforeend', '<h4>Volume buttons</h4><p>Volume tab: choose what Volume +, Volume −, and two or three quick presses of each do. Needs Aura 8. Off while the settings are open.</p>');
     SLOTS.forEach(([k]) => { $('vol_' + k).onchange = e => { S.map[k] = e.target.value; save() } });
     $('volOn').onchange = e => { S.on = e.target.checked; save(); apply() };
     $('volClip').onchange = e => { S.clip = e.target.checked; save(); apply() };
@@ -167,7 +171,7 @@
     cfg = Object.assign({ actions: [], defaults: {} }, c);
     const d = cfg.defaults || {};
     S = Object.assign({ on: true, clip: false, keep: true, buzz: true }, ls.get('fvtvol.' + cfg.page) || {});
-    S.map = Object.assign({ up: d.up || 'none', up2: d.up2 || 'none', down: d.down || 'none', down2: d.down2 || 'none' }, S.map || {});
+    S.map = Object.assign({ up: d.up || 'none', up2: d.up2 || 'none', up3: d.up3 || 'none', down: d.down || 'none', down2: d.down2 || 'none', down3: d.down3 || 'none' }, S.map || {});
     buildUI();
     apply();
     /* back from the page cache: start again (Aura releases the buttons when a page loads) */
