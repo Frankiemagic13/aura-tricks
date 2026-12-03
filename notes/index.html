@@ -526,7 +526,7 @@ body.home #home{display:block}
     <div class="r">PeekSmith shows<select id="cmShow"><option value="pic">Part name in its color</option><option value="text">Plain text</option></select></div>
     <div class="r"><button class="sbtn" id="cmMake" style="width:auto;text-align:left">Make stick man note</button><button class="sbtn" id="cmTest" style="width:auto">Test</button><button class="sbtn" id="cmBuzzTest" style="width:auto">Buzz test</button></div>
   </div>
-  <div class="snote">Tap <b>Make stick man note</b>: a new note with a stick man (hat, shirt, tie, pants, shoes) drawn in white. It is kept in the main page list as "Outfit" (open it from there at the show). The spectator taps Markup and picks a color in the color wheel. Each time, the PeekSmith shows the part for that color (for example SHIRT in red), so you can tell them "color the shirt". A color set to no part shows NONE. Buzz the PeekSmith: quick buzzes when a color is picked. Color order: the place of the color in the color wheel (White 1, Blue 2, Green 3, Yellow 4, Orange 5, Red 6, Purple 7). Part order: the part for that color (Hat 1, Shirt 2, Tie 3, Pants 4, Shoes 5); a color with no part does not buzz. Buzz type: very quick, quick (0.1 s) or long (0.25 s) buzzes. Buzz only: the PeekSmith screen does not change (no text). Buzz test: buzzes for Blue. Set your prediction (a drawing or Cosmos print) with the same colors. "Part name in its color" sends a picture to the PeekSmith (Drawing format and Swap settings in the Peeks tab apply); if the picture is wrong, use Plain text. While Color match is on, drawings on the stick man note do not go to the PeekSmith. Test: shows each part on the PeekSmith one after the other.</div>
+  <div class="snote">Tap <b>Make stick man note</b>: a new note with a stick man (hat, shirt, tie, pants, shoes) drawn in white. It is kept in the main page list as "Outfit" (open it from there at the show). The spectator taps Markup and picks a color in the color wheel. Each time, the PeekSmith shows the part for that color (for example SHIRT in red), so you can tell them "color the shirt". A color set to no part shows NONE (on the Outfit note, Markup shows only the colors that are set to a part). Buzz the PeekSmith: quick buzzes when a color is picked. Color order: the place of the color in the color wheel (White 1, Blue 2, Green 3, Yellow 4, Orange 5, Red 6, Purple 7). Part order: the part for that color (Hat 1, Shirt 2, Tie 3, Pants 4, Shoes 5); a color with no part does not buzz. Buzz type: very quick, quick (0.1 s) or long (0.25 s) buzzes. Buzz only: the PeekSmith screen does not change (no text). Buzz test: buzzes for Blue. Set your prediction (a drawing or Cosmos print) with the same colors. "Part name in its color" sends a picture to the PeekSmith (Drawing format and Swap settings in the Peeks tab apply); if the picture is wrong, use Plain text. While Color match is on, drawings on the stick man note do not go to the PeekSmith. Test: shows each part on the PeekSmith one after the other.</div>
 <div class="lbl">Main page</div>
   <div class="grp">
     <div class="r">Start on<select id="hmStart"><option value="note">New note</option><option value="home">Main page</option></select></div>
@@ -534,7 +534,7 @@ body.home #home{display:block}
     <div class="r"><button class="sbtn" id="hmClear" style="width:auto;text-align:left;color:#FF453A">Delete all saved notes</button><span id="hmN" style="color:rgba(235,235,245,.6)"></span></div>
   </div>
   <div class="snote">The Back button (top left of a note) opens the main page. It shows all notes on this phone, like the iOS Notes app. Tap a note to open it. Hold a note to pin or delete it. The compose button makes a new note. Type in Search to find a note. Tap the <b>magnifying glass</b> to open these settings. A note with no text is not kept. Notes stay only on this phone. <b>Fill with random notes</b>: adds about 25 everyday notes (groceries, passwords, ideas, lists…) with random dates over the last year, and one pinned note. Each tap makes a new random set and replaces the last random set; your own notes stay. The random notes are normal notes: tap one to open and change it, hold it to pin or delete it. A random note you change stays when you tap Fill again.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v66</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v67</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -2458,7 +2458,7 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
       out.push({tool:'pen',color:'ink',points:dense.map(([x,y])=>[ox+x*k+rnd()*1.2,oy+y*k+rnd()*1.2])});
     }
     return out}
-  window.cmLoad=function(){try{strokes=man();redoStack=[];redraw();undoState()}catch(e){}window.cmActive=true};
+  window.cmLoad=function(){try{strokes=man();redoStack=[];redraw();undoState()}catch(e){}window.cmActive=true;try{window.cmDots&&cmDots()}catch(e){}};
 
   document.getElementById('cmMake').onclick=()=>{
     try{closeSheet()}catch(e){}
@@ -2497,6 +2497,18 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
     const ch=["'",'.','-'].includes(P.cmBuzzT)?P.cmBuzzT:"'";
     try{if(bleOn())aps.vibrate(ch.repeat(n)).catch(()=>{})}catch(e){}}
   document.getElementById('cmBuzzTest').onclick=()=>buzz('#0A84FF');
+  /* Outfit note: the color wheel shows only the colors that are set to a part (other notes: all colors) */
+  function dots(){
+    const only=P.cmOn&&window.cmActive,used=new Set(Object.values(P.cmMap).filter(Boolean).map(v=>v.toUpperCase()));
+    const all=[...document.querySelectorAll('.cdot')];
+    all.forEach(d=>{const hx=(d.dataset.c==='ink'?'#FFFFFF':d.dataset.c).toUpperCase();d.style.display=!only||used.has(hx)?'':'none'});
+    const curDot=all.find(d=>d.classList.contains('on'));
+    if(only&&curDot&&curDot.style.display==='none'){const f=all.find(d=>d.style.display!=='none');
+      if(f){all.forEach(x=>x.classList.remove('on'));f.classList.add('on');color=f.dataset.c;try{tintTools()}catch(e){}}}}
+  window.cmDots=dots;
+  ['penBtn','cWheel'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('click',dots,true)});
+  document.querySelectorAll('.cmSel').forEach(sl=>sl.addEventListener('change',dots));
+  on.addEventListener('change',dots);
   /* the color wheel in Markup (ink = white) */
   document.querySelectorAll('.cdot').forEach(d=>d.addEventListener('click',()=>{
     if(!P.cmOn||!window.cmActive)return;
