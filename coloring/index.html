@@ -128,7 +128,7 @@ body.coloring #gal{display:none}body.coloring #col{display:block}
     <div class="r"><button class="sbtn" id="sCopy" style="font-weight:400">Copy link</button><button class="sbtn" id="sShare" style="font-weight:400">Share</button></div>
   </div>
   <div class="snote">The settings are in the link, so the spectator's phone gets your setup. Open or send this link (or make a QR code of it). The settings are also kept on this phone.</div>
-  <div class="snote" style="text-align:center;margin-top:16px">Color Corner v8</div>
+  <div class="snote" style="text-align:center;margin-top:16px">Color Corner v9</div>
 </div></div>
 <div id="toast"></div>
 
@@ -378,12 +378,11 @@ $('clear').onclick=()=>{if(cur)openPage(cur)};
 /* ---------- picture to my phone (ntfy) ---------- */
 let picErr='';
 function rasterize(svg,title){return new Promise(res=>{
-  const vb=svg.viewBox.baseVal,W=900,DW=W-120,DH=DW*vb.height/vb.width,H=Math.round(DH)+150;
+  const vb=svg.viewBox.baseVal,W=900,DW=W-120,DH=DW*vb.height/vb.width,H=Math.round(DH)+120;
   const clone=svg.cloneNode(true);clone.setAttribute('xmlns','http://www.w3.org/2000/svg');clone.setAttribute('width',DW);clone.setAttribute('height',DH);
   const img=new Image();const to=setTimeout(()=>{picErr='picture timeout';res(null)},8000);
   img.onload=()=>{try{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
-    g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(img,60,90,DW,DH);
-    g.fillStyle='#2b2b2b';g.font='bold 40px "Chalkboard SE","Comic Sans MS",cursive';g.textAlign='center';g.fillText(title,W/2,58);
+    g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(img,60,60,DW,DH);   /* no title on the picture */
     c.toBlob(b=>{clearTimeout(to);if(!b)picErr='picture empty';res(b)},'image/png')}catch(e){clearTimeout(to);picErr='picture: '+(e&&e.name||e);res(null)}};
   img.onerror=()=>{clearTimeout(to);picErr='picture load error';res(null)};
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(clone))})}
