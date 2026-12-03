@@ -71,7 +71,7 @@ body.coloring #gal{display:none}body.coloring #col{display:block}
 <body>
 <header>
   <span id="logo">Color Corner</span>
-  <span class="hic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
+  <span class="hic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><svg id="menuIc" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 17h16"/><path id="menuMid" d="M4 12h16"/></svg></span>
 </header>
 
 <div id="gal">
@@ -98,11 +98,12 @@ body.coloring #gal{display:none}body.coloring #col{display:block}
   <div class="shead"><span style="width:50px"></span><b>Settings</b><button class="sbtn" id="sDone">Done</button></div>
   <div class="lbl">PeekSmith (Web Polling)</div>
   <div class="grp">
+    <div class="r">Send to Inject<input type="checkbox" id="sOn" style="width:22px;height:22px;accent-color:#FF9F0A"></div>
     <div class="r">Inject ID<input class="tx" id="sInj" inputmode="numeric" placeholder="13297"></div>
     <div class="r">PeekSmith text<select id="sFmt"><option value="0">Part (SHIRT)</option><option value="1">Part + number (SHIRT 1)</option><option value="2">Color + part (RED SHIRT)</option></select></div>
     <div class="r"><button class="sbtn" id="sTest" style="font-weight:400">Send test</button><span id="sSt" style="color:rgba(235,235,245,.6);font-size:15px">—</span></div>
   </div>
-  <div class="snote">When the spectator taps a color, the page sends the part for that color to your Inject page. In the PeekSmith app: Settings → Web Polling → turn on Enable Web Polling → Sources: Manage → turn on Inject 2.0 only and type the same Inject ID → Start polling. The PeekSmith shows the part a moment later. Number = the place of the color in the dots (Red 1, Blue 2, Green 3, Purple 4, Yellow 5).</div>
+  <div class="snote">When the spectator taps a color, the page sends the part for that color to your Inject page. In the PeekSmith app: Settings → Web Polling → turn on Enable Web Polling → Sources: Manage → turn on Inject 2.0 only and type the same Inject ID → Start polling. The PeekSmith shows the part a moment later. Secret switch: double tap the menu icon (☰, top right) to turn sending on or off at any time, also on the spectator's phone. Off = the middle line of the icon gets short (only you know). Send test always sends. Number = the place of the color in the dots (Red 1, Blue 2, Green 3, Purple 4, Yellow 5).</div>
   <div class="lbl">Colors for each drawing</div>
   <div id="maps"></div>
   <div class="snote">Each part has one of the 5 colors, and each color is on one part. Tap a color on a part: it swaps with the part that had that color. The code (for example BRYGP) is the same as on the printed prediction cards: the colors in the parts order.</div>
@@ -112,7 +113,7 @@ body.coloring #gal{display:none}body.coloring #col{display:block}
     <div class="r"><button class="sbtn" id="sCopy" style="font-weight:400">Copy link</button><button class="sbtn" id="sShare" style="font-weight:400">Share</button></div>
   </div>
   <div class="snote">The settings are in the link, so the spectator's phone gets your setup. Open or send this link (or make a QR code of it). The settings are also kept on this phone.</div>
-  <div class="snote" style="text-align:center;margin-top:16px">Color Corner v1</div>
+  <div class="snote" style="text-align:center;margin-top:16px">Color Corner v2</div>
 </div></div>
 <div id="toast"></div>
 
@@ -175,10 +176,11 @@ const STROKE='stroke="#1f1f1f" stroke-width="1.6" stroke-linejoin="round" stroke
 
 /* ---------- settings: link (?i=, &m=, &f=) first, then this phone ---------- */
 const Q=new URLSearchParams(location.search);
-let S={i:'13297',f:'0',m:{}};
+let S={i:'13297',f:'0',m:{},on:true};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('ccSet')||'{}'))}catch(e){}
 if(Q.get('i'))S.i=Q.get('i').replace(/\D/g,'');
 if(Q.get('f'))S.f=Q.get('f');
+if(Q.get('s'))S.on=Q.get('s')!=='0';
 if(Q.get('m'))Q.get('m').split(',').forEach(x=>{const[k,v]=x.split(':');if(DR[k]&&/^[RBGPY]{5}$/.test(v||''))S.m[k]=v});
 const code=k=>{const v=S.m[k];return /^[RBGPY]{5}$/.test(v||'')&&new Set(v).size===5?v:DR[k].def};
 const save=()=>{try{localStorage.setItem('ccSet',JSON.stringify(S))}catch(e){}};
@@ -241,7 +243,12 @@ let lastSent='';
 async function sendInject(v){
   const id=String(S.i||'').replace(/\D/g,'');if(!id||!v)return false;
   try{const r=await fetch('https://11z.co/_w/'+id+'/selection',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({value:v})});return r.ok}catch(e){return false}}
-function sendPart(L){const v=textFor(cur,L);if(!v)return;lastSent=v;sendInject(v)}
+function sendPart(L){if(S.on===false)return;const v=textFor(cur,L);if(!v)return;lastSent=v;sendInject(v)}
+/* secret switch: double tap the menu icon = sending on/off; off = short middle line */
+function onLook(){$('menuMid').setAttribute('d',S.on===false?'M4 12h9':'M4 12h16')}
+onLook();
+(function(){let last=0;const el=$('menuIc');el.style.padding='6px';el.style.margin='-6px';el.style.boxSizing='content-box';
+  el.addEventListener('click',()=>{const n=Date.now();if(n-last<400){S.on=S.on===false;save();onLook();try{navigator.vibrate&&navigator.vibrate(S.on?[20,40,20]:30)}catch(e){}last=0;if($('sOn'))$('sOn').checked=S.on!==false;$('link').textContent=linkOf()}else last=n})})();
 
 /* ---------- settings (hold the title for 1 s) ---------- */
 (function(){let t=null;const el=$('logo');
@@ -251,7 +258,7 @@ function sendPart(L){const v=textFor(cur,L);if(!v)return;lastSent=v;sendInject(v
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1400)}
 function linkOf(){const u=new URL(location.href.split('?')[0].split('#')[0]);u.searchParams.set('i',S.i||'');
   const m=ORDER.filter(k=>code(k)!==DR[k].def).map(k=>k+':'+code(k));if(m.length)u.searchParams.set('m',m.join(','));
-  if(S.f&&S.f!=='0')u.searchParams.set('f',S.f);return u.toString()}
+  if(S.f&&S.f!=='0')u.searchParams.set('f',S.f);if(S.on===false)u.searchParams.set('s','0');return u.toString()}
 function maps(){const box=$('maps');box.innerHTML='';
   ORDER.forEach(k=>{const c=code(k);const g=document.createElement('div');g.className='grp';g.style.marginBottom='10px';
     g.innerHTML=`<div class="r"><b style="font-size:16px">${DR[k].t}</b><span style="font:13px ui-monospace,Menlo,monospace;color:rgba(235,235,245,.6)">${c}</span></div>`;
@@ -261,11 +268,12 @@ function maps(){const box=$('maps');box.innerHTML='';
         b.onclick=()=>{const a=code(k).split(''),j=a.indexOf(L);[a[i],a[j]]=[a[j],a[i]];S.m[k]=a.join('');save();maps();$('link').textContent=linkOf()};row.appendChild(b)});
       r.appendChild(row);g.appendChild(r)});
     box.appendChild(g)})}
-function openSet(){$('sInj').value=S.i||'';$('sFmt').value=S.f||'0';maps();$('link').textContent=linkOf();$('sSt').textContent='—';$('set').classList.add('open')}
+function openSet(){$('sOn').checked=S.on!==false;$('sInj').value=S.i||'';$('sFmt').value=S.f||'0';maps();$('link').textContent=linkOf();$('sSt').textContent='—';$('set').classList.add('open')}
 $('sDone').onclick=()=>$('set').classList.remove('open');
 $('set').addEventListener('click',e=>{if(e.target.id==='set')$('set').classList.remove('open')});
 $('sInj').oninput=e=>{S.i=e.target.value.replace(/\D/g,'');save();$('link').textContent=linkOf()};
 $('sFmt').onchange=e=>{S.f=e.target.value;save();$('link').textContent=linkOf()};
+$('sOn').onchange=e=>{S.on=e.target.checked;save();onLook();$('link').textContent=linkOf()};
 $('sTest').onclick=async()=>{$('sSt').textContent='Sending…';const ok=await sendInject('TEST '+new Date().getSeconds());$('sSt').textContent=ok?'Sent ✓ (check the PeekSmith)':'Not sent (check the ID / internet)'};
 $('sCopy').onclick=async()=>{try{await navigator.clipboard.writeText(linkOf());toast('Link copied')}catch(e){toast('Hold the link to copy it')}};
 $('sShare').onclick=async()=>{try{await navigator.share({url:linkOf(),title:'Color Corner'})}catch(e){}};
