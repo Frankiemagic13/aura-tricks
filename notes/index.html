@@ -406,7 +406,7 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
     <div class="r"><button class="sbtn" id="tlTest" style="width:auto;text-align:left">Make + save now</button><span id="tlSt" class="dim">—</span></div>
   </div>
   <div class="snote">Photo: each reveal uses a random photo, not the same as the last one. The preview shows the photo for the next reveal (tap Next photo for another). Tap a photo in the list to remove it. <b>Add stock photos</b>: downloads 22 free photos (Unsplash license) of tall forests, city skyscrapers, bamboo and birch trees into My photos. They stay on this phone, so the show needs no internet. Built-in scenes are drawn new each time (forest, city, birch trees). The page writes the word very tall into the photo. The word is always hidden: its letter edges are torn and broken into streaks, so upright they look like trees; tilted, the word still reads. Upright, the word is only tall streaks. Tilt the phone flat and look from the bottom edge: the word shows. Trigger: set a volume button (Volume tab) or a PeekSmith button (Peeks tab) to <b>Tilt wallpaper</b>. The page makes the wallpaper and sends it to the Shortcut.<br><b>Shortcut:</b> the same one as the cube page (<b>Cube Photo</b>). It saves the wallpaper in Photos and comes back to Aura. Then set it as your wallpaper from Photos. If you do not have it yet (Shortcuts app → +):<br>1. Name it <b>Cube Photo</b>.<br>2. Add <b>Base64 Encode</b>. Tap it and set Mode to <b>Decode</b>. Input: <b>Shortcut Input</b>.<br>3. Add <b>Save to Photo Album</b> (album: Recents).<br>4. Add <b>Open App</b> → <b>Aura</b>, so you come back to this page.<br>In the Shortcut settings, turn off "Show When Run" if you see it. The first time, iOS asks to let the Shortcut open links and use Photos: tap Always Allow. If the Shortcut gets nothing, set Image size to Medium or Small.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v49</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v50</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -1790,9 +1790,7 @@ FVTVol.setup({page:'notes',
     {id:'swap',label:'Swap roles (both phones)',run:()=>swapBoth()},
     {id:'cleardraw',label:'Clear the drawing',run:()=>clearDrawing()},
     {id:'tilt',label:'Tilt wallpaper (make + save)',run:()=>{if(window.Tilt)Tilt.run('volume')}},
-    {id:'connPS',label:'Connect PeekSmith',run:()=>connPS()},
-    {id:'connCZ',label:'Connect Cosmos',run:()=>connCZ()},
-    {id:'connBoth',label:'Connect PeekSmith + Cosmos',run:()=>{connCZ();setTimeout(connPS,600)}}],
+    {id:'connBoth',label:'Connect Cosmos + PeekSmith',run:()=>{connCZ();setTimeout(connPS,600)}}],
   psOptions:()=>document.querySelector('#sheet select[data-k]'),
   psRun:a=>{const k='vol.click',o=P.btns[k];P.btns[k]=a;try{bleButton('vol','click')}finally{if(o===undefined)delete P.btns[k];else P.btns[k]=o}},
   tabWords:['fake lock'],
