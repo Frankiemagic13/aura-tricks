@@ -226,6 +226,7 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
       <optgroup label="Volume button"><option value="vol:up">Volume +</option><option value="vol:up2">Volume + twice</option><option value="vol:up3">Volume + three times</option><option value="vol:uph">Volume + hold</option><option value="vol:down">Volume −</option><option value="vol:down2">Volume − twice</option><option value="vol:down3">Volume − three times</option><option value="vol:downh">Volume − hold</option></optgroup>
       <optgroup label="PeekSmith button"><option value="ps:1.click">Left – tap</option><option value="ps:1.longpress">Left – hold</option><option value="ps:2.click">Right – tap</option><option value="ps:2.longpress">Right – hold</option><option value="ps:0.click">Side – tap</option><option value="ps:0.longpress">Side – hold</option></optgroup>
     </select></div>
+    <div class="r">Feed length<select id="czFeedMm"><option value="10">10 mm</option><option value="20">20 mm</option><option value="30">30 mm</option><option value="40">40 mm</option><option value="60">60 mm</option><option value="80">80 mm</option></select></div>
     <div class="r">Auto connect<input type="checkbox" class="sw" id="czAuto"></div>
     <div class="r">Print speed<select id="czSlow"><option value="0">Normal</option><option value="1">Slow (darker)</option><option value="2">Slower (darkest)</option></select></div>
     <div class="r"><button class="sbtn" id="czSpeedTest" style="width:auto;text-align:left">Speed test print</button></div>
@@ -444,7 +445,7 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
     <div class="r"><button class="sbtn" id="tlTest" style="width:auto;text-align:left">Make + save now</button><span id="tlSt" class="dim">—</span></div>
   </div>
   <div class="snote">Photo: each reveal uses a random photo, not the same as the last one. The preview shows the photo for the next reveal (tap Next photo for another). Tap a photo in the list to remove it. <b>Add stock photos</b>: downloads 22 free photos (Unsplash license) of tall forests, city skyscrapers, bamboo and birch trees into My photos. They stay on this phone, so the show needs no internet. Built-in scenes are drawn new each time (forest, city, birch trees). The page writes the word very tall into the photo. The word is always hidden: its letter edges are torn and broken into streaks, so upright they look like trees; tilted, the word still reads. Upright, the word is only tall streaks. Tilt the phone flat and look from the bottom edge: the word shows. Trigger: set a volume button (Volume tab) or a PeekSmith button (Peeks tab) to <b>Tilt wallpaper</b>. The page makes the wallpaper and sends it to the Shortcut.<br><b>Shortcut:</b> the same one as the cube page (<b>Cube Photo</b>). It saves the wallpaper in Photos and comes back to Aura. Then set it as your wallpaper from Photos. If you do not have it yet (Shortcuts app → +):<br>1. Name it <b>Cube Photo</b>.<br>2. Add <b>Base64 Encode</b>. Tap it and set Mode to <b>Decode</b>. Input: <b>Shortcut Input</b>.<br>3. Add <b>Save to Photo Album</b> (album: Recents).<br>4. Add <b>Open App</b> → <b>Aura</b>, so you come back to this page.<br>In the Shortcut settings, turn off "Show When Run" if you see it. The first time, iOS asks to let the Shortcut open links and use Photos: tap Always Allow. If the Shortcut gets nothing, set Image size to Medium or Small.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v55</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v56</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -487,7 +488,7 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
 </div>
 </div>
 <script src="https://magicsplitter.fr/aura_peeksmith/aura-peeksmith.js"></script>
-<script src="../cosmos.js?v=2026120201"></script>
+<script src="../cosmos.js?v=2026120301"></script>
 <script src="../relay.js"></script>
 <script src="../notes-api.js?v=6"></script>
 <script src="pics.js?v=2"></script>
@@ -646,7 +647,7 @@ function bleButton(b,e){
   const last=hist[hist.length-1];if(a!=='previous')back=0;
   if(a==='clear'){aps.clear().catch(()=>{});bleOnScreen='';return}
   if(a==='cosmos'){if(window.czPanel)czPanel.print();return}
-  if(a==='cosFeed'){if(window.Cosmos){if(Cosmos.connected)Cosmos.feed(80);else Cosmos.connect()}return}
+  if(a==='cosFeed'){if(window.Cosmos){if(Cosmos.connected)Cosmos.feed(Cosmos.feedMm()*8);else Cosmos.connect()}return}
   if(a==='cosAcro'){if(window.czPanel)czPanel.printId('_acro');return}
   if(a==='tilt'){if(window.Tilt)Tilt.run('peeksmith');return}
   if(a==="batt"){battShow();return}
@@ -2044,9 +2045,14 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
   const LOG=[],logEl=$('czLog');let lastClog='';
   function clog(t){if(t===lastClog)return;lastClog=t;LOG.push(new Date().toTimeString().slice(0,8)+'  '+t);if(LOG.length>40)LOG.shift();if(logEl.style.display!=='none')logEl.textContent=LOG.join('\n')}
   C.on('log',t=>clog(t));C.on('status',t=>clog('status: '+t));
-  $('czLogBtn').onclick=()=>{const on=logEl.style.display==='none';logEl.style.display=on?'block':'none';$('czLogBtn').textContent=on?'Hide':'Show';if(on)logEl.textContent=LOG.join('\n')||'(empty)'};if(P.czAuto===undefined)P.czAuto=true;au.checked=!!P.czAuto;
-  {const g=$('czGlyph');g.checked=P.glyph!==false;g.onchange=()=>{P.glyph=g.checked;saveP();if(g.checked)glyphShow('cos')}}
-  au.onchange=()=>{P.czAuto=au.checked;saveP();if(P.czAuto){czOff=false;lastTry=0;tick()}};
+  $('czLogBtn').onclick=()=>{const on=logEl.style.display==='none';logEl.style.display=on?'block':'none';$('czLogBtn').textContent=on?'Hide':'Show';if(on)logEl.textContent=LOG.join('\n')||'(empty)'};if(P.czAuto===undefined)P.czAuto=true;
+  /* auto connect, connect glyph and feed length are shared with the Calculator page (Cosmos.shared) */
+  if(C.hasShared('auto'))P.czAuto=!!C.shared('auto');else C.setShared('auto',!!P.czAuto);
+  if(C.hasShared('glyph'))P.glyph=!!C.shared('glyph');else C.setShared('glyph',P.glyph!==false);
+  saveP();au.checked=!!P.czAuto;
+  {const g=$('czGlyph');g.checked=P.glyph!==false;g.onchange=()=>{P.glyph=g.checked;C.setShared('glyph',g.checked);saveP();if(g.checked)glyphShow('cos')}}
+  {const f=$('czFeedMm');f.value=String(C.feedMm());f.onchange=()=>C.setShared('feedMm',+f.value)}
+  au.onchange=()=>{P.czAuto=au.checked;C.setShared('auto',au.checked);saveP();if(P.czAuto){czOff=false;lastTry=0;tick()}};
   let czOff=false,lastTry=0,was=false;
   /* tapping Disconnect stops auto connect until you tap Connect Cosmos */
   $('czCon').addEventListener('click',()=>{czOff=C.connected;if(!C.connected)window.czDots=true},true);

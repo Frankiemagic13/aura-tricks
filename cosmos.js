@@ -428,6 +428,13 @@ const CMD = {
 /* Slow print (darker): wait after each write, longer when the rows have many black dots, so the print head
    has more time to heat. Level in localStorage "fvtCosmosSlow": 0 normal, 1 slow, 2 slower. Not measured yet. */
 const PC = new Uint8Array(256); for (let i = 1; i < 256; i++) PC[i] = PC[i >> 1] + (i & 1);
+/* Settings shared by the Notes and Calculator pages (one copy for the whole site): auto connect, connect glyph, feed length.
+   Print speed and templates were already shared (fvtCosmosSlow, fvtCosmosTpl). */
+const SHK = 'fvtCosmosShared';
+C.shared = (k, def) => { try { const o = JSON.parse(localStorage.getItem(SHK) || '{}'); return o[k] === undefined ? def : o[k]; } catch(e){ return def; } };
+C.setShared = (k, v) => { try { const o = JSON.parse(localStorage.getItem(SHK) || '{}'); o[k] = v; localStorage.setItem(SHK, JSON.stringify(o)); } catch(e){} emit('shared', k, v); };
+C.hasShared = k => { try { return JSON.parse(localStorage.getItem(SHK) || '{}')[k] !== undefined; } catch(e){ return false; } };
+C.feedMm = () => { const v = +C.shared('feedMm', 20); return v >= 5 && v <= 100 ? v : 20; };
 C.slow = () => { const v = +(localStorage.getItem('fvtCosmosSlow') || 0); return v === 1 || v === 2 ? v : 0; };
 C.setSlow = v => { try { localStorage.setItem('fvtCosmosSlow', String(+v || 0)); } catch(e){} };
 function paceMs(chunk, lvl){ if (!lvl) return 0; let d = 0; for (let i = 8; i < chunk.length; i++) d += PC[chunk[i]];
@@ -682,7 +689,7 @@ C.panel = function(opts){
   function status(){ $('czSt').textContent = C.connected ? ('Connected' + (C.battery != null ? ' · ' + C.battery + '%' : '')) : C.scanning ? 'Searching…' : (C.lastError ? 'Not connected – ' + C.lastError : 'Not connected'); $('czCon').textContent = C.connected ? 'Disconnect' : 'Connect Cosmos'; }
   C.on('change', status); C.on('scan', status); C.on('status', t => { if (!C.connected) return; if (/Print|Wait|Sent/.test(t)) $('czSt').textContent = t; });
   $('czCon').onclick = () => C.connected ? C.disconnect() : C.connect();
-  $('czFeed').onclick = () => C.connected ? C.feed(80) : C.connect();
+  $('czFeed').onclick = () => C.connected ? C.feed(C.feedMm() * 8) : C.connect();
   function preview(cv, t, word){ C.fontsReady(t).then(() => { const r = C.render(Object.assign({}, t, { flip: false, mirror: false }), word); C.paint(cv, r);
     const w = 150, h = r.h * w / C.W; cv.style.width = (h > 190 ? w * 190 / h : w) + 'px'; cv.style.height = Math.min(190, h) + 'px'; cv.style.background = '#f7f6f1'; cv.style.borderRadius = '2px'; cv.style.margin = '8px auto'; cv.style.display = 'block'; }); }
   /* One section: pick a template, change it, save it. "+ New template" makes a new one.

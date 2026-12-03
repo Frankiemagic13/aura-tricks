@@ -35,6 +35,10 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
 .tb svg{width:calc(26 * var(--u));height:calc(26 * var(--u))}
 #cglyph{position:absolute;left:calc(54 * var(--u));top:50%;transform:translateY(-50%);height:26px;display:flex;align-items:center;gap:5px;z-index:21;opacity:0;pointer-events:none;transition:opacity .3s}
 #cglyph svg{display:block;width:26px;height:26px;flex:none}
+#cglyph .gd{display:flex;align-items:center;gap:3px;margin-right:4px}#cglyph .gd i{width:4px;height:4px;border-radius:50%;animation:gdot 1s infinite}#cglyph .gd i:nth-child(2){animation-delay:.15s}#cglyph .gd i:nth-child(3){animation-delay:.3s}
+@keyframes gdot{0%,100%{opacity:.2}40%{opacity:1}}
+@keyframes gflash{0%,100%{opacity:1}50%{opacity:.12}}
+#cglyph .lowb{animation:gflash .55s infinite}
 #cglyph .gp{font:600 13px -apple-system,system-ui,sans-serif;letter-spacing:-.2px;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .3s}
 .disp{flex:1;display:flex;flex-direction:column;justify-content:flex-end;min-height:0;
   padding:0 calc(3 * var(--u)) calc(13.3 * var(--u)) calc(4 * var(--u))}
@@ -292,6 +296,8 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
     <div class="r"><button class="sbtn" id="czCon" style="width:auto;text-align:left">Connect Cosmos</button><button class="sbtn" id="czFeed" style="width:auto">Feed</button></div>
     <div class="r">Connect glyph (PeekSmith + Cosmos)<label><input type="checkbox" id="czGlyph" style="width:auto;transform:scale(1.3)"></label></div>
     <div class="r">Auto connect<label><input type="checkbox" id="czAutoCon" style="width:auto;transform:scale(1.3)"></label></div>
+    <div class="r">Feed length<select id="czFeedMm"><option value="10">10 mm</option><option value="20">20 mm</option><option value="30">30 mm</option><option value="40">40 mm</option><option value="60">60 mm</option><option value="80">80 mm</option></select></div>
+    <div class="r">Print speed<select id="czSlow"><option value="0">Normal</option><option value="1">Slow (darker)</option><option value="2">Slower (darkest)</option></select></div>
   </div>
   <div class="note">Auto connect (on by default): the page connects to the Cosmos when it opens, and connects again if the connection is lost, while the page is on screen. If you tap <b>Disconnect</b>, it stops until you tap <b>Connect Cosmos</b> again. Close the Cosmos app first: the printer accepts one connection at a time. Works in Aura Browser. <b>Feed paper</b>: press <b>Volume −</b> two times quickly (20 mm each time; change it in the Volume buttons settings), or set a PeekSmith button to "Cosmos feed paper".</div>
   <div class="lbl">Cosmos template</div>
@@ -466,7 +472,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
     <div class="note">Enable the motion sensor here before the show. iOS shows a permission message one time.</div>
   </div>
   <div id="remBox"><div class="note">Remainder: the page calculates the last number that makes the force total. Settings are in the Remainder tab. Hold <b>×</b> for 1 second to turn it on or off.</div></div>
-  <div class="note" style="text-align:center;margin-top:14px">Calculator v75</div>
+  <div class="note" style="text-align:center;margin-top:14px">Calculator v76</div>
   <div class="lbl">Remainder force</div>
   <div class="grp">
     <div class="r">Remainder force on<label><input type="checkbox" id="remOn" style="width:auto;transform:scale(1.3)"></label></div>
@@ -542,7 +548,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
 </div>
 
 <script src="https://magicsplitter.fr/aura_peeksmith/aura-peeksmith.js"></script>
-<script src="../cosmos.js?v=2026120201"></script>
+<script src="../cosmos.js?v=2026120301"></script>
 <script src="../lotto.js?v=5"></script>
 <script src="../relay.js"></script>
 <script src="../notes-api.js?v=6" data-ch="calc" data-title="Calculator"></script>
@@ -880,19 +886,55 @@ addEventListener('mouseup',()=>{if(!touchUsed)up()});
    PeekSmith = blue device, the screen lights up. Cosmos = orange printer, a slip comes out. Battery % beside it. */
 const GLY={
  ps:'<svg viewBox="0 0 40 40" fill="none" stroke="#0A84FF" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="10" width="30" height="20" rx="5"/><rect class="g1" x="9" y="14" width="22" height="12" rx="2" fill="#0A84FF" stroke="none" opacity=".25" style="transition:opacity .4s .3s"/><path class="g2" d="M12 20h10" stroke="#000" stroke-width="2.6" opacity="0" style="transition:opacity .4s .3s"/><path d="M12 7v3M28 7v3M36.5 17v6"/></svg>',
- cos:'<svg viewBox="0 0 40 40" fill="none" stroke="#FF9F0A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><g class="g1" style="transform:translateY(10px);transition:transform .9s cubic-bezier(.2,.8,.3,1) .2s"><path d="M13 6h14v12H13z" fill="#fff" stroke="none"/><path d="M16 10h8M16 13.5h6" stroke="#000" stroke-width="1.6"/></g><rect x="7" y="15" width="26" height="19" rx="5" fill="#000"/><path d="M11 18.5h18"/><circle cx="28" cy="29" r="1.6" fill="#FF9F0A" stroke="none"/></svg>'};
+ cos:'<svg viewBox="0 0 40 40" fill="none" stroke="#FF9F0A" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><g class="g1" style="transform:translateY(10px);transition:transform .9s cubic-bezier(.2,.8,.3,1) .2s"><path d="M13 6h14v12H13z" fill="#fff" stroke="none"/><path d="M16 10h8M16 13.5h6" stroke="#000" stroke-width="1.6"/></g><rect x="7" y="15" width="26" height="19" rx="5" fill="#000"/><path d="M11 18.5h18"/><rect class="gb" x="11" y="27" width="12" height="4" rx="1.2" fill="#FF9F0A" stroke="none" opacity="0"/><circle cx="28" cy="29" r="1.6" fill="#FF9F0A" stroke="none"/></svg>'};
 let glyT=null,glyQ=[];
-function glyphShow(k){
-  if(S.glyph===false)return;
+function glyphShow(k,mode){
+  try{if(typeof P!=='undefined'&&S.glyph===false)return}catch(e){}
   const el=document.getElementById('cglyph');if(!el)return;
-  if(el.dataset.on){glyQ.push(k);return}   /* one at a time: the second device waits */
-  el.dataset.on='1';const id=Date.now();el.dataset.id=id;el.innerHTML='<span class="gp"></span>'+GLY[k];el.style.opacity=1;
+  if(el.dataset.on){glyQ.push([k,mode]);return}   /* one at a time: the second device waits */
+  if(mode==='off'){glyphOff(el,k);return}
+  delete el.dataset.s;el.dataset.on='1';const id=Date.now();el.dataset.id=id;el.innerHTML='<span class="gp"></span>'+GLY[k];el.style.opacity=1;
   /* battery percentage next to the glyph (colored like the glyph, red under 20 %) */
   glyBatt(k).then(p=>{if(el.dataset.id!=String(id)||p==null||!Number.isFinite(+p))return;const g=el.querySelector('.gp');if(!g)return;
-    p=Math.round(+p);g.textContent=p+'%';g.style.color=p<20?'#FF453A':(k==='ps'?'#0A84FF':'#FF9F0A');g.style.opacity=1});
+    p=Math.max(0,Math.min(100,Math.round(+p)));glyLast[k]=p;const low=p<=20,col=low?'#FF453A':(k==='ps'?'#0A84FF':'#FF9F0A');
+    g.textContent=p+'%';g.style.color=col;g.style.opacity=1;if(low)g.classList.add('lowb');
+    /* the bar in the glyph shows the battery level (red and flashing at 20 % or less) */
+    const bar=k==='ps'?el.querySelector('.g1'):el.querySelector('.gb');
+    if(bar){const full=k==='ps'?22:12;bar.setAttribute('width',String(Math.max(1.5,full*p/100)));bar.setAttribute('fill',col);bar.setAttribute('opacity','1');if(low)bar.classList.add('lowb')}
+    if(k==='ps'){const d=el.querySelector('.g2');if(d)d.setAttribute('opacity','0')}
+    if(low){clearTimeout(glyT);glyT=setTimeout(glyHide,4500)}});
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const a=el.querySelector('.g1'),b=el.querySelector('.g2');
     if(k==='ps'){a.setAttribute('opacity','1');if(b)b.setAttribute('opacity','1')}else a.style.transform='translateY(0)'}));
-  clearTimeout(glyT);glyT=setTimeout(()=>{el.style.opacity=0;setTimeout(()=>{delete el.dataset.on;delete el.dataset.id;el.innerHTML='';if(glyQ.length)glyphShow(glyQ.shift())},350)},2800)}
+  clearTimeout(glyT);glyT=setTimeout(glyHide,2800)}
+function glyHide(){const el=document.getElementById('cglyph');if(!el)return;el.style.opacity=0;setTimeout(()=>{delete el.dataset.on;delete el.dataset.id;el.innerHTML='';glyNext()},350)}
+/* low battery: check every 90 s; when a device goes down to 20 % or less, its glyph shows again (red, flashing) */
+const glyLast={ps:null,cos:null};
+setInterval(async()=>{for(const k of ['ps','cos']){
+  const on=k==='ps'?(bleConnected()):(window.Cosmos&&Cosmos.connected);if(!on){glyLast[k]=null;continue}
+  const before=glyLast[k];let p=null;try{p=await glyBatt(k)}catch(e){}
+  if(p==null||!Number.isFinite(+p))continue;p=Math.round(+p);glyLast[k]=p;
+  if(p<=20&&(before==null||before>20))glyphShow(k)}},90000);
+function glyNext(){if(glyQ.length){const q=glyQ.shift();glyphShow(q[0],q[1])}else glyDraw()}
+const glyBg=()=>{try{return getComputedStyle(document.body).backgroundColor||'#000'}catch(e){return '#000'}};
+/* disconnect: the glyph shows connected, then a red line wipes it off from top to bottom */
+function glyphOff(el,k){
+  delete el.dataset.s;el.dataset.on='1';el.innerHTML=GLY[k];el.style.opacity=1;
+  const svg=el.querySelector('svg'),a=el.querySelector('.g1'),b=el.querySelector('.g2');
+  if(k==='ps'){a.style.transition='none';a.setAttribute('opacity','1');if(b){b.style.transition='none';b.setAttribute('opacity','1')}}
+  else{a.style.transition='none';a.style.transform='translateY(0)'}
+  svg.style.overflow='visible';
+  svg.insertAdjacentHTML('beforeend','<rect class="wp" x="-2" y="0" width="44" height="0" fill="'+glyBg()+'" stroke="none" style="transition:height .7s linear"/><path class="ln" d="M1 0h38" stroke="#FF453A" stroke-width="2.4" style="opacity:0;transition:transform .7s linear"/>');
+  setTimeout(()=>{if(k==='ps'){a.style.transition='opacity .3s';a.setAttribute('opacity','.25');if(b){b.style.transition='opacity .3s';b.setAttribute('opacity','0')}}
+    svg.querySelector('.wp').setAttribute('height','42');const ln=svg.querySelector('.ln');ln.style.opacity=1;ln.style.transform='translateY(41px)';setTimeout(()=>{ln.style.transition='opacity .2s';ln.style.opacity=0},700)},450);
+  clearTimeout(glyT);glyT=setTimeout(()=>{el.style.opacity=0;setTimeout(()=>{delete el.dataset.on;el.innerHTML='';glyNext()},350)},1700)}
+/* connecting: the glyph (not connected look) + three dots, until it connects or the search ends */
+const glySrch=new Set();
+function glySearch(k,on){if(on){try{if(typeof P!=='undefined'&&S.glyph===false)return}catch(e){}glySrch.add(k)}else glySrch.delete(k);glyDraw()}
+function glyDraw(){const el=document.getElementById('cglyph');if(!el||el.dataset.on)return;
+  if(!glySrch.size){if(el.dataset.s){delete el.dataset.s;el.style.opacity=0;setTimeout(()=>{if(!el.dataset.on&&!el.dataset.s)el.innerHTML=''},350)}return}
+  const key=[...glySrch].sort().join();if(el.dataset.s===key)return;el.dataset.s=key;
+  el.innerHTML=['cos','ps'].filter(k=>glySrch.has(k)).map(k=>{const c=k==='ps'?'#0A84FF':'#FF9F0A';return GLY[k]+'<span class="gd">'+('<i style="background:'+c+'"></i>').repeat(3)+'</span>'}).join('');
+  el.style.opacity=1}
 async function glyBatt(k){
   const lim=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
   try{
@@ -900,6 +942,18 @@ async function glyBatt(k){
     const C=window.Cosmos;if(!C||!C.connected)return null;
     for(let i=0;i<10&&C.battery==null;i++)await new Promise(r=>setTimeout(r,150));   /* the page asks for it 0.8 s after connect */
     return C.battery!=null?C.battery:await lim(C.readBattery(),1500)}catch(e){return null}}
+/* battery check: the glyph + % of each connected device (Cosmos first); one light buzz if nothing is connected */
+function battShow(){const ks=[];if(window.Cosmos&&Cosmos.connected)ks.push('cos');if(AURA&&bleConnected())ks.push('ps');
+  if(!ks.length){qbuzz('light');return}const el=document.getElementById('cglyph');if(el&&el.dataset.on)glyQ.length=0;ks.forEach(k=>glyphShow(k))}
+
+async function connCZ(){if(!window.Cosmos)return;if(Cosmos.connected)return;window.czDots=true;try{await Cosmos.connect()}catch(e){}}
+/* Aura can do one Bluetooth search at a time: the Cosmos first, then the PeekSmith. Both show dots from the start. */
+async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=AURA&&!bleConnected();
+  if(!czNeed&&!psNeed){buzz('light');return}buzz('medium');
+  if(czNeed)glySearch('cos',true);if(psNeed)glySearch('ps',true);
+  if(czNeed)await connCZ();
+  if(psNeed&&!bleConnected()){bleManual=true;bleManualOff=false;bleWinStart();for(let i=0;i<30&&bleBusy;i++)await new Promise(r=>setTimeout(r,100));bleSearch()}
+  setTimeout(()=>{if(!bleConnected()&&!bleBusy)glySearch('ps',false)},1500)}
 function buzzN(n){for(let i=0;i<n;i++)setTimeout(()=>buzz('heavy'),i*220)}
 /* secret settings sheet */
 const $=id=>document.getElementById(id);
@@ -985,10 +1039,10 @@ let aps=null;const psHist=[];let psBack=0;
 function bleStatus(t){const el=document.getElementById('bleSt');if(el)el.textContent=t}
 function bleConnected(){return !!(aps&&aps.connected)}
 function bleBtnText(){const b=document.getElementById('bleBtn');if(b)b.textContent=bleConnected()?'Disconnect':'Connect PeekSmith'}
-let bleBusy=false,bleManualOff=false;
+let bleBusy=false,bleManualOff=false,psWas=false;
 async function bleConnect(){
   if(!AURA){bleStatus('Only in Aura');return}
-  if(bleConnected()){bleManualOff=true;bleManual=false;await aps.disconnect().catch(()=>{});aps=null;bleStatus('Not connected');bleBtnText();return}
+  if(bleConnected()){bleManualOff=true;bleManual=false;await aps.disconnect().catch(()=>{});aps=null;if(psWas){psWas=false;glyphShow('ps','off')}bleStatus('Not connected');bleBtnText();return}
   bleManualOff=false;bleManual=true;bleWinStart();return bleSearch()}
 /* one search: used by the button and by the automatic search */
 async function bleSearch(){
@@ -1000,10 +1054,14 @@ async function bleSearch(){
     if(state==='connected')bleStatus(name||'Connected');
     if(state==='reconnecting')bleStatus('Reconnecting ('+attempt+')');
     if(state==='disconnected')bleStatus('Not connected');
+    if(state==='connected')psWas=true;
+    if((state==='disconnected'||state==='reconnecting')&&psWas){psWas=false;glyphShow('ps','off')}
+    if((state==='scanning'||state==='connecting')&&bleManual||state==='reconnecting')glySearch('ps',true);
+    if(state==='connected'||state==='disconnected')glySearch('ps',false);
     bleBtnText()});
-  aps.on('connect',()=>{buzzN(3);glyphShow('ps');aps.vibrate("''").catch(()=>{});bleBtnText();setTimeout(conShow,250)});
+  aps.on('connect',()=>{psWas=true;glySearch('ps',false);buzzN(3);glyphShow('ps');aps.vibrate("''").catch(()=>{});bleBtnText();setTimeout(conShow,250)});
   aps.on('button',({button,event})=>bleButton(button,event));
-  try{await aps.connect()}catch(e){bleStatus(bleWinOpen()?'Searching again…':BLE_NF);aps=null}
+  try{await aps.connect()}catch(e){bleStatus(bleWinOpen()?'Searching again…':BLE_NF);aps=null;glySearch('ps',false)}
   bleBusy=false;bleBtnText()}
 /* the Cosmos search: stop the PeekSmith search first (Aura can not do the two searches at the same time) */
 if(window.Cosmos&&Cosmos.beforeScan)Cosmos.beforeScan(async()=>{
@@ -1020,7 +1078,7 @@ async function bleFlush(){bleSending=true;
   blePend=null;bleSending=false}
 function bleSend(t){psHist.push(t);if(psHist.length>50)psHist.shift();psBack=0;bleShow(t)}
 /* button actions */
-const BACT={none:'Nothing',inject:'Send to Inject',birthday:'Show birthday peek',lastInput:'Show last input',lastPeek:'Show full last peek',shortPeek:'Show short peek',previousPeek:'Show previous peek',clear:'Clear PeekSmith',cosmos:'Cosmos print',cosDays:'Cosmos print days since birth',cosSquare:'Cosmos print magic square',cosLotto:'Cosmos print lottery ticket',cosFeed:'Cosmos feed paper',remStart:'Remainder: start',remToggle:'Remainder on/off'};
+const BACT={none:'Nothing',inject:'Send to Inject',birthday:'Show birthday peek',lastInput:'Show last input',lastPeek:'Show full last peek',shortPeek:'Show short peek',previousPeek:'Show previous peek',clear:'Clear PeekSmith',cosmos:'Cosmos print',cosDays:'Cosmos print days since birth',cosSquare:'Cosmos print magic square',cosLotto:'Cosmos print lottery ticket',batt:'Show battery (glyphs)',cosFeed:'Cosmos feed paper',remStart:'Remainder: start',remToggle:'Remainder on/off'};
 const BDEF={'1.click':'lastInput','1.longpress':'previousPeek','2.click':'lastPeek','2.longpress':'clear','0.click':'inject','0.longpress':'none'};
 S.btns=Object.assign({},BDEF,S.btns||{});
 document.querySelectorAll('#sheet select[data-k]').forEach(s=>{
@@ -1045,6 +1103,7 @@ function bleButton(b,e){
   if(a==='cosDays'){if(window.czPanel)czPanel.printId('_days');return}
   if(a==='cosSquare'){if(window.msPrint)msPrint();return}
   if(a==='cosLotto'){if(window.ltPrint)ltPrint();return}
+  if(a==='batt'){battShow();return}
   if(a==='cosFeed'){if(window.czFeed)czFeed();return}
   if(a==='remStart'){remStart('btn');return}
   if(a==='remToggle'){remToggle();return}
@@ -1178,7 +1237,7 @@ function pxInit(){
       setInterval(()=>{for(const k of ['near','isNear','covered','isCovered','state']){
         try{if(k in P&&typeof P[k]!=='function'){const v=pxRead(P[k]);if(v!==null)pxChange(v)}}catch(e){}}},250)}
     let caps='';try{caps=pxShort(typeof A.capabilities==='function'?A.capabilities():A.capabilities)}catch(e){}
-    pxBase='Calculator v75. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
+    pxBase='Calculator v76. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
       (A.proximity?pxKeys(A.proximity).map(k=>{let t;try{t=typeof A.proximity[k]}catch(e){t='?'}return k+(t==='function'?'()':'='+pxShort(A.proximity[k]))}).join(', '):'—')+
       '. Capabilities: '+caps+'.';
     pxShowDbg();if(S.px)pxStart()}
@@ -1789,6 +1848,10 @@ addEventListener('fvtperm',e=>{if(e.detail.name!=='motion')return;const ok=e.det
   window.czPanel=Cosmos.panel({page:'calculator',presets,psShow:t=>{try{bleShow(t)}catch(e){}}});
   /* ---- auto connect (same as the Cosmos page): on open, again after a lost connection, while on screen ---- */
   if(S.czAutoCon===undefined){S.czAutoCon=true;saveS()}
+  /* auto connect, connect glyph and feed length are shared with the Notes page (Cosmos.shared); print speed was already shared */
+  if(Cosmos.hasShared('auto'))S.czAutoCon=!!Cosmos.shared('auto');else Cosmos.setShared('auto',!!S.czAutoCon);
+  if(Cosmos.hasShared('glyph'))S.glyph=!!Cosmos.shared('glyph');else Cosmos.setShared('glyph',S.glyph!==false);
+  saveS();
   let czOff=false,czTry=false,czWas=false;
   /* Aura can do one Bluetooth search at a time. The Cosmos searches first when the page opens; later it waits for the
      PeekSmith search to end (window.czWantScan stops the next one), then does a short 4 s search. A try every 10 s. */
@@ -1803,17 +1866,20 @@ addEventListener('fvtperm',e=>{if(e.detail.name!=='motion')return;const ok=e.det
   setTimeout(czAuto,200);setInterval(czAuto,3000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){czLast=0;setTimeout(czAuto,500)}});
   Cosmos.on('change',()=>{if(czWas&&!Cosmos.connected&&S.czAutoCon&&!czOff){czLast=Date.now()-7000}czWas=Cosmos.connected});
-  $('czCon').onclick=()=>{if(Cosmos.connected){czOff=true;Cosmos.disconnect()}else{czOff=false;Cosmos.connect()}};
-  {let was=false;Cosmos.on('change',()=>{if(!was&&Cosmos.connected){buzzN(2);glyphShow('cos')}was=Cosmos.connected})}
-  {const g=$('czGlyph');g.checked=S.glyph!==false;g.onchange=()=>{S.glyph=g.checked;saveS();if(g.checked)glyphShow('cos')}}
+  $('czCon').onclick=()=>{if(Cosmos.connected){czOff=true;Cosmos.disconnect()}else{czOff=false;window.czDots=true;Cosmos.connect()}};
+  {let was=false;Cosmos.on('change',()=>{if(!was&&Cosmos.connected){glySearch('cos',false);buzzN(2);glyphShow('cos')}if(was&&!Cosmos.connected)glyphShow('cos','off');was=Cosmos.connected})}
+  Cosmos.on('scan',on=>{if(on&&window.czDots)glySearch('cos',true);if(!on){window.czDots=false;if(!Cosmos.connected)glySearch('cos',false)}});
+  {const g=$('czGlyph');g.checked=S.glyph!==false;g.onchange=()=>{S.glyph=g.checked;Cosmos.setShared('glyph',g.checked);saveS();if(g.checked)glyphShow('cos')}}
+  {const f=$('czFeedMm');f.value=String(Cosmos.feedMm());f.onchange=()=>Cosmos.setShared('feedMm',+f.value)}
+  {const sl=$('czSlow');sl.value=String(Cosmos.slow());sl.onchange=()=>Cosmos.setSlow(sl.value)}
   $('czAutoCon').checked=!!S.czAutoCon;
-  $('czAutoCon').onchange=e=>{S.czAutoCon=e.target.checked;saveS();if(S.czAutoCon){czOff=false;czLast=0;czAuto()}};
-  /* ---- feed paper (volume − two times, PeekSmith button): 20 mm ---- */
+  $('czAutoCon').onchange=e=>{S.czAutoCon=e.target.checked;Cosmos.setShared('auto',e.target.checked);saveS();if(S.czAutoCon){czOff=false;czLast=0;czAuto()}};
+  /* ---- feed paper (volume − two times, PeekSmith button): Feed length (shared with Notes) ---- */
   window.czFeed=async function(mm){
     if(!Cosmos.connected){czOff=false;try{await Cosmos.connect({quiet:true})}catch(e){}}
     if(!Cosmos.connected){try{bleShow('Cosmos not connected')}catch(e){}return}
     if(Cosmos.busy){try{bleShow('Busy')}catch(e){}return}
-    await Cosmos.feed((mm||20)*8);try{bleShow('Feed')}catch(e){}};
+    await Cosmos.feed((mm||Cosmos.feedMm())*8);try{bleShow('Feed')}catch(e){}};
   /* ---- magic square (Napkin look): hold % = on / off, = prints the square for the total ---- */
   S.ms=Object.assign({on:false,mess:7,font:'Kalam',cap:false,keep:false,try:''},S.ms||{});
   const msOpts=()=>({font:S.ms.font,mess:+S.ms.mess,cap:!!S.ms.cap});
@@ -1995,7 +2061,9 @@ FVTVol.setup({page:'calc',
     {id:'msp',label:'Print magic square now',run:()=>{if(window.msPrint)msPrint()}},
     {id:'lt',label:'Lottery ticket on/off',run:()=>{if(window.ltSet)ltSet(!S.lt.on)}},
     {id:'ltp',label:'Print lottery ticket now',run:()=>{if(window.ltPrint)ltPrint()}},
-    {id:'feed',label:'Cosmos feed paper (20 mm)',run:()=>{if(window.czFeed)czFeed(20)}},
+    {id:'feed',label:'Cosmos feed paper (Feed length)',run:()=>{if(window.czFeed)czFeed()}},
+    {id:'connBoth',label:'Connect Cosmos + PeekSmith',run:()=>connBoth()},
+    {id:'batt',label:'Show battery (connected devices)',run:()=>battShow()},
     {id:'van',label:'Vanish one digit',run:()=>vanSwipe(['l','r','u','d'].includes(S.vanDir)?S.vanDir:'l')},
     {id:'rd',label:'Ragdoll',run:()=>rdShake()},
     {id:'mirr',label:'Mirror on/off',run:()=>setMirr(!S.mirr)},
@@ -2003,7 +2071,7 @@ FVTVol.setup({page:'calc',
     {id:'remt',label:'Remainder on/off',run:()=>remToggle()}],
   psOptions:()=>document.querySelector('#sheet select[data-k]'),
   psRun:a=>{const k='vol.click',o=S.btns[k];S.btns[k]=a;try{bleButton('vol','click')}finally{if(o===undefined)delete S.btns[k];else S.btns[k]=o}},
-  defaults:{up:'ps:lastInput',down:'van',down2:'feed'}});
+  defaults:{up:'ps:lastInput',down:'van',down2:'feed',down3:'connBoth',up3:'batt'}});
 </script>
 <script>try{NotesAPI.mount()}catch(e){}</script>
 <script src="../hui.js?v=74"></script>
