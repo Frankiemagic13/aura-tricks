@@ -584,7 +584,9 @@ C.renderSquare = (n, o0, k = 1) => {
   const cell = 74 * k, gw = cell * 4;
   const capH = o.cap ? 70 * k : 0;
   const x0 = (W - gw) / 2 + (R() - 0.5) * 18 * k * m;
-  const y0 = Math.max(10 * k, (H - gw - capH) / 2) + (R() - 0.5) * 16 * k * m;
+  /* o.top = mm from the top of the slip (for short torn pieces); empty = in the center of the slip */
+  const top = o.top === '' || o.top == null ? null : Math.max(0, +o.top);
+  const y0 = (top == null ? Math.max(10 * k, (H - gw - capH) / 2) : Math.max(4 * k, top * 8 * k + 14 * k)) + (R() - 0.5) * (top == null ? 16 : 8) * k * m;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
