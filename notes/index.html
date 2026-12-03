@@ -391,6 +391,7 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
     <div class="r">My photos<span id="tlCount" class="dim">0</span></div>
     <div class="r" style="display:block;padding:8px 18px"><div id="tlStrip" style="display:flex;gap:6px;overflow-x:auto"></div></div>
     <div class="r"><button class="sbtn" id="tlPick" style="width:auto;text-align:left">Add photos</button><button class="sbtn" id="tlShuffle" style="width:auto">Next photo</button><button class="sbtn" id="tlClear" style="width:auto;color:#ff453a!important">Remove all</button></div>
+    <div class="r"><button class="sbtn" id="tlStock" style="width:auto;text-align:left">Add stock photos (22)</button><span id="tlStockSt" class="dim"></span></div>
     <input type="file" id="tlFile" accept="image/*" multiple style="display:none">
     <div class="r">Stretch the photo too<input type="checkbox" id="tlStretchP"></div>
     <div class="r">Stretch (tilt angle)<select id="tlK"><option value="3">3× (about 20°)</option><option value="4">4× (about 15°)</option><option value="5">5× (about 12°)</option><option value="6">6× (about 10°)</option><option value="8">8× (about 7°)</option><option value="10">10× (about 6°)</option></select></div>
@@ -404,8 +405,8 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
     <div class="r">Black screen while it saves<input type="checkbox" id="tlBlack"></div>
     <div class="r"><button class="sbtn" id="tlTest" style="width:auto;text-align:left">Make + save now</button><span id="tlSt" class="dim">—</span></div>
   </div>
-  <div class="snote">Photo: each reveal uses a random photo, not the same as the last one. The preview shows the photo for the next reveal (tap Next photo for another). Tap a photo in the list to remove it. Built-in scenes are drawn new each time (forest, city, birch trees). The page writes the word very tall into the photo. Upright, the word is only tall streaks. Tilt the phone flat and look from the bottom edge: the word shows. Trigger: set a volume button (Volume tab) or a PeekSmith button (Peeks tab) to <b>Tilt wallpaper</b>. The page makes the wallpaper and sends it to the Shortcut.<br><b>Shortcut:</b> the same one as the cube page (<b>Cube Photo</b>). It saves the wallpaper in Photos and comes back to Aura. Then set it as your wallpaper from Photos. If you do not have it yet (Shortcuts app → +):<br>1. Name it <b>Cube Photo</b>.<br>2. Add <b>Base64 Encode</b>. Tap it and set Mode to <b>Decode</b>. Input: <b>Shortcut Input</b>.<br>3. Add <b>Save to Photo Album</b> (album: Recents).<br>4. Add <b>Open App</b> → <b>Aura</b>, so you come back to this page.<br>In the Shortcut settings, turn off "Show When Run" if you see it. The first time, iOS asks to let the Shortcut open links and use Photos: tap Always Allow. If the Shortcut gets nothing, set Image size to Medium or Small.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v43</div>
+  <div class="snote">Photo: each reveal uses a random photo, not the same as the last one. The preview shows the photo for the next reveal (tap Next photo for another). Tap a photo in the list to remove it. <b>Add stock photos</b>: downloads 22 free photos (Unsplash license) of tall forests, city skyscrapers, bamboo and birch trees into My photos. They stay on this phone, so the show needs no internet. Built-in scenes are drawn new each time (forest, city, birch trees). The page writes the word very tall into the photo. Upright, the word is only tall streaks. Tilt the phone flat and look from the bottom edge: the word shows. Trigger: set a volume button (Volume tab) or a PeekSmith button (Peeks tab) to <b>Tilt wallpaper</b>. The page makes the wallpaper and sends it to the Shortcut.<br><b>Shortcut:</b> the same one as the cube page (<b>Cube Photo</b>). It saves the wallpaper in Photos and comes back to Aura. Then set it as your wallpaper from Photos. If you do not have it yet (Shortcuts app → +):<br>1. Name it <b>Cube Photo</b>.<br>2. Add <b>Base64 Encode</b>. Tap it and set Mode to <b>Decode</b>. Input: <b>Shortcut Input</b>.<br>3. Add <b>Save to Photo Album</b> (album: Recents).<br>4. Add <b>Open App</b> → <b>Aura</b>, so you come back to this page.<br>In the Shortcut settings, turn off "Show When Run" if you see it. The first time, iOS asks to let the Shortcut open links and use Photos: tap Always Allow. If the Shortcut gets nothing, set Image size to Medium or Small.</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v44</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -1627,6 +1628,29 @@ const Tilt=(function(){
       x.fillStyle='rgba(60,70,40,.8)';x.fillRect(0,800,600,100);
     }
     return c}
+  /* free stock photos (Unsplash license), tall shapes. Downloaded into My photos one time. */
+  const STOCK=['1765894518971-6a00dc22f31a','1720678872850-b70076d777dd','1779923283788-7cace02a62df','1773429083645-fc16ddc9d6d0','1683694668306-c71feb82d859','1778521063718-813db4e8bdc0','1675794211875-bcea27578453',
+    '1688670455151-75f468dad87a','1674464740980-78075a1203cb','1758526116317-b3c933047e7f','1746393464106-2c45a09f7ec3','1766642793330-5279b893b3b2',
+    '1532920161727-344adb090f7f','1531021713651-fdd4ac075ac1','1525124480298-565f20ea00ae','1704026438453-fde2ceb923ad','1684877217817-03df38f83895',
+    '1507614498949-edbabc86a14f','1694874720228-46b2d126e973','1771950709127-a8a4e90aaff3','1607356251113-aacddbd56f6d','1654482278655-9551d4e2d1fe'];
+  let stockBusy=false;
+  async function addStock(){
+    if(stockBusy)return;stockBusy=true;const out=$t('tlStockSt');
+    if(!Array.isArray(T.stock))T.stock=[];
+    const todo=STOCK.filter(id=>!T.stock.includes(id));let ok=0,bad=0;
+    if(!todo.length){out.textContent='All stock photos are in the list';stockBusy=false;return}
+    for(const id of todo){
+      out.textContent='Downloading '+(ok+bad+1)+' / '+todo.length+'…';
+      try{
+        const r=await fetch('https://images.unsplash.com/photo-'+id+'?w=1200&q=80&fm=jpg&fit=max',{mode:'cors',cache:'no-store'});
+        if(!r.ok)throw new Error(r.status);
+        const b=await r.blob();if(!/^image\//.test(b.type))throw new Error('not an image');
+        photos.push({blob:b,img:await load(b)});T.stock.push(id);ok++;
+        await savePhotos();saveP();strip();
+      }catch(e){bad++}
+    }
+    out.textContent='Added '+ok+(bad?' · '+bad+' did not download':'');
+    next=null;stockBusy=false;preview()}
   /* choose the photo for the next reveal (random, not the same as the last one) */
   function pick(){
     const mine=photos.map((p,i)=>({key:'m'+i,img:p.img}));
@@ -1723,7 +1747,8 @@ const Tilt=(function(){
     for(const f of fs){try{photos.push({blob:f,img:await load(f)})}catch(err){bad++}}
     await savePhotos();next=null;st(bad?bad+' photo(s) did not open':'Photos: '+photos.length);preview()};
   $t('tlShuffle').onclick=()=>{lastKey=next?next.key:'';next=null;preview()};
-  $t('tlClear').onclick=async()=>{photos=[];await savePhotos();next=null;lastKey='';preview()};
+  $t('tlStock').onclick=addStock;
+  $t('tlClear').onclick=async()=>{photos=[];T.stock=[];saveP();await savePhotos();next=null;lastKey='';preview()};
   $t('tlSrc').onchange=e=>{T.src=e.target.value;saveP();next=null;preview()};
   $t('tlTest').onclick=()=>run('test');
   sync();
