@@ -145,6 +145,42 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
 .r input.tx{background:none;border:0;color:#fff;font:17px -apple-system,system-ui;text-align:right;outline:none;width:55%}
 .dim{color:rgba(235,235,245,.6);max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .snote{font-size:13px;color:rgba(235,235,245,.6);margin:8px 16px 0;line-height:1.35}
+
+/* ---------- main page (note list, like iOS 26 Notes) ---------- */
+#home{position:fixed;inset:0;z-index:8;background:#F2F2F7;color:#000;display:none;font-family:-apple-system,system-ui,"SF Pro Text",sans-serif;--hc:#fff;--hs:rgba(60,60,67,.6);--hl:rgba(60,60,67,.18);--hg:rgba(255,255,255,.72);--hgb:rgba(0,0,0,.08)}
+@media (prefers-color-scheme:dark){#home{background:#000;color:#fff;--hc:#1C1C1E;--hs:#8E8E93;--hl:rgba(84,84,88,.6);--hg:rgba(38,38,40,.72);--hgb:rgba(255,255,255,.12)}}
+body.home #home{display:block}
+#hScroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(max(env(safe-area-inset-top),12px) + 70px) 20px calc(env(safe-area-inset-bottom) + 110px)}
+#hNav{position:absolute;left:0;right:0;top:0;z-index:2;padding:max(env(safe-area-inset-top),12px) 20px 10px;display:flex;justify-content:space-between;pointer-events:none}
+#hNav>*{pointer-events:auto}
+#home .hb{width:56px;height:56px;border-radius:50%;background:var(--hg);-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);border:.5px solid var(--hgb);display:flex;align-items:center;justify-content:center;color:inherit;transition:transform .15s}
+#home .hb:active{transform:scale(.92)}
+#hTitle{font-size:38px;line-height:44px;font-weight:800;letter-spacing:.2px}
+#hCount{font-size:19px;color:var(--hs);margin:2px 0 18px}
+.hSec{display:flex;justify-content:space-between;align-items:center;font-size:24px;font-weight:700;margin:22px 0 10px;-webkit-user-select:none;user-select:none}
+.hSec svg{transition:transform .2s;color:var(--hs)}
+.hSec.shut svg{transform:rotate(-90deg)}
+.hGrp{background:var(--hc);border-radius:26px;overflow:hidden}
+.hGrp.shut{display:none}
+.hRow{position:relative;padding:14px 22px 14px 40px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background .15s}
+.hRow.press{background:rgba(127,127,127,.18)}
+.hRow+.hRow::before{content:"";position:absolute;top:0;left:40px;right:22px;height:.5px;background:var(--hl)}
+.hRow b{display:block;font-size:19px;line-height:25px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hRow span{display:block;font-size:17px;line-height:23px;color:var(--hs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hRow span i{font-style:normal;margin-right:8px}
+#hEmpty{text-align:center;color:var(--hs);font-size:19px;margin-top:30vh;display:none}
+#hBar{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:14px 20px max(calc(env(safe-area-inset-bottom) - 4px),14px);display:flex;gap:12px;align-items:center;background:linear-gradient(transparent,rgba(0,0,0,.25))}
+@media (prefers-color-scheme:light){#hBar{background:linear-gradient(transparent,rgba(242,242,247,.6))}}
+#hSearch{flex:1;min-width:0;height:56px;border-radius:28px;background:var(--hg);-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);border:.5px solid var(--hgb);display:flex;align-items:center;padding:0 8px 0 6px}
+#hSearch i{width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex:none}
+#hQ{flex:1;min-width:0;background:none;border:0;outline:none;color:inherit;font:20px -apple-system,system-ui;-webkit-appearance:none}
+#hQ::placeholder{color:var(--hs)}
+#hMenuBg{position:fixed;inset:0;z-index:9;display:none;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#hMenu{position:fixed;left:20px;z-index:9;display:none;min-width:230px;border-radius:18px;overflow:hidden;background:rgba(44,44,46,.97);color:#fff;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+@media (prefers-color-scheme:light){#hMenu{background:rgba(250,250,250,.97);color:#000}}
+#hMenu div{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;font-size:17px}
+#hMenu div+div{border-top:.5px solid rgba(127,127,127,.35)}
+#hMenu .red{color:#FF453A}
 </style>
 </head>
 <body>
@@ -169,6 +205,28 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
   <div class="glass btn empty" id="compose"><svg width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 4.5H7a2.5 2.5 0 0 0-2.5 2.5v10A2.5 2.5 0 0 0 7 19.5h10a2.5 2.5 0 0 0 2.5-2.5v-4.5"/><path d="M17.6 3.6a1.9 1.9 0 0 1 2.8 2.8l-7.6 7.6-3.6.9.9-3.6z"/></svg></div>
 </div>
 </div>
+<div id="home">
+  <div id="hNav">
+    <div class="hb" id="hBack"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></div>
+    <div class="hb" id="hMore"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><circle cx="4" cy="12" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="20" cy="12" r="2.3"/></svg></div>
+  </div>
+  <div id="hScroll">
+    <div id="hTitle">Notes</div>
+    <div id="hCount">0 Notes</div>
+    <div id="hList"></div>
+    <div id="hEmpty">No Notes</div>
+  </div>
+  <div id="hBar">
+    <div id="hSearch">
+      <i id="hMag"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></i>
+      <input id="hQ" type="search" placeholder="Search" autocomplete="off" autocorrect="off" spellcheck="false">
+      <i id="hMic"><svg width="22" height="28" viewBox="0 0 20 26" fill="currentColor"><rect x="5.5" y="1" width="9" height="15" rx="4.5"/><path d="M2 12a8 8 0 0 0 16 0" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M10 20v4M6 24.5h8" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></i>
+    </div>
+    <div class="hb" id="hCompose"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 4.5H7a2.5 2.5 0 0 0-2.5 2.5v10A2.5 2.5 0 0 0 7 19.5h10a2.5 2.5 0 0 0 2.5-2.5v-4.5"/><path d="M17.6 3.6a1.9 1.9 0 0 1 2.8 2.8l-7.6 7.6-3.6.9.9-3.6z"/></svg></div>
+  </div>
+</div>
+<div id="hMenuBg"></div>
+<div id="hMenu"><div id="hPin">Pin Note<span>📌</span></div><div id="hDel" class="red">Delete<span>🗑</span></div></div>
 <div id="kbar">
   <i id="kAa"><svg width="34" height="24" viewBox="0 0 34 24" fill="currentColor"><text x="1" y="20" font-family="-apple-system,system-ui" font-size="25" font-weight="500" letter-spacing="-.5">Aa</text></svg></i>
   <i id="kType"><svg width="30" height="26" viewBox="0 0 30 26" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="6" r="4.3"/><path d="m3.6 6 1.5 1.5 2.6-2.8"/><circle cx="5.5" cy="19.5" r="4.3"/><path d="M14 6h13.5M14 19.5h13.5"/></svg></i>
@@ -207,7 +265,7 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
 <div id="cglyph" aria-hidden="true"></div>
 <div id="acroHint"></div>
 <div id="sheetBg"></div>
-<div id="sheet" data-hui='{"title":"Notes","v":"list","roll":"unroll","tabs":[{"n":"Peeks","i":"peek","s":["peeksmith","online","aura peer"]},{"n":"Predictions","i":"magic","s":["predictions","acrostic","drawings"]},{"n":"Inject","i":"inject","s":["send to inject","proximity"]},{"n":"Print","i":"print","s":["cosmos"]},{"n":"API","i":"link","s":["notes api"]},{"n":"Experimental","i":"lab","s":["text recognition"]},{"n":"Tilt","i":"phone","s":["tilt"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"],"x":true}]}'>
+<div id="sheet" data-hui='{"title":"Notes","v":"list","roll":"unroll","tabs":[{"n":"Peeks","i":"peek","s":["peeksmith","online","aura peer"]},{"n":"Predictions","i":"magic","s":["predictions","acrostic","drawings"]},{"n":"Inject","i":"inject","s":["send to inject","proximity"]},{"n":"Print","i":"print","s":["cosmos"]},{"n":"API","i":"link","s":["notes api"]},{"n":"Experimental","i":"lab","s":["text recognition"]},{"n":"Tilt","i":"phone","s":["tilt"]},{"n":"Main page","i":"look","s":["main page"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"],"x":true}]}'>
   <div class="grab"></div>
   <div class="shead"><span></span><b>Settings</b><button class="sbtn" id="sDone">Done</button></div>
   <div class="lbl">Cosmos printer</div>
@@ -445,7 +503,13 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
     <div class="r"><button class="sbtn" id="tlTest" style="width:auto;text-align:left">Make + save now</button><span id="tlSt" class="dim">—</span></div>
   </div>
   <div class="snote">Photo: each reveal uses a random photo, not the same as the last one. The preview shows the photo for the next reveal (tap Next photo for another). Tap a photo in the list to remove it. <b>Add stock photos</b>: downloads 22 free photos (Unsplash license) of tall forests, city skyscrapers, bamboo and birch trees into My photos. They stay on this phone, so the show needs no internet. Built-in scenes are drawn new each time (forest, city, birch trees). The page writes the word very tall into the photo. The word is always hidden: its letter edges are torn and broken into streaks, so upright they look like trees; tilted, the word still reads. Upright, the word is only tall streaks. Tilt the phone flat and look from the bottom edge: the word shows. Trigger: set a volume button (Volume tab) or a PeekSmith button (Peeks tab) to <b>Tilt wallpaper</b>. The page makes the wallpaper and sends it to the Shortcut.<br><b>Shortcut:</b> the same one as the cube page (<b>Cube Photo</b>). It saves the wallpaper in Photos and comes back to Aura. Then set it as your wallpaper from Photos. If you do not have it yet (Shortcuts app → +):<br>1. Name it <b>Cube Photo</b>.<br>2. Add <b>Base64 Encode</b>. Tap it and set Mode to <b>Decode</b>. Input: <b>Shortcut Input</b>.<br>3. Add <b>Save to Photo Album</b> (album: Recents).<br>4. Add <b>Open App</b> → <b>Aura</b>, so you come back to this page.<br>In the Shortcut settings, turn off "Show When Run" if you see it. The first time, iOS asks to let the Shortcut open links and use Photos: tap Always Allow. If the Shortcut gets nothing, set Image size to Medium or Small.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v56</div>
+<div class="lbl">Main page</div>
+  <div class="grp">
+    <div class="r">Start on<select id="hmStart"><option value="note">New note</option><option value="home">Main page</option></select></div>
+    <div class="r"><button class="sbtn" id="hmClear" style="width:auto;text-align:left;color:#FF453A">Delete all saved notes</button><span id="hmN" style="color:rgba(235,235,245,.6)"></span></div>
+  </div>
+  <div class="snote">The Back button (top left of a note) opens the main page. It shows all notes on this phone, like the iOS Notes app. Tap a note to open it. Hold a note to pin or delete it. The compose button makes a new note. Type in Search to find a note. Tap the <b>magnifying glass</b> to open these settings. A note with no text is not kept. Notes stay only on this phone.</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v57</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -454,7 +518,7 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
   <h4>Text recognition (experimental)</h4>
   <p>Experimental tab: choose the camera (front or back) and tap <b>Test</b>. Hold the word in the yellow box. After 1.5 s the page reads it and shows the best word and all the text. Tap <b>Stop camera</b> when you are done (closing the settings stops it too).</p>
   <h4>Open and close</h4>
-  <p>Hold the <b>share</b> button for 1 second to open these settings. Hold <b>•••</b> (or the date) for 1 second to clear the note.</p>
+  <p>Hold the <b>share</b> button for 1 second to open these settings. On the main page, tap the <b>magnifying glass</b>. Hold <b>•••</b> (or the date) for 1 second to clear the note.</p>
   <h4>Notes API</h4>
   <p>API tab: other apps can get what the spectator typed. Tap <b>Copy URL</b> and paste it in the other app (Value: <b>text</b>, Method: <b>GET</b>). <b>Reset key</b> makes a new URL; the old one stops at once. <b>Clear saved note</b> after a show.</p>
   <h4>Peeks</h4>
@@ -468,9 +532,9 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
     <div><span class="g" data-g="#more"></span><span><b>•••</b>: hold 1 s = clear the note (the date does the same)</span></div>
     <div><span class="g" data-g="#typeBtn"></span><span><b>Checklist</b> (bottom bar and keyboard bar): double tap = start the Acrostic. This phone becomes the Magician, and the mirror goes off.</span></div>
     <div><span class="g" data-g="#penBtn"></span><span><b>Markup</b>: draw (drawings go to the PeekSmith)</span></div>
-    <div><span class="g" data-g="#compose"></span><span><b>New note</b>: clears the note</span></div>
+    <div><span class="g" data-g="#compose"></span><span><b>New note</b>: keeps this note in the list and starts a new one</span></div>
     <div><span class="g" data-g="#undoBtn"></span><span><b>Undo</b>: undo the last change</span></div>
-    <div><span class="g" data-g="#back"></span><span><b>Back</b>: no secret function. The keyboard bar shows when you tap the note.</span></div>
+    <div><span class="g" data-g="#back"></span><span><b>Back</b>: opens the main page (all notes). There, tap the magnifying glass = these settings</span></div>
   </div>
   <h4>Prediction (Aa)</h4>
   <ol><li>Add your presets in the <b>Predictions</b> tab (for example "You're thinking of", "I knew you'd write"). Tap ● to select one.</li>
@@ -572,7 +636,7 @@ note.addEventListener('paste',e=>{e.preventDefault();const s=(e.clipboardData||w
   el.addEventListener('mousedown',go);el.addEventListener('mouseup',stop)});
 
 // back / compose start a new empty note (looks natural, keeps the page)
-document.getElementById('back').addEventListener('click',()=>{now();note.blur()});
+document.getElementById('back').addEventListener('click',()=>{now();note.blur();try{goHome()}catch(e){}});
 document.getElementById('compose').addEventListener('click',()=>{now();try{clearDrawing()}catch(e){}note.textContent='';last='';lastBle='';bleOnScreen='';newNote();note.focus()});
 /* ---------- PeekSmith over Aura Bluetooth (AuraPeekSmith library by magicsplitter.fr) ---------- */
 const AURA=!!(window.AuraPeekSmith&&AuraPeekSmith.isAvailable&&AuraPeekSmith.isAvailable());
@@ -2073,6 +2137,132 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
   setTimeout(tick,200);setInterval(tick,3000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){lastTry=0;setTimeout(tick,600)}});
   C.on('change',()=>{if(!was&&C.connected){glySearch('cos',false);qbuzzN(2);glyphShow('cos')}if(was&&!C.connected){glyphShow('cos','off');if(!czOff)lastTry=Date.now()-17000}was=C.connected});
+})();
+</script>
+<script>
+/* ---------- main page: the note list (like iOS 26 Notes) ----------
+   Notes are kept on this phone only (localStorage "notes.list").
+   Back (note page) = save the note + show the list. Tap a row = open it. Hold a row = Pin / Delete.
+   Compose = new note. Search filters the list. The magnifying glass opens the settings. */
+(function(){
+  const KEY='notes.list',SHUT='notes.pinShut';
+  const H=id=>document.getElementById(id);
+  let list=[];try{list=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){list=[]}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(list))}catch(e){}};
+  const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  let cur=nid();
+  const raw=()=>note.innerText.replace(/ /g,' ').replace(/\n{3,}/g,'\n\n').trim();
+
+  /* keep the open note in the list (an empty note is not kept) */
+  function saveCur(){
+    const tx=raw(),i=list.findIndex(n=>n.id===cur);
+    if(!tx){if(i>=0){list.splice(i,1);save()}return}
+    if(i>=0){if(list[i].text!==tx){list[i].text=tx;list[i].t=Date.now();save()}}
+    else{list.push({id:cur,text:tx,t:Date.now(),pin:false});save()}
+  }
+  window.notesSaveCur=saveCur;
+
+  /* dates like iOS: today = time, yesterday, weekday, then 6/18/26 */
+  const day=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+  const ago=t=>Math.round((day(Date.now())-day(t))/864e5);
+  function when(t){const a=ago(t),d=new Date(t);
+    if(a<=0)return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+    if(a===1)return 'Yesterday';
+    if(a<7)return d.toLocaleDateString('en-US',{weekday:'long'});
+    return (d.getMonth()+1)+'/'+d.getDate()+'/'+String(d.getFullYear()).slice(2)}
+  function group(t){const a=ago(t),d=new Date(t);
+    if(a<=0)return 'Today';if(a===1)return 'Yesterday';if(a<7)return 'Previous 7 Days';if(a<30)return 'Previous 30 Days';
+    return d.getFullYear()===new Date().getFullYear()?d.toLocaleDateString('en-US',{month:'long'}):String(d.getFullYear())}
+  const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  function render(){
+    const q=H('hQ').value.trim().toLowerCase();
+    const all=list.slice().sort((a,b)=>b.t-a.t);
+    const shown=q?all.filter(n=>n.text.toLowerCase().includes(q)):all;
+    H('hCount').textContent=list.length+(list.length===1?' Note':' Notes');
+    const secs=[],by={};
+    const add=(name,n)=>{if(!by[name]){by[name]=[];secs.push(name)}by[name].push(n)};
+    shown.forEach(n=>add(n.pin&&!q?'Pinned':group(n.t),n));
+    if(by.Pinned){secs.splice(secs.indexOf('Pinned'),1);secs.unshift('Pinned')}
+    let shut=false;try{shut=localStorage.getItem(SHUT)==='1'}catch(e){}
+    H('hList').innerHTML=secs.map(name=>{
+      const pin=name==='Pinned';
+      return '<div class="hSec'+(pin&&shut?' shut':'')+'"'+(pin?' data-pin="1"':'')+'><span>'+name+'</span>'+(pin?'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>':'')+'</div>'+
+        '<div class="hGrp'+(pin&&shut?' shut':'')+'">'+by[name].map(n=>{
+          const ls=n.text.split('\n').map(s=>s.trim()).filter(Boolean);
+          return '<div class="hRow" data-id="'+n.id+'"><b>'+esc(ls[0]||'New Note')+'</b><span><i>'+when(n.t)+'</i>'+esc(ls[1]||'No additional text')+'</span></div>'}).join('')+'</div>'}).join('');
+    H('hEmpty').style.display=shown.length?'none':'block';
+    H('hEmpty').textContent=q?'No Results':'No Notes';
+    const c=H('hmN');if(c)c.textContent=list.length?list.length+' saved':'';
+  }
+
+  function showHome(){H('hQ').value='';render();document.body.classList.add('home');H('hScroll').scrollTop=0}
+  function hideHome(){H('hQ').blur();document.body.classList.remove('home')}
+  window.goHome=function(){saveCur();showHome()};
+
+  /* load a note into the editor without sending it as a new peek */
+  function openNote(n){
+    try{clearDrawing()}catch(e){}
+    note.innerText=n.text;cur=n.id;
+    try{last=text();lastBle=last;bleOnScreen=''}catch(e){}
+    newNote();
+    const d=new Date(n.t);H('date').textContent=d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+' at '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+    H('scroll').scrollTop=0;hideHome();
+    setTimeout(()=>{try{FakeLock.forget()}catch(e){}},0);
+  }
+  function stamp(){const d=new Date();H('date').textContent=d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+' at '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
+
+  /* compose on the note page: keep this note, then the old handler clears the editor */
+  H('compose').addEventListener('click',()=>{saveCur();cur=nid();stamp()},true);
+  H('hCompose').addEventListener('click',()=>{hideHome();H('compose').click()});
+
+  /* rows: tap = open, hold = menu */
+  let menuId=null,holdT=null,moved=false,held=false,sy=0;
+  const list_=H('hList');
+  list_.addEventListener('touchstart',e=>{const r=e.target.closest('.hRow');if(!r)return;moved=false;held=false;sy=e.touches[0].clientY;r.classList.add('press');
+    holdT=setTimeout(()=>{held=true;r.classList.remove('press');openMenu(r)},500)},{passive:true});
+  list_.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientY-sy)>8){moved=true;clearTimeout(holdT);list_.querySelectorAll('.press').forEach(x=>x.classList.remove('press'))}},{passive:true});
+  list_.addEventListener('touchend',()=>{clearTimeout(holdT);list_.querySelectorAll('.press').forEach(x=>x.classList.remove('press'))});
+  list_.addEventListener('contextmenu',e=>e.preventDefault());
+  list_.addEventListener('click',e=>{
+    const s=e.target.closest('.hSec[data-pin]');
+    if(s){const sh=!s.classList.contains('shut');try{localStorage.setItem(SHUT,sh?'1':'0')}catch(x){}render();return}
+    const r=e.target.closest('.hRow');if(!r||moved||held)return;
+    const n=list.find(x=>x.id===r.dataset.id);if(n)openNote(n)});
+
+  function openMenu(r){menuId=r.dataset.id;const n=list.find(x=>x.id===menuId);if(!n)return;
+    try{qbuzz('light')}catch(e){}
+    H('hPin').firstChild.textContent=n.pin?'Unpin Note':'Pin Note';
+    const m=H('hMenu'),b=r.getBoundingClientRect();
+    m.style.display='block';H('hMenuBg').style.display='block';
+    let top=b.bottom+8;if(top+m.offsetHeight>innerHeight-20)top=Math.max(20,b.top-m.offsetHeight-8);
+    m.style.top=top+'px'}
+  function closeMenu(){H('hMenu').style.display='none';H('hMenuBg').style.display='none';menuId=null}
+  H('hMenuBg').addEventListener('click',closeMenu);
+  H('hPin').addEventListener('click',()=>{const n=list.find(x=>x.id===menuId);if(n){n.pin=!n.pin;save()}closeMenu();render()});
+  H('hDel').addEventListener('click',()=>{const i=list.findIndex(x=>x.id===menuId);if(i>=0){if(list[i].id===cur)cur=nid();list.splice(i,1);save()}closeMenu();render()});
+
+  /* search bar: the magnifying glass opens the settings, the mic starts typing */
+  H('hQ').addEventListener('input',render);
+  H('hQ').addEventListener('search',render);
+  H('hMag').addEventListener('click',e=>{e.preventDefault();H('hQ').blur();try{openSheet()}catch(x){}});
+  H('hMag').addEventListener('mousedown',e=>e.preventDefault());
+  H('hMic').addEventListener('click',()=>H('hQ').focus());
+  /* top buttons: Back (Folders) and ••• have no function, like an empty folder view */
+  ['hBack','hMore'].forEach(id=>H(id).addEventListener('click',()=>{}));
+
+  /* settings: Start on + Delete all */
+  const st=H('hmStart');
+  if(st){st.value=P.homeStart==='home'?'home':'note';st.onchange=()=>{P.homeStart=st.value;saveP()}}
+  const cl=H('hmClear');
+  if(cl)cl.onclick=()=>{list=[];save();cur=nid();render();try{qtoast('Notes deleted')}catch(e){}};
+
+  /* keep the note if the page is closed or goes to the background */
+  addEventListener('pagehide',saveCur);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveCur()});
+
+  render();
+  if(P.homeStart==='home')showHome();
 })();
 </script>
 <script src="../hui.js?v=13"></script>
