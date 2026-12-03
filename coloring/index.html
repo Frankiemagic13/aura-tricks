@@ -112,9 +112,12 @@ body.coloring #gal{display:none}body.coloring #col{display:block}
     <div class="r">Send to Inject<input type="checkbox" id="sOn" style="width:22px;height:22px;accent-color:#FF9F0A"></div>
     <div class="r">Inject ID<input class="tx" id="sInj" inputmode="numeric" placeholder="13297"></div>
     <div class="r">PeekSmith text<select id="sFmt"><option value="0">Part (SHIRT)</option><option value="1">Part + number (SHIRT 1)</option><option value="2">Color + part (RED SHIRT)</option></select></div>
+    <div class="r">Picture to my phone<select id="sPic"><option value="off">Off</option><option value="open">When they open a page</option><option value="done">When they finish</option><option value="both">Both</option></select></div>
+    <div class="r">ntfy topic<input class="tx" id="sTopic" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="your topic"></div>
+    <div class="r"><button class="sbtn" id="sPicTest" style="font-weight:400">Send test picture</button><span id="sPicSt" style="color:rgba(235,235,245,.6);font-size:15px">—</span></div>
     <div class="r"><button class="sbtn" id="sTest" style="font-weight:400">Send test</button><span id="sSt" style="color:rgba(235,235,245,.6);font-size:15px">—</span></div>
   </div>
-  <div class="snote">When the spectator taps a color, the page sends the part for that color to your Inject page. In the PeekSmith app: Settings → Web Polling → turn on Enable Web Polling → Sources: Manage → turn on Inject 2.0 only and type the same Inject ID → Start polling. The PeekSmith shows the part a moment later. Secret switch: double tap the menu icon (☰, top right) to turn sending on or off at any time, also on the spectator's phone. Off = the middle line of the icon gets short (only you know). Send test always sends. Number = the place of the color in the dots (Red 1, Blue 2, Green 3, Purple 4, Yellow 5).</div>
+  <div class="snote">When the spectator taps a color, the page sends the part for that color to your Inject page. In the PeekSmith app: Settings → Web Polling → turn on Enable Web Polling → Sources: Manage → turn on Inject 2.0 only and type the same Inject ID → Start polling. The PeekSmith shows the part a moment later. Secret switch: double tap the menu icon (☰, top right) to turn sending on or off at any time, also on the spectator's phone. Off = the middle line of the icon gets short (only you know). Send test always sends. Number = the place of the color in the dots (Red 1, Blue 2, Green 3, Purple 4, Yellow 5).<br><b>Picture to my phone:</b> sends a hand-colored picture of the page to your iPhone with the ntfy app (subscribe to the same topic in ntfy). When they open a page = the finished picture with your colors (your prediction), before they color. When they finish = what they really colored, when all 5 parts have color. Only Popular pages. Save it from ntfy to Photos, AirDrop it or print it (for example on the HP Sprocket). The topic is in your show link, so use a topic name that is hard to guess. The secret switch also stops pictures.</div>
   <div class="lbl">Colors for each drawing</div>
   <div id="maps"></div>
   <div class="snote">Each part has one of the 5 colors, and each color is on one part. Tap a color on a part: it swaps with the part that had that color. The code (for example BRYGP) is the same as on the printed prediction cards: the colors in the parts order.</div>
@@ -124,7 +127,7 @@ body.coloring #gal{display:none}body.coloring #col{display:block}
     <div class="r"><button class="sbtn" id="sCopy" style="font-weight:400">Copy link</button><button class="sbtn" id="sShare" style="font-weight:400">Share</button></div>
   </div>
   <div class="snote">The settings are in the link, so the spectator's phone gets your setup. Open or send this link (or make a QR code of it). The settings are also kept on this phone.</div>
-  <div class="snote" style="text-align:center;margin-top:16px">Color Corner v4</div>
+  <div class="snote" style="text-align:center;margin-top:16px">Color Corner v5</div>
 </div></div>
 <div id="toast"></div>
 
@@ -303,11 +306,13 @@ const STROKE='stroke="#1f1f1f" stroke-width="1.6" stroke-linejoin="round" stroke
 
 /* ---------- settings: link (?i=, &m=, &f=) first, then this phone ---------- */
 const Q=new URLSearchParams(location.search);
-let S={i:'13297',f:'0',m:{},on:true};
+let S={i:'13297',f:'0',m:{},on:true,n:'',pc:'open'};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('ccSet')||'{}'))}catch(e){}
 if(Q.get('i'))S.i=Q.get('i').replace(/\D/g,'');
 if(Q.get('f'))S.f=Q.get('f');
 if(Q.get('s'))S.on=Q.get('s')!=='0';
+if(Q.get('n'))S.n=Q.get('n');
+if(Q.get('pc'))S.pc=Q.get('pc');
 if(Q.get('m'))Q.get('m').split(',').forEach(x=>{const[k,v]=x.split(':');if(DR[k]&&/^[RBGPY]{5}$/.test(v||''))S.m[k]=v});
 const code=k=>{const v=S.m[k];return /^[RBGPY]{5}$/.test(v||'')&&new Set(v).size===5?v:DR[k].def};
 const save=()=>{try{localStorage.setItem('ccSet',JSON.stringify(S))}catch(e){}};
@@ -331,7 +336,7 @@ grid();
 let cur=null,pick='R',hist=[];
 function openPage(k){cur=k;hist=[];$('title').textContent=DR[k].t;$('big').innerHTML=svgOf(k);
   $('big').querySelectorAll('[data-p]').forEach(g=>g.addEventListener('click',()=>paint(g)));
-  document.body.classList.add('coloring');scrollTo(0,0);try{history.pushState({p:k},'')}catch(e){}}
+  document.body.classList.add('coloring');scrollTo(0,0);picOnOpen(k);try{history.pushState({p:k},'')}catch(e){}}
 function closePage(){document.body.classList.remove('coloring');cur=null}
 $('back').onclick=()=>{if(history.state&&history.state.p)history.back();else closePage()};
 addEventListener('popstate',()=>{if(cur)closePage()});
@@ -339,8 +344,8 @@ addEventListener('popstate',()=>{if(cur)closePage()});
 /* hand coloring: quick back-and-forth marker strokes, clipped to the part, with the outline drawn again on top */
 let uid=0;
 function rnd(a,b){return a+Math.random()*(b-a)}
-function paint(g){
-  const svg=g.ownerSVGElement,ns='http://www.w3.org/2000/svg',p=+g.dataset.p,color=COL[pick][1];
+function paint(g,forced){
+  const svg=g.ownerSVGElement,ns='http://www.w3.org/2000/svg',p=+g.dataset.p,color=forced||COL[pick][1];
   const old=svg.querySelector(`.fill[data-for="${p}"]`);
   const bb=g.getBBox(),id='c'+(++uid);
   const clip=document.createElementNS(ns,'clipPath');clip.id=id;
@@ -362,10 +367,39 @@ function paint(g){
   const line=g.cloneNode(true);line.removeAttribute('data-p');line.setAttribute('fill','none');line.style.pointerEvents='none';grp.appendChild(line);
   if(old)old.remove();
   g.after(grp);
+  if(forced)return;
   hist.push({g:grp,old});
+  checkDone(svg);
 }
 $('undo').onclick=()=>{const h=hist.pop();if(!h)return;const svg=h.g.ownerSVGElement;h.g.remove();if(h.old&&svg){const g=svg.querySelector(`[data-p="${h.old.dataset.for}"]`);if(g)g.after(h.old)}};
 $('clear').onclick=()=>{if(cur)openPage(cur)};
+/* ---------- picture to my phone (ntfy) ---------- */
+function rasterize(svg,title){return new Promise(res=>{
+  const vb=svg.viewBox.baseVal,W=900,DW=W-120,DH=DW*vb.height/vb.width,H=Math.round(DH)+150;
+  const clone=svg.cloneNode(true);clone.setAttribute('xmlns','http://www.w3.org/2000/svg');clone.setAttribute('width',DW);clone.setAttribute('height',DH);
+  const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+    g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(img,60,90,DW,DH);
+    g.fillStyle='#2b2b2b';g.font='bold 40px "Chalkboard SE","Comic Sans MS",cursive';g.textAlign='center';g.fillText(title,W/2,58);
+    c.toBlob(res,'image/png')};
+  img.onerror=()=>res(null);
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(clone))})}
+async function pictureOf(k,predicted){
+  if(!predicted&&cur===k){const svg=$('big').querySelector('svg');return svg?rasterize(svg,DR[k].t):null}
+  const box=document.createElement('div');box.style.cssText='position:absolute;left:-10000px;top:0;width:320px';box.innerHTML=svgOf(k);document.body.appendChild(box);
+  const svg=box.querySelector('svg'),c=code(k);
+  svg.querySelectorAll('[data-p]').forEach(g=>{const L=c[+g.dataset.p];if(L)paint(g,COL[L][1])});
+  const b=await rasterize(svg,DR[k].t);box.remove();return b}
+async function sendPic(blob,title){
+  if(!blob||!S.n)return false;
+  try{const r=await fetch('https://ntfy.sh/'+encodeURIComponent(S.n),{method:'PUT',body:blob,headers:{'Filename':'prediction.png','Title':String(title).replace(/[^\x20-\x7E]/g,'-'),'Tags':'art'}});return r.ok}catch(e){return false}}
+let doneSent=false;
+function picOnOpen(k){doneSent=false;
+  if(!DR[k].trick||!S.n||S.on===false||!(S.pc==='open'||S.pc==='both'))return;
+  pictureOf(k,true).then(b=>sendPic(b,DR[k].t+' - '+code(k)))}
+function checkDone(svg){
+  if(doneSent||!cur||!DR[cur].trick||!S.n||S.on===false||!(S.pc==='done'||S.pc==='both'))return;
+  const got=new Set([...svg.querySelectorAll('.fill')].map(f=>f.dataset.for));if(got.size<5)return;
+  doneSent=true;setTimeout(()=>pictureOf(cur,false).then(b=>sendPic(b,DR[cur].t+' - finished')),400)}
 /* save the picture as a PNG (iPhone: share sheet with Save Image) */
 $('save').onclick=async()=>{const svg=$('big').querySelector('svg');if(!svg)return;
   const vb=svg.viewBox.baseVal,W=1200,H=Math.round(W*vb.height/vb.width)+160;
@@ -408,7 +442,7 @@ onLook();
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1400)}
 function linkOf(){const u=new URL(location.href.split('?')[0].split('#')[0]);u.searchParams.set('i',S.i||'');
   const m=TRICK.filter(k=>code(k)!==DR[k].def).map(k=>k+':'+code(k));if(m.length)u.searchParams.set('m',m.join(','));
-  if(S.f&&S.f!=='0')u.searchParams.set('f',S.f);if(S.on===false)u.searchParams.set('s','0');return u.toString()}
+  if(S.f&&S.f!=='0')u.searchParams.set('f',S.f);if(S.on===false)u.searchParams.set('s','0');if(S.n){u.searchParams.set('n',S.n);if(S.pc!=='open')u.searchParams.set('pc',S.pc)}return u.toString()}
 function maps(){const box=$('maps');box.innerHTML='';
   TRICK.forEach(k=>{const c=code(k);const g=document.createElement('div');g.className='grp';g.style.marginBottom='10px';
     g.innerHTML=`<div class="r"><b style="font-size:16px">${DR[k].t}</b><span style="font:13px ui-monospace,Menlo,monospace;color:rgba(235,235,245,.6)">${c}</span></div>`;
@@ -418,11 +452,14 @@ function maps(){const box=$('maps');box.innerHTML='';
         b.onclick=()=>{const a=code(k).split(''),j=a.indexOf(L);[a[i],a[j]]=[a[j],a[i]];S.m[k]=a.join('');save();maps();$('link').textContent=linkOf()};row.appendChild(b)});
       r.appendChild(row);g.appendChild(r)});
     box.appendChild(g)})}
-function openSet(){$('sOn').checked=S.on!==false;$('sInj').value=S.i||'';$('sFmt').value=S.f||'0';maps();$('link').textContent=linkOf();$('sSt').textContent='—';$('set').classList.add('open')}
+function openSet(){$('sOn').checked=S.on!==false;$('sPic').value=S.pc||'open';$('sTopic').value=S.n||'';$('sPicSt').textContent='—';$('sInj').value=S.i||'';$('sFmt').value=S.f||'0';maps();$('link').textContent=linkOf();$('sSt').textContent='—';$('set').classList.add('open')}
 $('sDone').onclick=()=>$('set').classList.remove('open');
 $('set').addEventListener('click',e=>{if(e.target.id==='set')$('set').classList.remove('open')});
 $('sInj').oninput=e=>{S.i=e.target.value.replace(/\D/g,'');save();$('link').textContent=linkOf()};
 $('sFmt').onchange=e=>{S.f=e.target.value;save();$('link').textContent=linkOf()};
+$('sPic').onchange=e=>{S.pc=e.target.value;save();$('link').textContent=linkOf()};
+$('sTopic').oninput=e=>{S.n=e.target.value.trim().replace(/[^A-Za-z0-9_-]/g,'');save();$('link').textContent=linkOf()};
+$('sPicTest').onclick=async()=>{if(!S.n){$('sPicSt').textContent='Type a topic first';return}$('sPicSt').textContent='Sending…';const k=TRICK[0];const b=await pictureOf(k,true);const ok=await sendPic(b,DR[k].t+' - test ('+code(k)+')');$('sPicSt').textContent=ok?'Sent ✓ (check ntfy)':'Not sent'};
 $('sOn').onchange=e=>{S.on=e.target.checked;save();onLook();$('link').textContent=linkOf()};
 $('sTest').onclick=async()=>{$('sSt').textContent='Sending…';const ok=await sendInject('TEST '+new Date().getSeconds());$('sSt').textContent=ok?'Sent ✓ (check the PeekSmith)':'Not sent (check the ID / internet)'};
 $('sCopy').onclick=async()=>{try{await navigator.clipboard.writeText(linkOf());toast('Link copied')}catch(e){toast('Hold the link to copy it')}};
