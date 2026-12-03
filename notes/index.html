@@ -387,9 +387,11 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
     <div class="r">Word from<select id="tlFrom"><option value="lastWord">Last word of the note</option><option value="lastLine">Last line of the note</option><option value="full">Whole note</option><option value="peek">Last peek</option><option value="inject">Text to send (Inject tab)</option><option value="custom">Custom word</option></select></div>
     <div class="r" id="tlCustRow">Custom word<input class="tx" id="tlCust" autocapitalize="characters" autocorrect="off" placeholder="MAGIC"></div>
     <div class="r">All caps<input type="checkbox" id="tlCaps"></div>
-    <div class="r"><span>Cover photo</span><img id="tlThumb" alt="" style="width:46px;height:46px;border-radius:10px;object-fit:cover;background:#000"></div>
-    <div class="r"><button class="sbtn" id="tlPick" style="width:auto;text-align:left">Choose photo</button><button class="sbtn" id="tlForest" style="width:auto">Built-in forest</button></div>
-    <input type="file" id="tlFile" accept="image/*" style="display:none">
+    <div class="r">Photo<select id="tlSrc"><option value="mix">Random: my photos + built-in</option><option value="mine">Random: my photos</option><option value="built">Random: built-in scenes</option></select></div>
+    <div class="r">My photos<span id="tlCount" class="dim">0</span></div>
+    <div class="r" style="display:block;padding:8px 18px"><div id="tlStrip" style="display:flex;gap:6px;overflow-x:auto"></div></div>
+    <div class="r"><button class="sbtn" id="tlPick" style="width:auto;text-align:left">Add photos</button><button class="sbtn" id="tlShuffle" style="width:auto">Next photo</button><button class="sbtn" id="tlClear" style="width:auto;color:#ff453a!important">Remove all</button></div>
+    <input type="file" id="tlFile" accept="image/*" multiple style="display:none">
     <div class="r">Stretch the photo too<input type="checkbox" id="tlStretchP"></div>
     <div class="r">Stretch (tilt angle)<select id="tlK"><option value="3">3× (about 20°)</option><option value="4">4× (about 15°)</option><option value="5">5× (about 12°)</option><option value="6">6× (about 10°)</option><option value="8">8× (about 7°)</option><option value="10">10× (about 6°)</option></select></div>
     <div class="r">Word strength<select id="tlStr"><option value="25">25 %</option><option value="35">35 %</option><option value="45">45 %</option><option value="55">55 %</option><option value="65">65 %</option><option value="80">80 %</option></select></div>
@@ -402,11 +404,11 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
     <div class="r">Black screen while it saves<input type="checkbox" id="tlBlack"></div>
     <div class="r"><button class="sbtn" id="tlTest" style="width:auto;text-align:left">Make + save now</button><span id="tlSt" class="dim">—</span></div>
   </div>
-  <div class="snote">The page writes the word very tall into the photo. Upright, the word is only tall streaks. Tilt the phone flat and look from the bottom edge: the word shows. Trigger: set a volume button (Volume tab) or a PeekSmith button (Peeks tab) to <b>Tilt wallpaper</b>. The page makes the wallpaper and sends it to the Shortcut.<br><b>Shortcut:</b> the same one as the cube page (<b>Cube Photo</b>). It saves the wallpaper in Photos and comes back to Aura. Then set it as your wallpaper from Photos. If you do not have it yet (Shortcuts app → +):<br>1. Name it <b>Cube Photo</b>.<br>2. Add <b>Base64 Encode</b>. Tap it and set Mode to <b>Decode</b>. Input: <b>Shortcut Input</b>.<br>3. Add <b>Save to Photo Album</b> (album: Recents).<br>4. Add <b>Open App</b> → <b>Aura</b>, so you come back to this page.<br>In the Shortcut settings, turn off "Show When Run" if you see it. The first time, iOS asks to let the Shortcut open links and use Photos: tap Always Allow. If the Shortcut gets nothing, set Image size to Medium or Small.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v42</div>
+  <div class="snote">Photo: each reveal uses a random photo, not the same as the last one. The preview shows the photo for the next reveal (tap Next photo for another). Tap a photo in the list to remove it. Built-in scenes are drawn new each time (forest, city, birch trees). The page writes the word very tall into the photo. Upright, the word is only tall streaks. Tilt the phone flat and look from the bottom edge: the word shows. Trigger: set a volume button (Volume tab) or a PeekSmith button (Peeks tab) to <b>Tilt wallpaper</b>. The page makes the wallpaper and sends it to the Shortcut.<br><b>Shortcut:</b> the same one as the cube page (<b>Cube Photo</b>). It saves the wallpaper in Photos and comes back to Aura. Then set it as your wallpaper from Photos. If you do not have it yet (Shortcuts app → +):<br>1. Name it <b>Cube Photo</b>.<br>2. Add <b>Base64 Encode</b>. Tap it and set Mode to <b>Decode</b>. Input: <b>Shortcut Input</b>.<br>3. Add <b>Save to Photo Album</b> (album: Recents).<br>4. Add <b>Open App</b> → <b>Aura</b>, so you come back to this page.<br>In the Shortcut settings, turn off "Show When Run" if you see it. The first time, iOS asks to let the Shortcut open links and use Photos: tap Always Allow. If the Shortcut gets nothing, set Image size to Medium or Small.</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v43</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
-  <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Use a photo with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
+  <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
   <h4>Fake lock</h4>
   <p>Volume tab: set a volume button to "Fake lock". One press: the lock sound plays (if on) and the screen goes black, like a locked phone. Hold the black screen: what the spectator wrote shows while you hold. Lift your finger: black again. Press the volume button again, or triple tap (if on): the note comes back. If the spectator deletes the note (all or part), the peek still shows what they wrote before they deleted it ("Peek deleted text", on by default). The "Fake lock" card in the Volume tab sets the sound and how the peek looks, with a preview.</p>
   <h4>Text recognition (experimental)</h4>
@@ -1589,23 +1591,57 @@ const FakeLock=(function(){
    seen at a flat angle (sin a ≈ 1/k) the height is short again and the word shows.
    Settings in P.tilt. The photo is kept in IndexedDB (notesTilt). Same Shortcut method as the cube page (base64 text input). */
 const Tilt=(function(){
-  const D={from:'lastWord',cust:'MAGIC',caps:true,stretchP:false,k:6,str:40,soft:4,size:80,tone:'light',layout:'full',res:0.75,sc:'Cube Photo',black:true};
+  const D={from:'lastWord',cust:'MAGIC',caps:true,stretchP:false,k:6,str:40,soft:4,size:80,tone:'light',layout:'full',res:0.75,sc:'Cube Photo',black:true,src:'mix'};
   P.tilt=Object.assign({},D,P.tilt||{});const T=P.tilt;
   if(!T.sc||T.sc==='Tilt Wallpaper')T.sc='Cube Photo';   // same Shortcut as the cube page
   const $t=id=>document.getElementById(id);
-  let photo=null,busy=false;
-  /* photo storage */
+  let photos=[],next=null,lastKey='',busy=false;   // photos: [{blob,img}]
+  /* photo storage: a list of blobs (the old single photo moves into the list) */
   function db(){return new Promise((ok,no)=>{const r=indexedDB.open('notesTilt',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
-  async function put(b){try{const d=await db();await new Promise(r=>{const t=d.transaction('f','readwrite');b?t.objectStore('f').put(b,'photo'):t.objectStore('f').delete('photo');t.oncomplete=r;t.onerror=r})}catch(e){}}
-  async function get(){try{const d=await db();return await new Promise(r=>{const q=d.transaction('f').objectStore('f').get('photo');q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}catch(e){return null}}
+  async function dbGet(k){try{const d=await db();return await new Promise(r=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}catch(e){return null}}
+  async function dbPut(k,v){try{const d=await db();await new Promise(r=>{const t=d.transaction('f','readwrite');v==null?t.objectStore('f').delete(k):t.objectStore('f').put(v,k);t.oncomplete=r;t.onerror=r})}catch(e){}}
+  const savePhotos=()=>dbPut('photos',photos.map(p=>p.blob));
   const load=b=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(b)});
-  /* built-in forest, so it works with no photo */
-  const FOREST=(()=>{const c=document.createElement('canvas');c.width=600;c.height=900;const x=c.getContext('2d');
-    const g=x.createLinearGradient(0,0,0,900);g.addColorStop(0,'#cfd6d2');g.addColorStop(.6,'#7f8c86');g.addColorStop(1,'#3a2e25');x.fillStyle=g;x.fillRect(0,0,600,900);
-    let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-    [[40,4,120],[22,10,70],[10,26,25]].forEach(([n,w,v])=>{for(let i=0;i<n;i++){x.fillStyle=`rgb(${v},${v+8},${v+4})`;x.fillRect(rnd()*600,0,w*(.6+rnd()*.8),900*(.85+rnd()*.15))}});
-    x.fillStyle='rgba(40,30,22,.85)';x.fillRect(0,780,600,120);return c})();
-  const src=()=>photo||FOREST;
+  /* built-in scenes, drawn new each time (tall shapes work best) */
+  function scene(kind,seed){
+    const c=document.createElement('canvas');c.width=600;c.height=900;const x=c.getContext('2d');
+    let sd=seed||1;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+    const sky=(a,b,cc)=>{const g=x.createLinearGradient(0,0,0,900);g.addColorStop(0,a);g.addColorStop(.6,b);g.addColorStop(1,cc);x.fillStyle=g;x.fillRect(0,0,600,900)};
+    if(kind==='forest'){
+      sky(['#cfd6d2','#d9d2c4','#b9c4cc'][Math.floor(r()*3)],'#7f8c86','#3a2e25');
+      [[40,4,120],[22,10,70],[10,26,25]].forEach(([n,w,v])=>{for(let i=0;i<n;i++){x.fillStyle=`rgb(${v},${v+8},${v+4})`;x.fillRect(r()*600,0,w*(.6+r()*.8),900*(.85+r()*.15))}});
+      x.fillStyle='rgba(40,30,22,.85)';x.fillRect(0,780,600,120);
+    }else if(kind==='city'){
+      sky(['#9fb4c8','#c9b8a6','#2b3550'][Math.floor(r()*3)],'#8394a6','#2a2f38');
+      for(let layer=0;layer<3;layer++){const v=[150,105,60][layer];
+        for(let xx=-20;xx<620;){const w=30+r()*70,h=300+r()*(500-layer*80);
+          x.fillStyle=`rgb(${v-10},${v},${v+12})`;x.fillRect(xx,900-h,w,h);
+          x.fillStyle=`rgba(255,240,200,${.15+layer*.1})`;
+          for(let wy=900-h+10;wy<890;wy+=14)for(let wx=xx+5;wx<xx+w-6;wx+=10)if(r()>.55)x.fillRect(wx,wy,4,7);
+          xx+=w+r()*8}}
+    }else{ /* birch */
+      sky('#e8ece4','#b8c4a8','#6b6a4a');
+      for(let i=0;i<26;i++){const w=8+r()*26,xx=r()*600,tone=200+Math.floor(r()*40);
+        x.fillStyle=`rgb(${tone},${tone},${tone-8})`;x.fillRect(xx,0,w,900);
+        x.fillStyle='rgba(30,30,25,.8)';for(let y=0;y<900;y+=10+r()*30)x.fillRect(xx+r()*w*.5,y,w*(.2+r()*.5),2+r()*4)}
+      x.fillStyle='rgba(60,70,40,.8)';x.fillRect(0,800,600,100);
+    }
+    return c}
+  /* choose the photo for the next reveal (random, not the same as the last one) */
+  function pick(){
+    const mine=photos.map((p,i)=>({key:'m'+i,img:p.img}));
+    const built=['forest','city','birch'].map(k=>({key:'b'+k,kind:k}));
+    let list=T.src==='mine'?mine:T.src==='built'?built:mine.concat(built);
+    if(!list.length)list=built;
+    let opts=list.filter(o=>o.key!==lastKey);if(!opts.length)opts=list;
+    const o=opts[Math.floor(Math.random()*opts.length)];
+    next={key:o.key,img:o.img||scene(o.kind,1+Math.floor(Math.random()*2e9))}}
+  const src=()=>{if(!next)pick();return next.img};
+  function strip(){const el=$t('tlStrip');if(!el)return;el.innerHTML='';
+    photos.forEach((p,i)=>{const im=document.createElement('img');im.src=p.img.src;
+      im.style.cssText='width:44px;height:44px;flex:none;border-radius:8px;object-fit:cover;'+(next&&next.key==='m'+i?'outline:2px solid #ff9f0a':'');
+      im.onclick=async()=>{photos.splice(i,1);await savePhotos();next=null;lastKey='';strip();preview()};el.appendChild(im)});
+    $t('tlCount').textContent=photos.length?photos.length+' (tap one to remove)':'None'}
   /* word */
   function word(){
     let w='';const words=noteWords(),lines=noteLines(),last=hist[hist.length-1]||'';
@@ -1640,7 +1676,7 @@ const Tilt=(function(){
     x.putImageData(im,0,top);return out}
   /* preview in the settings */
   let pvT=0;
-  function preview(){clearTimeout(pvT);pvT=setTimeout(()=>{const up=$t('tlUp'),ti=$t('tlTi');if(!up)return;
+  function preview(){clearTimeout(pvT);pvT=setTimeout(()=>{const up=$t('tlUp'),ti=$t('tlTi');if(!up)return;if(!next)pick();strip();
     const {W,H}=size(),h=240,w=Math.round(h*W/H);up.width=ti.width=w;up.height=ti.height=h;
     const c=render(word(),w*2,h*2);up.getContext('2d').drawImage(c,0,0,w,h);
     const tx=ti.getContext('2d'),th=Math.max(12,h/T.k);tx.fillStyle='#000';tx.fillRect(0,0,w,h);tx.drawImage(c,0,0,c.width,c.height,0,(h-th)/2,w,th)},80)}
@@ -1665,6 +1701,7 @@ const Tilt=(function(){
       st(w+' · '+Math.round(b64.length/1024)+' KB');
       qbuzz('light');
       if(T.black&&source!=='test'){black(true);await new Promise(r=>setTimeout(r,250))}
+      lastKey=next?next.key:'';next=null;setTimeout(preview,800);
       openOutside('shortcuts://run-shortcut?name='+encodeURIComponent((T.sc||'Cube Photo').trim())+'&input=text&text='+encodeURIComponent(b64));
     }catch(e){st('Error: '+(e&&e.message||e))}
     finally{setTimeout(()=>busy=false,1500)}}
@@ -1673,6 +1710,7 @@ const Tilt=(function(){
     $t('tlFrom').value=T.from;$t('tlCust').value=T.cust;$t('tlCaps').checked=!!T.caps;$t('tlStretchP').checked=!!T.stretchP;
     $t('tlK').value=String(T.k);$t('tlStr').value=String(T.str);$t('tlSoft').value=String(T.soft);$t('tlSize').value=String(T.size);
     $t('tlTone').value=T.tone;$t('tlLayout').value=T.layout;$t('tlRes').value=String(T.res);$t('tlSc').value=T.sc;$t('tlBlack').checked=!!T.black;
+    $t('tlSrc').value=T.src;
     $t('tlCustRow').style.display=T.from==='custom'?'':'none'}
   const sel={tlFrom:'from',tlK:'k',tlStr:'str',tlSoft:'soft',tlSize:'size',tlTone:'tone',tlLayout:'layout',tlRes:'res'},num=new Set(['k','str','soft','size','res']);
   for(const id in sel)$t(id).onchange=e=>{const k=sel[id];T[k]=num.has(k)?+e.target.value:e.target.value;saveP();sync();preview()};
@@ -1681,12 +1719,18 @@ const Tilt=(function(){
   $t('tlCust').onchange=e=>{T.cust=e.target.value.trim();saveP();preview()};
   $t('tlSc').onchange=e=>{T.sc=e.target.value.trim()||'Cube Photo';saveP()};
   $t('tlPick').onclick=()=>$t('tlFile').click();
-  $t('tlFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
-    try{photo=await load(f);await put(f);$t('tlThumb').src=photo.src;preview()}catch(err){st('Could not open the photo')}};
-  $t('tlForest').onclick=async()=>{photo=null;await put(null);$t('tlThumb').src=FOREST.toDataURL('image/jpeg',.7);preview()};
+  $t('tlFile').onchange=async e=>{const fs=[...(e.target.files||[])];e.target.value='';if(!fs.length)return;let bad=0;
+    for(const f of fs){try{photos.push({blob:f,img:await load(f)})}catch(err){bad++}}
+    await savePhotos();next=null;st(bad?bad+' photo(s) did not open':'Photos: '+photos.length);preview()};
+  $t('tlShuffle').onclick=()=>{lastKey=next?next.key:'';next=null;preview()};
+  $t('tlClear').onclick=async()=>{photos=[];await savePhotos();next=null;lastKey='';preview()};
+  $t('tlSrc').onchange=e=>{T.src=e.target.value;saveP();next=null;preview()};
   $t('tlTest').onclick=()=>run('test');
   sync();
-  (async()=>{const b=await get();if(b){try{photo=await load(b)}catch(e){}}$t('tlThumb').src=photo?photo.src:FOREST.toDataURL('image/jpeg',.7);preview()})();
+  (async()=>{let list=await dbGet('photos');
+    if(!list){const one=await dbGet('photo');list=one?[one]:[];if(one){await dbPut('photos',list);await dbPut('photo',null)}}
+    for(const b of list){try{photos.push({blob:b,img:await load(b)})}catch(e){}}
+    preview()})();
   /* new preview when the note changes (cheap, small canvas) */
   try{new MutationObserver(()=>{if(document.body.classList.contains('open'))preview()}).observe(note,{childList:true,subtree:true,characterData:true})}catch(e){}
   return{run,preview}})();
