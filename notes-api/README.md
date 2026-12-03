@@ -43,3 +43,9 @@ The Calculator page (v58+) uses the same Worker with `ch=calc`: its own saved te
 When the Cosmos connects on your phone, the page tells the Worker (POST /admin/mute) to send no notifications.
 The mute ends when the Cosmos disconnects, or by itself 5 min after the last message from your phone.
 Your phone needs the admin password in the API settings. Update the Worker: paste the new `worker.js` in Edit code, tap Deploy.
+
+## Color Corner picture (for a Shortcut)
+The coloring page (colorcorner.pages.dev) sends its hand-colored picture to `POST /pic?ch=cc`.
+The Worker keeps the newest one for 6 hours at `GET /pic.png?ch=cc`.
+iPhone Shortcut: **Get Contents of URL** `https://notes-api.<you>.workers.dev/pic.png?ch=cc` → **Set Wallpaper**.
+No setting is needed: the Worker accepts pictures from colorcorner.pages.dev and from ALLOWED_ORIGINS.

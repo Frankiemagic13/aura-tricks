@@ -113,12 +113,12 @@ body.coloring #gal{display:none}body.coloring #col{display:block}
     <div class="r">Inject ID<input class="tx" id="sInj" inputmode="numeric" placeholder="13297"></div>
     <div class="r">PeekSmith text<select id="sFmt"><option value="0">Part (SHIRT)</option><option value="1">Part + number (SHIRT 1)</option><option value="2">Color + part (RED SHIRT)</option></select></div>
     <div class="r">Picture to my phone<select id="sPic"><option value="off">Off</option><option value="open">When they open a page</option><option value="done">When they finish</option><option value="both">Both</option></select></div>
-    <div class="r">ntfy topic<input class="tx" id="sTopic" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="your topic"></div>
+    <div class="r">ntfy topic (optional)<input class="tx" id="sTopic" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="your topic"></div>
     <div class="r">Shortcut on tap<input class="tx" id="sSc" autocorrect="off" spellcheck="false" placeholder="Color Pic"></div>
     <div class="r"><button class="sbtn" id="sPicTest" style="font-weight:400">Send test picture</button><span id="sPicSt" style="color:rgba(235,235,245,.6);font-size:15px">—</span></div>
     <div class="r"><button class="sbtn" id="sTest" style="font-weight:400">Send test</button><span id="sSt" style="color:rgba(235,235,245,.6);font-size:15px">—</span></div>
   </div>
-  <div class="snote">When the spectator taps a color, the page sends the part for that color to your Inject page. In the PeekSmith app: Settings → Web Polling → turn on Enable Web Polling → Sources: Manage → turn on Inject 2.0 only and type the same Inject ID → Start polling. The PeekSmith shows the part a moment later. Secret switch: double tap the menu icon (☰, top right) to turn sending on or off at any time, also on the spectator's phone. Off = the middle line of the icon gets short (only you know). Send test always sends. Number = the place of the color in the dots (Red 1, Blue 2, Green 3, Purple 4, Yellow 5).<br><b>Picture to my phone:</b> sends a hand-colored picture of the page to your iPhone with the ntfy app (subscribe to the same topic in ntfy). When they open a page = the finished picture with your colors (your prediction), before they color. When they finish = what they really colored, when all 5 parts have color. Only Popular pages. Save it from ntfy to Photos, AirDrop it or print it (for example on the HP Sprocket). The topic is in your show link, so use a topic name that is hard to guess. The secret switch also stops pictures. Shortcut on tap: type the name of a Shortcut; tapping the ntfy notification runs it. The Shortcut can get the newest picture from https://ntfy.sh/YOUR-TOPIC/json?poll=1&amp;since=latest (field attachment → url).</div>
+  <div class="snote">When the spectator taps a color, the page sends the part for that color to your Inject page. In the PeekSmith app: Settings → Web Polling → turn on Enable Web Polling → Sources: Manage → turn on Inject 2.0 only and type the same Inject ID → Start polling. The PeekSmith shows the part a moment later. Secret switch: double tap the menu icon (☰, top right) to turn sending on or off at any time, also on the spectator's phone. Off = the middle line of the icon gets short (only you know). Send test always sends. Number = the place of the color in the dots (Red 1, Blue 2, Green 3, Purple 4, Yellow 5).<br><b>Picture to my phone:</b> the page makes a hand-colored picture of the page and keeps the newest one at <b>https://notes-api.frankiemagic99.workers.dev/pic.png?ch=cc</b> (6 h). Your Shortcut: Get Contents of URL (that address) → Set Wallpaper. ntfy topic (optional): also sends it as a notification (subscribe to the same topic in ntfy). When they open a page = the finished picture with your colors (your prediction), before they color. When they finish = what they really colored, when all 5 parts have color. Only Popular pages. Save it from ntfy to Photos, AirDrop it or print it (for example on the HP Sprocket). The topic is in your show link, so use a topic name that is hard to guess. The secret switch also stops pictures. Shortcut on tap: type the name of a Shortcut; tapping the ntfy notification runs it. The Shortcut can get the newest picture from https://ntfy.sh/YOUR-TOPIC/json?poll=1&amp;since=latest (field attachment → url).</div>
   <div class="lbl">Colors for each drawing</div>
   <div id="maps"></div>
   <div class="snote">Each part has one of the 5 colors, and each color is on one part. Tap a color on a part: it swaps with the part that had that color. The code (for example BRYGP) is the same as on the printed prediction cards: the colors in the parts order.</div>
@@ -128,7 +128,7 @@ body.coloring #gal{display:none}body.coloring #col{display:block}
     <div class="r"><button class="sbtn" id="sCopy" style="font-weight:400">Copy link</button><button class="sbtn" id="sShare" style="font-weight:400">Share</button></div>
   </div>
   <div class="snote">The settings are in the link, so the spectator's phone gets your setup. Open or send this link (or make a QR code of it). The settings are also kept on this phone.</div>
-  <div class="snote" style="text-align:center;margin-top:16px">Color Corner v7</div>
+  <div class="snote" style="text-align:center;margin-top:16px">Color Corner v8</div>
 </div></div>
 <div id="toast"></div>
 
@@ -398,14 +398,19 @@ async function sendPic(blob,title){
   /* simple request: POST, no custom headers, no content type (no CORS preflight); title + filename go in the query */
   const q='?filename=prediction.png&title='+encodeURIComponent(String(title).replace(/[^\x20-\x7E]/g,'-'))+'&tags=art'+(S.sc?'&click='+encodeURIComponent('shortcuts://run-shortcut?name='+encodeURIComponent(S.sc)):'');
   try{const r=await fetch('https://ntfy.sh/'+encodeURIComponent(S.n)+q,{method:'POST',body:await blob.arrayBuffer()});if(!r.ok)picErr='ntfy error '+r.status;return r.ok}catch(e){picErr='network: '+(e&&e.message||e);return false}}
+/* your Worker keeps the newest picture for a Shortcut: GET https://notes-api.frankiemagic99.workers.dev/pic.png?ch=cc */
+const WORKER='https://notes-api.frankiemagic99.workers.dev';
+async function sendWorker(blob){if(!blob)return false;
+  try{const r=await fetch(WORKER+'/pic?ch=cc',{method:'POST',body:await blob.arrayBuffer()});if(!r.ok)picErr='worker error '+r.status;return r.ok}catch(e){picErr='worker: '+(e&&e.message||e);return false}}
+async function deliver(blob,title){const a=await sendWorker(blob);const b=S.n?await sendPic(blob,title):null;return {w:a,n:b}}
 let doneSent=false;
 function picOnOpen(k){doneSent=false;
-  if(!DR[k].trick||!S.n||S.on===false||!(S.pc==='open'||S.pc==='both'))return;
-  pictureOf(k,true).then(b=>sendPic(b,DR[k].t+' - '+code(k)))}
+  if(!DR[k].trick||S.on===false||!(S.pc==='open'||S.pc==='both'))return;
+  pictureOf(k,true).then(b=>deliver(b,DR[k].t+' - '+code(k)))}
 function checkDone(svg){
-  if(doneSent||!cur||!DR[cur].trick||!S.n||S.on===false||!(S.pc==='done'||S.pc==='both'))return;
+  if(doneSent||!cur||!DR[cur].trick||S.on===false||!(S.pc==='done'||S.pc==='both'))return;
   const got=new Set([...svg.querySelectorAll('.fill')].map(f=>f.dataset.for));if(got.size<5)return;
-  doneSent=true;setTimeout(()=>pictureOf(cur,false).then(b=>sendPic(b,DR[cur].t+' - finished')),400)}
+  doneSent=true;setTimeout(()=>pictureOf(cur,false).then(b=>deliver(b,DR[cur].t+' - finished')),400)}
 /* save the picture as a PNG (iPhone: share sheet with Save Image) */
 $('save').onclick=async()=>{const svg=$('big').querySelector('svg');if(!svg)return;
   const vb=svg.viewBox.baseVal,W=1200,H=Math.round(W*vb.height/vb.width)+160;
@@ -466,7 +471,7 @@ $('sFmt').onchange=e=>{S.f=e.target.value;save();$('link').textContent=linkOf()}
 $('sSc').oninput=e=>{S.sc=e.target.value.trim();save();$('link').textContent=linkOf()};
 $('sPic').onchange=e=>{S.pc=e.target.value;save();$('link').textContent=linkOf()};
 $('sTopic').oninput=e=>{S.n=e.target.value.trim().replace(/[^A-Za-z0-9_-]/g,'');save();$('link').textContent=linkOf()};
-$('sPicTest').onclick=async()=>{if(!S.n){$('sPicSt').textContent='Type a topic first';return}$('sPicSt').textContent='Sending…';const k=TRICK[0];const b=await pictureOf(k,true);picErr='';const ok=b?await sendPic(b,DR[k].t+' - test ('+code(k)+')'):false;$('sPicSt').textContent=ok?'Sent ✓ (check ntfy)':'Not sent: '+(picErr||'no picture')};
+$('sPicTest').onclick=async()=>{$('sPicSt').textContent='Sending…';const k=TRICK[0];picErr='';const b=await pictureOf(k,true);if(!b){$('sPicSt').textContent='Not sent: '+(picErr||'no picture');return}const r=await deliver(b,DR[k].t+' - test ('+code(k)+')');$('sPicSt').textContent=(r.w?'Shortcut ✓':'Shortcut ✗')+(S.n?(r.n?' · ntfy ✓':' · ntfy ✗'):'')+(r.w&&(r.n!==false)?'':' '+picErr)};
 $('sOn').onchange=e=>{S.on=e.target.checked;save();onLook();$('link').textContent=linkOf()};
 $('sTest').onclick=async()=>{$('sSt').textContent='Sending…';const ok=await sendInject('TEST '+new Date().getSeconds());$('sSt').textContent=ok?'Sent ✓ (check the PeekSmith)':'Not sent (check the ID / internet)'};
 $('sCopy').onclick=async()=>{try{await navigator.clipboard.writeText(linkOf());toast('Link copied')}catch(e){toast('Hold the link to copy it')}};

@@ -12,6 +12,7 @@
 //                            POST /admin/reset     -> new key, old URL stops at once
 //                            POST /admin/clear     -> clears saved note + inbox
 //                            POST /admin/mute      {on, ttl} -> no notifications while on (ends by itself after ttl s)
+// Color Corner             -> POST /pic?ch=cc (PNG bytes) / GET /pic.png?ch=cc  newest picture for a Shortcut
 
 export default {
   async fetch(req, env, ctx) {
@@ -60,6 +61,23 @@ export default {
         return json({ ok: true }, 200, cors);
       }
       return json({ error: "method" }, 405, cors);
+    }
+
+    // ---------- Color Corner picture (for an iPhone Shortcut: Get Contents of URL -> Set Wallpaper) ----------
+    // POST /pic?ch=cc   body = PNG bytes (from colorcorner.pages.dev or your GitHub Pages) -> saved for 6 h
+    // GET  /pic.png?ch=cc  -> the newest picture (image/png)
+    if (p === "/pic" && req.method === "POST") {
+      const okOrigin = fromPages || /^https:\/\/([a-z0-9-]+\.)?colorcorner\.pages\.dev$/.test(origin);
+      if (!okOrigin) return json({ error: "origin not allowed" }, 403, cors);
+      const buf = await req.arrayBuffer();
+      if (!buf.byteLength || buf.byteLength > 5000000) return json({ error: "size" }, 400, cors);
+      await env.STORE.put("pic:" + (ch || "cc"), buf, { expirationTtl: 21600, metadata: { at: Date.now() } });
+      return json({ ok: true }, 200, cors);
+    }
+    if (p === "/pic.png" && req.method === "GET") {
+      const buf = await env.STORE.get("pic:" + (ch || "cc"), "arrayBuffer");
+      if (!buf) return new Response("no picture yet", { status: 404, headers: { ...cors, "Content-Type": "text/plain" } });
+      return new Response(buf, { headers: { ...cors, "Content-Type": "image/png" } });
     }
 
     // ---------- Notes page (only from your GitHub Pages) ----------
