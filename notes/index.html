@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script src="../kill.js"></script>
 <script src="../aurakit/aurakit.js"></script>
-<script src="../vol.js?v=2"></script>
+<script src="../vol.js?v=3"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -216,14 +216,14 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
     <div class="r"><button class="sbtn" id="czCon" style="width:auto;text-align:left">Connect Cosmos</button><button class="sbtn" id="czFeed" style="width:auto">Feed</button></div>
     <div class="r">Print trigger<select id="czTrig">
       <option value="off">Off</option>
-      <optgroup label="Volume button"><option value="vol:up">Volume +</option><option value="vol:up2">Volume + twice</option><option value="vol:up3">Volume + three times</option><option value="vol:down">Volume −</option><option value="vol:down2">Volume − twice</option><option value="vol:down3">Volume − three times</option></optgroup>
+      <optgroup label="Volume button"><option value="vol:up">Volume +</option><option value="vol:up2">Volume + twice</option><option value="vol:up3">Volume + three times</option><option value="vol:uph">Volume + hold</option><option value="vol:down">Volume −</option><option value="vol:down2">Volume − twice</option><option value="vol:down3">Volume − three times</option><option value="vol:downh">Volume − hold</option></optgroup>
       <optgroup label="PeekSmith button"><option value="ps:1.click">Left – tap</option><option value="ps:1.longpress">Left – hold</option><option value="ps:2.click">Right – tap</option><option value="ps:2.longpress">Right – hold</option><option value="ps:0.click">Side – tap</option><option value="ps:0.longpress">Side – hold</option></optgroup>
       <optgroup label="On screen"><option value="done">Spectator taps ✓ (Done)</option></optgroup>
     </select></div>
     <div class="r">Print when typing stops<select id="czStop"><option value="0">Off</option><option value="2">After 2 s</option><option value="3">After 3 s</option><option value="5">After 5 s</option><option value="8">After 8 s</option><option value="12">After 12 s</option></select></div>
     <div class="r">Feed trigger<select id="czFeedTrig">
       <option value="off">Off</option>
-      <optgroup label="Volume button"><option value="vol:up">Volume +</option><option value="vol:up2">Volume + twice</option><option value="vol:up3">Volume + three times</option><option value="vol:down">Volume −</option><option value="vol:down2">Volume − twice</option><option value="vol:down3">Volume − three times</option></optgroup>
+      <optgroup label="Volume button"><option value="vol:up">Volume +</option><option value="vol:up2">Volume + twice</option><option value="vol:up3">Volume + three times</option><option value="vol:uph">Volume + hold</option><option value="vol:down">Volume −</option><option value="vol:down2">Volume − twice</option><option value="vol:down3">Volume − three times</option><option value="vol:downh">Volume − hold</option></optgroup>
       <optgroup label="PeekSmith button"><option value="ps:1.click">Left – tap</option><option value="ps:1.longpress">Left – hold</option><option value="ps:2.click">Right – tap</option><option value="ps:2.longpress">Right – hold</option><option value="ps:0.click">Side – tap</option><option value="ps:0.longpress">Side – hold</option></optgroup>
     </select></div>
     <div class="r">Auto connect<input type="checkbox" class="sw" id="czAuto"></div>
@@ -410,7 +410,7 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
     <div class="r"><button class="sbtn" id="tlTest" style="width:auto;text-align:left">Make + save now</button><span id="tlSt" class="dim">—</span></div>
   </div>
   <div class="snote">Photo: each reveal uses a random photo, not the same as the last one. The preview shows the photo for the next reveal (tap Next photo for another). Tap a photo in the list to remove it. <b>Add stock photos</b>: downloads 22 free photos (Unsplash license) of tall forests, city skyscrapers, bamboo and birch trees into My photos. They stay on this phone, so the show needs no internet. Built-in scenes are drawn new each time (forest, city, birch trees). The page writes the word very tall into the photo. The word is always hidden: its letter edges are torn and broken into streaks, so upright they look like trees; tilted, the word still reads. Upright, the word is only tall streaks. Tilt the phone flat and look from the bottom edge: the word shows. Trigger: set a volume button (Volume tab) or a PeekSmith button (Peeks tab) to <b>Tilt wallpaper</b>. The page makes the wallpaper and sends it to the Shortcut.<br><b>Shortcut:</b> the same one as the cube page (<b>Cube Photo</b>). It saves the wallpaper in Photos and comes back to Aura. Then set it as your wallpaper from Photos. If you do not have it yet (Shortcuts app → +):<br>1. Name it <b>Cube Photo</b>.<br>2. Add <b>Base64 Encode</b>. Tap it and set Mode to <b>Decode</b>. Input: <b>Shortcut Input</b>.<br>3. Add <b>Save to Photo Album</b> (album: Recents).<br>4. Add <b>Open App</b> → <b>Aura</b>, so you come back to this page.<br>In the Shortcut settings, turn off "Show When Run" if you see it. The first time, iOS asks to let the Shortcut open links and use Photos: tap Always Allow. If the Shortcut gets nothing, set Image size to Medium or Small.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v53</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v54</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
