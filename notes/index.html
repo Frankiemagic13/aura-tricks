@@ -266,7 +266,7 @@ body.home #home{display:block}
 <div id="cglyph" aria-hidden="true"></div>
 <div id="acroHint"></div>
 <div id="sheetBg"></div>
-<div id="sheet" data-hui='{"title":"Notes","v":"list","roll":"unroll","tabs":[{"n":"Peeks","i":"peek","s":["peeksmith","online","aura peer"]},{"n":"Predictions","i":"magic","s":["predictions","acrostic","drawings"]},{"n":"Inject","i":"inject","s":["send to inject","proximity"]},{"n":"Print","i":"print","s":["cosmos"]},{"n":"API","i":"link","s":["notes api"]},{"n":"Experimental","i":"lab","s":["text recognition"]},{"n":"Tilt","i":"phone","s":["tilt"]},{"n":"Main page","i":"look","s":["main page"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"],"x":true}]}'>
+<div id="sheet" data-hui='{"title":"Notes","v":"list","roll":"unroll","tabs":[{"n":"Peeks","i":"peek","s":["peeksmith","online","aura peer"]},{"n":"Predictions","i":"magic","s":["predictions","acrostic","drawings"]},{"n":"Inject","i":"inject","s":["send to inject","proximity"]},{"n":"Print","i":"print","s":["cosmos"]},{"n":"API","i":"link","s":["notes api"]},{"n":"Experimental","i":"lab","s":["text recognition"]},{"n":"Tilt","i":"phone","s":["tilt"]},{"n":"Color match","i":"routine","s":["color match"]},{"n":"Main page","i":"look","s":["main page"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"],"x":true}]}'>
   <div class="grab"></div>
   <div class="shead"><span></span><b>Settings</b><button class="sbtn" id="sDone">Done</button></div>
   <div class="lbl">Cosmos printer</div>
@@ -511,6 +511,18 @@ body.home #home{display:block}
     <div class="r"><button class="sbtn" id="tlTest" style="width:auto;text-align:left">Make + save now</button><span id="tlSt" class="dim">—</span></div>
   </div>
   <div class="snote">Photo: each reveal uses a random photo, not the same as the last one. The preview shows the photo for the next reveal (tap Next photo for another). Tap a photo in the list to remove it. <b>Add stock photos</b>: downloads 22 free photos (Unsplash license) of tall forests, city skyscrapers, bamboo and birch trees into My photos. They stay on this phone, so the show needs no internet. Built-in scenes are drawn new each time (forest, city, birch trees). The page writes the word very tall into the photo. The word is always hidden: its letter edges are torn and broken into streaks, so upright they look like trees; tilted, the word still reads. Upright, the word is only tall streaks. Tilt the phone flat and look from the bottom edge: the word shows. Trigger: set a volume button (Volume tab) or a PeekSmith button (Peeks tab) to <b>Tilt wallpaper</b>. The page makes the wallpaper and sends it to the Shortcut.<br><b>Shortcut:</b> the same one as the cube page (<b>Cube Photo</b>). It saves the wallpaper in Photos and comes back to Aura. Then set it as your wallpaper from Photos. If you do not have it yet (Shortcuts app → +):<br>1. Name it <b>Cube Photo</b>.<br>2. Add <b>Base64 Encode</b>. Tap it and set Mode to <b>Decode</b>. Input: <b>Shortcut Input</b>.<br>3. Add <b>Save to Photo Album</b> (album: Recents).<br>4. Add <b>Open App</b> → <b>Aura</b>, so you come back to this page.<br>In the Shortcut settings, turn off "Show When Run" if you see it. The first time, iOS asks to let the Shortcut open links and use Photos: tap Always Allow. If the Shortcut gets nothing, set Image size to Medium or Small.</div>
+<div class="lbl">Color match</div>
+  <div class="grp">
+    <div class="r">Color match<input type="checkbox" class="sw" id="cmOn"></div>
+    <div class="r">Hat<select class="cmSel" data-part="hat"><option value="#FFFFFF">White</option><option value="#0A84FF">Blue</option><option value="#30D158">Green</option><option value="#FFD60A">Yellow</option><option value="#FF9F0A">Orange</option><option value="#FF453A">Red</option><option value="#BF5AF2">Purple</option><option value="">None</option></select></div>
+    <div class="r">Shirt<select class="cmSel" data-part="shirt"><option value="#FFFFFF">White</option><option value="#0A84FF">Blue</option><option value="#30D158">Green</option><option value="#FFD60A">Yellow</option><option value="#FF9F0A">Orange</option><option value="#FF453A">Red</option><option value="#BF5AF2">Purple</option><option value="">None</option></select></div>
+    <div class="r">Tie<select class="cmSel" data-part="tie"><option value="#FFFFFF">White</option><option value="#0A84FF">Blue</option><option value="#30D158">Green</option><option value="#FFD60A">Yellow</option><option value="#FF9F0A">Orange</option><option value="#FF453A">Red</option><option value="#BF5AF2">Purple</option><option value="">None</option></select></div>
+    <div class="r">Pants<select class="cmSel" data-part="pants"><option value="#FFFFFF">White</option><option value="#0A84FF">Blue</option><option value="#30D158">Green</option><option value="#FFD60A">Yellow</option><option value="#FF9F0A">Orange</option><option value="#FF453A">Red</option><option value="#BF5AF2">Purple</option><option value="">None</option></select></div>
+    <div class="r">Shoes<select class="cmSel" data-part="shoes"><option value="#FFFFFF">White</option><option value="#0A84FF">Blue</option><option value="#30D158">Green</option><option value="#FFD60A">Yellow</option><option value="#FF9F0A">Orange</option><option value="#FF453A">Red</option><option value="#BF5AF2">Purple</option><option value="">None</option></select></div>
+    <div class="r">PeekSmith shows<select id="cmShow"><option value="pic">Part name in its color</option><option value="text">Plain text</option></select></div>
+    <div class="r"><button class="sbtn" id="cmMake" style="width:auto;text-align:left">Make stick man note</button><button class="sbtn" id="cmTest" style="width:auto">Test</button></div>
+  </div>
+  <div class="snote">Tap <b>Make stick man note</b>: a new note with a stick man (hat, shirt, tie, pants, shoes) drawn in white. It is kept in the main page list as "Outfit" (open it from there at the show). The spectator taps Markup and picks a color in the color wheel. Each time, the PeekSmith shows the part for that color (for example SHIRT in red), so you can tell them "color the shirt". A color set to no part shows NONE. Set your prediction (a drawing or Cosmos print) with the same colors. "Part name in its color" sends a picture to the PeekSmith (Drawing format and Swap settings in the Peeks tab apply); if the picture is wrong, use Plain text. While Color match is on, drawings on the stick man note do not go to the PeekSmith. Test: shows each part on the PeekSmith one after the other.</div>
 <div class="lbl">Main page</div>
   <div class="grp">
     <div class="r">Start on<select id="hmStart"><option value="note">New note</option><option value="home">Main page</option></select></div>
@@ -518,7 +530,7 @@ body.home #home{display:block}
     <div class="r"><button class="sbtn" id="hmClear" style="width:auto;text-align:left;color:#FF453A">Delete all saved notes</button><span id="hmN" style="color:rgba(235,235,245,.6)"></span></div>
   </div>
   <div class="snote">The Back button (top left of a note) opens the main page. It shows all notes on this phone, like the iOS Notes app. Tap a note to open it. Hold a note to pin or delete it. The compose button makes a new note. Type in Search to find a note. Tap the <b>magnifying glass</b> to open these settings. A note with no text is not kept. Notes stay only on this phone. <b>Fill with random notes</b>: adds about 25 everyday notes (groceries, passwords, ideas, lists…) with random dates over the last year, and one pinned note. Each tap makes a new random set and replaces the last random set; your own notes stay. The random notes are normal notes: tap one to open and change it, hold it to pin or delete it. A random note you change stays when you tap Fill again.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v64</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v65</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -881,11 +893,12 @@ function renderPS(){
   for(let i=0;i<px.length;i++)px[i]=(d[i*4]+d[i*4+1]+d[i*4+2])/3>96?1:0;
   return px}
 /* 2-colour Byte-RLE stream (PROTO 0x09): 00 H W_HI W_LO <palette: black, white RGB565 LE> FIRST <runs> */
-function encodeRLE(px){
+function encodeRLE(px,fg){
   /* Palette: 3 bytes per colour (RGB888). With 2 bytes (RGB565) the PeekSmith read 00 00 FF = blue as the background,
      took the next bytes as colour 2 and started the picture 2 bytes late (blue screen, picture moved). Setting: "Drawing format". */
   if(P.drawInv)px=px.map(v=>v^1);
-  const pal=P.drawFmt==='565'?[0x00,0x00, 0xFF,0xFF]:[0x00,0x00,0x00, 0xFF,0xFF,0xFF];
+  const F=fg||[255,255,255],c565=(F[0]>>3)<<11|(F[1]>>2)<<5|(F[2]>>3);
+  const pal=P.drawFmt==='565'?[0x00,0x00, c565&255,c565>>8]:[0x00,0x00,0x00, F[0],F[1],F[2]];
   const out=[0,PSH,PSW>>8,PSW&255,...pal,px[0]];
   let colour=px[0],run=0;
   const emit=n=>{while(n>255){out.push(255,0);n-=255}out.push(n)};
@@ -900,9 +913,9 @@ async function ensureImgNotify(){
     if(!d||!ackWait||String(d.characteristic||'').toUpperCase().indexOf('FFE2')<0)return;
     const v=d.value;const b=v&&v.buffer?new Uint8Array(v.buffer,v.byteOffset,v.byteLength):new Uint8Array(v||[]);
     if([...b].includes(ackWait.code))ackWait.done()})}catch(e){}}
-async function sendImage(px){
+async function sendImage(px,fg){
   await ensureImgNotify();
-  const stream=encodeRLE(px);
+  const stream=encodeRLE(px,fg);
   await imgWrite(new Uint8Array([32,255,PSW>>8,PSW&255,PSH>>8,PSH&255,0]));await sleep(60);
   /* The PeekSmith takes writes under 19 bytes only (Electricks docs); longer writes were cut and the picture came out as stripes.
      Each packet: 34, 0x09 + 16 bytes of the stream = 18 bytes. Gap between writes: "Drawing send speed". */
@@ -915,6 +928,7 @@ async function sendImage(px){
   await imgWrite(new Uint8Array([100,8]));await sleep(60);
   await imgWrite(new Uint8Array([31,255]))}
 async function drawToPS(force){
+  if(window.cmActive&&P.cmOn)return;   // Color match: the PeekSmith keeps the part name, not the drawing
   if(!P.drawPS||!bleOn()||!window.Aura||!Aura.bluetooth||!aps.id)return;
   if(imgBusy){imgPending=true;return}
   const px=renderPS();
@@ -2188,7 +2202,8 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
     const tx=raw(),i=list.findIndex(n=>n.id===cur);
     if(!tx){if(i>=0){list.splice(i,1);save()}return}
     if(i>=0){if(list[i].text!==tx){list[i].text=tx;list[i].t=Date.now();list[i].edited=true;save()}}
-    else{list.push({id:cur,text:tx,t:Date.now(),pin:false});save()}
+    else{list.push({id:cur,text:tx,t:Date.now(),pin:false,cm:!!window.cmActive});save()}
+    if(i>=0&&window.cmActive&&!list[i].cm){list[i].cm=true;save()}
   }
   window.notesSaveCur=saveCur;
 
@@ -2233,7 +2248,7 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
   /* load a note into the editor without sending it as a new peek */
   function openNote(n){
     try{clearDrawing()}catch(e){}
-    note.innerText=n.text;cur=n.id;
+    note.innerText=n.text;cur=n.id;window.cmActive=false;if(n.cm&&window.cmLoad)window.cmLoad();
     try{last=text();lastBle=last;bleOnScreen=''}catch(e){}
     newNote();
     const d=new Date(n.t);H('date').textContent=d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+' at '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
@@ -2243,7 +2258,7 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
   function stamp(){const d=new Date();H('date').textContent=d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+' at '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
 
   /* compose on the note page: keep this note, then the old handler clears the editor */
-  H('compose').addEventListener('click',()=>{saveCur();cur=nid();stamp()},true);
+  H('compose').addEventListener('click',()=>{saveCur();cur=nid();stamp();window.cmActive=false},true);
   H('hCompose').addEventListener('click',()=>{hideHome();H('compose').click()});
 
   /* rows: tap = open, hold = menu */
@@ -2402,6 +2417,75 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
   }
   document.addEventListener('selectionchange',()=>{if(selfSet){selfSet=false;return}clearTimeout(tm);if(picked())tm=setTimeout(go,P.selRow==='word'?1000:700)});
   const sr=document.getElementById('selRow');if(sr){sr.value=P.selRow==='word'?'word':'row';sr.onchange=()=>{P.selRow=sr.value;saveP()}}
+})();
+</script>
+<script>
+/* ---------- Color match: stick man note; picking a color shows the part (in that color) on the PeekSmith ---------- */
+(function(){
+  const PARTS=[['hat','HAT'],['shirt','SHIRT'],['tie','TIE'],['pants','PANTS'],['shoes','SHOES']];
+  const DEF={hat:'#0A84FF',shirt:'#FF453A',tie:'#FFD60A',pants:'#30D158',shoes:'#BF5AF2'};
+  P.cmMap=Object.assign({},DEF,P.cmMap||{});
+  const on=document.getElementById('cmOn');on.checked=!!P.cmOn;on.onchange=()=>{P.cmOn=on.checked;saveP()};
+  document.querySelectorAll('.cmSel').forEach(sl=>{sl.value=P.cmMap[sl.dataset.part]??'';sl.onchange=()=>{P.cmMap[sl.dataset.part]=sl.value;saveP()}});
+  const sh=document.getElementById('cmShow');sh.value=P.cmShow==='text'?'text':'pic';sh.onchange=()=>{P.cmShow=sh.value;saveP()};
+  window.cmActive=false;
+
+  /* the stick man, in a 100 × 175 box, drawn as hand-made pen lines */
+  const SHAPES=[
+    [[38,8],[62,8],[62,30],[38,30],[38,8]],[[28,30],[72,30]],                       // hat
+    'head',[[50,54],[50,58]],                                                          // head, neck
+    [[36,58],[64,58],[66,110],[34,110],[36,58]],                                       // shirt
+    [[36,61],[22,85],[28,89],[38,73]],[[64,61],[78,85],[72,89],[62,73]],               // sleeves
+    [[25,88],[21,107]],[[75,88],[79,107]],                                             // arms
+    [[48,58],[52,58],[54,88],[50,95],[46,88],[48,58]],                                 // tie
+    [[34,110],[66,110],[64,158],[54,158],[50,122],[46,158],[36,158],[34,110]],         // pants
+    'shoeL','shoeR'];
+  const circ=(cx,cy,rx,ry,n)=>Array.from({length:n+1},(_,i)=>[cx+rx*Math.cos(i/n*2*Math.PI),cy+ry*Math.sin(i/n*2*Math.PI)]);
+  function man(){
+    const W=innerWidth,H=innerHeight,k=Math.min(W*0.62/100,(H*0.62)/175),ox=W/2-50*k,oy=Math.max(110,H*0.2);
+    let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647-.5};
+    const out=[];
+    for(const sh of SHAPES){
+      let pts=sh==='head'?circ(50,42,12,12,28):sh==='shoeL'?circ(40,164,9,5,20):sh==='shoeR'?circ(60,164,9,5,20):sh;
+      const dense=[];
+      for(let i=0;i<pts.length;i++){if(i===0){dense.push(pts[0]);continue}
+        const a=pts[i-1],b=pts[i],m=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/3));
+        for(let q=1;q<=m;q++)dense.push([a[0]+(b[0]-a[0])*q/m,a[1]+(b[1]-a[1])*q/m])}
+      out.push({tool:'pen',color:'ink',points:dense.map(([x,y])=>[ox+x*k+rnd()*1.2,oy+y*k+rnd()*1.2])});
+    }
+    return out}
+  window.cmLoad=function(){try{strokes=man();redoStack=[];redraw();undoState()}catch(e){}window.cmActive=true};
+
+  document.getElementById('cmMake').onclick=()=>{
+    try{closeSheet()}catch(e){}
+    try{document.getElementById('compose').click()}catch(e){}
+    setTimeout(()=>{note.blur();note.innerText='Outfit';try{newNote()}catch(e){}window.cmLoad();try{notesSaveCur()}catch(e){}try{qtoast('Stick man note')}catch(e){}},80)};
+
+  /* show a part on the PeekSmith: a picture of the word in its color, or plain text */
+  const rgb=h=>{h=String(h||'#FFFFFF').replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
+  let busy=false,next=null;
+  async function show(word,hex){
+    if(P.cmShow==='text'||!window.Aura||!Aura.bluetooth||!aps.id){try{bleShow(word)}catch(e){}return}
+    if(busy||imgBusy){next=[word,hex];return}
+    busy=true;imgBusy=true;
+    try{const c=document.createElement('canvas');c.width=PSW;c.height=PSH;const g=c.getContext('2d');
+      g.fillStyle='#000';g.fillRect(0,0,PSW,PSH);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';
+      let fs=60;do{g.font='900 '+fs+'px -apple-system,system-ui,Arial,sans-serif';fs-=2}while(g.measureText(word).width>PSW-10&&fs>16);
+      g.fillText(word,PSW/2,PSH/2+2);
+      const d=g.getImageData(0,0,PSW,PSH).data,px=new Uint8Array(PSW*PSH);for(let i=0;i<px.length;i++)px[i]=d[i*4]>110?1:0;
+      if(bleOn())await sendImage(px,rgb(hex))}catch(e){}
+    bleOnScreen='';imgBusy=false;busy=false;
+    if(next){const n=next;next=null;show(n[0],n[1])}}
+  function pick(hex){
+    const m=PARTS.filter(([k])=>String(P.cmMap[k]||'').toUpperCase()===String(hex).toUpperCase()).map(([,n])=>n);
+    show(m.length?m.join(' + '):'NONE',m.length?hex:'#FFFFFF')}
+  window.cmPick=pick;
+  /* the color wheel in Markup (ink = white) */
+  document.querySelectorAll('.cdot').forEach(d=>d.addEventListener('click',()=>{
+    if(!P.cmOn||!window.cmActive)return;
+    pick(d.dataset.c==='ink'?'#FFFFFF':d.dataset.c)}));
+  document.getElementById('cmTest').onclick=async()=>{
+    for(const [k,n] of PARTS){if(!P.cmMap[k])continue;await show(n,P.cmMap[k]);await new Promise(z=>setTimeout(z,1500))}};
 })();
 </script>
 <script src="../hui.js?v=13"></script>
