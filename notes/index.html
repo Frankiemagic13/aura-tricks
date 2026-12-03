@@ -226,6 +226,20 @@ body.home #home{display:block}
     <div class="hb" id="hCompose"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 4.5H7a2.5 2.5 0 0 0-2.5 2.5v10A2.5 2.5 0 0 0 7 19.5h10a2.5 2.5 0 0 0 2.5-2.5v-4.5"/><path d="M17.6 3.6a1.9 1.9 0 0 1 2.8 2.8l-7.6 7.6-3.6.9.9-3.6z"/></svg></div>
   </div>
 </div>
+<div id="cmPk" style="position:fixed;inset:0;z-index:12;display:none;background:rgba(0,0,0,.45)">
+  <div style="position:absolute;left:0;right:0;bottom:0;background:#1C1C1E;color:#fff;border-radius:22px 22px 0 0;padding:12px 18px calc(env(safe-area-inset-bottom) + 18px);font-family:-apple-system,system-ui,sans-serif">
+    <div style="width:36px;height:5px;border-radius:3px;background:#48484A;margin:0 auto 10px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><button id="cmPkNo" style="background:none;border:0;color:#FF9F0A;font:17px -apple-system,system-ui">Cancel</button><b id="cmPkT" style="font-size:17px">Color</b><button id="cmPkOk" style="background:none;border:0;color:#FF9F0A;font:600 17px -apple-system,system-ui">Done</button></div>
+    <div id="cmPkG" style="display:grid;grid-template-columns:repeat(8,1fr);gap:9px;margin-bottom:16px"></div>
+    <div style="font-size:13px;color:#8E8E93;margin-bottom:6px">Fine tune</div>
+    <input type="range" id="cmPkH" min="0" max="360" value="0" style="width:100%;margin:0 0 14px;accent-color:#FF9F0A">
+    <div style="display:flex;align-items:center;gap:12px">
+      <span id="cmPkP" style="width:46px;height:46px;border-radius:50%;border:2px solid #fff;flex:none"></span>
+      <input id="cmPkX" maxlength="7" autocapitalize="characters" autocorrect="off" style="flex:1;min-width:0;background:#2C2C2E;border:0;border-radius:10px;padding:11px 12px;color:#fff;font:16px ui-monospace,Menlo,monospace;outline:none">
+      <span id="cmPkW" style="font-size:22px;font-weight:800;max-width:40%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></span>
+    </div>
+  </div>
+</div>
 <div id="hMenuBg"></div>
 <div id="hMenu"><div id="hPin">Pin Note<span>📌</span></div><div id="hDel" class="red">Delete<span>🗑</span></div></div>
 <div id="kbar">
@@ -514,19 +528,19 @@ body.home #home{display:block}
 <div class="lbl">Color match</div>
   <div class="grp">
     <div class="r">Color match<input type="checkbox" class="sw" id="cmOn"></div>
-    <div class="r">Hat<select class="cmSel" data-part="hat"><option value="#FFFFFF">White</option><option value="#0A84FF">Blue</option><option value="#30D158">Green</option><option value="#FFD60A">Yellow</option><option value="#FF9F0A">Orange</option><option value="#FF453A">Red</option><option value="#BF5AF2">Purple</option><option value="">None</option></select></div>
-    <div class="r">Shirt<select class="cmSel" data-part="shirt"><option value="#FFFFFF">White</option><option value="#0A84FF">Blue</option><option value="#30D158">Green</option><option value="#FFD60A">Yellow</option><option value="#FF9F0A">Orange</option><option value="#FF453A">Red</option><option value="#BF5AF2">Purple</option><option value="">None</option></select></div>
-    <div class="r">Tie<select class="cmSel" data-part="tie"><option value="#FFFFFF">White</option><option value="#0A84FF">Blue</option><option value="#30D158">Green</option><option value="#FFD60A">Yellow</option><option value="#FF9F0A">Orange</option><option value="#FF453A">Red</option><option value="#BF5AF2">Purple</option><option value="">None</option></select></div>
-    <div class="r">Pants<select class="cmSel" data-part="pants"><option value="#FFFFFF">White</option><option value="#0A84FF">Blue</option><option value="#30D158">Green</option><option value="#FFD60A">Yellow</option><option value="#FF9F0A">Orange</option><option value="#FF453A">Red</option><option value="#BF5AF2">Purple</option><option value="">None</option></select></div>
-    <div class="r">Shoes<select class="cmSel" data-part="shoes"><option value="#FFFFFF">White</option><option value="#0A84FF">Blue</option><option value="#30D158">Green</option><option value="#FFD60A">Yellow</option><option value="#FF9F0A">Orange</option><option value="#FF453A">Red</option><option value="#BF5AF2">Purple</option><option value="">None</option></select></div>
+    <div class="r"><input class="tx cmName" data-part="hat" autocapitalize="characters" autocorrect="off" maxlength="12" style="width:60%;text-align:left" placeholder="HAT"><button class="cmCol" data-part="hat" aria-label="HAT color" style="width:30px;height:30px;border-radius:50%;border:2px solid #fff;padding:0"></button></div>
+    <div class="r"><input class="tx cmName" data-part="shirt" autocapitalize="characters" autocorrect="off" maxlength="12" style="width:60%;text-align:left" placeholder="SHIRT"><button class="cmCol" data-part="shirt" aria-label="SHIRT color" style="width:30px;height:30px;border-radius:50%;border:2px solid #fff;padding:0"></button></div>
+    <div class="r"><input class="tx cmName" data-part="tie" autocapitalize="characters" autocorrect="off" maxlength="12" style="width:60%;text-align:left" placeholder="TIE"><button class="cmCol" data-part="tie" aria-label="TIE color" style="width:30px;height:30px;border-radius:50%;border:2px solid #fff;padding:0"></button></div>
+    <div class="r"><input class="tx cmName" data-part="pants" autocapitalize="characters" autocorrect="off" maxlength="12" style="width:60%;text-align:left" placeholder="PANTS"><button class="cmCol" data-part="pants" aria-label="PANTS color" style="width:30px;height:30px;border-radius:50%;border:2px solid #fff;padding:0"></button></div>
+    <div class="r"><input class="tx cmName" data-part="shoes" autocapitalize="characters" autocorrect="off" maxlength="12" style="width:60%;text-align:left" placeholder="SHOES"><button class="cmCol" data-part="shoes" aria-label="SHOES color" style="width:30px;height:30px;border-radius:50%;border:2px solid #fff;padding:0"></button></div>
+    <div class="r"><button class="sbtn" id="cmReset" style="width:auto;text-align:left">Reset to default</button></div>
     <div class="r">Buzz the PeekSmith<input type="checkbox" class="sw" id="cmBuzz"></div>
-    <div class="r">Buzz count<select id="cmBuzzN"><option value="color">Color order (White 1 … Purple 7)</option><option value="part">Part order (Hat 1 … Shoes 5)</option></select></div>
     <div class="r">Buzz type<select id="cmBuzzT"><option value="'">Very quick</option><option value=".">Quick</option><option value="-">Long</option></select></div>
     <div class="r">Buzz text too<select id="cmBuzzOnly"><option value="both">Buzz + text on screen</option><option value="buzz">Buzz only (screen stays)</option></select></div>
     <div class="r">PeekSmith shows<select id="cmShow"><option value="pic">Part name in its color</option><option value="text">Plain text</option></select></div>
     <div class="r"><button class="sbtn" id="cmMake" style="width:auto;text-align:left">Make stick man note</button><button class="sbtn" id="cmTest" style="width:auto">Test</button><button class="sbtn" id="cmBuzzTest" style="width:auto">Buzz test</button></div>
   </div>
-  <div class="snote">Tap <b>Make stick man note</b>: a new note with a stick man (hat, shirt, tie, pants, shoes) drawn in white. It is kept in the main page list as "Outfit" (open it from there at the show). The spectator taps Markup and picks a color in the color wheel. Each time, the PeekSmith shows the part for that color (for example SHIRT in red), so you can tell them "color the shirt". A color set to no part shows NONE (on the Outfit note, Markup shows only the colors that are set to a part). Buzz the PeekSmith: quick buzzes when a color is picked. Color order: the place of the color in the color wheel (White 1, Blue 2, Green 3, Yellow 4, Orange 5, Red 6, Purple 7). Part order: the part for that color (Hat 1, Shirt 2, Tie 3, Pants 4, Shoes 5); a color with no part does not buzz. Buzz type: very quick, quick (0.1 s) or long (0.25 s) buzzes. Buzz only: the PeekSmith screen does not change (no text). Buzz test: buzzes for Blue. Set your prediction (a drawing or Cosmos print) with the same colors. "Part name in its color" sends a picture to the PeekSmith (Drawing format and Swap settings in the Peeks tab apply); if the picture is wrong, use Plain text. While Color match is on, drawings on the stick man note do not go to the PeekSmith. Test: shows each part on the PeekSmith one after the other.</div>
+  <div class="snote">Tap <b>Make stick man note</b>: a new note with a stick man (hat, shirt, tie, pants, shoes) drawn in white. It is kept in the main page list as "Outfit" (open it from there at the show). The spectator taps Markup and picks a color in the color wheel. Each time, the PeekSmith shows the part for that color (for example SHIRT in red), so you can tell them "color the shirt". Parts: tap a name to rename it (the PeekSmith shows this name); tap the circle to pick any color. Reset to default: HAT blue, SHIRT red, TIE yellow, PANTS green, SHOES purple. On the Outfit note, Markup shows only your 5 part colors, in the parts order. Buzz the PeekSmith: quick buzzes when a color is picked. The number of buzzes is the place of the color in the Outfit note's Markup colors, left to right (the same order as the parts list: 1st part 1 buzz … 5th part 5 buzzes). Buzz type: very quick, quick (0.1 s) or long (0.25 s) buzzes. Buzz only: the PeekSmith screen does not change (no text). Buzz test: buzzes for the 2nd part. Set your prediction (a drawing or Cosmos print) with the same colors. "Part name in its color" sends a picture to the PeekSmith (Drawing format and Swap settings in the Peeks tab apply); if the picture is wrong, use Plain text. While Color match is on, drawings on the stick man note do not go to the PeekSmith. Test: shows each part on the PeekSmith one after the other.</div>
 <div class="lbl">Main page</div>
   <div class="grp">
     <div class="r">Start on<select id="hmStart"><option value="note">New note</option><option value="home">Main page</option></select></div>
@@ -534,7 +548,7 @@ body.home #home{display:block}
     <div class="r"><button class="sbtn" id="hmClear" style="width:auto;text-align:left;color:#FF453A">Delete all saved notes</button><span id="hmN" style="color:rgba(235,235,245,.6)"></span></div>
   </div>
   <div class="snote">The Back button (top left of a note) opens the main page. It shows all notes on this phone, like the iOS Notes app. Tap a note to open it. Hold a note to pin or delete it. The compose button makes a new note. Type in Search to find a note. Tap the <b>magnifying glass</b> to open these settings. A note with no text is not kept. Notes stay only on this phone. <b>Fill with random notes</b>: adds about 25 everyday notes (groceries, passwords, ideas, lists…) with random dates over the last year, and one pinned note. Each tap makes a new random set and replaces the last random set; your own notes stay. The random notes are normal notes: tap one to open and change it, hold it to pin or delete it. A random note you change stays when you tap Fill again.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v67</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v68</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -2426,11 +2440,32 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
 <script>
 /* ---------- Color match: stick man note; picking a color shows the part (in that color) on the PeekSmith ---------- */
 (function(){
-  const PARTS=[['hat','HAT'],['shirt','SHIRT'],['tie','TIE'],['pants','PANTS'],['shoes','SHOES']];
+  const KEYS=['hat','shirt','tie','pants','shoes'],DEFN={hat:'HAT',shirt:'SHIRT',tie:'TIE',pants:'PANTS',shoes:'SHOES'};
+  P.cmNames=Object.assign({},P.cmNames||{});
+  const nm=k=>String(P.cmNames[k]||DEFN[k]).trim().toUpperCase()||DEFN[k];
+  let PARTS=[];const parts=()=>{PARTS=KEYS.map(k=>[k,nm(k)]);return PARTS};parts();
   const DEF={hat:'#0A84FF',shirt:'#FF453A',tie:'#FFD60A',pants:'#30D158',shoes:'#BF5AF2'};
-  P.cmMap=Object.assign({},DEF,P.cmMap||{});
+  P.cmMap=Object.assign({},DEF,P.cmMap||{});KEYS.forEach(k=>{if(!/^#[0-9a-f]{6}$/i.test(P.cmMap[k]||''))P.cmMap[k]=DEF[k]});
   const on=document.getElementById('cmOn');on.checked=!!P.cmOn;on.onchange=()=>{P.cmOn=on.checked;saveP()};
-  document.querySelectorAll('.cmSel').forEach(sl=>{sl.value=P.cmMap[sl.dataset.part]??'';sl.onchange=()=>{P.cmMap[sl.dataset.part]=sl.value;saveP()}});
+  /* parts: name field + color circle (opens the picker) */
+  function partsUI(){document.querySelectorAll('.cmName').forEach(i=>{i.value=P.cmNames[i.dataset.part]||''});
+    document.querySelectorAll('.cmCol').forEach(b=>{b.style.background=P.cmMap[b.dataset.part]})}
+  document.querySelectorAll('.cmName').forEach(i=>i.addEventListener('change',()=>{const v=i.value.trim().toUpperCase();if(v&&v!==DEFN[i.dataset.part])P.cmNames[i.dataset.part]=v;else delete P.cmNames[i.dataset.part];i.value=P.cmNames[i.dataset.part]||'';parts();saveP()}));
+  document.getElementById('cmReset').onclick=()=>{P.cmMap=Object.assign({},DEF);P.cmNames={};parts();saveP();partsUI();try{dots()}catch(e){}try{qtoast('Colors reset')}catch(e){}};
+  partsUI();
+  /* the color picker sheet */
+  const SW=['#FFFFFF','#C7C7CC','#8E8E93','#3A3A3C','#000000','#8B5A2B','#C68642','#F5DEB3','#FF453A','#FF6961','#FF9F0A','#FFD60A','#30D158','#00C7BE','#64D2FF','#0A84FF','#5E5CE6','#BF5AF2','#FF6FB5','#FF2D55','#A2845E','#228B22','#000080','#800000'];
+  const $c=id=>document.getElementById(id);let pkKey=null,pkVal='#FFFFFF';
+  SW.forEach(c=>{const e=document.createElement('button');e.style.cssText='aspect-ratio:1;border-radius:50%;padding:0;border:1px solid #444;background:'+c;e.onclick=()=>pkSet(c);$c('cmPkG').appendChild(e)});
+  function pkSet(c){pkVal=c.toUpperCase();$c('cmPkP').style.background=pkVal;$c('cmPkX').value=pkVal;$c('cmPkW').style.color=pkVal}
+  function hsl(h){const f=n=>{const k=(n+h/30)%12;const v=.5-.5*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(v*255).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)}
+  $c('cmPkH').oninput=e=>pkSet(hsl(+e.target.value));
+  $c('cmPkX').oninput=e=>{let v=e.target.value.trim();if(v[0]!=='#')v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v)){pkVal=v.toUpperCase();$c('cmPkP').style.background=pkVal;$c('cmPkW').style.color=pkVal}};
+  document.querySelectorAll('.cmCol').forEach(b=>b.onclick=()=>{pkKey=b.dataset.part;const n=nm(pkKey);
+    $c('cmPkT').textContent=n.charAt(0)+n.slice(1).toLowerCase()+' color';$c('cmPkW').textContent=n;pkSet(P.cmMap[pkKey]);$c('cmPk').style.display='block'});
+  $c('cmPkNo').onclick=()=>{$c('cmPk').style.display='none'};
+  $c('cmPk').addEventListener('click',e=>{if(e.target.id==='cmPk')$c('cmPk').style.display='none'});
+  $c('cmPkOk').onclick=()=>{if(pkKey){P.cmMap[pkKey]=pkVal;saveP();partsUI();try{dots()}catch(e){}}$c('cmPk').style.display='none'};
   const sh=document.getElementById('cmShow');sh.value=P.cmShow==='text'?'text':'pic';sh.onchange=()=>{P.cmShow=sh.value;saveP()};
   window.cmActive=false;
 
@@ -2481,42 +2516,39 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
     bleOnScreen='';imgBusy=false;busy=false;
     if(next){const n=next;next=null;show(n[0],n[1])}}
   function pick(hex){
-    const m=PARTS.filter(([k])=>String(P.cmMap[k]||'').toUpperCase()===String(hex).toUpperCase()).map(([,n])=>n);
+    parts();const m=PARTS.filter(([k])=>String(P.cmMap[k]||'').toUpperCase()===String(hex).toUpperCase()).map(([,n])=>n);
     show(m.length?m.join(' + '):'NONE',m.length?hex:'#FFFFFF')}
   window.cmPick=pick;
-  /* buzzes: count = place of the color in the wheel, or the part number */
-  const WHEEL=['#FFFFFF','#0A84FF','#30D158','#FFD60A','#FF9F0A','#FF453A','#BF5AF2'];
+  /* buzzes: count = place of the color in the Outfit note's Markup colors (= parts order) */
+  const order=()=>[...new Set(KEYS.map(k=>P.cmMap[k].toUpperCase()))];
   const bz=document.getElementById('cmBuzz');bz.checked=!!P.cmBuzz;bz.onchange=()=>{P.cmBuzz=bz.checked;saveP()};
-  const bn=document.getElementById('cmBuzzN');bn.value=P.cmBuzzN==='part'?'part':'color';bn.onchange=()=>{P.cmBuzzN=bn.value;saveP()};
   const bt=document.getElementById('cmBuzzT');bt.value=["'",'.','-'].includes(P.cmBuzzT)?P.cmBuzzT:"'";bt.onchange=()=>{P.cmBuzzT=bt.value;saveP()};
   const bo=document.getElementById('cmBuzzOnly');bo.value=P.cmBuzzOnly==='buzz'?'buzz':'both';bo.onchange=()=>{P.cmBuzzOnly=bo.value;saveP()};
-  function buzzN(hex){const H=String(hex).toUpperCase();
-    if(P.cmBuzzN==='part'){const i=PARTS.findIndex(([k])=>String(P.cmMap[k]||'').toUpperCase()===H);return i+1}
-    return WHEEL.indexOf(H)+1}
+  function buzzN(hex){return order().indexOf(String(hex).toUpperCase())+1}
   function buzz(hex){const n=buzzN(hex);if(n<1)return;
     const ch=["'",'.','-'].includes(P.cmBuzzT)?P.cmBuzzT:"'";
     try{if(bleOn())aps.vibrate(ch.repeat(n)).catch(()=>{})}catch(e){}}
-  document.getElementById('cmBuzzTest').onclick=()=>buzz('#0A84FF');
-  /* Outfit note: the color wheel shows only the colors that are set to a part (other notes: all colors) */
+  document.getElementById('cmBuzzTest').onclick=()=>buzz(order()[1]||order()[0]);
+  /* Outfit note: Markup shows only the 5 part colors (your own colors, parts order); other notes: the normal colors */
+  function onPick(hex){if(!P.cmOn||!window.cmActive)return;
+    if(P.cmBuzz)buzz(hex);
+    if(!(P.cmBuzz&&P.cmBuzzOnly==='buzz'))setTimeout(()=>pick(hex),P.cmBuzz?250:0)}
   function dots(){
-    const only=P.cmOn&&window.cmActive,used=new Set(Object.values(P.cmMap).filter(Boolean).map(v=>v.toUpperCase()));
-    const all=[...document.querySelectorAll('.cdot')];
-    all.forEach(d=>{const hx=(d.dataset.c==='ink'?'#FFFFFF':d.dataset.c).toUpperCase();d.style.display=!only||used.has(hx)?'':'none'});
-    const curDot=all.find(d=>d.classList.contains('on'));
-    if(only&&curDot&&curDot.style.display==='none'){const f=all.find(d=>d.style.display!=='none');
-      if(f){all.forEach(x=>x.classList.remove('on'));f.classList.add('on');color=f.dataset.c;try{tintTools()}catch(e){}}}}
+    const only=P.cmOn&&window.cmActive,std=[...document.querySelectorAll('.cdot:not(.cmDot)')];
+    document.querySelectorAll('.cmDot').forEach(d=>d.remove());
+    std.forEach(d=>d.style.display=only?'none':'');
+    if(!only){if(!std.some(d=>d.classList.contains('on'))){std[0].classList.add('on');color=std[0].dataset.c;try{tintTools()}catch(e){}}return}
+    const host=std[0].parentNode,cols=order();let sel=null;
+    cols.forEach(c=>{const d=document.createElement('div');d.className='cdot cmDot';d.dataset.c=c;d.style.background=c;
+      d.onclick=()=>{document.querySelectorAll('.cdot').forEach(x=>x.classList.remove('on'));d.classList.add('on');color=c;try{tintTools()}catch(e){}onPick(c)};
+      host.appendChild(d);if(String(color).toUpperCase()===c)sel=d});
+    if(!sel){sel=host.querySelector('.cmDot');color=sel.dataset.c;try{tintTools()}catch(e){}}
+    std.forEach(x=>x.classList.remove('on'));sel.classList.add('on')}
   window.cmDots=dots;
   ['penBtn','cWheel'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('click',dots,true)});
-  document.querySelectorAll('.cmSel').forEach(sl=>sl.addEventListener('change',dots));
   on.addEventListener('change',dots);
-  /* the color wheel in Markup (ink = white) */
-  document.querySelectorAll('.cdot').forEach(d=>d.addEventListener('click',()=>{
-    if(!P.cmOn||!window.cmActive)return;
-    const hex=d.dataset.c==='ink'?'#FFFFFF':d.dataset.c;
-    if(P.cmBuzz)buzz(hex);
-    if(!(P.cmBuzz&&P.cmBuzzOnly==='buzz'))setTimeout(()=>pick(hex),P.cmBuzz?250:0)}));
   document.getElementById('cmTest').onclick=async()=>{
-    for(const [k,n] of PARTS){if(!P.cmMap[k])continue;await show(n,P.cmMap[k]);await new Promise(z=>setTimeout(z,1500))}};
+    for(const [k,n] of parts()){await show(n,P.cmMap[k]);await new Promise(z=>setTimeout(z,1500))}};
 })();
 </script>
 <script src="../hui.js?v=13"></script>
