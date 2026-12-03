@@ -402,11 +402,11 @@ html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:non
     <div class="r">Layout<select id="tlLayout"><option value="full">Full screen</option><option value="band">Band (black top + bottom)</option></select></div>
     <div class="r">Image size<select id="tlRes"><option value="1">Full (this phone)</option><option value="0.75">Medium (faster)</option><option value="0.6">Small (fastest)</option></select></div>
     <div class="r">Shortcut name<input class="tx" id="tlSc" autocapitalize="off" autocorrect="off" placeholder="Cube Photo"></div>
-    <div class="r">Black screen while it saves<input type="checkbox" id="tlBlack"></div>
+    <div class="r">Black screen before the Shortcut<select id="tlBlack"><option value="0">Off</option><option value="1">1 s</option><option value="2">2 s</option><option value="3">3 s</option><option value="5">5 s</option></select></div>
     <div class="r"><button class="sbtn" id="tlTest" style="width:auto;text-align:left">Make + save now</button><span id="tlSt" class="dim">—</span></div>
   </div>
   <div class="snote">Photo: each reveal uses a random photo, not the same as the last one. The preview shows the photo for the next reveal (tap Next photo for another). Tap a photo in the list to remove it. <b>Add stock photos</b>: downloads 22 free photos (Unsplash license) of tall forests, city skyscrapers, bamboo and birch trees into My photos. They stay on this phone, so the show needs no internet. Built-in scenes are drawn new each time (forest, city, birch trees). The page writes the word very tall into the photo. The word is always hidden: its letter edges are torn and broken into streaks, so upright they look like trees; tilted, the word still reads. Upright, the word is only tall streaks. Tilt the phone flat and look from the bottom edge: the word shows. Trigger: set a volume button (Volume tab) or a PeekSmith button (Peeks tab) to <b>Tilt wallpaper</b>. The page makes the wallpaper and sends it to the Shortcut.<br><b>Shortcut:</b> the same one as the cube page (<b>Cube Photo</b>). It saves the wallpaper in Photos and comes back to Aura. Then set it as your wallpaper from Photos. If you do not have it yet (Shortcuts app → +):<br>1. Name it <b>Cube Photo</b>.<br>2. Add <b>Base64 Encode</b>. Tap it and set Mode to <b>Decode</b>. Input: <b>Shortcut Input</b>.<br>3. Add <b>Save to Photo Album</b> (album: Recents).<br>4. Add <b>Open App</b> → <b>Aura</b>, so you come back to this page.<br>In the Shortcut settings, turn off "Show When Run" if you see it. The first time, iOS asks to let the Shortcut open links and use Photos: tap Always Allow. If the Shortcut gets nothing, set Image size to Medium or Small.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v46</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v47</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -1592,7 +1592,8 @@ const FakeLock=(function(){
    seen at a flat angle (sin a ≈ 1/k) the height is short again and the word shows.
    Settings in P.tilt. The photo is kept in IndexedDB (notesTilt). Same Shortcut method as the cube page (base64 text input). */
 const Tilt=(function(){
-  const D={from:'lastWord',cust:'MAGIC',caps:true,stretchP:false,k:8,str:35,soft:4,size:80,tone:'light',layout:'full',res:0.75,sc:'Cube Photo',black:true,src:'mix'};
+  const D={from:'lastWord',cust:'MAGIC',caps:true,stretchP:false,k:8,str:35,soft:4,size:80,tone:'light',layout:'full',res:0.75,sc:'Cube Photo',black:2,src:'mix'};
+  if(P.tilt&&typeof P.tilt.black!=='number')P.tilt.black=P.tilt.black===false?0:2;   // was on/off, now seconds
   if(!P.tiltV2){P.tiltV2=1;if(P.tilt){if(P.tilt.k<8)P.tilt.k=8;if(P.tilt.str>40)P.tilt.str=35}}   // one time: stronger hiding
   P.tilt=Object.assign({},D,P.tilt||{});const T=P.tilt;
   if(!T.sc||T.sc==='Tilt Wallpaper')T.sc='Cube Photo';   // same Shortcut as the cube page
@@ -1739,7 +1740,7 @@ const Tilt=(function(){
       const b64=render(w,W,H).toDataURL('image/jpeg',.85).split(',')[1];
       st(w+' · '+Math.round(b64.length/1024)+' KB');
       qbuzz('light');
-      if(T.black&&source!=='test'){black(true);await new Promise(r=>setTimeout(r,250))}
+      const bw=+T.black||0;if(bw>0&&source!=='test'){black(true);await new Promise(r=>setTimeout(r,bw*1000))}
       lastKey=next?next.key:'';next=null;setTimeout(preview,800);
       openOutside('shortcuts://run-shortcut?name='+encodeURIComponent((T.sc||'Cube Photo').trim())+'&input=text&text='+encodeURIComponent(b64));
     }catch(e){st('Error: '+(e&&e.message||e))}
@@ -1748,12 +1749,12 @@ const Tilt=(function(){
   function sync(){
     $t('tlFrom').value=T.from;$t('tlCust').value=T.cust;$t('tlCaps').checked=!!T.caps;$t('tlStretchP').checked=!!T.stretchP;
     $t('tlK').value=String(T.k);$t('tlStr').value=String(T.str);$t('tlSoft').value=String(T.soft);$t('tlSize').value=String(T.size);
-    $t('tlTone').value=T.tone;$t('tlLayout').value=T.layout;$t('tlRes').value=String(T.res);$t('tlSc').value=T.sc;$t('tlBlack').checked=!!T.black;
+    $t('tlTone').value=T.tone;$t('tlLayout').value=T.layout;$t('tlRes').value=String(T.res);$t('tlSc').value=T.sc;$t('tlBlack').value=String(T.black);
     $t('tlSrc').value=T.src;
     $t('tlCustRow').style.display=T.from==='custom'?'':'none'}
-  const sel={tlFrom:'from',tlK:'k',tlStr:'str',tlSoft:'soft',tlSize:'size',tlTone:'tone',tlLayout:'layout',tlRes:'res'},num=new Set(['k','str','soft','size','res']);
+  const sel={tlBlack:'black',tlFrom:'from',tlK:'k',tlStr:'str',tlSoft:'soft',tlSize:'size',tlTone:'tone',tlLayout:'layout',tlRes:'res'},num=new Set(['k','str','soft','size','res','black']);
   for(const id in sel)$t(id).onchange=e=>{const k=sel[id];T[k]=num.has(k)?+e.target.value:e.target.value;saveP();sync();preview()};
-  const chk={tlCaps:'caps',tlStretchP:'stretchP',tlBlack:'black'};
+  const chk={tlCaps:'caps',tlStretchP:'stretchP'};
   for(const id in chk)$t(id).onchange=e=>{T[chk[id]]=e.target.checked;saveP();preview()};
   $t('tlCust').onchange=e=>{T.cust=e.target.value.trim();saveP();preview()};
   $t('tlSc').onchange=e=>{T.sc=e.target.value.trim()||'Cube Photo';saveP()};
