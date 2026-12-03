@@ -509,10 +509,11 @@ body.home #home{display:block}
 <div class="lbl">Main page</div>
   <div class="grp">
     <div class="r">Start on<select id="hmStart"><option value="note">New note</option><option value="home">Main page</option></select></div>
+    <div class="r"><button class="sbtn" id="hmFill" style="width:auto;text-align:left">Fill with random notes</button></div>
     <div class="r"><button class="sbtn" id="hmClear" style="width:auto;text-align:left;color:#FF453A">Delete all saved notes</button><span id="hmN" style="color:rgba(235,235,245,.6)"></span></div>
   </div>
-  <div class="snote">The Back button (top left of a note) opens the main page. It shows all notes on this phone, like the iOS Notes app. Tap a note to open it. Hold a note to pin or delete it. The compose button makes a new note. Type in Search to find a note. Tap the <b>magnifying glass</b> to open these settings. A note with no text is not kept. Notes stay only on this phone.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v60</div>
+  <div class="snote">The Back button (top left of a note) opens the main page. It shows all notes on this phone, like the iOS Notes app. Tap a note to open it. Hold a note to pin or delete it. The compose button makes a new note. Type in Search to find a note. Tap the <b>magnifying glass</b> to open these settings. A note with no text is not kept. Notes stay only on this phone. <b>Fill with random notes</b>: adds about 25 everyday notes (groceries, passwords, ideas, lists…) with random dates over the last year, and one pinned note. Each tap makes a new random set and replaces the last random set; your own notes stay. The random notes are normal notes: tap one to open and change it, hold it to pin or delete it. A random note you change stays when you tap Fill again.</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v61</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -2161,7 +2162,7 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
   function saveCur(){
     const tx=raw(),i=list.findIndex(n=>n.id===cur);
     if(!tx){if(i>=0){list.splice(i,1);save()}return}
-    if(i>=0){if(list[i].text!==tx){list[i].text=tx;list[i].t=Date.now();save()}}
+    if(i>=0){if(list[i].text!==tx){list[i].text=tx;list[i].t=Date.now();list[i].edited=true;save()}}
     else{list.push({id:cur,text:tx,t:Date.now(),pin:false});save()}
   }
   window.notesSaveCur=saveCur;
@@ -2258,6 +2259,73 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
   /* settings: Start on + Delete all */
   const st=H('hmStart');
   if(st){st.value=P.homeStart==='home'?'home':'note';st.onchange=()=>{P.homeStart=st.value;saveP()}}
+  /* random everyday notes (Settings → Main page → Fill with random notes) */
+  const POOL=[
+    'Groceries\nEggs\nOat milk\nBananas\nChicken thighs\nRice\nParmesan\nPaper towels',
+    'Costco run\nWater\nCoffee beans\nOlive oil\nTrash bags\nBatteries AA',
+    'Wi-Fi\nNetwork: Valle_5G\nPassword: sunset2024!',
+    'Garage code 4419',
+    'Gift ideas\nMom – candle set, new slippers\nDad – grill brush\nSis – that book she mentioned',
+    'Christmas list\nAirPods case\nHoodie (black, L)\nLego set\nGift cards',
+    'Movies to watch\nDune Part Two\nOppenheimer\nPast Lives\nThe Holdovers',
+    'Shows to binge\nThe Bear\nSeverance\nShogun\nSlow Horses',
+    'Books\nAtomic Habits\nProject Hail Mary\nThe Midnight Library',
+    'Workout\nMon – chest/tri\nWed – back/bi\nFri – legs\nSat – cardio 30 min',
+    'Meal prep\nTurkey chili\nOvernight oats\nGreek salad\nBaked salmon',
+    'Car\nOil change at 62,000\nRotate tires\nRegistration due in March',
+    'Dentist appt Tues 3:30',
+    'Call the landlord about the sink',
+    'Doctor – ask about allergy meds',
+    'Packing list\nCharger\nToothbrush\nSunglasses\nPassport\nHeadphones\nSocks x5',
+    'Vegas trip\nFlight 7:15 AM\nHotel confirmation 88213\nShow tickets Sat 9 PM',
+    'Birthday party\nBalloons\nCake – chocolate\nPlates + cups\nSpeaker\nInvite list',
+    'Ideas\nApp that tracks plants\nCandle business?\nYouTube channel – cooking',
+    'Things to fix\nBathroom door squeaks\nLight in hallway\nBack gate latch',
+    'Budget\nRent 1850\nCar 420\nPhone 85\nInternet 70\nGym 35',
+    'Restaurants to try\nThat ramen place downtown\nTaco truck on 5th\nThe new sushi spot',
+    'Coffee order\nIced oat latte, extra shot',
+    'Song ideas\nSunday drive\nNeon heart\nPaper planes',
+    'Recipe – Grandma’s cookies\n2 cups flour\n1 cup butter\n1 cup brown sugar\n2 eggs\n1 tsp vanilla\nChocolate chips',
+    'Pancakes\n1 cup flour\n1 tbsp sugar\n2 tsp baking powder\n1 cup milk\n1 egg',
+    'To do\nPay electric bill\nReturn Amazon package\nEmail Mike back\nSchedule haircut',
+    'Weekend\nFarmers market\nWash the car\nDinner with Jess Sat',
+    'License plate 8KXL291',
+    'Parking – Level 3, row F',
+    'Locker combo 12-34-08',
+    'Quotes\n"Done is better than perfect."\n"Stay hungry, stay foolish."',
+    'Names for the dog\nBiscuit\nMilo\nNova\nTank\nPepper',
+    'Plants\nWater fern Tue/Fri\nSnake plant every 2 weeks\nMove monstera to the window',
+    'Sizes\nShoes 10.5\nPants 32x32\nShirt M/L',
+    'Fantasy football\nStart Lamb\nBench Kelce?\nPick up a kicker',
+    'Interview questions\nWhy this company?\nBiggest weakness\nTell me about a hard project',
+    'Home Depot\nWood screws\nCaulk\nLight bulbs (warm)\nSandpaper 220',
+    'Thanksgiving\nTurkey 14 lb\nStuffing\nGreen bean casserole\nPumpkin pie\nCranberry sauce',
+    'Podcast list\nHuberman\nSmartLess\nHow I Built This',
+    'Goals\nRead 12 books\nRun a 5K\nSave 5k\nLearn guitar',
+    'Netflix password\nShared with the family account',
+    'Pick up dry cleaning',
+    'Return library books by Friday',
+    'Insurance claim #A55-20931',
+    'Concert\nSection 112 Row K\nDoors 7 PM',
+    'Bills due\n1st – rent\n10th – phone\n15th – car\n22nd – credit card',
+    'Gym locker #217',
+    'Kids soccer\nSat 9 AM field 4\nBring orange slices',
+    'New Note',
+    'Pizza order\nLarge pepperoni\nMedium veggie\nGarlic knots\n2 L soda',
+    'Smoothie\nFrozen berries\nBanana\nSpinach\nProtein scoop\nAlmond milk'];
+  function fill(){
+    list=list.filter(n=>!n.sample||n.edited);
+    const pick=POOL.slice().sort(()=>Math.random()-.5).slice(0,22+Math.floor(Math.random()*6));
+    const now=Date.now();
+    pick.forEach((tx,i)=>{
+      /* spread like a real phone: a few recent notes, most older (up to 1 year) */
+      const r=Math.random(),days=i<2?Math.random()*1.5:i<5?1+Math.random()*6:i<9?7+Math.random()*23:30+Math.pow(r,1.4)*335;
+      const t=now-days*864e5-Math.random()*36e5;
+      list.push({id:nid(),text:tx,t:Math.min(t,now-6e4),pin:false,sample:true})});
+    const s=list.filter(n=>n.sample&&!n.edited);if(s.length&&!list.some(n=>n.pin))s[Math.floor(Math.random()*s.length)].pin=true;
+    save();render();try{qtoast(pick.length+' notes added')}catch(e){}
+  }
+  const fb=H('hmFill');if(fb)fb.onclick=fill;
   const cl=H('hmClear');
   if(cl)cl.onclick=()=>{list=[];save();cur=nid();render();try{qtoast('Notes deleted')}catch(e){}};
 
