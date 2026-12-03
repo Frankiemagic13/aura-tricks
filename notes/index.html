@@ -278,6 +278,7 @@ body.home #home{display:block}
       <optgroup label="PeekSmith button"><option value="ps:1.click">Left – tap</option><option value="ps:1.longpress">Left – hold</option><option value="ps:2.click">Right – tap</option><option value="ps:2.longpress">Right – hold</option><option value="ps:0.click">Side – tap</option><option value="ps:0.longpress">Side – hold</option></optgroup>
       <optgroup label="On screen"><option value="done">Spectator taps ✓ (Done)</option></optgroup>
     </select></div>
+    <div class="r">Show highlighted word on PeekSmith<input type="checkbox" class="sw" id="psSel"></div>
     <div class="r">Print highlighted word<select id="czSel"><option value="off">Off</option><option value="word">Word only</option><option value="tpl">In my template</option></select></div>
     <div class="r">Print when typing stops<select id="czStop"><option value="0">Off</option><option value="2">After 2 s</option><option value="3">After 3 s</option><option value="5">After 5 s</option><option value="8">After 8 s</option><option value="12">After 12 s</option></select></div>
     <div class="r">Feed trigger<select id="czFeedTrig">
@@ -293,7 +294,7 @@ body.home #home{display:block}
     <div class="r">Cosmos log<button class="sbtn" id="czLogBtn">Show</button></div>
     <pre id="czLog" style="display:none;margin:0 18px 12px;white-space:pre-wrap;font:12px ui-monospace,Menlo,monospace;color:#8d919c;max-height:220px;overflow:auto"></pre>
   </div>
-  <div class="note">Auto connect: the page connects to the Cosmos when it opens and connects again if the connection is lost (it tries every 20 s). If you tap Disconnect, it waits until you tap Connect Cosmos. Close the Cosmos app first. Works in Aura Browser.<br>Print highlighted word: make a note with your word list (one word on each line; it stays in the main page list). Highlight a word (double tap it, or hold it and drag the handles): after 1 s the Cosmos prints that word. Word only: only the word, with your template's font, size and paper. In my template: your template's full text, with the word in {prediction}. The same highlight prints one time.<br>Print when typing stops: the Cosmos prints when the spectator stops typing for that time. It prints each note one time; it prints again only if the note changes.<br>Feed trigger: pushes the paper out (the same as the Feed button).<br>Print speed: Slow and Slower send the dark rows more slowly, so the letters can print darker (a print takes 1–4 s more). Speed test print: one slip with your template's font and size 3 times (1 Normal, 2 Slow, 3 Slower), to compare.<br>Print trigger: prints the template you select under Cosmos template. A volume or PeekSmith trigger replaces what that button did before (you also see it in the Volume and Peeks tabs). Volume buttons do nothing while the settings are open.</div>
+  <div class="note">Auto connect: the page connects to the Cosmos when it opens and connects again if the connection is lost (it tries every 20 s). If you tap Disconnect, it waits until you tap Connect Cosmos. Close the Cosmos app first. Works in Aura Browser.<br>Print highlighted word: make a note with your word list (one word on each line; it stays in the main page list). Highlight a word (double tap it, or hold it and drag the handles): after 1 s the Cosmos prints that word. Word only: only the word, with your template's font, size and paper. In my template: your template's full text, with the word in {prediction}. The same highlight prints one time. Show highlighted word on PeekSmith (on by default): the word also shows on the PeekSmith, also with no Cosmos connected.<br>Print when typing stops: the Cosmos prints when the spectator stops typing for that time. It prints each note one time; it prints again only if the note changes.<br>Feed trigger: pushes the paper out (the same as the Feed button).<br>Print speed: Slow and Slower send the dark rows more slowly, so the letters can print darker (a print takes 1–4 s more). Speed test print: one slip with your template's font and size 3 times (1 Normal, 2 Slow, 3 Slower), to compare.<br>Print trigger: prints the template you select under Cosmos template. A volume or PeekSmith trigger replaces what that button did before (you also see it in the Volume and Peeks tabs). Volume buttons do nothing while the settings are open.</div>
   <div class="lbl">Cosmos template</div>
   <div class="grp">
     <div class="r">Template<select id="czTpl"></select></div>
@@ -510,7 +511,7 @@ body.home #home{display:block}
     <div class="r"><button class="sbtn" id="hmClear" style="width:auto;text-align:left;color:#FF453A">Delete all saved notes</button><span id="hmN" style="color:rgba(235,235,245,.6)"></span></div>
   </div>
   <div class="snote">The Back button (top left of a note) opens the main page. It shows all notes on this phone, like the iOS Notes app. Tap a note to open it. Hold a note to pin or delete it. The compose button makes a new note. Type in Search to find a note. Tap the <b>magnifying glass</b> to open these settings. A note with no text is not kept. Notes stay only on this phone.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v58</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v59</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -535,7 +536,7 @@ body.home #home{display:block}
     <div><span class="g" data-g="#penBtn"></span><span><b>Markup</b>: draw (drawings go to the PeekSmith)</span></div>
     <div><span class="g" data-g="#compose"></span><span><b>New note</b>: keeps this note in the list and starts a new one</span></div>
     <div><span class="g" data-g="#undoBtn"></span><span><b>Undo</b>: undo the last change</span></div>
-    <div><span class="g" data-g="#back"></span><span><b>Highlight a word</b> (Print tab on): the Cosmos prints it</span></div>
+    <div><span class="g" data-g="#back"></span><span><b>Highlight a word</b>: it shows on the PeekSmith and the Cosmos prints it (Print tab)</span></div>
     <div><span class="g" data-g="#back"></span><span><b>Back</b>: opens the main page (all notes). There, tap the magnifying glass = these settings</span></div>
   </div>
   <h4>Prediction (Aa)</h4>
@@ -2273,16 +2274,18 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
   const sw=document.getElementById('czSel');
   const mode=()=>P.czSel==='off'||P.czSel===false?'off':P.czSel==='tpl'?'tpl':'word';
   if(sw){sw.value=mode();sw.onchange=()=>{P.czSel=sw.value;saveP()}}
+  const ps=document.getElementById('psSel');if(ps){ps.checked=P.psSel!==false;ps.onchange=()=>{P.psSel=ps.checked;saveP()}}
   let tm=null,lastSel='',lastAt=0;
   function picked(){const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount)return '';
     const r=s.getRangeAt(0);if(!note.contains(r.commonAncestorContainer))return '';
     return s.toString().replace(/ /g,' ').replace(/\s+/g,' ').trim()}
   async function go(){tm=null;
-    if(mode()==='off'||document.body.classList.contains('open')||document.body.classList.contains('home'))return;
+    if((mode()==='off'&&P.psSel===false)||document.body.classList.contains('open')||document.body.classList.contains('home'))return;
     const w=picked();if(!w||w.length>80)return;
-    if(w===lastSel&&Date.now()-lastAt<15000)return;   // the same highlight prints one time
-    if(!window.Cosmos||!Cosmos.connected||Cosmos.busy)return;
+    if(w===lastSel&&Date.now()-lastAt<15000)return;   // the same highlight prints / peeks one time
     lastSel=w;lastAt=Date.now();
+    if(P.psSel!==false)try{bleSend(w)}catch(e){}   // PeekSmith: the word, also in the peek history
+    if(mode()==='off'||!window.Cosmos||!Cosmos.connected||Cosmos.busy)return;
     let t=null;try{t=window.czPanel&&czPanel.current()}catch(e){}
     t=Object.assign({},t||{});
     if(mode()==='word'||!String(t.text||'').includes('{prediction}'))t.text='{prediction}';
