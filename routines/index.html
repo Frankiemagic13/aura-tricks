@@ -98,32 +98,6 @@
   .row2{display:flex;gap:10px;margin-bottom:12px} .row2 button{flex:1;padding:11px 6px;font-size:13px}
   /* phone preview */
   #pPrev .wrap{display:flex;gap:14px;align-items:flex-start}
-  #phone{flex:none;width:200px;height:412px;border-radius:34px;background:#000;padding:9px;box-shadow:0 0 0 2px #3a3f47,6px 6px 14px var(--sh)}
-  #scr{position:relative;width:100%;height:100%;border-radius:26px;overflow:hidden;background:#111;font-family:-apple-system,system-ui,sans-serif}
-  #scr .island{position:absolute;left:50%;top:7px;width:62px;height:18px;border-radius:10px;background:#000;transform:translateX(-50%);z-index:9}
-  #scr .sb{position:absolute;left:16px;right:14px;top:8px;display:flex;justify-content:space-between;font-size:10px;font-weight:600;color:#fff;z-index:8}
-  .home{position:absolute;inset:0;background:linear-gradient(160deg,#3b2a5a,#1b2440 60%,#0f1626);padding:40px 12px 0}
-  .icons{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px}
-  .ic{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:8px;color:#fff}
-  .ic i{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;font-weight:700;color:#fff}
-  .dockbar{position:absolute;left:8px;right:8px;bottom:8px;height:52px;border-radius:18px;background:rgba(255,255,255,.18);display:flex;justify-content:space-around;align-items:center}
-  .spot{position:absolute;inset:0;background:rgba(10,12,20,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:40px 10px 0;opacity:0;transition:opacity .15s;pointer-events:none;z-index:5}
-  .spot.on{opacity:1}
-  .sfield{display:flex;align-items:center;gap:6px;height:30px;border-radius:10px;background:rgba(255,255,255,.16);padding:0 9px;color:#fff;font-size:12px}
-  .sfield .cur{display:inline-block;width:1.5px;height:13px;background:#0a84ff;margin-left:1px;animation:blink 1s steps(1) infinite}
-  @keyframes blink{50%{opacity:0}}
-  .sres{margin-top:10px;display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font-size:12px;font-weight:600;opacity:0;transition:opacity .15s}
-  .sres.on{opacity:1}.sres.hl{background:rgba(10,132,255,.45)}
-  .sres i{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700}
-  .appv{position:absolute;inset:0;z-index:4;transform:scale(.2);opacity:0;transition:transform .28s cubic-bezier(.2,.8,.3,1),opacity .2s;display:flex;flex-direction:column}
-  .appv.on{transform:none;opacity:1}
-  .appv .ttl{padding:36px 14px 6px;font-size:19px;font-weight:700}
-  .appv .body{flex:1;padding:4px 14px;font-size:12px;line-height:1.45;white-space:pre-wrap;word-break:break-word;overflow:hidden}
-  .appv .calc{flex:1;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 14px 150px;font-size:44px;font-weight:300;color:#fff;overflow:hidden;white-space:nowrap}
-  .appv .cur{display:inline-block;width:1.5px;height:1em;background:#e0a800;vertical-align:-2px;animation:blink 1s steps(1) infinite}
-  .kchip{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);padding:6px 11px;border-radius:999px;background:rgba(40,40,46,.92);color:#fff;font:600 11px ui-monospace,Menlo,monospace;opacity:0;transition:opacity .15s;z-index:7;white-space:nowrap}
-  .kchip.on{opacity:1}
-  .hbar{position:absolute;left:50%;bottom:5px;width:70px;height:4px;border-radius:2px;background:rgba(255,255,255,.8);transform:translateX(-50%);z-index:8}
   #prevSide{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
   #prevSteps{font-size:12px;color:var(--dim);display:flex;flex-direction:column;gap:4px}
   #prevSteps div{padding:5px 8px;border-radius:8px}
@@ -131,6 +105,12 @@
   #prevSteps div.done{color:#5d636c}
   #prevSide .r{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--dim)}
   #prevSide input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac);box-shadow:none}
+  #phoneHost{flex:none}
+  #big{position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 12px 12px}
+  #big.on{display:flex}
+  #bigTop{display:flex;align-items:center;gap:8px;width:100%;max-width:520px;margin-bottom:10px}
+  #bigStep{flex:1;font-size:14px;font-weight:600;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #bigHost{flex:1;align-self:stretch;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
   #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 50px);transform:translateX(-50%);padding:9px 16px;border-radius:999px;
     background:#2b2f36;font-size:14px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;white-space:nowrap}
 </style>
@@ -142,7 +122,7 @@
     <div id="dot" class="dot"></div>
     <div id="status">Not connected</div>
     <div id="bat"></div>
-    <div class="ver">v2</div>
+    <div class="ver">v3</div>
   </header>
 
   <div id="rname">
@@ -177,10 +157,10 @@
   <div class="card panel" id="pPrev">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
       <span class="lbl">Spectator phone preview</span>
-      <button id="bPlay" style="padding:7px 14px;font-size:13px;color:var(--ac)">▶ Play</button>
+      <span style="display:flex;gap:8px"><button id="bBig" style="padding:7px 12px;font-size:13px">⤢ Full screen</button><button id="bPlay" style="padding:7px 14px;font-size:13px;color:var(--ac)">▶ Play</button></span>
     </div>
     <div class="wrap">
-      <div id="phone"><div id="scr"></div></div>
+      <div id="phoneHost"></div>
       <div id="prevSide">
         <div id="prevTitle" style="font-weight:600">Button 1 · Click</div>
         <div id="prevSteps"></div>
@@ -233,10 +213,12 @@
   <button id="bUp">Upload to Atom</button>
 </div>
 
+<div id="big"><div id="bigTop"><div id="bigStep">Button 1 · Click</div><button id="bigPlay" style="padding:8px 14px;color:var(--ac)">▶ Play</button><button id="bigX" style="padding:8px 14px">Close</button></div><div id="bigHost"></div></div>
 <div id="shade"></div>
 <div id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
 
 <script src="../aurakit/devices/aura-atom.js"></script>
+<script src="phone.js"></script>
 <script>
 (() => {
 'use strict';
@@ -569,138 +551,69 @@ function main() {
 }
 
 /* ================= spectator phone preview ================= */
-const APPS = [
-  ['Calculator', '#333', '='], ['Notes', '#f5c400', '✎'], ['Safari', '#0a84ff', 'S'], ['Messages', '#30d158', 'M'],
-  ['Photos', '#ff9f0a', '✿'], ['Camera', '#636366', '◉'], ['Settings', '#8e8e93', '⚙'], ['Mail', '#0a84ff', '✉'],
-  ['Maps', '#34c759', 'M'], ['Clock', '#1c1c1e', '◷'], ['Phone', '#30d158', '✆'], ['Music', '#ff375f', '♪'],
-  ['Contacts', '#8e8e93', 'C'], ['Reminders', '#ff453a', '✓'], ['Weather', '#0a84ff', '☀'], ['Calendar', '#ff453a', '31']
-];
-const scr = $('scr');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-let pv = null, runId = 0;   // pv = preview state
-function appFor(q){
-  q = String(q || '').trim().toLowerCase(); if (!q) return null;
-  return APPS.find(a => a[0].toLowerCase().startsWith(q)) || APPS.find(a => a[0].toLowerCase().includes(q)) || null;
-}
-const icon = a => `<i style="background:${a[1]}">${a[2]}</i>`;
-function pvReset(){
-  const now = new Date(), t = now.getHours() % 12 || 12, m = String(now.getMinutes()).padStart(2, '0');
-  scr.innerHTML = `<div class="island"></div><div class="sb"><span>${t}:${m}</span><span>76%</span></div>
-    <div class="home"><div class="icons">${APPS.slice(0, 12).map(a => `<div class="ic">${icon(a)}<span>${a[0]}</span></div>`).join('')}</div>
-      <div class="dockbar">${APPS.slice(12, 16).map(a => `<div class="ic">${icon(a)}</div>`).join('')}</div></div>
-    <div class="spot"><div class="sfield"><span style="opacity:.7">⌕</span><span class="sq"></span><span class="cur"></span></div><div class="sres"></div></div>
-    <div class="kchip"></div><div class="hbar"></div>`;
-  pv = { app: null, text: '', spot: false, sq: '' };
-}
-const el = sel => scr.querySelector(sel);
-function chip(t){ const c = el('.kchip'); if (!c) return; c.textContent = t; c.classList.add('on'); clearTimeout(c._t); c._t = setTimeout(() => c.classList.remove('on'), 650); }
-function openApp(a){
-  const old = scr.querySelector('.appv'); if (old) old.remove();
-  pv.app = a; pv.text = '';
-  const v = document.createElement('div');
-  v.className = 'appv';
-  if (a[0] === 'Calculator'){ v.style.background = '#000'; v.innerHTML = `<div class="calc"><span class="ct">0</span><span class="cur"></span></div>`; }
-  else if (a[0] === 'Notes'){ v.style.background = '#1c1c1e'; v.style.color = '#fff'; v.innerHTML = `<div class="ttl" style="color:#e0a800;font-size:13px;font-weight:600">‹ Notes</div><div class="body"><span class="bt"></span><span class="cur"></span></div>`; }
-  else { v.style.background = '#1c1c1e'; v.style.color = '#fff'; v.innerHTML = `<div class="ttl">${a[0]}</div><div class="body"><span class="bt"></span><span class="cur"></span></div>`; }
-  scr.insertBefore(v, el('.kchip'));
-  requestAnimationFrame(() => requestAnimationFrame(() => v.classList.add('on')));
-}
-function goHome(){
-  const v = scr.querySelector('.appv'); if (v){ v.classList.remove('on'); setTimeout(() => v.remove(), 280); }
-  pv.app = null; pv.text = ''; spot(false);
-}
-function spot(on){
-  pv.spot = on; pv.sq = '';
-  const s = el('.spot'); if (!s) return;
-  s.classList.toggle('on', on); el('.sq').textContent = ''; const r = el('.sres'); r.classList.remove('on', 'hl'); r.innerHTML = '';
-}
-function drawText(){
-  if (!pv.app) return;
-  const ct = scr.querySelector('.appv .ct'), bt = scr.querySelector('.appv .bt');
-  if (ct) ct.textContent = pv.text.replace(/[^0-9.+\-*/=x×÷]/g, '') || '0';
-  if (bt) bt.textContent = pv.text;
-}
-async function typeChars(str, my, slow){
-  for (const ch of String(str)){
-    if (my !== runId) return;
-    if (pv.spot){
-      pv.sq += ch; el('.sq').textContent = pv.sq;
-      const a = appFor(pv.sq), r = el('.sres');
-      r.innerHTML = a ? `${icon(a)}<span>${a[0]}</span>` : `<i style="background:#0a84ff">⌕</i><span>Search “${esc(pv.sq)}”</span>`;
-      r.classList.add('on');
-    } else if (pv.app){ pv.text += ch; drawText(); }
-    await sleep(25 * slow);
-  }
-}
-async function pressKey(k, my, slow){
-  k = safeKey(k);
-  const label = k.replace(/cmd/g, '⌘').replace(/shift/g, '⇧').replace(/(alt|option)/g, '⌥').replace(/-/g, '');
-  if (k === 'cmd-space'){ chip('⌘Space'); spot(true); return; }
-  if (k === 'cmd-h'){ chip('⌘H · Home'); goHome(); return; }
-  if (k === 'return' || k === 'enter'){
-    chip('⏎ Enter');
-    if (pv.spot){
-      const a = appFor(pv.sq); const r = el('.sres'); r.classList.add('hl');
-      await sleep(120 * slow); spot(false);
-      if (a) openApp(a); else chip('No app named “' + pv.sq + '”');
-    } else if (pv.app){ pv.text += '\n'; drawText(); }
-    return;
-  }
-  if (k === 'backspace' || k === 'delete'){
-    chip('⌫');
-    if (pv.spot){ pv.sq = pv.sq.slice(0, -1); el('.sq').textContent = pv.sq; }
-    else if (pv.app){ pv.text = pv.text.slice(0, -1); drawText(); }
-    return;
-  }
-  if (k === 'escape'){ chip('esc'); if (pv.spot) spot(false); return; }
-  if (k === 'cmd-a'){ chip('⌘A · Select all'); return; }
-  if (k === 'cmd-v'){ chip('⌘V · Paste'); if (pv.app){ pv.text += '[paste]'; drawText(); } return; }
-  chip(label || k);
-}
+const sim = PhoneSim.mount($('phoneHost')); sim.fit(200);
+let pv = true, runId = 0;
 const PV_KEY = { open: 'Open app', type: 'Type text', key: 'Key', wait: 'Wait', home: 'Go home', media: 'Media key', buzz: 'Vibrate Atom', led: 'Atom LED' };
 function renderPrevList(list, cur){
   $('prevTitle').textContent = 'Button ' + db.sel.b + ' · ' + GESTURES.find(x => x[0] === db.sel.g)[1];
+  $('bigStep').textContent = $('prevTitle').textContent + (cur >= 0 && cur < list.length ? ' — ' + (cur + 1) + '. ' + PV_KEY[list[cur].t] + ' · ' + stepSummary(list[cur]) : '');
   $('prevSteps').innerHTML = list.length ? list.map((s, i) =>
     `<div class="${i === cur ? 'now' : i < cur ? 'done' : ''}">${i + 1}. ${esc(PV_KEY[s.t])} · ${esc(stepSummary(s))}</div>`).join('')
     : '<div>No steps for this button.</div>';
 }
 async function playPreview(b = db.sel.b, g = db.sel.g){
-  const my = ++runId, slow = db.set.slow ? 4 : 1, st = db.set;
+  const my = ++runId, slow = db.set.slow ? 4 : 1, st = db.set, stop = () => my !== runId;
   $('pPrev').classList.add('on'); $('bPrev').classList.add('on');
   const list = stepsOf(b, g);
-  pvReset(); renderPrevList(list, -1);
-  await sleep(250);
+  sim.reset(); renderPrevList(list, -1);
+  await sleep(350);
   for (let i = 0; i < list.length; i++){
-    if (my !== runId) return;
+    if (stop()) return;
     renderPrevList(list, i);
     const s = list[i];
     switch (s.t){
       case 'open':
-        await pressKey('cmd-space', my, slow); await sleep(st.spot * slow);
-        await typeChars((s.app || '').trim(), my, slow); await sleep(st.after * slow);
-        await pressKey('return', my, slow); await sleep(300 * slow); break;
+        await sim.key('cmd-space'); await sleep(st.spot * slow);
+        await sim.type((s.app || '').trim(), 25 * slow, stop); await sleep(st.after * slow);
+        if (stop()) return;
+        await sim.key('return'); await sleep(250 * slow); break;
       case 'type':
-        await typeChars(s.text || '', my, slow);
-        if (s.enter) await pressKey('return', my, slow);
+        await sim.type(s.text || '', 25 * slow, stop);
+        if (s.enter){ await sleep(40 * slow); await sim.key('return'); }
         break;
-      case 'key': for (let n = 0; n < Math.max(1, +s.times || 1); n++){ await pressKey(s.key, my, slow); await sleep(60 * slow); } break;
+      case 'key':
+        for (let n = 0; n < Math.max(1, +s.times || 1); n++){ if (stop()) return; await sim.key(safeKey(s.key)); await sleep(90 * slow); }
+        break;
       case 'wait': await sleep((+s.ms || 0) * slow); break;
-      case 'home': await pressKey('cmd-h', my, slow); await sleep(250 * slow); break;
-      case 'media': chip('♪ ' + stepSummary(s)); await sleep(300 * slow); break;
-      case 'buzz': chip('Atom buzz ' + (s.p || '')); rdot.classList.add('on'); setTimeout(() => rdot.classList.remove('on'), 300); await sleep(300 * slow); break;
+      case 'home': await sim.key('cmd-h'); await sleep(200 * slow); break;
+      case 'media': sim.hud('♪ ' + esc(stepSummary(s))); await sleep(400 * slow); break;
+      case 'buzz': sim.hud('Atom buzzes ' + esc(s.p || '')); rdot.classList.add('on'); setTimeout(() => rdot.classList.remove('on'), 350); await sleep(350 * slow); break;
       case 'led': {
         const col = { p: '#bf5af2', r: '#ff453a', g: '#30d158', b: '#0a84ff', y: '#ffd60a', o: '#ff9f0a', c: '#64d2ff', w: '#fff', x: '#3a2a44' }[s.c] || '#bf5af2';
         rdot.style.background = col; setTimeout(() => rdot.style.background = '', s.mode === '*' || s.mode === 'x*' ? 2500 : 1000);
-        chip('Atom LED'); await sleep(200 * slow); break;
+        sim.hud('Atom LED'); await sleep(250 * slow); break;
       }
     }
   }
-  if (my === runId) renderPrevList(list, list.length);
+  if (!stop()) renderPrevList(list, list.length);
 }
+/* full screen */
+function fitBig(){
+  const h = $('bigHost').clientHeight, w = $('bigHost').clientWidth;
+  const k = (PhoneSim.H + PhoneSim.BZ * 2) / (PhoneSim.W + PhoneSim.BZ * 2);
+  sim.fit(Math.floor(Math.min(w, h / k, 430)));
+}
+function openBig(){ $('big').classList.add('on'); $('bigHost').appendChild(sim.el); fitBig(); }
+function closeBig(){ $('big').classList.remove('on'); $('phoneHost').appendChild(sim.el); sim.fit(200); }
+$('bBig').onclick = () => { openBig(); playPreview(); };
+$('bigPlay').onclick = () => playPreview();
+$('bigX').onclick = closeBig;
+window.addEventListener('resize', () => { if ($('big').classList.contains('on')) fitBig(); });
 $('bPrev').onclick = () => { playPreview(); setTimeout(() => $('pPrev').scrollIntoView({ behavior: 'smooth', block: 'center' }), 50); };
 $('bPlay').onclick = () => playPreview();
 bindSet('sPrevAtom', 'prevAtom'); bindSet('sSlow', 'slow');
-pvReset(); renderPrevList(stepsOf(db.sel.b, db.sel.g), -1);
+renderPrevList(stepsOf(db.sel.b, db.sel.g), -1);
 
 /* ================= Atom connection ================= */
 let atom = null, busy = false, userOff = false;
