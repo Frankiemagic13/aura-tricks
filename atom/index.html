@@ -27,7 +27,21 @@
   #lastBtn{font-size:64px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
   #lastEv{margin-top:8px;font-size:18px;font-weight:600;color:var(--ac);min-height:24px}
   #lastRaw{margin-top:4px;font:12px ui-monospace,Menlo,monospace;color:var(--dim);min-height:16px}
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .remote{display:flex;flex-direction:column;align-items:center}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);column-gap:14px;row-gap:0;width:100%;max-width:300px}
+  .slot{display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:14px;background:#15171b}
+  .rdot{align-self:flex-end;margin:14px 18px 2px 0;width:14px;height:14px;border-radius:50%;background:#3a3420;transition:background .2s}
+  .rdot.on{background:#ffd60a}
+  #cglyph{position:fixed;right:14px;top:calc(max(env(safe-area-inset-top),12px) + 46px);height:34px;padding:4px 10px 4px 6px;border-radius:999px;
+    background:rgba(0,0,0,.72);display:flex;align-items:center;gap:6px;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+  #cglyph svg{display:block;width:26px;height:26px;flex:none;overflow:visible}
+  #cglyph .gp{font:600 13px -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#ffd60a;opacity:0;transition:opacity .3s}
+  #cglyph .gd{display:flex;gap:3px}#cglyph .gd i{width:4px;height:4px;border-radius:50%;background:#ffd60a;animation:gdot 1s infinite}
+  #cglyph .gd i:nth-child(2){animation-delay:.15s}#cglyph .gd i:nth-child(3){animation-delay:.3s}
+  @keyframes gdot{0%,100%{opacity:.2}40%{opacity:1}}
+  @keyframes gflash{0%,100%{opacity:1}50%{opacity:.12}}
+  #cglyph .lowb{animation:gflash .55s infinite}
+  #cglyph .k{transition:opacity .25s}
   .key{position:relative;height:58px;border-radius:16px;background:var(--bg);display:flex;align-items:center;justify-content:center;
     font-size:20px;font-weight:700;box-shadow:4px 4px 9px var(--sh),-4px -4px 9px var(--hi);transition:color .12s}
   .key .n{position:absolute;right:8px;bottom:5px;font-size:10px;font-weight:600;color:var(--dim)}
@@ -59,13 +73,14 @@
 </style>
 </head>
 <body>
+<div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header>
     <div id="dot" class="dot"></div>
     <div id="status">Not connected</div>
     <div class="meta" id="bat"></div>
     <div class="meta" id="fw"></div>
-    <div class="ver">v1</div>
+    <div class="ver">v2</div>
   </header>
 
   <div class="card" id="last">
@@ -76,7 +91,10 @@
 
   <div class="card">
     <h3>Buttons <span id="resetCounts">Reset counts</span></h3>
-    <div class="grid" id="grid"></div>
+    <div class="remote">
+      <div class="grid" id="grid"></div>
+      <div class="rdot" id="rdot"></div>
+    </div>
     <div class="extra" id="extra"></div>
   </div>
 
@@ -97,6 +115,7 @@
     <div class="r"><span>Auto connect</span><input type="checkbox" id="sAuto"></div>
     <div class="r"><span>Atom vibrates on each click</span><input type="checkbox" id="sEcho"></div>
     <div class="r"><span>Phone haptic on each click</span><input type="checkbox" id="sHap"></div>
+    <div class="r"><span>Connect glyph</span><input type="checkbox" id="sGly"></div>
     <div class="r"><span>Show press / release in log</span><input type="checkbox" id="sRaw"></div>
     <div class="r"><span>Atom name (empty = first Atom found)</span><input type="text" id="sName" placeholder="Atom-2XXXXX" autocapitalize="characters" autocorrect="off" spellcheck="false"></div>
     <div class="r"><span>Help</span><button id="bHelp" style="flex:none;padding:8px 14px">Show</button></div>
@@ -130,11 +149,11 @@
 
   /* ---------- settings ---------- */
   const STORE = 'atomTest.v1';
-  const set = Object.assign({ auto: true, echo: false, hap: true, raw: true, name: '' },
+  const set = Object.assign({ auto: true, echo: false, hap: true, raw: true, gly: true, name: '' },
     (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(set)); } catch (e) {} };
   const bindBox = (id, key) => { const el = $(id); el.checked = !!set[key]; el.onchange = () => { set[key] = el.checked; save(); }; };
-  bindBox('sAuto', 'auto'); bindBox('sEcho', 'echo'); bindBox('sHap', 'hap'); bindBox('sRaw', 'raw');
+  bindBox('sAuto', 'auto'); bindBox('sEcho', 'echo'); bindBox('sHap', 'hap'); bindBox('sRaw', 'raw'); bindBox('sGly', 'gly');
   $('sName').value = set.name;
   $('sName').onchange = () => { set.name = $('sName').value.trim(); save(); };
   $('bSets').onclick = () => $('bSets').classList.toggle('on', $('sets').classList.toggle('on'));
@@ -152,7 +171,13 @@
     keys[n] = el;
     return el;
   }
-  for (let n = 1; n <= 12; n++) makeKey(n, $('grid'));
+  // Same layout as the remote: 3 slots of 4 buttons. Numbers go left to right, top to bottom
+  // (1 2 3 / 4 5 6 …). If the Atom numbers its buttons in another order, change ORDER.
+  const ORDER = n => n;   // grid position (1–12) → Atom button number
+  const slots = [0, 1, 2].map(() => { const d = document.createElement('div'); d.className = 'slot'; $('grid').appendChild(d); return d; });
+  for (let row = 0; row < 4; row++) for (let col = 0; col < 3; col++) makeKey(ORDER(row * 3 + col + 1), slots[col]);
+  const rdot = $('rdot');
+  const blinkDot = () => { rdot.classList.add('on'); clearTimeout(rdot._t); rdot._t = setTimeout(() => rdot.classList.remove('on'), 180); };
   const keyFor = n => keys[n] || makeKey(n, $('extra'));
   function bump(n){
     counts[n] = (counts[n] || 0) + 1;
@@ -180,10 +205,65 @@
   function setStatus(t, cls){ $('status').textContent = t; $('dot').className = 'dot' + (cls ? ' ' + cls : ''); }
   const haptic = () => { try { if (window.Aura && Aura.haptic) Aura.haptic('impact', { style: 'medium' }); } catch (e) {} };
 
+  /* ---------- connect glyph (looks like the remote: 3 slots of 4 buttons + the round dot) ---------- */
+  const GC = '#ffd60a';
+  function glySvg(){
+    let k = '';
+    for (let c = 0; c < 3; c++) for (let r = 0; r < 4; r++)
+      k += `<rect class="k" data-i="${c * 4 + r}" x="${13.9 + c * 4.7}" y="${5.6 + r * 3.9}" width="2.9" height="3" rx=".6" fill="${GC}" stroke="none" opacity=".25"/>`;
+    return `<svg viewBox="0 0 40 40" fill="none" stroke="${GC}" stroke-width="2.2" stroke-linejoin="round">
+      <rect x="10.5" y="1.5" width="19" height="37" rx="3.5"/>
+      ${[0, 1, 2].map(c => `<rect x="${13.2 + c * 4.7}" y="4.5" width="4.3" height="16.8" rx="1" stroke-width="1.1"/>`).join('')}
+      ${k}<circle class="ld" cx="25.6" cy="34.2" r="1.5" fill="${GC}" stroke="none" opacity=".25" style="transition:opacity .2s"/></svg>`;
+  }
+  const gEl = $('cglyph');
+  let glyT = null, glySearching = false;
+  function glyphShow(){
+    if (!set.gly) return;
+    clearTimeout(glyT); glySearching = false;
+    gEl.innerHTML = glySvg() + '<span class="gp"></span>';
+    gEl.style.opacity = 1;
+    const ks = [...gEl.querySelectorAll('.k')], ld = gEl.querySelector('.ld');
+    ks.forEach(k => setTimeout(() => k.setAttribute('opacity', '1'), 120 + (+k.dataset.i) * 45));  // wave, slot by slot
+    [0, 1, 2].forEach(i => setTimeout(() => ld.setAttribute('opacity', i % 2 ? '.25' : '1'), 750 + i * 160));
+    setTimeout(() => ld.setAttribute('opacity', '1'), 1250);
+    if (atom && atom.connected) Promise.race([atom.battery(), new Promise(r => setTimeout(() => r(null), 1500))]).then(p => {
+      const g = gEl.querySelector('.gp'); if (!g || p == null || !Number.isFinite(+p)) return;
+      p = Math.max(0, Math.min(100, Math.round(+p)));
+      g.textContent = p + '%'; g.style.opacity = 1;
+      if (p <= 20){ g.style.color = '#ff453a'; g.classList.add('lowb'); ld.setAttribute('fill', '#ff453a'); ld.classList.add('lowb'); }
+      $('bat').textContent = p + '%';
+    }).catch(() => {});
+    glyT = setTimeout(glyHide, 2800);
+  }
+  function glyHide(){ gEl.style.opacity = 0; setTimeout(() => { if (gEl.style.opacity === '0') gEl.innerHTML = ''; }, 350); }
+  function glyphOff(){
+    if (!set.gly) return;
+    clearTimeout(glyT); glySearching = false;
+    gEl.innerHTML = glySvg(); gEl.style.opacity = 1;
+    const svg = gEl.querySelector('svg');
+    gEl.querySelectorAll('.k,.ld').forEach(k => k.setAttribute('opacity', '1'));
+    svg.insertAdjacentHTML('beforeend', '<rect class="wp" x="8" y="0" width="24" height="0" fill="#000" stroke="none" style="transition:height .7s linear"/><path class="ln" d="M7 0h26" stroke="#ff453a" stroke-width="2.4" style="opacity:0;transition:transform .7s linear"/>');
+    setTimeout(() => {
+      svg.querySelector('.wp').setAttribute('height', '40');
+      const ln = svg.querySelector('.ln'); ln.style.opacity = 1; ln.style.transform = 'translateY(40px)';
+      setTimeout(() => { ln.style.transition = 'opacity .2s'; ln.style.opacity = 0; }, 700);
+    }, 450);
+    glyT = setTimeout(glyHide, 1700);
+  }
+  function glySearch(on){
+    if (on){
+      if (!set.gly || glySearching || (atom && atom.connected)) return;
+      clearTimeout(glyT); glySearching = true;
+      gEl.innerHTML = glySvg() + '<span class="gd"><i></i><i></i><i></i></span>';
+      gEl.style.opacity = 1;
+    } else if (glySearching){ glySearching = false; glyHide(); }
+  }
+
   /* ---------- Atom ---------- */
   const EV_NAMES = { press: 'press', release: 'release', click: 'click', longpress: 'long press', repeatpress: 'repeat' };
   const evName = (ev, clicks) => clicks > 1 ? (clicks === 2 ? 'double click' : clicks === 3 ? 'triple click' : clicks + '× click') : (EV_NAMES[ev] || ev);
-  let atom = null, busy = false, userOff = false;
+  let atom = null, busy = false, userOff = false, wasOn = false, showDots = true;
 
   function onButton(d){
     const n = d.button, el = keyFor(n);
@@ -195,6 +275,7 @@
     $('lastEv').textContent = name;
     $('lastRaw').textContent = d.raw;
     bump(n);
+    blinkDot();
     flash(el, d.event === 'longpress' || d.event === 'repeatpress' ? 'long' : 'flash');
     log(`#${n} ${name}   (${d.raw})`);
     if (set.hap) haptic();
@@ -203,7 +284,7 @@
 
   async function readInfo(){
     if (!atom || !atom.connected) return;
-    try { $('bat').textContent = (await atom.battery()) + '%'; } catch (e) { log('Battery: ' + e.message); }
+    try { await new Promise(r => setTimeout(r, 400)); $('bat').textContent = (await atom.battery()) + '%'; } catch (e) { log('Battery: ' + e.message); }
     try { $('fw').textContent = 'fw ' + (await atom.firmware()); } catch (e) {}
   }
 
@@ -220,6 +301,7 @@
       if (atom) { try { await atom.disconnect(); } catch (e) {} }
       atom = new AuraAtom({ lang: 'en', timeout: 15, autoReconnect: false, name: set.name || undefined });
       atom.on('status', s => {
+        if (s.state === 'scanning' && showDots) glySearch(true);
         if (s.state === 'scanning') setStatus(quiet ? 'Auto connect: searching…' : 'Searching for Atom…', 'warn');
         else if (s.state === 'connecting') setStatus('Connecting to ' + (s.name || 'Atom') + '…', 'warn');
         else if (s.state === 'connected') setStatus(s.name || 'Connected', 'ok');
@@ -228,6 +310,7 @@
       });
       atom.on('connect', d => {
         log('Connected: ' + d.name);
+        wasOn = true; showDots = false; glyphShow();
         $('bConnect').textContent = 'Disconnect';
         haptic(); setTimeout(haptic, 160);
         atom.vibrate('..').catch(() => {});
@@ -235,6 +318,8 @@
       });
       atom.on('disconnect', () => {
         log('Disconnected');
+        if (wasOn){ wasOn = false; glyphOff(); }
+        showDots = true;   // search dots again while it reconnects
         $('bConnect').textContent = 'Connect';
         Object.values(keys).forEach(k => k.classList.remove('down'));
         if (set.auto && !userOff){ setStatus('Lost Atom, reconnecting…', 'warn'); setTimeout(() => connect(true), 2500); }
@@ -243,6 +328,7 @@
       atom.on('line', ({ line }) => { if (!/^isb\d+,/.test(line)) log('« ' + line); });
       await atom.connect();
     } catch (e) {
+      glySearch(false); showDots = false;   // later auto tries search quietly
       setStatus(quiet ? 'Auto connect: no Atom found' : 'Error: ' + e.message, quiet ? '' : 'bad');
       log('Connect failed: ' + e.message);
       if (quiet && set.auto && !userOff && document.visibilityState === 'visible') setTimeout(() => connect(true), 4000);
@@ -259,7 +345,7 @@
     $('bConnect').textContent = 'Connect';
   }
 
-  $('bConnect').onclick = () => (atom && atom.connected) ? disconnect() : connect(false);
+  $('bConnect').onclick = () => { if (atom && atom.connected) disconnect(); else { showDots = true; connect(false); } };
   $('bBuzz').onclick = () => { if (atom && atom.connected) atom.vibrate('.-.').catch(e => log(e.message)); else log('Not connected'); };
   $('bInfo').onclick = () => { if (atom && atom.connected) readInfo(); else log('Not connected'); };
 
