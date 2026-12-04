@@ -21,6 +21,13 @@
   #status{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .meta{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
   .ver{font-size:11px;opacity:.4}
+  #batt{display:none;align-items:center;gap:5px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+  #batt.on{display:flex}
+  #batt .shell{position:relative;width:25px;height:12px;border:1.5px solid var(--dim);border-radius:4px;padding:1.5px}
+  #batt .shell::after{content:"";position:absolute;right:-4px;top:3px;width:2px;height:4px;border-radius:0 2px 2px 0;background:var(--dim)}
+  #batt .lvl{height:100%;border-radius:1.5px;background:var(--ok);transition:width .4s}
+  #batt .bolt{display:none;width:9px;height:12px} #batt.chg .bolt{display:block}
+  #batt.low .lvl{background:var(--bad)} #batt.low .pct{color:var(--bad)} #batt.mid .lvl{background:var(--warn)}
   .card{border-radius:22px;background:var(--bg2);padding:14px;margin-bottom:12px;
     box-shadow:inset 5px 5px 12px var(--sh),inset -5px -5px 12px var(--hi)}
   #last{text-align:center;padding:22px 10px}
@@ -78,9 +85,9 @@
   <header>
     <div id="dot" class="dot"></div>
     <div id="status">Not connected</div>
-    <div class="meta" id="bat"></div>
+    <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <div class="meta" id="fw"></div>
-    <div class="ver">v2</div>
+    <div class="ver">v3</div>
   </header>
 
   <div class="card" id="last">
@@ -232,7 +239,7 @@
       p = Math.max(0, Math.min(100, Math.round(+p)));
       g.textContent = p + '%'; g.style.opacity = 1;
       if (p <= 20){ g.style.color = '#ff453a'; g.classList.add('lowb'); ld.setAttribute('fill', '#ff453a'); ld.classList.add('lowb'); }
-      $('bat').textContent = p + '%';
+      showBatt(p);
     }).catch(() => {});
     glyT = setTimeout(glyHide, 2800);
   }
@@ -282,9 +289,28 @@
     if (set.echo && atom) atom.vibrate('.').catch(() => {});
   }
 
+  function showBatt(p, chg){
+    const b = $('batt');
+    if (p == null || !Number.isFinite(+p)){ b.classList.remove('on'); return; }
+    p = Math.max(0, Math.min(100, Math.round(+p)));
+    $('bat').textContent = p + '%';
+    $('battLvl').style.width = Math.max(4, p) + '%';
+    b.classList.add('on');
+    b.classList.toggle('low', p <= 20); b.classList.toggle('mid', p > 20 && p <= 40);
+    if (chg != null) b.classList.toggle('chg', !!chg);
+  }
+  async function readBatt(){
+    if (!atom || !atom.connected) return;
+    let p = null, c = null;
+    try { p = await atom.battery(); } catch (e) {}
+    try { c = await atom.isCharging(); } catch (e) {}
+    if (p != null) showBatt(p, c);
+  }
+  setInterval(readBatt, 60000);
   async function readInfo(){
     if (!atom || !atom.connected) return;
-    try { await new Promise(r => setTimeout(r, 400)); $('bat').textContent = (await atom.battery()) + '%'; } catch (e) { log('Battery: ' + e.message); }
+    await new Promise(r => setTimeout(r, 400));
+    await readBatt();
     try { $('fw').textContent = 'fw ' + (await atom.firmware()); } catch (e) {}
   }
 
@@ -322,6 +348,7 @@
         showDots = true;   // search dots again while it reconnects
         $('bConnect').textContent = 'Connect';
         Object.values(keys).forEach(k => k.classList.remove('down'));
+        showBatt(null);
         if (set.auto && !userOff){ setStatus('Lost Atom, reconnecting…', 'warn'); setTimeout(() => connect(true), 2500); }
       });
       atom.on('button', onButton);
@@ -343,6 +370,7 @@
     if (atom) { try { await atom.disconnect(); } catch (e) {} }
     setStatus('Disconnected', '');
     $('bConnect').textContent = 'Connect';
+    showBatt(null);
   }
 
   $('bConnect').onclick = () => { if (atom && atom.connected) disconnect(); else { showDots = true; connect(false); } };
