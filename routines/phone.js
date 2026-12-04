@@ -80,6 +80,11 @@
   .ipRem{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:.5px solid rgba(84,84,88,.6);font-size:17px}
   .ipRem i{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(235,235,245,.35);flex:none}
   .ipTo{display:inline-block;padding:3px 9px;border-radius:12px;background:rgba(10,132,255,.25);color:#4aa3ff}
+  .ipSel .tx{background:rgba(10,132,255,.4);border-radius:3px}
+  .ipFlash{position:absolute;inset:0;background:#fff;z-index:70;opacity:0;pointer-events:none;transition:opacity .35s}
+  .ipShot{position:absolute;left:14px;bottom:40px;width:92px;height:200px;border-radius:12px;border:3px solid #fff;z-index:69;background-size:cover;box-shadow:0 6px 18px rgba(0,0,0,.5);
+    transform:scale(1.8) translate(40%,-40%);opacity:0;transition:transform .45s cubic-bezier(.2,.8,.3,1),opacity .3s;background:#222}
+  .ipShot.on{transform:none;opacity:1}
   .ipBuzz{animation:ipBz .3s}
   @keyframes ipBz{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
   `;
@@ -135,6 +140,7 @@
     <svg width="17" height="12" viewBox="0 0 17 12" fill="#fff"><path d="M8.5 2.3c2.4 0 4.6.9 6.3 2.5l1.2-1.2A10.5 10.5 0 0 0 8.5.6 10.5 10.5 0 0 0 1 3.6l1.2 1.2a8.8 8.8 0 0 1 6.3-2.5zm0 3.4c1.5 0 2.8.5 3.9 1.5l1.2-1.2a7.3 7.3 0 0 0-10.2 0l1.2 1.2c1-1 2.4-1.5 3.9-1.5zm0 3.3c.6 0 1.1.2 1.5.6L8.5 11.1 7 9.6c.4-.4.9-.6 1.5-.6z"/></svg>
     <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="16" height="9" rx="2.5" fill="#fff"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill="#fff" fill-opacity=".45"/></svg>`;
 
+  let clip = '';
   function mount(host) {
     if (!document.getElementById('ipCss')) { const st = document.createElement('style'); st.id = 'ipCss'; st.textContent = css; document.head.appendChild(st); }
     const wrap = document.createElement('div'); wrap.className = 'ipS';
@@ -166,7 +172,7 @@
           <svg class="ipFace" viewBox="0 0 44 44" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 13V9a5 5 0 0 1 5-5h4M31 4h4a5 5 0 0 1 5 5v4M40 31v4a5 5 0 0 1-5 5h-4M13 40H9a5 5 0 0 1-5-5v-4M16 16v3M28 16v3M22 16v8h-2M16 30c3 3 9 3 12 0"/></svg>` : ''}
         <div class="ipHUD"></div>
         <div class="ipBar"></div>`;
-      st = { app: null, view: null, spot: false, sq: '', calc: '', expr: '', locked: !!opts.lock, msg: '' };
+      st = { app: null, view: null, spot: false, sq: '', calc: '', expr: '', locked: !!opts.lock, msg: '', sel: false, hist: [], redo: [] };
       spotResults();
       if (opts.lock) q('.ipSB').style.opacity = opts.lockImg ? '0' : '1';   // a screenshot has its own status bar
     }
@@ -318,6 +324,7 @@
     function txtEl() { return st.view ? st.view.querySelector('.ipTxt') : null; }
     function addText(ch) {
       if (!st.view) return;
+      if (st.sel && !st._inSet) { setSel(false); st._inSet = true; setText(''); st._inSet = false; }
       if (st.app === 'Calculator') return calcKey(ch);
       if (st.app === 'Messages' && st.msg === 'to') { const t = st.view.querySelector('.toTx'); t.textContent += ch; return; }
       if (st.app === 'Reminders') { const r = st.view.querySelector('.ipRem.cur span'); if (r) r.textContent += ch; return; }
@@ -334,7 +341,9 @@
     function rawText() { const t = txtEl(); if (!t) return ''; const tx = t.querySelector('.tx'); return tx.dataset.raw ?? tx.textContent; }
     function setText(s) {
       const t = txtEl(); if (!t) return; const tx = t.querySelector('.tx'); tx.textContent = ''; delete tx.dataset.raw;
+      const was = st._inSet; st._inSet = true;
       for (const ch of s) addText(ch);
+      st._inSet = was;
       if (!s) { const ph = t.querySelector('.ph'); if (ph) ph.style.display = ''; }
     }
     /* calculator */
@@ -360,6 +369,44 @@
     let hudT = 0;
     function hud(html) { const h = q('.ipHUD'); h.innerHTML = html; h.classList.add('on'); clearTimeout(hudT); hudT = setTimeout(() => h.classList.remove('on'), 800); }
     const kbd = k => k.split('-').map(p => `<kbd>${({ cmd: '⌘', command: '⌘', shift: '⇧', alt: '⌥', option: '⌥', ctrl: '⌃', control: '⌃', return: 'return ⏎', enter: 'return ⏎', space: 'space', backspace: '⌫', delete: '⌫', tab: 'tab ⇥', escape: 'esc', up: '↑', down: '↓', left: '←', right: '→' })[p] || p.toUpperCase()}</kbd>`).join('');
+
+    /* ---- selection, clipboard, undo ---- */
+    function setSel(on) {
+      st.sel = on;
+      const t = txtEl(); if (t) t.classList.toggle('ipSel', on);
+      if (st.spot) { const e = q('.sq'); if (e) e.style.background = on ? 'rgba(10,132,255,.45)' : ''; }
+    }
+    function snap() { if (st.view && st.app !== 'Calculator') { st.hist.push(rawText()); if (st.hist.length > 50) st.hist.shift(); st.redo = []; } }
+    function replaceSel(s) { if (st.sel) { setSel(false); setText(''); } }
+    async function edit(k) {
+      if (k === 'cmd-a') { setSel(true); return true; }
+      if (k === 'cmd-c') { const s = st.spot ? st.sq : rawText(); if (st.sel && s) { clip = s; hud('Copied'); } else hud('Nothing selected'); return true; }
+      if (k === 'cmd-x') { if (st.sel) { if (st.spot) { clip = st.sq; st.sq = ''; q('.sq').textContent = ''; spotResults(); } else { clip = rawText(); snap(); setText(''); } setSel(false); hud('Cut'); } else hud('Nothing selected'); return true; }
+      if (k === 'cmd-v') {
+        if (!clip) { hud('Clipboard is empty'); return true; }
+        if (st.spot) { if (st.sel) { st.sq = ''; setSel(false); } st.sq += clip; q('.sq').textContent = st.sq; q('.ph').style.display = 'none'; spotResults(); return true; }
+        if (!st.view) return true;
+        snap(); replaceSel(); for (const ch of clip) addText(ch); return true;
+      }
+      if (k === 'cmd-z') { if (st.hist.length) { st.redo.push(rawText()); setText(st.hist.pop()); } setSel(false); return true; }
+      if (k === 'cmd-shift-z') { if (st.redo.length) { st.hist.push(rawText()); setText(st.redo.pop()); } return true; }
+      if (k === 'alt-backspace') { snap(); setText(rawText().replace(/\S+\s*$|\s+$/, '')); return true; }
+      if (k === 'cmd-backspace') { snap(); const s = rawText(), i = s.lastIndexOf('\n'); setText(i < 0 ? '' : s.slice(0, i + 1)); return true; }
+      if (k === 'cmd-shift-3' || k === 'cmd-shift-4') {
+        const f = document.createElement('div'); f.className = 'ipFlash'; scr.appendChild(f);
+        requestAnimationFrame(() => { f.style.transition = 'none'; f.style.opacity = '.9'; requestAnimationFrame(() => { f.style.transition = ''; f.style.opacity = '0'; }); });
+        const th = document.createElement('div'); th.className = 'ipShot';
+        th.style.background = st.view ? st.view.style.background : '#2a1f4d'; scr.appendChild(th);
+        await sleep(60); th.classList.add('on'); hud('Screenshot');
+        setTimeout(() => { th.style.opacity = '0'; setTimeout(() => { th.remove(); f.remove(); }, 400); }, 1600);
+        return true;
+      }
+      if (k === 'cmd-tab') { hud('App switcher'); return true; }
+      if (k === 'cmd-f') { hud('Find in app'); return true; }
+      if (k === 'cmd-w') { hud('Close'); return true; }
+      if (k === 'cmd-up' || k === 'cmd-down' || /^(alt|cmd|shift)-(left|right)$/.test(k) || /^(left|right|up|down)$/.test(k)) { setSel(false); return true; }
+      return false;
+    }
 
     /* ---- public ---- */
     async function key(k) {
@@ -399,13 +446,16 @@
       if (k === 'backspace' || k === 'delete') {
         if (st.spot) { st.sq = st.sq.slice(0, -1); q('.sq').textContent = st.sq; q('.ph').style.display = st.sq ? 'none' : ''; spotResults(); return; }
         if (st.app === 'Calculator') return calcKey('\b');
+        snap();
+        if (st.sel) { setSel(false); setText(''); return; }
         setText(rawText().slice(0, -1)); return;
       }
-      if (k === 'cmd-n' || k === 'cmd-t') { newItem(k); return; }
-      if (k === 'cmd-a') return;
-      if (k === 'cmd-v') { if (st.app) for (const ch of '[pasted]') addText(ch); return; }
+      if (k === 'cmd-n' || k === 'cmd-t') { setSel(false); newItem(k); return; }
+      if (await edit(k)) return;
     }
     async function type(str, msPerChar, cancelled) {
+      if (st.spot && st.sel) { st.sq = ''; setSel(false); }
+      else if (st.view && str) snap();
       for (const ch of String(str)) {
         if (cancelled && cancelled()) return;
         if (st.spot) { st.sq += ch; q('.sq').textContent = st.sq; q('.ph').style.display = 'none'; spotResults(); }
@@ -421,7 +471,7 @@
     }
     setInterval(() => { const t = scr.querySelector('.ipSB .t'); if (t) t.textContent = time(); }, 15000);
     reset(); fit(220);
-    return { el: wrap, reset, unlock, key, type, hud, buzz, fit, appFor, get app() { return st.app; }, get spot() { return st.spot; } };
+    return { el: wrap, reset, unlock, key, type, hud, buzz, fit, appFor, setClip(t) { clip = String(t || ''); }, get clip() { return clip; }, get app() { return st.app; }, get spot() { return st.spot; } };
   }
 
   global.PhoneSim = { mount, APPS: APPS.map(a => a[0]), W, H, BZ };

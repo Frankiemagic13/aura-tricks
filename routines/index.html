@@ -72,7 +72,8 @@
   #empty{padding:14px 4px;color:var(--dim);font-size:14px;text-align:center}
   #dock{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(env(safe-area-inset-bottom) + 12px);background:linear-gradient(transparent,var(--bg) 30%);display:flex;gap:10px;max-width:520px;margin:0 auto}
   #dock button{flex:1;padding:14px 8px}
-  #dock #bUp{flex:2;color:var(--ac)}
+  #dock #bSave{flex:1.4;color:var(--ac)}
+  #dock button{font-size:14px;padding:14px 4px}
   /* sheet */
   #shade{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:40}
   #shade.on{display:block}
@@ -122,7 +123,7 @@
     <div id="dot" class="dot"></div>
     <div id="status">Not connected</div>
     <div id="bat"></div>
-    <div class="ver">v4</div>
+    <div class="ver">v5</div>
   </header>
 
   <div id="rname">
@@ -167,6 +168,7 @@
         <div style="flex:1"></div>
         <div class="r"><span>Play when the Atom button is pressed</span><input type="checkbox" id="sPrevAtom"></div>
         <div class="r"><span>Slow motion</span><input type="checkbox" id="sSlow"></div>
+        <div class="r"><span>Clipboard at start</span><input id="sClip" placeholder="empty" style="width:96px;padding:6px 8px;font-size:12px" autocorrect="off" spellcheck="false"></div>
         <div class="r"><span>Start on lock screen</span><input type="checkbox" id="sLock"></div>
         <div class="r"><span id="lockLbl">Lock screen picture</span><span style="display:flex;gap:6px"><button id="bLockPic" style="padding:6px 10px;font-size:12px">Choose</button><button id="bLockClr" style="padding:6px 10px;font-size:12px;display:none">×</button></span></div>
         <input type="file" id="lockFile" accept="image/*" style="display:none">
@@ -182,22 +184,24 @@
     <div class="r"><span>Wait after typing (ms)</span><input type="number" id="sAfter" min="0" max="3000" step="50"></div>
     <div class="r"><span>App load wait (ms)</span><input type="number" id="sLaunch" min="200" max="4000" step="50"></div>
     <div class="r"><span>Double-click time (ms)</span><input type="number" id="sDbl" min="150" max="800" step="10"></div>
+    <div class="r"><span>Saved app name</span><input id="sApp" maxlength="12" style="width:120px" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+    <div class="r"><span>Start it when the Atom turns on</span><input type="checkbox" id="sBoot"></div>
     <div class="r"><span>Atom buzz on each routine</span><input type="checkbox" id="sBuzz"></div>
     <div class="r"><span>Help</span><button id="bHelp" style="padding:8px 14px">Show</button></div>
     <div id="help" style="display:none;padding-top:8px">
       <p><b>1. Pair the Atom as a keyboard.</b> Open iOS Settings › Bluetooth and pair the Atom. Accept the keyboard prompt. Do this one time only.</p>
       <p><b>2. Connect this page.</b> Open this page in Aura and tap Connect. The page finds your Atom.</p>
       <p><b>3. Make routines.</b> Tap a button on the remote picture (or press it on the Atom). Pick Click, Double or Hold. Add steps.</p>
-      <p><b>4. Upload.</b> Tap Upload to Atom. Now the Atom types the steps in any app, also when this page is closed.</p>
+      <p><b>4. Upload or save.</b> <b>Upload</b> runs the routine on the Atom until it turns off. <b>Save to Atom</b> stores it on the Atom as a mini-app and starts it each time the Atom turns on. After you save, you do not need Aura: the Atom types the steps in any app.</p>
       <p><b>Open app</b> presses ⌘Space (Spotlight), types the app name and presses Enter. Short names are faster: type “calc” for Calculator.</p>
-      <p><b>After the Atom turns off,</b> open this page and upload again. With “Upload when the Atom connects” on, the page does it for you.</p>
+      <p><b>Change a routine:</b> edit it here, then tap Save to Atom again. The new version replaces the old one.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time to show it again.</p>
     </div>
   </div>
 
   <div class="card panel" id="pCode">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <span class="lbl">MagiScript (made from your steps)</span>
+      <span class="lbl">MagiScript <span id="codeChk" style="text-transform:none;letter-spacing:0;font-weight:600"></span></span>
       <button id="bCopy" style="padding:6px 12px;font-size:12px">Copy</button>
     </div>
     <pre id="code"></pre>
@@ -214,7 +218,8 @@
 <div id="dock">
   <button id="bPrev">Preview</button>
   <button id="bTest">Test</button>
-  <button id="bUp">Upload to Atom</button>
+  <button id="bUp">Upload</button>
+  <button id="bSave">Save to Atom</button>
 </div>
 
 <div id="big"><div id="bigTop"><div id="bigStep">Button 1 · Click</div><button id="bigPlay" style="padding:8px 14px;color:var(--ac)">▶ Play</button><button id="bigX" style="padding:8px 14px">Close</button></div><div id="bigHost"></div></div>
@@ -223,6 +228,7 @@
 
 <script src="../aurakit/devices/aura-atom.js"></script>
 <script src="phone.js"></script>
+<script src="https://msedit.electricks.info/js/compiler.browser.min.js" async id="msc"></script>
 <script>
 (() => {
 'use strict';
@@ -237,6 +243,7 @@ const ACTIONS = {
   app:   { name: 'App action',   note: 'New note, message…', color: '#5fe0a0', def: () => ({ a: 'note', text: '', to: '' }) },
   type:  { name: 'Type text',    note: 'Types fast',       color: '#6fd3ff', def: () => ({ text: '', enter: false }) },
   key:   { name: 'Key / combo',  note: '⌘V, Enter, arrows', color: '#6fd3ff', def: () => ({ key: 'return', times: 1 }) },
+  edit:  { name: 'Edit / system', note: 'Copy, paste, undo…', color: '#ffcc66', def: () => ({ op: 'copy' }) },
   wait:  { name: 'Wait',         note: 'Milliseconds',     color: '#8b929c', def: () => ({ ms: 300 }) },
   home:  { name: 'Go home',      note: '⌘H',               color: '#6fd3ff', def: () => ({}) },
   media: { name: 'Media key',    note: 'Play, volume',     color: '#6fd3ff', def: () => ({ m: 'MEDIA_PLAY_PAUSE' }) },
@@ -250,7 +257,38 @@ const APP_ACTS = {
   tab:      { label: 'Safari: open website', app: 'Safari', key: 'cmd-t', field: 'Website or search', enter: true },
   reminder: { label: 'New reminder',    app: 'Reminders', key: 'cmd-n', field: 'Reminder', enter: true }
 };
-const KEY_PRESETS = ['return', 'cmd-v', 'cmd-c', 'cmd-a', 'cmd-space', 'cmd-h', 'cmd-tab', 'backspace', 'tab', 'up', 'down', 'left', 'right', 'escape'];
+// Edit and system shortcuts (iOS hardware-keyboard shortcuts).
+const EDIT_OPS = {
+  copy:       { label: 'Copy',          keys: ['cmd-c'] },
+  paste:      { label: 'Paste',         keys: ['cmd-v'] },
+  cut:        { label: 'Cut',           keys: ['cmd-x'] },
+  selall:     { label: 'Select all',    keys: ['cmd-a'] },
+  copyall:    { label: 'Copy all text', keys: ['cmd-a', 'cmd-c'] },
+  cutall:     { label: 'Cut all text',  keys: ['cmd-a', 'cmd-x'] },
+  clear:      { label: 'Clear all text', keys: ['cmd-a', 'backspace'] },
+  pasteenter: { label: 'Paste + Enter', keys: ['cmd-v', 'return'] },
+  undo:       { label: 'Undo',          keys: ['cmd-z'] },
+  redo:       { label: 'Redo',          keys: ['cmd-shift-z'] },
+  delchar:    { label: 'Delete letter', keys: ['backspace'] },
+  delword:    { label: 'Delete word',   keys: ['alt-backspace'] },
+  delline:    { label: 'Delete line',   keys: ['cmd-backspace'] },
+  wordleft:   { label: 'Word left',     keys: ['alt-left'] },
+  wordright:  { label: 'Word right',    keys: ['alt-right'] },
+  linestart:  { label: 'Line start',    keys: ['cmd-left'] },
+  lineend:    { label: 'Line end',      keys: ['cmd-right'] },
+  top:        { label: 'Go to top',     keys: ['cmd-up'] },
+  bottom:     { label: 'Go to end',     keys: ['cmd-down'] },
+  newitem:    { label: 'New (⌘N)',      keys: ['cmd-n'] },
+  find:       { label: 'Find (⌘F)',     keys: ['cmd-f'] },
+  close:      { label: 'Close (⌘W)',    keys: ['cmd-w'] },
+  switcher:   { label: 'App switcher',  keys: ['cmd-tab'] },
+  screenshot: { label: 'Screenshot',    keys: ['cmd-shift-3'] },
+  spotlight:  { label: 'Spotlight',     keys: ['cmd-space'] }
+};
+const KEYSYM = { cmd: '⌘', shift: '⇧', alt: '⌥', option: '⌥', ctrl: '⌃', backspace: '⌫', return: '⏎', space: 'Space', tab: '⇥', left: '←', right: '→', up: '↑', down: '↓', escape: 'esc' };
+const keyLabel = k => String(k).split('-').map(p => KEYSYM[p] || p.toUpperCase()).join('');
+const EDIT_SHEET = ['copy', 'paste', 'cut', 'selall', 'copyall', 'clear', 'pasteenter', 'undo', 'redo', 'delword', 'delline', 'screenshot', 'switcher', 'find'];
+const KEY_PRESETS = ['return', 'cmd-c', 'cmd-v', 'cmd-x', 'cmd-a', 'cmd-z', 'cmd-space', 'cmd-h', 'cmd-tab', 'backspace', 'tab', 'up', 'down', 'left', 'right', 'escape'];
 const MEDIA = [['MEDIA_PLAY_PAUSE', 'Play / pause'], ['MEDIA_NEXT_TRACK', 'Next track'], ['MEDIA_PREVIOUS_TRACK', 'Previous track'],
   ['MEDIA_VOLUME_UP', 'Volume up'], ['MEDIA_VOLUME_DOWN', 'Volume down'], ['MEDIA_MUTE', 'Mute']];
 const LEDC = [['p', 'Purple'], ['r', 'Red'], ['g', 'Green'], ['b', 'Blue'], ['y', 'Yellow'], ['o', 'Orange'], ['c', 'Cyan'], ['w', 'White'], ['x', 'Off']];
@@ -267,7 +305,7 @@ function sample(){
 let db;
 try { db = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
 if (!db || !Array.isArray(db.routines) || !db.routines.length) db = { routines: [sample()], active: null, sel: { b: 1, g: 'click' } };
-db.set = Object.assign({ auto: true, autoUp: false, spot: 300, after: 200, dbl: 300, buzz: false, prevAtom: true, slow: false, launch: 700, lock: false }, db.set || {});
+db.set = Object.assign({ auto: true, autoUp: false, spot: 300, after: 200, dbl: 300, buzz: false, prevAtom: true, slow: false, launch: 700, lock: false, appName: 'routines', boot: true, clip: '' }, db.set || {});
 db.sel = db.sel || { b: 1, g: 'click' };
 if (!db.routines.find(r => r.id === db.active)) db.active = db.routines[0].id;
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) {} };
@@ -295,6 +333,7 @@ function stepSummary(s){
     case 'type': return '“' + (s.text || '') + '”' + (s.enter ? ' + Enter' : '');
     case 'key': return s.key + (s.times > 1 ? ' × ' + s.times : '');
     case 'wait': return s.ms + ' ms';
+    case 'edit': { const E = EDIT_OPS[s.op] || EDIT_OPS.copy; return E.label + ' · ' + E.keys.map(keyLabel).join(' '); }
     case 'home': return 'cmd-h';
     case 'media': return (MEDIA.find(m => m[0] === s.m) || ['', s.m])[1];
     case 'buzz': return s.p;
@@ -305,11 +344,12 @@ function stepSummary(s){
 function stepMs(s){
   const st = db.set;
   switch (s.t){
-    case 'open': return st.spot + (s.app || '').length * 25 + st.after + 50;
+    case 'open': return st.spot + (s.app || '').length * 25 + st.after + (+st.launch || 700);
     case 'app': { const A = APP_ACTS[s.a] || APP_ACTS.note; return st.spot + A.app.length * 25 + st.after + (+st.launch || 700) + 300 + ((s.to || '').length + (s.text || '').length) * 25 + (s.to ? 500 : 0); }
     case 'type': return (s.text || '').length * 25 + (s.enter ? 30 : 0);
     case 'key': return 30 * (s.times || 1);
     case 'wait': return +s.ms || 0;
+    case 'edit': return 60 * (EDIT_OPS[s.op] || EDIT_OPS.copy).keys.length;
     default: return 30;
   }
 }
@@ -367,6 +407,10 @@ function editorHtml(s, i){
       h += field('Key', `<input data-f="key" value="${esc(s.key || '')}" placeholder="cmd-v" autocapitalize="off" autocorrect="off" spellcheck="false">`);
       h += `<div class="presets">${KEY_PRESETS.map(k => `<button data-preset="${k}">${k}</button>`).join('')}</div>`;
       h += field('Times', `<input type="number" data-f="times" min="1" max="50" value="${s.times || 1}">`);
+      break;
+    case 'edit':
+      h += field('Action', `<select data-f="op" data-rerender="1">${Object.entries(EDIT_OPS).map(([k, v]) => `<option value="${k}" ${k === s.op ? 'selected' : ''}>${v.label}</option>`).join('')}</select>`);
+      h += `<div class="hint">Presses ${(EDIT_OPS[s.op] || EDIT_OPS.copy).keys.map(keyLabel).join(', then ')}. Copy, cut and paste use the iPhone clipboard.</div>`;
       break;
     case 'wait':
       h += field('Milliseconds', `<input type="number" data-f="ms" min="0" max="10000" step="50" value="${s.ms}">`);
@@ -447,9 +491,9 @@ function stepAct(act, i){
   else if (act === 'del'){ list.splice(i, 1); openStep = -1; }
   setList(list); renderAll();
 }
-function addStep(t){
+function addStep(t, extra){
   const list = stepsOf(db.sel.b, db.sel.g).slice();
-  list.push(Object.assign({ t }, ACTIONS[t].def()));
+  list.push(Object.assign({ t }, ACTIONS[t].def(), extra || {}));
   openStep = list.length - 1;
   setList(list); closeSheet(); renderAll();
   setTimeout(() => { const inp = document.querySelectorAll('.step')[openStep]?.querySelector('input'); if (inp && t !== 'wait') inp.focus(); }, 50);
@@ -463,8 +507,10 @@ $('addStep').onclick = () => {
   const btn = (t) => `<button data-add="${t}"><i style="background:${ACTIONS[t].color}"></i><span>${ACTIONS[t].name}<small>${ACTIONS[t].note}</small></span></button>`;
   openSheet(`<h2>Add a step</h2>
     <div class="lbl">Keyboard (types in any app)</div><div class="agrid">${['open', 'app', 'type', 'key', 'home', 'media', 'wait'].map(btn).join('')}</div>
+    <div class="lbl">Edit and system</div><div class="agrid">${EDIT_SHEET.map(op => `<button data-edit="${op}"><i style="background:#ffcc66"></i><span>${EDIT_OPS[op].label}<small>${EDIT_OPS[op].keys.map(keyLabel).join(' then ')}</small></span></button>`).join('')}</div>
     <div class="lbl">Atom</div><div class="agrid">${['buzz', 'led'].map(btn).join('')}</div>`);
   $('sheetBody').querySelectorAll('[data-add]').forEach(b => b.onclick = () => addStep(b.dataset.add));
+  $('sheetBody').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => addStep('edit', { op: b.dataset.edit }));
 };
 $('bRMenu').onclick = () => {
   openSheet(`<h2>Routine</h2>
@@ -492,10 +538,16 @@ function bindSet(id, key, num){
     save(); renderMeta();
   };
 }
-bindSet('sAuto', 'auto'); bindSet('sAutoUp', 'autoUp'); bindSet('sSpot', 'spot'); bindSet('sAfter', 'after'); bindSet('sDbl', 'dbl'); bindSet('sLaunch', 'launch'); bindSet('sBuzz', 'buzz');
+bindSet('sAuto', 'auto'); bindSet('sAutoUp', 'autoUp'); bindSet('sSpot', 'spot'); bindSet('sAfter', 'after'); bindSet('sDbl', 'dbl'); bindSet('sBoot', 'boot');
+$('sApp').value = db.set.appName; $('sApp').onchange = () => { const v = $('sApp').value.toLowerCase().replace(/[^a-z0-9_-]/g, '').replace(/^_+/, '').slice(0, 12) || 'routines'; db.set.appName = v; $('sApp').value = v; save(); }; bindSet('sLaunch', 'launch'); bindSet('sBuzz', 'buzz');
 $('bSets').onclick = () => { const on = $('pSets').classList.toggle('on'); $('bSets').classList.toggle('on', on); };
 $('bHelp').onclick = () => { const h = $('help'); const on = h.style.display === 'none'; h.style.display = on ? 'block' : 'none'; $('bHelp').textContent = on ? 'Hide' : 'Show'; };
-$('bCode').onclick = () => { const on = $('pCode').classList.toggle('on'); $('bCode').classList.toggle('on', on); if (on) $('code').textContent = buildScript(); };
+async function showCode(){
+  const code = buildScript(); $('code').textContent = code;
+  try { const bc = await compile(code); $('codeChk').textContent = '✓ Compiles · ' + bc.length + ' bytes'; $('codeChk').style.color = 'var(--ok)'; }
+  catch (e) { $('codeChk').textContent = e.message; $('codeChk').style.color = 'var(--bad)'; }
+}
+$('bCode').onclick = () => { const on = $('pCode').classList.toggle('on'); $('bCode').classList.toggle('on', on); if (on) showCode(); };
 $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(buildScript()); toast('Script copied'); } catch (e) { toast('Copy failed'); } };
 
 /* ================= MagiScript generator ================= */
@@ -506,7 +558,7 @@ function stepCode(s, ind){
   switch (s.t){
     case 'open':
       if (!(s.app || '').trim()) break;
-      L.push(`keyboard.tap('cmd-space');`, `wait(${st.spot});`, `keyboard.type(${q(s.app.trim())});`, `wait(${st.after});`, `keyboard.tap('return');`);
+      L.push(`keyboard.tap('cmd-space');`, `wait(${st.spot});`, `keyboard.type(${q(s.app.trim())});`, `wait(${st.after});`, `keyboard.tap('return');`, `wait(${+st.launch || 700});`);
       break;
     case 'app': {
       const A = APP_ACTS[s.a] || APP_ACTS.note;
@@ -528,6 +580,7 @@ function stepCode(s, ind){
       break;
     }
     case 'wait': if (+s.ms > 0) L.push(`wait(${Math.round(+s.ms)});`); break;
+    case 'edit': (EDIT_OPS[s.op] || EDIT_OPS.copy).keys.forEach((k, i) => { if (i) L.push('wait(60);'); L.push(`keyboard.tap('${k}');`); }); break;
     case 'home': L.push(`keyboard.tap('cmd-h');`); break;
     case 'media': if (MEDIA.some(m => m[0] === s.m)) L.push(`media.tap(${s.m});`); break;
     case 'buzz': { const p = String(s.p || '').replace(/[^.\-=!' ]/g, ''); if (p) L.push(`atom.vibrate(${q(p)});`); break; }
@@ -587,7 +640,7 @@ function main() {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const sim = PhoneSim.mount($('phoneHost')); sim.fit(200);
 let pv = true, runId = 0;
-const PV_KEY = { app: 'App action', open: 'Open app', type: 'Type text', key: 'Key', wait: 'Wait', home: 'Go home', media: 'Media key', buzz: 'Vibrate Atom', led: 'Atom LED' };
+const PV_KEY = { edit: 'Edit', app: 'App action', open: 'Open app', type: 'Type text', key: 'Key', wait: 'Wait', home: 'Go home', media: 'Media key', buzz: 'Vibrate Atom', led: 'Atom LED' };
 function renderPrevList(list, cur){
   $('prevTitle').textContent = 'Button ' + db.sel.b + ' · ' + GESTURES.find(x => x[0] === db.sel.g)[1];
   $('bigStep').textContent = $('prevTitle').textContent + (cur >= 0 && cur < list.length ? ' — ' + (cur + 1) + '. ' + PV_KEY[list[cur].t] + ' · ' + stepSummary(list[cur]) : '');
@@ -600,6 +653,7 @@ async function playPreview(b = db.sel.b, g = db.sel.g){
   $('pPrev').classList.add('on'); $('bPrev').classList.add('on');
   const list = stepsOf(b, g);
   sim.reset({ lock: !!db.set.lock, lockImg });
+  sim.setClip(db.set.clip || '');
   renderPrevList(list, -1);
   await sleep(db.set.lock ? 700 * slow : 350);
   if (db.set.lock){ if (stop()) return; await sim.unlock(); await sleep(200); }
@@ -612,7 +666,7 @@ async function playPreview(b = db.sel.b, g = db.sel.g){
         await sim.key('cmd-space'); await sleep(st.spot * slow);
         await sim.type((s.app || '').trim(), 25 * slow, stop); await sleep(st.after * slow);
         if (stop()) return;
-        await sim.key('return'); await sleep(250 * slow); break;
+        await sim.key('return'); await sleep((+st.launch || 700) * slow); break;
       case 'app': {
         const A = APP_ACTS[s.a] || APP_ACTS.note;
         await sim.key('cmd-space'); await sleep(st.spot * slow);
@@ -633,6 +687,9 @@ async function playPreview(b = db.sel.b, g = db.sel.g){
         for (let n = 0; n < Math.max(1, +s.times || 1); n++){ if (stop()) return; await sim.key(safeKey(s.key)); await sleep(90 * slow); }
         break;
       case 'wait': await sleep((+s.ms || 0) * slow); break;
+      case 'edit':
+        for (const k of (EDIT_OPS[s.op] || EDIT_OPS.copy).keys){ if (stop()) return; await sim.key(k); await sleep(90 * slow); }
+        break;
       case 'home': await sim.key('cmd-h'); await sleep(200 * slow); break;
       case 'media': sim.hud('♪ ' + esc(stepSummary(s))); await sleep(400 * slow); break;
       case 'buzz': sim.hud('Atom buzzes ' + esc(s.p || '')); rdot.classList.add('on'); setTimeout(() => rdot.classList.remove('on'), 350); await sleep(350 * slow); break;
@@ -660,6 +717,7 @@ window.addEventListener('resize', () => { if ($('big').classList.contains('on'))
 $('bPrev').onclick = () => { playPreview(); setTimeout(() => $('pPrev').scrollIntoView({ behavior: 'smooth', block: 'center' }), 50); };
 $('bPlay').onclick = () => playPreview();
 bindSet('sPrevAtom', 'prevAtom'); bindSet('sSlow', 'slow'); bindSet('sLock', 'lock');
+$('sClip').value = db.set.clip || ''; $('sClip').oninput = () => { db.set.clip = $('sClip').value; save(); };
 /* lock screen picture: scaled to the phone size and kept on this phone only */
 const LOCK_KEY = 'atomRoutines.lockpic';
 let lockImg = null;
@@ -745,7 +803,31 @@ async function disconnect(){
 }
 $('bConnect').onclick = () => (atom && atom.connected) ? disconnect() : connect(false);
 
-async function upload(test){
+/* ---- compile + upload (same commands as the Electricks MagiScript Editor) ---- */
+const BT = () => window.Aura && Aura.bluetooth;
+const FFE0 = '0000FFE0-0000-1000-8000-00805F9B34FB', FFE2 = '0000FFE2-0000-1000-8000-00805F9B34FB';
+let fwVer = null;
+async function compilerReady(){
+  for (let i = 0; i < 60 && typeof window.MagiScriptCompiler !== 'function'; i++) await sleep(100);
+  if (typeof window.MagiScriptCompiler !== 'function') throw new Error('Compiler did not load (needs internet)');
+}
+async function compile(code){
+  await compilerReady();
+  let caps = [];
+  try { if (fwVer && MagiScriptCompiler.wizard && MagiScriptCompiler.wizard.capabilitiesFor) caps = MagiScriptCompiler.wizard.capabilitiesFor('atom', fwVer) || []; } catch (e) {}
+  const r = MagiScriptCompiler(code, { engineCapabilities: caps, device: 'atom', sourceMap: false });
+  if (r.error) throw new Error('Script error: ' + String(r.error).replace(/^magiscript:\s*/, ''));
+  return r.byteCode;
+}
+const bin = data => BT().write(atom.id, FFE0, FFE2, Array.from(data), { withoutResponse: false });
+async function sendBytecode(bc){
+  await bin([0, 6, 6, 0, 100]);
+  for (let off = 0; off < bc.length; off += 250){
+    await bin([1, off >> 8, off & 255, ...bc.slice(off, off + 250)]);
+  }
+  await bin([2]);
+}
+async function upload(test, persist){
   if (!atom || !atom.connected){ toast('Connect the Atom first'); if (!busy) connect(false); return; }
   let extra = '';
   if (test){
@@ -755,15 +837,33 @@ async function upload(test){
     extra = `\n  // Test run of button ${db.sel.b} · ${db.sel.g}, 2 s after upload\n  setTimeout(() => {\n${body}\n  }, 2000);`;
   }
   const code = buildScript(R(), { test: extra });
-  const b = test ? $('bTest') : $('bUp'); const old = b.textContent;
-  b.textContent = 'Uploading…'; b.disabled = true;
+  const b = persist ? $('bSave') : test ? $('bTest') : $('bUp'); const old = b.textContent;
+  b.disabled = true;
   try {
-    await atom.runScript(code);
-    log((test ? 'Test uploaded' : 'Uploaded') + ' · ' + R().name + ' · ' + code.length + ' bytes');
-    toast(test ? 'Test runs in 2 s' : 'Uploaded to Atom');
-  } catch (e) { log('Upload failed: ' + e.message); toast('Upload failed'); }
+    b.textContent = 'Building…';
+    if (!fwVer){ try { fwVer = await atom.firmware(); log('Atom firmware ' + fwVer); } catch (e) {} }
+    const bc = await compile(code);
+    b.textContent = 'Sending…';
+    await sendBytecode(bc);
+    log((test ? 'Test uploaded' : 'Uploaded') + ' · ' + R().name + ' · ' + bc.length + ' bytes');
+    if (persist){
+      const name = db.set.appName || 'routines';
+      await sleep(400);
+      await bin([3, ...name.split('').map(c => c.charCodeAt(0))]);
+      log('Saved on the Atom as “' + name + '”');
+      if (db.set.boot){
+        await sleep(300);
+        await atom.send('/Aa:' + name);     // "When Atom starts, launch …"
+        await sleep(400);
+        await bin([8]);                     // start the mini-app again after the settings change
+        log('Starts when the Atom turns on');
+      }
+      toast('Saved to Atom');
+    } else toast(test ? 'Test runs in 2 s' : 'Uploaded · runs until the Atom turns off');
+  } catch (e) { log((persist ? 'Save' : 'Upload') + ' failed: ' + e.message); toast(e.message.slice(0, 60)); }
   finally { b.textContent = old; b.disabled = false; }
 }
+$('bSave').onclick = () => upload(false, true);
 $('bUp').onclick = () => upload(false);
 $('bTest').onclick = () => upload(true);
 
