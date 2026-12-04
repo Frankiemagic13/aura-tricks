@@ -87,7 +87,7 @@
     <div id="status">Not connected</div>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <div class="meta" id="fw"></div>
-    <div class="ver">v4</div>
+    <div class="ver">v5</div>
   </header>
 
   <div class="card" id="last">
@@ -178,9 +178,9 @@
     keys[n] = el;
     return el;
   }
-  // Same layout as the remote: 3 slots of 4 buttons. Numbers go left to right, top to bottom
-  // (1 2 3 / 4 5 6 …). If the Atom numbers its buttons in another order, change ORDER.
-  const ORDER = n => n;   // grid position (1–12) → Atom button number
+  // Same layout as the remote: 3 slots of 4 buttons. 1 = top left, 12 = bottom right
+  // (1 2 3 / 4 5 6 / 7 8 9 / 10 11 12). The Atom sends 0–11 in the same order, so button = Atom number + 1.
+  const ORDER = n => n;   // grid position (1–12) → button number shown
   const slots = [0, 1, 2].map(() => { const d = document.createElement('div'); d.className = 'slot'; $('grid').appendChild(d); return d; });
   for (let row = 0; row < 4; row++) for (let col = 0; col < 3; col++) makeKey(ORDER(row * 3 + col + 1), slots[col]);
   const rdot = $('rdot');
@@ -272,8 +272,9 @@
   const evName = (ev, clicks) => clicks > 1 ? (clicks === 2 ? 'double click' : clicks === 3 ? 'triple click' : clicks + '× click') : (EV_NAMES[ev] || ev);
   let atom = null, busy = false, userOff = false, wasOn = false, showDots = true;
 
+  const toBtn = raw => raw + 1;   // Atom 0–11 → button 1–12
   function onButton(d){
-    const n = d.button, el = keyFor(n);
+    const n = toBtn(d.button), el = keyFor(n);
     if (d.event === 'press'){ el.classList.add('down'); if (set.raw) log(`#${n} press`); return; }
     if (d.event === 'release'){ el.classList.remove('down'); if (set.raw) log(`#${n} release`); return; }
     // click, clickN, longpress, repeatpress
