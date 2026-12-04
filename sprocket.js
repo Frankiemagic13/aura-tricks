@@ -48,6 +48,7 @@ const TX_END = '051e', RX_END = '3658';
 const low = u => String(u || '').toLowerCase();
 S.hasAura = () => !!(window.Aura && window.Aura.bluetooth);
 S.connected = false; S.busy = false; S.scanning = false; S.lastError = ''; S.battery = null;
+let noStatus = false;
 let id = null, svc = SVC, tx = null, rx = null, hooked = false;
 let ackPeriod = 0, rxCount = 0, rxBuf = [], maxMsg = 1000;
 const waiters = [];
@@ -127,12 +128,25 @@ async function connectAura(scanS){
   const pick = end => { const c = ch.find(c => low(c.uuid || c).endsWith(end)); return c ? (c.uuid || c) : '6822d239-7b61-4718-bdc1-' + (end === TX_END ? 'de55b3f9051e' : '772fa9983658'); };
   tx = pick(TX_END); rx = pick(RX_END);
   await A.startNotifications(id, svc, rx);
-  rxBuf = []; rxCount = 0; ackPeriod = 0;
+  rxBuf = []; rxCount = 0; ackPeriod = 0; wq = Promise.resolve();
 }
 
 /* frame size: the iPhone takes at least 182 bytes in one write. "Big frames" sends 244 (faster, test it first). */
 const frameMax = () => S.get('big', false) ? 244 : 182;
-async function writeRaw(f){ await Aura.bluetooth.write(id, svc, tx, f, { withoutResponse: !!S.get('fast', false) }); }
+/* Aura does one write at a time: every write (also the ACKs sent from onFrame) waits in this queue.
+   Without it an ACK and a data frame can overlap → "a Bluetooth operation of this kind is already in progress". */
+let wq = Promise.resolve();
+function writeRaw(f){
+  const run = wq.then(() => writeTry(f));
+  wq = run.catch(() => {});
+  return run;
+}
+async function writeTry(f){
+  for (let n = 0; ; n++) {
+    try { return await Aura.bluetooth.write(id, svc, tx, f, { withoutResponse: !!S.get('fast', false) }); }
+    catch (e) { if (n < 3 && /in progress|busy/i.test(e.message || '')) { await sleep(40 * (n + 1)); continue; } throw e; }
+  }
+}
 async function sendMsg(m){
   const per = frameMax() - 1; let seq = 1;
   for (let o = 0; ; o += per) {
@@ -211,8 +225,10 @@ S.print = async (canvas) => {
     emit('status', 'Preparing…', 'warn');
     const jpg = await S.jpeg(canvas);
     log('JPEG ' + jpg.length + ' bytes');
-    try { const st = await S.readStatus(); log('printer: ' + st.text); if (st.bad) { emit('toast', 'Sprocket: ' + st.text); throw new Error(st.text); } }
-    catch (e) { if (/paper|jam|tray|hot|battery|restart/.test(e.message)) throw e; log('status: ' + e.message); }
+    if (!noStatus) {
+      try { const st = await S.readStatus(); log('printer: ' + st.text); if (st.bad) { emit('toast', 'Sprocket: ' + st.text); throw new Error(st.text); } }
+      catch (e) { if (/paper|jam|tray|hot|battery|restart/.test(e.message)) throw e; log('status: ' + e.message + ' (not read again)'); noStatus = true; await sleep(200); }
+    }
     const n = jpg.length;
     const r = await request(U(0x0C, 0x01, ...le32(n)), 0x0D, 8000);
     const fh = r[1], job = r[2] | r[3] << 8;
