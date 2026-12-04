@@ -160,16 +160,23 @@ async function sendMsg(m){
 function onFrame(u){
   if (!u.length) return;
   if (u[0] === 0x00) return;                       /* ACK from the printer */
+  /* ACK only inside a long (multi-frame) answer: every ackPeriod frames, not on the last frame.
+     An ACK after a one-frame answer makes the printer send error 01 00 02 (error on "command 00"). */
+  const last = !!(u[0] & 0x80);
   rxCount++;
-  if (ackPeriod > 0 && rxCount % ackPeriod === 0) writeRaw(U(0x00)).catch(e => log('ack: ' + e.message));
+  if (!last && ackPeriod > 0 && rxCount % ackPeriod === 0) writeRaw(U(0x00)).catch(e => log('ack: ' + e.message));
   for (let i = 1; i < u.length; i++) rxBuf.push(u[i]);
-  if (u[0] & 0x80) { const m = Uint8Array.from(rxBuf); rxBuf = []; onMsg(m); }
+  if (last) { const m = Uint8Array.from(rxBuf); rxBuf = []; rxCount = 0; onMsg(m); }
 }
 function onMsg(m){
   if (!m.length) return;
   if (m[0] !== 0x0F || !S.busy) log('← ' + hex(m));
   const c = m[0];
-  const i = c === 0x01 ? (waiters.length ? 0 : -1) : waiters.findIndex(w => w.want === c);
+  /* error = 01 failedCommand code: give it to the request of that command (answer = command + 1) */
+  let i;
+  if (c === 0x01) { i = waiters.findIndex(w => w.want === ((m[1] || 0) + 1));
+    if (i < 0) { log('printer error for command ' + hex(m.subarray(1, 2)) + ' (ignored)'); return; } }
+  else i = waiters.findIndex(w => w.want === c);
   if (i < 0) return;
   const w = waiters.splice(i, 1)[0]; clearTimeout(w.t);
   if (c === 0x01) w.rej(new Error('printer error ' + hex(m))); else w.res(m);
@@ -239,13 +246,16 @@ S.print = async (canvas) => {
       catch (e) { log('light color: ' + e.message); }
     }
     emit('status', 'Sending…', 'warn');
-    const per = maxMsg - 2, t0 = Date.now();
+    /* one FILE_WRITE = one Bluetooth frame (like openZinkBooth over BLE): frame − header − 0E − handle */
+    const per = Math.min(maxMsg - 2, frameMax() - 3), t0 = Date.now();
+    log('chunk ' + per + ' bytes, ' + Math.ceil(n / per) + ' chunks');
     let off = 0, st = 1;
     while (off < n) {
       const part = jpg.subarray(off, off + per);
       const m = new Uint8Array(2 + part.length); m[0] = 0x0E; m[1] = fh; m.set(part, 2);
       const a = await request(m, 0x0F, 15000);
       st = a[2];
+      if (off === 0) log('← ' + hex(a));
       const got = (a[3] | a[4] << 8 | a[5] << 16 | a[6] << 24) >>> 0;
       if (st === 3 || st === 4) throw new Error(st === 3 ? 'print cancelled' : 'print failed');
       off = got > off && got <= n ? got : off + part.length;
