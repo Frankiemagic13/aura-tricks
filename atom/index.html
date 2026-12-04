@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Atom Test</title>
+<style>
+  :root{
+    --bg:#1e2126; --bg2:#23272d; --hi:#2b3038; --sh:#15171b;
+    --tx:#e6e8eb; --dim:#8b929c; --ac:#6fd3ff; --ok:#5fe0a0; --warn:#ffcc66; --bad:#ff6b6b;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);
+    font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+  #app{padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 14px);max-width:520px;margin:0 auto}
+  header{display:flex;align-items:center;gap:10px;padding:14px 2px 10px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--dim);box-shadow:0 0 0 3px var(--bg2);flex:none}
+  .dot.ok{background:var(--ok)} .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad)}
+  #status{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ver{font-size:11px;opacity:.4}
+  .card{border-radius:22px;background:var(--bg2);padding:14px;margin-bottom:12px;
+    box-shadow:inset 5px 5px 12px var(--sh),inset -5px -5px 12px var(--hi)}
+  #last{text-align:center;padding:22px 10px}
+  #lastBtn{font-size:64px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+  #lastEv{margin-top:8px;font-size:18px;font-weight:600;color:var(--ac);min-height:24px}
+  #lastRaw{margin-top:4px;font:12px ui-monospace,Menlo,monospace;color:var(--dim);min-height:16px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .key{position:relative;height:58px;border-radius:16px;background:var(--bg);display:flex;align-items:center;justify-content:center;
+    font-size:20px;font-weight:700;box-shadow:4px 4px 9px var(--sh),-4px -4px 9px var(--hi);transition:color .12s}
+  .key .n{position:absolute;right:8px;bottom:5px;font-size:10px;font-weight:600;color:var(--dim)}
+  .key.down{box-shadow:inset 4px 4px 8px var(--sh),inset -4px -4px 8px var(--hi);color:var(--ac)}
+  .key.flash{color:var(--ok)}
+  .key.long{color:var(--warn)}
+  .extra{display:flex;gap:12px;margin-top:12px}
+  .extra .key{flex:1;height:44px;font-size:15px}
+  .bar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  button{flex:1;min-width:64px;border:0;border-radius:14px;padding:12px 8px;font:inherit;font-weight:600;
+    color:var(--tx);background:var(--bg);box-shadow:5px 5px 10px var(--sh),-5px -5px 10px var(--hi);cursor:pointer}
+  button:active,button.on{box-shadow:inset 4px 4px 8px var(--sh),inset -4px -4px 8px var(--hi);color:var(--ac)}
+  button.primary{color:var(--ac)}
+  button:disabled{opacity:.4}
+  .leds{display:flex;gap:10px;justify-content:space-between}
+  .led{flex:none;width:30px;height:30px;border-radius:50%;border:0;padding:0;min-width:0;box-shadow:3px 3px 7px var(--sh),-3px -3px 7px var(--hi)}
+  h3{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between}
+  h3 span{text-transform:none;letter-spacing:0;cursor:pointer;color:var(--ac)}
+  #log{height:150px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;color:#9fb3c8;white-space:pre-wrap}
+  #keys{min-height:24px;font:14px ui-monospace,Menlo,monospace;word-break:break-all}
+  #keys .note,#log .note{color:var(--dim);font-family:-apple-system,system-ui,sans-serif}
+  .r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+  .r:last-child{border:0}
+  .r input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac)}
+  .r input[type=text]{background:var(--bg);color:var(--tx);border:0;border-radius:10px;padding:8px 10px;font:inherit;width:120px;
+    box-shadow:inset 2px 2px 5px var(--sh),inset -2px -2px 5px var(--hi)}
+  #sets,#help{display:none} #sets.on,#help.on{display:block}
+  #help p{margin:0 0 8px;color:var(--dim);font-size:14px} #help b{color:var(--tx)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div id="dot" class="dot"></div>
+    <div id="status">Not connected</div>
+    <div class="meta" id="bat"></div>
+    <div class="meta" id="fw"></div>
+    <div class="ver">v1</div>
+  </header>
+
+  <div class="card" id="last">
+    <div id="lastBtn">–</div>
+    <div id="lastEv">Press a button on the Atom</div>
+    <div id="lastRaw"></div>
+  </div>
+
+  <div class="card">
+    <h3>Buttons <span id="resetCounts">Reset counts</span></h3>
+    <div class="grid" id="grid"></div>
+    <div class="extra" id="extra"></div>
+  </div>
+
+  <div class="bar">
+    <button id="bConnect" class="primary">Connect</button>
+    <button id="bBuzz">Vibrate</button>
+    <button id="bInfo">Battery</button>
+    <button id="bSets">Settings</button>
+  </div>
+
+  <div class="card">
+    <h3>LED</h3>
+    <div class="leds" id="leds"></div>
+  </div>
+
+  <div class="card" id="sets">
+    <h3>Settings</h3>
+    <div class="r"><span>Auto connect</span><input type="checkbox" id="sAuto"></div>
+    <div class="r"><span>Atom vibrates on each click</span><input type="checkbox" id="sEcho"></div>
+    <div class="r"><span>Phone haptic on each click</span><input type="checkbox" id="sHap"></div>
+    <div class="r"><span>Show press / release in log</span><input type="checkbox" id="sRaw"></div>
+    <div class="r"><span>Atom name (empty = first Atom found)</span><input type="text" id="sName" placeholder="Atom-2XXXXX" autocapitalize="characters" autocorrect="off" spellcheck="false"></div>
+    <div class="r"><span>Help</span><button id="bHelp" style="flex:none;padding:8px 14px">Show</button></div>
+  </div>
+
+  <div class="card" id="help">
+    <h3>Help</h3>
+    <p><b>Use Aura.</b> Open this page in Aura Browser. Safari and Chrome cannot connect.</p>
+    <p><b>Turn on the Atom.</b> Hold the power button. Do not pair the Atom in iOS Bluetooth settings. Close the PeekSmith app or other apps that use the Atom.</p>
+    <p><b>Connect.</b> Tap Connect. The page finds the first Atom near you (name Atom-2XXXXX). To use one specific Atom, type its name in Settings.</p>
+    <p><b>Inputs.</b> Press a button. The big number shows the button. The text below shows the event: click, double click, long press or repeat. The grid shows each button and its count.</p>
+    <p><b>Keyboard mode.</b> If a keyboard mini-app runs on the Atom and the Atom is paired as a keyboard, the keys show in the Keyboard box. This does not need Connect.</p>
+  </div>
+
+  <div class="card">
+    <h3>Log <span id="clearLog">Clear</span></h3>
+    <div id="log"><span class="note">Nothing yet</span></div>
+  </div>
+
+  <div class="card">
+    <h3>Keyboard mode <span id="clearKeys">Clear</span></h3>
+    <div id="keys"><span class="note">Keys from the Atom keyboard mini-app show here</span></div>
+  </div>
+</div>
+
+<script src="../aurakit/devices/aura-atom.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+
+  /* ---------- settings ---------- */
+  const STORE = 'atomTest.v1';
+  const set = Object.assign({ auto: true, echo: false, hap: true, raw: true, name: '' },
+    (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } })());
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(set)); } catch (e) {} };
+  const bindBox = (id, key) => { const el = $(id); el.checked = !!set[key]; el.onchange = () => { set[key] = el.checked; save(); }; };
+  bindBox('sAuto', 'auto'); bindBox('sEcho', 'echo'); bindBox('sHap', 'hap'); bindBox('sRaw', 'raw');
+  $('sName').value = set.name;
+  $('sName').onchange = () => { set.name = $('sName').value.trim(); save(); };
+  $('bSets').onclick = () => $('bSets').classList.toggle('on', $('sets').classList.toggle('on'));
+  $('bHelp').onclick = () => { const on = $('help').classList.toggle('on'); $('bHelp').textContent = on ? 'Hide' : 'Show'; };
+
+  /* ---------- button grid ---------- */
+  // The Atom has 12 silent buttons + 1 power button. The numbers come from the Atom (isb<n>,<event>).
+  // Buttons 1–12 show in the grid; any other number (0, 13…) gets its own key below.
+  const keys = {}, counts = {};
+  function makeKey(n, parent){
+    const el = document.createElement('div');
+    el.className = 'key';
+    el.innerHTML = `${n}<span class="n" id="c${n}"></span>`;
+    parent.appendChild(el);
+    keys[n] = el;
+    return el;
+  }
+  for (let n = 1; n <= 12; n++) makeKey(n, $('grid'));
+  const keyFor = n => keys[n] || makeKey(n, $('extra'));
+  function bump(n){
+    counts[n] = (counts[n] || 0) + 1;
+    const c = $('c' + n); if (c) c.textContent = counts[n];
+  }
+  function flash(el, cls){
+    el.classList.remove('flash', 'long'); void el.offsetWidth;
+    el.classList.add(cls);
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove(cls), 350);
+  }
+  $('resetCounts').onclick = () => { for (const n in counts) { counts[n] = 0; const c = $('c' + n); if (c) c.textContent = ''; } };
+
+  /* ---------- log ---------- */
+  let logLines = [];
+  function log(t){
+    const d = new Date();
+    const ts = d.toTimeString().slice(0, 8) + '.' + String(d.getMilliseconds()).padStart(3, '0');
+    logLines.unshift(ts + '  ' + t);
+    if (logLines.length > 80) logLines.length = 80;
+    $('log').textContent = logLines.join('\n');
+  }
+  $('clearLog').onclick = () => { logLines = []; $('log').innerHTML = '<span class="note">Nothing yet</span>'; };
+
+  /* ---------- status ---------- */
+  function setStatus(t, cls){ $('status').textContent = t; $('dot').className = 'dot' + (cls ? ' ' + cls : ''); }
+  const haptic = () => { try { if (window.Aura && Aura.haptic) Aura.haptic('impact', { style: 'medium' }); } catch (e) {} };
+
+  /* ---------- Atom ---------- */
+  const EV_NAMES = { press: 'press', release: 'release', click: 'click', longpress: 'long press', repeatpress: 'repeat' };
+  const evName = (ev, clicks) => clicks > 1 ? (clicks === 2 ? 'double click' : clicks === 3 ? 'triple click' : clicks + '× click') : (EV_NAMES[ev] || ev);
+  let atom = null, busy = false, userOff = false;
+
+  function onButton(d){
+    const n = d.button, el = keyFor(n);
+    if (d.event === 'press'){ el.classList.add('down'); if (set.raw) log(`#${n} press`); return; }
+    if (d.event === 'release'){ el.classList.remove('down'); if (set.raw) log(`#${n} release`); return; }
+    // click, clickN, longpress, repeatpress
+    const name = evName(d.event, d.clicks);
+    $('lastBtn').textContent = n;
+    $('lastEv').textContent = name;
+    $('lastRaw').textContent = d.raw;
+    bump(n);
+    flash(el, d.event === 'longpress' || d.event === 'repeatpress' ? 'long' : 'flash');
+    log(`#${n} ${name}   (${d.raw})`);
+    if (set.hap) haptic();
+    if (set.echo && atom) atom.vibrate('.').catch(() => {});
+  }
+
+  async function readInfo(){
+    if (!atom || !atom.connected) return;
+    try { $('bat').textContent = (await atom.battery()) + '%'; } catch (e) { log('Battery: ' + e.message); }
+    try { $('fw').textContent = 'fw ' + (await atom.firmware()); } catch (e) {}
+  }
+
+  async function connect(quiet){
+    if (busy || (atom && atom.connected)) return;
+    if (!window.AuraAtom || !AuraAtom.isAvailable()){
+      setStatus('Open this page in Aura', 'bad');
+      if (!quiet){ $('sets').classList.add('on'); $('help').classList.add('on'); $('bHelp').textContent = 'Hide'; }
+      return;
+    }
+    busy = true; userOff = false;
+    $('bConnect').disabled = true;
+    try {
+      if (atom) { try { await atom.disconnect(); } catch (e) {} }
+      atom = new AuraAtom({ lang: 'en', timeout: 15, autoReconnect: false, name: set.name || undefined });
+      atom.on('status', s => {
+        if (s.state === 'scanning') setStatus(quiet ? 'Auto connect: searching…' : 'Searching for Atom…', 'warn');
+        else if (s.state === 'connecting') setStatus('Connecting to ' + (s.name || 'Atom') + '…', 'warn');
+        else if (s.state === 'connected') setStatus(s.name || 'Connected', 'ok');
+        else if (s.state === 'reconnecting') setStatus('Lost Atom, reconnecting (' + s.attempt + ')…', 'warn');
+        else if (s.state === 'disconnected') setStatus('Disconnected', '');
+      });
+      atom.on('connect', d => {
+        log('Connected: ' + d.name);
+        $('bConnect').textContent = 'Disconnect';
+        haptic(); setTimeout(haptic, 160);
+        atom.vibrate('..').catch(() => {});
+        readInfo();
+      });
+      atom.on('disconnect', () => {
+        log('Disconnected');
+        $('bConnect').textContent = 'Connect';
+        Object.values(keys).forEach(k => k.classList.remove('down'));
+        if (set.auto && !userOff){ setStatus('Lost Atom, reconnecting…', 'warn'); setTimeout(() => connect(true), 2500); }
+      });
+      atom.on('button', onButton);
+      atom.on('line', ({ line }) => { if (!/^isb\d+,/.test(line)) log('« ' + line); });
+      await atom.connect();
+    } catch (e) {
+      setStatus(quiet ? 'Auto connect: no Atom found' : 'Error: ' + e.message, quiet ? '' : 'bad');
+      log('Connect failed: ' + e.message);
+      if (quiet && set.auto && !userOff && document.visibilityState === 'visible') setTimeout(() => connect(true), 4000);
+    } finally {
+      busy = false;
+      $('bConnect').disabled = false;
+    }
+  }
+
+  async function disconnect(){
+    userOff = true;
+    if (atom) { try { await atom.disconnect(); } catch (e) {} }
+    setStatus('Disconnected', '');
+    $('bConnect').textContent = 'Connect';
+  }
+
+  $('bConnect').onclick = () => (atom && atom.connected) ? disconnect() : connect(false);
+  $('bBuzz').onclick = () => { if (atom && atom.connected) atom.vibrate('.-.').catch(e => log(e.message)); else log('Not connected'); };
+  $('bInfo').onclick = () => { if (atom && atom.connected) readInfo(); else log('Not connected'); };
+
+  /* ---------- LED ---------- */
+  const LEDS = [['r', '#ff4d4d'], ['g', '#4dff88'], ['b', '#4d8dff'], ['y', '#ffe14d'], ['o', '#ff9a3d'], ['p', '#c46bff'], ['c', '#4dfff0'], ['w', '#ffffff'], [null, '#2b3038']];
+  LEDS.forEach(([code, css]) => {
+    const b = document.createElement('button');
+    b.className = 'led'; b.style.background = css; b.title = code ? 'LED ' + code : 'LED off';
+    if (!code) b.textContent = '×';
+    b.onclick = () => { if (atom && atom.connected) atom.led(code).catch(e => log(e.message)); else log('Not connected'); };
+    $('leds').appendChild(b);
+  });
+
+  /* ---------- keyboard mode (Atom keyboard mini-app) ---------- */
+  let keyLog = [];
+  const KEY_NAMES = { ' ': '␣', Enter: '⏎', Backspace: '⌫', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Tab: '⇥', Escape: 'esc' };
+  document.addEventListener('keydown', e => {
+    if (e.target && /input|textarea/i.test(e.target.tagName)) return;
+    const k = KEY_NAMES[e.key] || (e.key.length === 1 ? e.key : '[' + e.key + ']');
+    keyLog.push(k); if (keyLog.length > 60) keyLog.shift();
+    $('keys').textContent = keyLog.join(' ');
+    $('lastBtn').textContent = k;
+    $('lastEv').textContent = 'key (keyboard mode)';
+    $('lastRaw').textContent = 'key=' + e.key + '  code=' + e.code;
+    log('key ' + e.key + ' (' + e.code + ')');
+    if (set.hap) haptic();
+    e.preventDefault();
+  });
+  $('clearKeys').onclick = () => { keyLog = []; $('keys').innerHTML = '<span class="note">Keys from the Atom keyboard mini-app show here</span>'; };
+
+  /* ---------- start ---------- */
+  if (set.auto) setTimeout(() => connect(true), 400);
+  else setStatus(window.Aura && Aura.bluetooth ? 'Tap Connect' : 'Open this page in Aura', window.Aura ? '' : 'bad');
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && set.auto && !userOff && !(atom && atom.connected)) connect(true);
+  });
+})();
+</script>
+</body>
+</html>
