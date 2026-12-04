@@ -280,7 +280,7 @@ body.home #home{display:block}
 <div id="cglyph" aria-hidden="true"></div>
 <div id="acroHint"></div>
 <div id="sheetBg"></div>
-<div id="sheet" data-hui='{"title":"Notes","v":"list","roll":"unroll","tabs":[{"n":"Peeks","i":"peek","s":["peeksmith","online","aura peer"]},{"n":"Predictions","i":"magic","s":["predictions","acrostic","drawings"]},{"n":"Inject","i":"inject","s":["send to inject","proximity"]},{"n":"Print","i":"print","s":["cosmos"]},{"n":"API","i":"link","s":["notes api"]},{"n":"Experimental","i":"lab","s":["text recognition"]},{"n":"Tilt","i":"phone","s":["tilt"]},{"n":"Color match","i":"routine","s":["color match"]},{"n":"Main page","i":"look","s":["main page"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"],"x":true}]}'>
+<div id="sheet" data-hui='{"title":"Notes","v":"list","roll":"unroll","tabs":[{"n":"Peeks","i":"peek","s":["peeksmith","online","aura peer"]},{"n":"Predictions","i":"magic","s":["predictions","acrostic","drawings"]},{"n":"Inject","i":"inject","s":["send to inject","proximity"]},{"n":"Print","i":"print","s":["cosmos","sprocket"]},{"n":"API","i":"link","s":["notes api"]},{"n":"Experimental","i":"lab","s":["text recognition"]},{"n":"Tilt","i":"phone","s":["tilt"]},{"n":"Color match","i":"routine","s":["color match"]},{"n":"Main page","i":"look","s":["main page"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"],"x":true}]}'>
   <div class="grab"></div>
   <div class="shead"><span></span><b>Settings</b><button class="sbtn" id="sDone">Done</button></div>
   <div class="lbl">Cosmos printer</div>
@@ -368,6 +368,37 @@ body.home #home{display:block}
   </div>
   <div class="r"><button class="sbtn" id="tfPlay">Play</button><button class="sbtn" id="tfNext">Next step</button></div></div>
   <div class="note">How to fold a blank CA Powerball ticket before it goes into the Cosmos (sideways): fold the barcode side behind, fold the POWER circles behind, then put it in colored side up, calottery.com edge first.</div>
+  <div class="lbl">Sprocket printer</div>
+  <div class="grp">
+    <div class="r">Status<span id="spSt" style="color:rgba(235,235,245,.6)">Not connected</span></div>
+    <div class="r"><button class="sbtn" id="spCon" style="width:auto;text-align:left">Connect Sprocket</button><button class="sbtn" id="spGo" style="width:auto">Print now</button></div>
+    <div class="r">Model<select id="spModel"><option value="200">Sprocket 200</option><option value="200d">Sprocket 200D</option><option value="studio">Sprocket Studio</option><option value="400">Sprocket 400</option><option value="select">Sprocket Select</option></select></div>
+    <div class="r">Print<select id="spWhat"><option value="photo">Photo + caption</option><option value="note">Note on yellow paper</option><option value="word">Big word</option></select></div>
+    <div class="r">Text<select id="spText"><option value="line">Last line</option><option value="word">Last word</option><option value="full">Full note</option><option value="sel">Last highlighted word</option><option value="acro">Acrostic</option><option value="custom">My text</option><option value="none">No text</option></select></div>
+    <div class="r" id="spCustomRow">My text<input class="tx" id="spCustom" placeholder="I knew it: {word}" autocapitalize="off" autocorrect="off"></div>
+    <div class="r" id="spPhotoRow">Photo<select id="spPhoto"><option value="front">Take a photo (front camera)</option><option value="back">Take a photo (back camera)</option><option value="saved">My photo</option></select></div>
+    <div class="r" id="spPickRow"><span id="spPickInfo" style="color:#8d919c;font-size:14px">No photo</span><span><button class="sbtn" id="spPick">Choose…</button></span></div>
+    <input type="file" id="spFile" accept="image/*" style="display:none">
+    <div class="r" id="spFrameRow">Frame<select id="spFrame"><option value="instant">Instant photo (white border)</option><option value="full">Full photo</option></select></div>
+    <div class="r">Font<select id="spFont"></select></div>
+    <div class="r">Ink<select id="spInk"><option value="#1b2a6e">Blue pen</option><option value="#141414">Black</option><option value="#b3122e">Red</option><option value="#1f6b35">Green</option></select></div>
+    <div class="r">Print trigger<select id="spTrig">
+      <option value="off">Off</option>
+      <optgroup label="Volume button"><option value="vol:up">Volume +</option><option value="vol:up2">Volume + twice</option><option value="vol:up3">Volume + three times</option><option value="vol:uph">Volume + hold</option><option value="vol:down">Volume −</option><option value="vol:down2">Volume − twice</option><option value="vol:down3">Volume − three times</option><option value="vol:downh">Volume − hold</option></optgroup>
+      <optgroup label="PeekSmith button"><option value="ps:1.click">Left – tap</option><option value="ps:1.longpress">Left – hold</option><option value="ps:2.click">Right – tap</option><option value="ps:2.longpress">Right – hold</option><option value="ps:0.click">Side – tap</option><option value="ps:0.longpress">Side – hold</option></optgroup>
+      <optgroup label="On screen"><option value="done">Spectator taps ✓ (Done)</option></optgroup>
+    </select></div>
+    <div class="r">Print highlighted word<input type="checkbox" class="sw" id="spSel"></div>
+    <div class="r">Print when the acrostic is complete<input type="checkbox" class="sw" id="spAcro"></div>
+    <div class="r">Printer light color<select id="spLed"><option value="off">Do not change</option><option value="pink">Pink</option><option value="purple">Purple</option><option value="blue">Blue</option><option value="yellow">Yellow</option><option value="green">Green</option></select></div>
+    <div class="r">Size fix (Sprocket 200)<input type="checkbox" class="sw" id="spFix"></div>
+    <div class="r">Fast send (test first)<input type="checkbox" class="sw" id="spFast"></div>
+    <div class="r">Big frames (test first)<input type="checkbox" class="sw" id="spBig"></div>
+    <div class="r"><button class="sbtn" id="spPrev" style="width:auto;text-align:left">Preview</button><button class="sbtn" id="spLogBtn" style="width:auto">Log</button></div>
+    <div id="spPrevBox" style="display:none;padding:10px 18px 14px;text-align:center"><canvas id="spCanvas" style="width:150px;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.5)"></canvas></div>
+    <pre id="spLog" style="display:none;margin:0 18px 12px;white-space:pre-wrap;font:12px ui-monospace,Menlo,monospace;color:#8d919c;max-height:220px;overflow:auto"></pre>
+  </div>
+  <div class="note">HP Sprocket (ZINK photo paper, 2 × 3 in). Works in Aura Browser over Bluetooth, with no HP app. Close the HP Sprocket app first, and turn the Sprocket on. Connect Sprocket: tap it one time; the page searches for the Sprocket and connects. If it is not connected when a print starts, the page connects first. One print takes about 20–40 s to send (Bluetooth LE), then the Sprocket prints.<br>Print: Photo + caption = a photo with your text under it (Instant photo) or on it (Full photo). Note on yellow paper = the text handwritten on a yellow lined page. Big word = only the text, big, on white.<br>Text: the text that prints. My text: your own text; {word} = last word, {line} = last line, {note} = full note, {sel} = last highlighted word.<br>Photo: Take a photo = the page takes a photo with the camera when the print starts (front camera = mirrored, like a selfie). My photo = a photo you choose (it is kept only on this phone).<br>Print trigger: a volume or PeekSmith button prints with these settings. It replaces what that button did before.<br>Print highlighted word: highlight a word in the note; after 1 s the Sprocket prints it (Big word, or in your caption if Text is "Last highlighted word"). The same highlight prints one time.<br>Printer light color: the color of the light on the Sprocket while it prints.<br>Size fix: the Sprocket 200 cuts the top and bottom of the picture. This fix makes the picture a bit smaller with white space at the top, so all of it prints. Turn it off if your print has a white band at the top.<br>Fast send and Big frames make the send faster. If a print stops or comes out wrong, turn them off.<br>Log: what the page and the printer send. If the Sprocket does not print, send me the log.</div>
   <div class="lbl">Notes API</div>
   <div class="grp">
     <div class="r">Send the note to my API<input type="checkbox" id="naOn"></div>
@@ -548,7 +579,7 @@ body.home #home{display:block}
     <div class="r"><button class="sbtn" id="hmClear" style="width:auto;text-align:left;color:#FF453A">Delete all saved notes</button><span id="hmN" style="color:rgba(235,235,245,.6)"></span></div>
   </div>
   <div class="snote">The Back button (top left of a note) opens the main page. It shows all notes on this phone, like the iOS Notes app. Tap a note to open it. Hold a note to pin or delete it. The compose button makes a new note. Type in Search to find a note. Tap the <b>magnifying glass</b> to open these settings. A note with no text is not kept. Notes stay only on this phone. <b>Fill with random notes</b>: adds about 25 everyday notes (groceries, passwords, ideas, lists…) with random dates over the last year, and one pinned note. Each tap makes a new random set and replaces the last random set; your own notes stay. The random notes are normal notes: tap one to open and change it, hold it to pin or delete it. A random note you change stays when you tap Fill again.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v69</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v70</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -574,6 +605,7 @@ body.home #home{display:block}
     <div><span class="g" data-g="#compose"></span><span><b>New note</b>: keeps this note in the list and starts a new one</span></div>
     <div><span class="g" data-g="#undoBtn"></span><span><b>Undo</b>: undo the last change</span></div>
     <div><span class="g" data-g="#back"></span><span><b>Highlight a word</b>: it shows on the PeekSmith and the Cosmos prints it (Print tab)</span></div>
+    <div><span class="g" data-g="#back"></span><span><b>Sprocket</b>: prints a photo with a caption, the note on yellow paper, or a big word on the HP Sprocket (Print tab)</span></div>
     <div><span class="g" data-g="#back"></span><span><b>Back</b>: opens the main page (all notes). There, tap the magnifying glass = these settings</span></div>
   </div>
   <h4>Prediction (Aa)</h4>
@@ -593,6 +625,7 @@ body.home #home{display:block}
 </div>
 <script src="https://magicsplitter.fr/aura_peeksmith/aura-peeksmith.js"></script>
 <script src="../cosmos.js?v=2026120302"></script>
+<script src="../sprocket.js?v=1"></script>
 <script src="../relay.js"></script>
 <script src="../notes-api.js?v=6"></script>
 <script src="pics.js?v=2"></script>
@@ -698,7 +731,7 @@ bleWinStart();
 const BLE_NF='Not found – tap Connect';
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const P=Object.assign({auto:Q.get('ble')!=='0',vib:false,online:SEND,live:true,words:4,drawPS:true,drawSize:0.55,drawGap:80,btns:{}},store.get('tset',{}));
-const BACT={none:'Nothing',inject:'Send to Inject',lastWord:'Show last word',lastLine:'Show last line',full:'Show full note',previous:'Show previous peek',clear:'Clear PeekSmith',cosmos:'Cosmos print',cosFeed:'Cosmos feed',cosAcro:'Cosmos print acrostic',batt:'Show battery (glyphs)',tilt:'Tilt wallpaper (make + save)'};
+const BACT={none:'Nothing',inject:'Send to Inject',lastWord:'Show last word',lastLine:'Show last line',full:'Show full note',previous:'Show previous peek',clear:'Clear PeekSmith',cosmos:'Cosmos print',cosFeed:'Cosmos feed',cosAcro:'Cosmos print acrostic',batt:'Show battery (glyphs)',tilt:'Tilt wallpaper (make + save)',sprocket:'Sprocket print'};
 P.btns=Object.assign({'1.click':'lastWord','1.longpress':'previous','2.click':'full','2.longpress':'clear','0.click':'inject','0.longpress':'none'},P.btns);
 const saveP=()=>store.set('tset',P);
 let aps=null,bleBusy=false,bleOff=false,psWas=false;const hist=[];let back=0;
@@ -707,7 +740,7 @@ function bleStatus(t){$('bleSt').textContent=t}
 const bleOn=()=>!!(aps&&aps.connected);
 function bleBtnText(){$('bleBtn').textContent=bleOn()?'Disconnect':'Connect PeekSmith'}
 async function bleSearch(){
-  if(!AURA||bleBusy||bleOn()||(window.Cosmos&&Cosmos.scanning)||(window.czWantScan&&!bleManual))return;bleBusy=true;
+  if(!AURA||bleBusy||bleOn()||(window.Cosmos&&Cosmos.scanning)||(window.Sprocket&&Sprocket.scanning)||(window.czWantScan&&!bleManual))return;bleBusy=true;
   aps=new AuraPeekSmith({lang:'en',timeout:bleScanT()});
   aps.on('status',({state,name,attempt})=>{
     if(state==='scanning')bleStatus('Searching…');
@@ -726,6 +759,10 @@ async function bleSearch(){
   bleBusy=false;bleBtnText()}
 /* the Cosmos search: stop the PeekSmith search first (Aura can not do the two searches at the same time) */
 if(window.Cosmos&&Cosmos.beforeScan)Cosmos.beforeScan(async()=>{
+  if(!aps||aps.connected)return;const a=aps;aps=null;try{await a.disconnect()}catch(e){}
+  for(let i=0;i<20&&bleBusy;i++)await new Promise(r=>setTimeout(r,100))});
+if(window.Sprocket)Sprocket.beforeScan(async()=>{
+  if(window.Cosmos&&Cosmos.scanning)for(let i=0;i<60&&Cosmos.scanning;i++)await new Promise(r=>setTimeout(r,100));
   if(!aps||aps.connected)return;const a=aps;aps=null;try{await a.disconnect()}catch(e){}
   for(let i=0;i<20&&bleBusy;i++)await new Promise(r=>setTimeout(r,100))});
 async function bleToggle(){
@@ -753,6 +790,7 @@ function bleButton(b,e){
   if(a==='cosmos'){if(window.czPanel)czPanel.print();return}
   if(a==='cosFeed'){if(window.Cosmos){if(Cosmos.connected)Cosmos.feed(Cosmos.feedMm()*8);else Cosmos.connect()}return}
   if(a==='cosAcro'){if(window.czPanel)czPanel.printId('_acro');return}
+  if(a==='sprocket'){if(window.spPrint)spPrint();return}
   if(a==='tilt'){if(window.Tilt)Tilt.run('peeksmith');return}
   if(a==="batt"){battShow();return}
   if(a==='inject'){iSend(true);return}   // sends the text chosen in Send to Inject
@@ -1667,6 +1705,7 @@ document.querySelectorAll('.hui-help [data-g]').forEach(g=>{const src=document.q
     try{if(acroRaw){const a=acroText(acroRaw,true);if(a)return a}}catch(e){}
     if(P.predType==='acro'&&note.classList.contains('plain')){const t=note.innerText.trim();if(t)return t}
     const l=lines(),w=l.length?l[l.length-1].split(/\s+/).pop():'';try{return w?acroText(w,true):''}catch(e){return ''}};
+  window.spAcroNow=acroNow;
   Cosmos.addSource('noteAcro','Notes: acrostic',()=>String(acroNow()||'').split(/\n\s*\n/).map(g=>g.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')).join('\n\n'));
   const presets=[{id:'_acro',name:'Acrostic (paper as long as the list)',tpl:{text:'{prediction}',source:'noteAcro',mode:'auto',align:'left',size:40,lh:1.05,px:0,yAuto:24}},
     {id:'_note',name:'Note text (what is written)',tpl:{text:'{notes}',mode:'auto',align:'left',size:40,lh:1.1,px:0,yAuto:24}}];
@@ -1680,7 +1719,8 @@ document.querySelectorAll('.hui-help [data-g]').forEach(g=>{const src=document.q
   /* print when the acrostic is done (Notes stops the acrostic) */
   const at=acroToggle;
   acroToggle=function(){const was=acroMode;at.apply(this,arguments);
-    if(was&&!acroMode&&P.predType==='acro'&&czPanel&&czPanel.autoAcro()&&Cosmos.connected)setTimeout(()=>czPanel.printId('_acro'),400)};
+    if(was&&!acroMode&&P.predType==='acro'&&czPanel&&czPanel.autoAcro()&&Cosmos.connected)setTimeout(()=>czPanel.printId('_acro'),400)
+    if(was&&!acroMode&&P.predType==='acro'&&P.spAcro&&window.spPrint)setTimeout(()=>spPrint({text:'acro'}),700)};
 })();
 </script>
 <script>
@@ -2012,6 +2052,7 @@ FVTVol.setup({page:'notes',
     {id:'cleardraw',label:'Clear the drawing',run:()=>clearDrawing()},
     {id:'tilt',label:'Tilt wallpaper (make + save)',run:()=>{if(window.Tilt)Tilt.run('volume')}},
     {id:'connBoth',label:'Connect Cosmos + PeekSmith',run:()=>connBoth()},
+    {id:'spCon',label:'Connect Sprocket',run:()=>{if(window.Sprocket&&!Sprocket.connected)Sprocket.connect();else qbuzz('light')}},
     {id:'batt',label:'Show battery (connected devices)',run:()=>battShow()}],
   psOptions:()=>document.querySelector('#sheet select[data-k]'),
   psRun:a=>{const k='vol.click',o=P.btns[k];P.btns[k]=a;try{bleButton('vol','click')}finally{if(o===undefined)delete P.btns[k];else P.btns[k]=o}},
@@ -2145,11 +2186,12 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
       trigs.forEach(t=>t.sync());
       qtoast(v==='off'?'Trigger off':'Trigger set')};
     const T={act,sync};trigs.push(T);return T}
-  trig('czTrig','cosmos','czDone');trig('czFeedTrig','cosFeed');
+  trig('czTrig','cosmos','czDone');trig('czFeedTrig','cosFeed');if($('spTrig'))trig('spTrig','sprocket','spDone');
   const syncAll=()=>trigs.forEach(t=>t.sync());
-  document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('#sheet select')&&!/^cz(Trig|FeedTrig)$/.test(e.target.id))setTimeout(syncAll,0)});
+  document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('#sheet select')&&!/^(cz(Trig|FeedTrig)|spTrig)$/.test(e.target.id))setTimeout(syncAll,0)});
   new MutationObserver(()=>{if(document.body.classList.contains('open'))syncAll()}).observe(document.body,{attributes:true,attributeFilter:['class']});
   done.addEventListener('click',()=>{if(P.czDone&&window.czPanel&&window.Cosmos&&Cosmos.connected)setTimeout(()=>czPanel.print(),350)});
+  done.addEventListener('click',()=>{if(P.spDone&&window.spPrint)setTimeout(()=>spPrint(),450)});
   setTimeout(syncAll,0);
 
   /* print when the spectator stops typing */
@@ -2420,13 +2462,14 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
     return row}
   let selfSet=false;
   async function go(){tm=null;
-    if((mode()==='off'&&P.psSel===false)||document.body.classList.contains('open')||document.body.classList.contains('home'))return;
+    if((mode()==='off'&&P.psSel===false&&!P.spSel)||document.body.classList.contains('open')||document.body.classList.contains('home'))return;
     let w=picked();if(!w)return;
     if(P.selRow!=='word'){const rw=rowPick();if(rw)w=rw;else w=w.replace(BUL,'')}
     if(!w||w.length>120)return;
     if(w===lastSel&&Date.now()-lastAt<15000)return;   // the same highlight prints / peeks one time
     lastSel=w;lastAt=Date.now();
     if(P.psSel!==false)try{bleSend(w)}catch(e){}   // PeekSmith: the word, also in the peek history
+    window.spLastSel=w;if(P.spSel&&window.spPrintWord)spPrintWord(w);
     if(mode()==='off'||!window.Cosmos||!Cosmos.connected||Cosmos.busy)return;
     let t=null;try{t=window.czPanel&&czPanel.current()}catch(e){}
     t=Object.assign({},t||{});
@@ -2435,6 +2478,97 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
   }
   document.addEventListener('selectionchange',()=>{if(selfSet){selfSet=false;return}clearTimeout(tm);if(picked())tm=setTimeout(go,P.selRow==='word'?1000:700)});
   const sr=document.getElementById('selRow');if(sr){sr.value=P.selRow==='word'?'word':'row';sr.onchange=()=>{P.selRow=sr.value;saveP()}}
+})();
+</script>
+<script>
+/* ---------- HP Sprocket (Print tab): photo + caption, note on yellow paper or big word. Engine: ../sprocket.js ---------- */
+(function(){
+  const S=window.Sprocket;if(!S||!$('spCon'))return;
+  const D={spWhat:'photo',spText:'line',spCustom:'',spPhoto:'front',spFrame:'instant',spFont:'Kalam',spInk:'#1b2a6e',spSel:false,spAcro:false};
+  for(const k in D)if(P[k]===undefined)P[k]=D[k];
+  const PHK='fvtSprocketPhoto';
+  /* text from the note */
+  const noteLines=()=>note.innerText.replace(/ /g,' ').split('\n').map(x=>x.trim()).filter(Boolean);
+  const lastLine=()=>{const l=noteLines();return l.length?l[l.length-1]:''};
+  const lastWord=()=>{const l=lastLine();return l?l.split(/\s+/).pop():''};
+  const full=()=>noteLines().join('\n');
+  const acro=()=>{try{return String(window.spAcroNow?spAcroNow():'').split(/\n\s*\n/).map(g=>g.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')).join('\n\n')}catch(e){return ''}};
+  function textFor(k){
+    switch(k){case 'line':return lastLine();case 'word':return lastWord();case 'full':return full();
+      case 'sel':return window.spLastSel||lastWord();case 'acro':return acro();case 'none':return '';
+      case 'custom':return String(P.spCustom||'').replace(/\{word\}/g,lastWord()).replace(/\{line\}/g,lastLine()).replace(/\{note\}/g,full()).replace(/\{sel\}/g,window.spLastSel||lastWord());}
+    return lastLine()}
+  /* fonts: the same handwriting fonts as the Cosmos */
+  try{if(window.Cosmos&&Cosmos.loadFonts)Cosmos.loadFonts()}catch(e){}
+  const fonts=(window.Cosmos&&Cosmos.FONTS)||[['Kalam','Neat pen']];
+  {const f=$('spFont');fonts.forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n+' ('+v+')';f.appendChild(o)});
+   if(!fonts.some(x=>x[0]===P.spFont))P.spFont='Kalam'}
+  /* settings in P (this page) */
+  const sel={spWhat:'spWhat',spText:'spText',spPhoto:'spPhoto',spFrame:'spFrame',spFont:'spFont',spInk:'spInk'};
+  for(const id in sel){const e=$(id);e.value=String(P[sel[id]]);e.onchange=()=>{P[sel[id]]=e.value;saveP();rows();prev()}}
+  {const e=$('spCustom');e.value=P.spCustom||'';e.oninput=()=>{P.spCustom=e.value;saveP()};e.onchange=prev}
+  for(const id of ['spSel','spAcro']){const e=$(id);e.checked=!!P[id];e.onchange=()=>{P[id]=e.checked;saveP()}}
+  /* settings shared by all pages (Sprocket.get / set) */
+  {const e=$('spModel');e.value=S.get('model','200');e.onchange=()=>{S.set('model',e.value);rows();prev()}}
+  {const e=$('spLed');e.value=S.get('led','off');e.onchange=()=>S.set('led',e.value)}
+  {const e=$('spFix');e.checked=S.get('fix',true);e.onchange=()=>S.set('fix',e.checked)}
+  {const e=$('spFast');e.checked=!!S.get('fast',false);e.onchange=()=>S.set('fast',e.checked)}
+  {const e=$('spBig');e.checked=!!S.get('big',false);e.onchange=()=>S.set('big',e.checked)}
+  function rows(){const ph=P.spWhat==='photo';
+    $('spPhotoRow').style.display=ph?'':'none';$('spFrameRow').style.display=ph?'':'none';
+    $('spPickRow').style.display=ph&&P.spPhoto==='saved'?'':'none';
+    $('spCustomRow').style.display=P.spText==='custom'?'':'none';
+    $('spFix').closest('.r').style.display=S.model().fix?'':'none';
+    let has=false;try{has=!!localStorage.getItem(PHK)}catch(e){}$('spPickInfo').textContent=has?'Photo saved':'No photo'}
+  rows();
+  /* my photo: made smaller (1200 px) and kept in localStorage */
+  $('spPick').onclick=()=>$('spFile').click();
+  $('spFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+    try{const url=URL.createObjectURL(f),img=await S.loadImage(url);URL.revokeObjectURL(url);
+      const k=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+      c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      localStorage.setItem(PHK,c.toDataURL('image/jpeg',0.85));qtoast('Photo saved');rows();prev()}
+    catch(err){qtoast('Could not save the photo')}};
+  async function photo(live){
+    if(P.spWhat!=='photo')return null;
+    if(P.spPhoto==='saved'){let d=null;try{d=localStorage.getItem(PHK)}catch(e){}return d?S.loadImage(d):null}
+    if(!live)return null;   /* the preview does not use the camera */
+    try{return await S.snap(P.spPhoto==='back'?'environment':'user')}catch(e){log('camera: '+e.message);qtoast('No camera');return null}}
+  async function build(over={},live=true){
+    try{await document.fonts.load('60px "'+P.spFont+'"')}catch(e){}
+    const kind=over.kind||P.spWhat;
+    const text=over.word!=null?over.word:textFor(over.text||P.spText);
+    return S.render({kind,photo:kind==='photo'?await photo(live):null,text,font:P.spFont,ink:P.spInk,frame:P.spFrame})}
+  /* preview (in the settings) */
+  async function prev(){const box=$('spPrevBox');if(box.style.display==='none')return;
+    const c=await build({},false),v=$('spCanvas');v.width=c.width;v.height=c.height;v.getContext('2d').drawImage(c,0,0)}
+  $('spPrev').onclick=()=>{const box=$('spPrevBox'),on=box.style.display==='none';box.style.display=on?'block':'none';$('spPrev').textContent=on?'Hide preview':'Preview';if(on)prev()};
+  /* print */
+  let lastAt=0;
+  window.spPrint=async(over={})=>{
+    if(S.busy){qbuzz('light');return false}
+    if(Date.now()-lastAt<3000)return false;lastAt=Date.now();
+    qbuzz('medium');
+    const c=await build(over,true);
+    const ok=await S.print(c);
+    if(ok)qbuzzN(1);return ok};
+  window.spPrintWord=w=>{if(!w)return;
+    /* in the caption if Text = Last highlighted word, else a big word */
+    return P.spText==='sel'?window.spPrint({}):window.spPrint({kind:'word',word:w})};
+  $('spGo').onclick=()=>{lastAt=0;window.spPrint()};
+  $('spCon').onclick=()=>{if(S.connected)S.disconnect();else S.connect()};
+  /* status, progress and log */
+  const st=$('spSt');
+  const show=(t,k)=>{st.textContent=t+(S.connected&&S.battery!=null&&!S.busy?' · '+S.battery+'%':'');st.style.color=k==='ok'?'#30d158':k==='bad'?'#ff453a':k==='warn'?'#ffd60a':'rgba(235,235,245,.6)'};
+  let lastSt=['Not connected',''];
+  S.on('status',(t,k)=>{lastSt=[t,k];show(t,k)});
+  S.on('change',()=>{$('spCon').textContent=S.connected?'Disconnect':'Connect Sprocket';show(...lastSt)});
+  S.on('progress',p=>{if(S.busy&&p>0&&p<1)show('Sending… '+Math.round(p*100)+'%','warn')});
+  S.on('toast',t=>qtoast(t));
+  const LOG=[],logEl=$('spLog');
+  function log(t){LOG.push(new Date().toTimeString().slice(0,8)+'  '+t);if(LOG.length>60)LOG.shift();if(logEl.style.display!=='none')logEl.textContent=LOG.join('\n')}
+  S.on('log',log);
+  $('spLogBtn').onclick=()=>{const on=logEl.style.display==='none';logEl.style.display=on?'block':'none';$('spLogBtn').textContent=on?'Hide log':'Log';if(on)logEl.textContent=LOG.join('\n')||'(empty)'};
 })();
 </script>
 <script>
