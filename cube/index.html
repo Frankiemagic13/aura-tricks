@@ -83,7 +83,7 @@
 <body>
 <div class="app">
   <header>
-    <h1 id="title">Cube Mirror <span class="ver">v1.32</span></h1>
+    <h1 id="title">Cube Mirror <span class="ver">v1.33</span></h1>
     <div class="pill"><span class="dot" id="dot"></span><span id="status">Not connected</span></div>
   </header>
 
@@ -200,11 +200,12 @@
       <tr><td>Chunks in flight</td><td><select id="spWin"><option value="1">1 (old way)</option><option value="2">2</option><option value="4">4</option><option value="8">8 (fastest, test)</option></select></td></tr>
       <tr><td>Picture quality</td><td><select id="spQ"><option value="0.9">Best (slow)</option><option value="0.8">Good</option><option value="0.7">Fast</option></select></td></tr>
     </table>
+    <div class="row"><button class="primary" id="spQuick">Fast print setup</button></div>
     <div class="row"><button id="spCon">Connect Sprocket</button><button id="spGo">Print now</button></div>
     <div class="row"><button id="spPrev">Preview</button><button id="spLogBtn">Log</button></div>
     <div id="spPrevBox" style="display:none;text-align:center;margin-top:10px"><canvas id="spCanvas" style="width:150px;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.5)"></canvas></div>
     <pre id="spLog" style="display:none;margin:10px 0 0;white-space:pre-wrap;font:12px ui-monospace,Menlo,monospace;color:var(--dim);max-height:220px;overflow:auto"></pre>
-    <div class="note">Prints the photo of the cube (the same mix as the photo prediction) on the HP Sprocket (ZINK paper, 2 × 3 in). Only in Aura Browser, no HP app. Close the HP Sprocket app first and turn the Sprocket on.<br><br>
+    <div class="note">Fast print setup: one tap sets Reveal = Sprocket print, Photo when mixing stops = on, Auto connect = on, Picture quality = Fast, Chunks in flight = 8, Fast send = on, Frame size = 509. Then the print starts by itself when the spectator stops mixing, and it is ready at the reveal. To go back to the Lock screen reveal, double-tap the title.<br><br>Prints the photo of the cube (the same mix as the photo prediction) on the HP Sprocket (ZINK paper, 2 × 3 in). Only in Aura Browser, no HP app. Close the HP Sprocket app first and turn the Sprocket on.<br><br>
       Reveal = Sprocket print: the volume button (or "Photo when mixing stops") prints the photo of the cube.<br>
       Print with every photo: the Lock screen or QR reveal also prints the photo.<br>
       Auto connect: the page connects to the Sprocket after the cube is connected (one Bluetooth search at a time), and tries again every 15 s.<br>
@@ -1207,6 +1208,18 @@ buildCube(); setView(); volStart();
     if (ok) setTimeout(() => buzz(2), 300);
     return ok;
   };
+  /* fast print setup: the print starts when the spectator stops mixing */
+  function quick(silent){
+    cal.reveal = 'sprocket'; cal.photoOn = true; cal.autoPhoto = true; cal.spAuto = true; cal.fastSetup1 = true; saveCal();
+    S.set('q', 0.7); S.set('window', 8); S.set('fast', true); S.set('frame', 509);
+    const set = (id, v) => { const e = $(id); if (!e) return; if (e.type === 'checkbox') e.checked = v; else e.value = String(v); };
+    set('revSel', 'sprocket'); set('phOn', true); set('apOn', true); set('spAuto', true); set('spQ', 0.7); set('spWin', 8); set('spFast', true); set('spFrameSz', 509);
+    try { volStart(); } catch(e){}
+    if (!silent){ buzz(3); if (photoMsg()) photoMsg().textContent = 'Fast print setup is on.'; }
+    setTimeout(spAutoTry, 500);
+  }
+  if (!cal.fastSetup1) setTimeout(() => quick(true), 0);     // one time: turn it on
+  $('spQuick').onclick = () => quick(false);
   /* settings */
   const sw = (id, k, f) => { const e = $(id); e.checked = !!cal[k]; e.onchange = () => { cal[k] = e.checked; saveCal(); if (f) f(); }; };
   sw('spAuto', 'spAuto', () => { if (cal.spAuto) setTimeout(spAutoTry, 300); });
