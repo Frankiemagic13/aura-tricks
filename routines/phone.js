@@ -68,6 +68,18 @@
   .ipTxt .c{display:inline-block;width:2px;height:1.05em;vertical-align:-3px;border-radius:1px;animation:ipBl 1s steps(1) infinite;margin-left:1px}
   .ipBub{align-self:flex-end;max-width:75%;padding:9px 14px;border-radius:20px;background:#0a84ff;font-size:17px;line-height:1.3;margin:4px 0;white-space:pre-wrap;word-break:break-word}
   .ipBub.in{align-self:flex-start;background:#262628}
+  .ipLock{position:absolute;inset:0;z-index:30;background-size:cover;background-position:center;transition:transform .45s cubic-bezier(.3,.7,.3,1),opacity .45s}
+  .ipLock.gen{background:radial-gradient(120% 70% at 30% 10%,#7b5cc4 0%,transparent 60%),linear-gradient(170deg,#30245a,#0e1730 65%,#070b16)}
+  .ipLock.up{transform:translateY(-100%);opacity:.6}
+  .ipLock .ld{position:absolute;top:70px;left:0;right:0;text-align:center;font-size:21px;font-weight:600;opacity:.9}
+  .ipLock .lt{position:absolute;top:92px;left:0;right:0;text-align:center;font-size:104px;font-weight:700;letter-spacing:-3px;line-height:1.1}
+  .ipFace{position:absolute;left:50%;top:70px;transform:translateX(-50%);width:44px;height:44px;z-index:31;opacity:0;transition:opacity .2s}
+  .ipFace.on{opacity:1}
+  .ipLock .lb{position:absolute;bottom:52px;left:0;right:0;display:flex;justify-content:space-between;padding:0 46px}
+  .ipLock .lb span{width:50px;height:50px;border-radius:50%;background:rgba(0,0,0,.35);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .ipRem{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:.5px solid rgba(84,84,88,.6);font-size:17px}
+  .ipRem i{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(235,235,245,.35);flex:none}
+  .ipTo{display:inline-block;padding:3px 9px;border-radius:12px;background:rgba(10,132,255,.25);color:#4aa3ff}
   .ipBuzz{animation:ipBz .3s}
   @keyframes ipBz{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
   `;
@@ -133,7 +145,7 @@
     const q = s => scr.querySelector(s);
 
     function time() { const d = new Date(); return (d.getHours() % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0'); }
-    function reset() {
+    function reset(opts = {}) {
       const d = new Date();
       const day = d.toLocaleDateString('en-US', { weekday: 'long' }), date = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
       scr.innerHTML = `
@@ -149,10 +161,24 @@
           <div class="ipDock">${DOCK.map(n => `<div class="ipApp" data-app="${n}">${icon(byName(n))}</div>`).join('')}</div>
         </div>
         <div class="ipSpot"><div class="ipSF"><div class="ipSFi"><svg width="17" height="17" viewBox="0 0 13 13" fill="none" stroke="rgba(235,235,245,.6)" stroke-width="1.7"><circle cx="5.5" cy="5.5" r="4.3"/><path d="M8.7 8.7L12 12"/></svg><span class="sq"></span><span class="ipCur"></span><span class="ph">Search</span></div><span class="ipSFc">Cancel</span></div><div class="ipSRes"></div></div>
+        ${opts.lock ? `<div class="ipLock${opts.lockImg ? '' : ' gen'}" ${opts.lockImg ? `style="background-image:url('${opts.lockImg}')"` : ''}>${opts.lockImg ? '' :
+          `<div class="ld">${day}, ${date}</div><div class="lt">${time()}</div><div class="lb"><span></span><span></span></div>`}</div>
+          <svg class="ipFace" viewBox="0 0 44 44" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 13V9a5 5 0 0 1 5-5h4M31 4h4a5 5 0 0 1 5 5v4M40 31v4a5 5 0 0 1-5 5h-4M13 40H9a5 5 0 0 1-5-5v-4M16 16v3M28 16v3M22 16v8h-2M16 30c3 3 9 3 12 0"/></svg>` : ''}
         <div class="ipHUD"></div>
         <div class="ipBar"></div>`;
-      st = { app: null, view: null, spot: false, sq: '', calc: '', expr: '' };
+      st = { app: null, view: null, spot: false, sq: '', calc: '', expr: '', locked: !!opts.lock, msg: '' };
       spotResults();
+      if (opts.lock) q('.ipSB').style.opacity = opts.lockImg ? '0' : '1';   // a screenshot has its own status bar
+    }
+    async function unlock() {
+      if (!st.locked) return;
+      const f = q('.ipFace'), l = q('.ipLock');
+      f.classList.add('on'); await sleep(550);
+      f.innerHTML = '<path d="M12 22l7 7 13-14" stroke="#30d158" stroke-width="3.5"/>'; await sleep(300);
+      f.classList.remove('on');
+      q('.ipSB').style.opacity = '1';
+      l.classList.add('up'); await sleep(460);
+      l.remove(); f.remove(); st.locked = false;
     }
 
     /* ---- spotlight ---- */
@@ -217,6 +243,11 @@
           <div style="position:absolute;left:12px;right:12px;bottom:40px;height:50px;border-radius:25px;background:rgba(255,255,255,.95);box-shadow:0 4px 18px rgba(0,0,0,.15);display:flex;align-items:center;gap:8px;padding:0 18px;color:#111;font-size:17px">
             <svg width="16" height="16" viewBox="0 0 13 13" fill="none" stroke="#8e8e93" stroke-width="1.7"><circle cx="5.5" cy="5.5" r="4.3"/><path d="M8.7 8.7L12 12"/></svg>
             <span class="ipTxt" style="flex:1;white-space:nowrap;overflow:hidden"><span class="tx"></span><span class="c" style="background:#0a84ff"></span><span class="ph" style="color:#8e8e93">Search or enter website</span></span></div>` };
+        case 'Reminders': return { bg: '#000', light: false, html: `
+          <div class="ipNav"><span style="display:flex;align-items:center;gap:6px;color:#0a84ff">${chev('#0a84ff')}Lists</span><span class="ipCirc" style="color:#0a84ff;font-weight:700">···</span></div>
+          <div style="position:absolute;top:104px;left:20px;font-size:34px;font-weight:700;color:#0a84ff">Reminders</div>
+          <div class="rl" style="position:absolute;top:160px;left:20px;right:20px"><div class="ipRem"><i></i><span>Buy cards</span></div></div>
+          <div style="position:absolute;left:20px;bottom:44px;color:#0a84ff;font-size:17px;font-weight:600">⊕ New Reminder</div>` };
         default: {
           const a = byName(name) || ['App', '#333', 'gear'];
           return { bg: '#000', light: false, html: `
@@ -257,11 +288,39 @@
       await sleep(420); v.remove();
     }
 
+    /* ---- new note / message / tab / reminder ---- */
+    function addRem() {
+      const l = st.view.querySelector('.rl'); const r = document.createElement('div');
+      r.className = 'ipRem cur'; r.innerHTML = '<i></i><span></span><b class="c" style="display:inline-block;width:2px;height:1.05em;background:#0a84ff;margin-left:-10px;animation:ipBl 1s steps(1) infinite"></b>';
+      l.querySelectorAll('.ipRem .c').forEach(c => c.remove()); l.appendChild(r);
+    }
+    function newItem(k) {
+      if (!st.view) return;
+      if (st.app === 'Notes' && k === 'cmd-n') {
+        const t = txtEl(); if (!t) return; t.style.transition = 'opacity .12s'; t.style.opacity = '0';
+        setTimeout(() => { setText(''); t.style.opacity = '1'; }, 130); return;
+      }
+      if (st.app === 'Messages' && k === 'cmd-n') {
+        st.view.querySelector('.ipNav').innerHTML = `<div style="position:absolute;left:0;right:0;top:4px;text-align:center;font-size:17px;font-weight:600">New Message</div><span style="position:absolute;right:16px;top:4px;color:#0a84ff">Cancel</span>
+          <div style="position:absolute;left:0;right:0;top:44px;border-bottom:.5px solid rgba(84,84,88,.6);padding:10px 16px;font-size:17px;text-align:left"><span style="color:rgba(235,235,245,.6)">To: </span><span class="toTx"></span><span class="c" style="display:inline-block;width:2px;height:1.05em;background:#0a84ff;vertical-align:-3px;animation:ipBl 1s steps(1) infinite"></span></div>`;
+        st.view.querySelector('.ipNav').style.cssText = 'position:absolute;left:0;right:0;top:54px;height:96px';
+        st.view.querySelector('.msgs').innerHTML = ''; setText(''); st.msg = 'to'; return;
+      }
+      if (st.app === 'Safari' && k === 'cmd-t') {
+        st.view.querySelector('.pg').innerHTML = '<div style="font-size:28px;font-weight:700;margin:40px 0 18px">New Tab</div><div style="color:#6c6c70">Favorites</div>';
+        setText(''); return;
+      }
+      if (st.app === 'Reminders' && k === 'cmd-n') { addRem(); return; }
+      setText('');
+    }
+
     /* ---- text ---- */
     function txtEl() { return st.view ? st.view.querySelector('.ipTxt') : null; }
     function addText(ch) {
       if (!st.view) return;
       if (st.app === 'Calculator') return calcKey(ch);
+      if (st.app === 'Messages' && st.msg === 'to') { const t = st.view.querySelector('.toTx'); t.textContent += ch; return; }
+      if (st.app === 'Reminders') { const r = st.view.querySelector('.ipRem.cur span'); if (r) r.textContent += ch; return; }
       const t = txtEl(); if (!t) return;
       const tx = t.querySelector('.tx'), ph = t.querySelector('.ph');
       if (ph) ph.style.display = 'none';
@@ -306,6 +365,7 @@
     async function key(k) {
       k = String(k || '').toLowerCase();
       hud(kbd(k));
+      if (st.locked) { hud('Locked'); return; }
       if (k === 'cmd-space') { if (st.spot) spot(false); else spot(true); await sleep(120); return; }
       if (k === 'cmd-h') { await goHome(); return; }
       if (k === 'escape') { if (st.spot) spot(false); return; }
@@ -318,6 +378,11 @@
           return;
         }
         if (st.app === 'Calculator') return calcKey('=');
+        if (st.app === 'Messages' && st.msg === 'to') {
+          const t = st.view.querySelector('.toTx'); if (t.textContent) t.innerHTML = '<span class="ipTo">' + escH(t.textContent) + '</span>';
+          st.msg = 'body'; return;
+        }
+        if (st.app === 'Reminders') { const c = st.view.querySelector('.ipRem.cur'); if (c && c.textContent) { c.classList.remove('cur'); addRem(); } return; }
         if (st.app === 'Messages') {
           const s = rawText(); if (!s) return;
           const b = document.createElement('div'); b.className = 'ipBub'; b.textContent = s;
@@ -336,6 +401,7 @@
         if (st.app === 'Calculator') return calcKey('\b');
         setText(rawText().slice(0, -1)); return;
       }
+      if (k === 'cmd-n' || k === 'cmd-t') { newItem(k); return; }
       if (k === 'cmd-a') return;
       if (k === 'cmd-v') { if (st.app) for (const ch of '[pasted]') addText(ch); return; }
     }
@@ -355,7 +421,7 @@
     }
     setInterval(() => { const t = scr.querySelector('.ipSB .t'); if (t) t.textContent = time(); }, 15000);
     reset(); fit(220);
-    return { el: wrap, reset, key, type, hud, buzz, fit, appFor, get app() { return st.app; }, get spot() { return st.spot; } };
+    return { el: wrap, reset, unlock, key, type, hud, buzz, fit, appFor, get app() { return st.app; }, get spot() { return st.spot; } };
   }
 
   global.PhoneSim = { mount, APPS: APPS.map(a => a[0]), W, H, BZ };

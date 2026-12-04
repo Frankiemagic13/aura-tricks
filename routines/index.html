@@ -103,7 +103,7 @@
   #prevSteps div{padding:5px 8px;border-radius:8px}
   #prevSteps div.now{background:#3a2a44;color:var(--tx)}
   #prevSteps div.done{color:#5d636c}
-  #prevSide .r{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--dim)}
+  #prevSide .r{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;line-height:1.25;color:var(--dim)}
   #prevSide input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac);box-shadow:none}
   #phoneHost{flex:none}
   #big{position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 12px 12px}
@@ -122,7 +122,7 @@
     <div id="dot" class="dot"></div>
     <div id="status">Not connected</div>
     <div id="bat"></div>
-    <div class="ver">v3</div>
+    <div class="ver">v4</div>
   </header>
 
   <div id="rname">
@@ -157,7 +157,7 @@
   <div class="card panel" id="pPrev">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
       <span class="lbl">Spectator phone preview</span>
-      <span style="display:flex;gap:8px"><button id="bBig" style="padding:7px 12px;font-size:13px">⤢ Full screen</button><button id="bPlay" style="padding:7px 14px;font-size:13px;color:var(--ac)">▶ Play</button></span>
+      <span style="display:flex;gap:8px"><button id="bBig" style="padding:7px 12px;font-size:13px">⤢ Big</button><button id="bPlay" style="padding:7px 14px;font-size:13px;color:var(--ac)">▶ Play</button></span>
     </div>
     <div class="wrap">
       <div id="phoneHost"></div>
@@ -167,6 +167,9 @@
         <div style="flex:1"></div>
         <div class="r"><span>Play when the Atom button is pressed</span><input type="checkbox" id="sPrevAtom"></div>
         <div class="r"><span>Slow motion</span><input type="checkbox" id="sSlow"></div>
+        <div class="r"><span>Start on lock screen</span><input type="checkbox" id="sLock"></div>
+        <div class="r"><span id="lockLbl">Lock screen picture</span><span style="display:flex;gap:6px"><button id="bLockPic" style="padding:6px 10px;font-size:12px">Choose</button><button id="bLockClr" style="padding:6px 10px;font-size:12px;display:none">×</button></span></div>
+        <input type="file" id="lockFile" accept="image/*" style="display:none">
       </div>
     </div>
   </div>
@@ -177,6 +180,7 @@
     <div class="r"><span>Upload when the Atom connects</span><input type="checkbox" id="sAutoUp"></div>
     <div class="r"><span>Spotlight open wait (ms)</span><input type="number" id="sSpot" min="50" max="3000" step="50"></div>
     <div class="r"><span>Wait after typing (ms)</span><input type="number" id="sAfter" min="0" max="3000" step="50"></div>
+    <div class="r"><span>App load wait (ms)</span><input type="number" id="sLaunch" min="200" max="4000" step="50"></div>
     <div class="r"><span>Double-click time (ms)</span><input type="number" id="sDbl" min="150" max="800" step="10"></div>
     <div class="r"><span>Atom buzz on each routine</span><input type="checkbox" id="sBuzz"></div>
     <div class="r"><span>Help</span><button id="bHelp" style="padding:8px 14px">Show</button></div>
@@ -230,6 +234,7 @@ const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
 const ACTIONS = {
   open:  { name: 'Open app',     note: 'Spotlight + type', color: '#6fd3ff', def: () => ({ app: 'Calculator' }) },
+  app:   { name: 'App action',   note: 'New note, message…', color: '#5fe0a0', def: () => ({ a: 'note', text: '', to: '' }) },
   type:  { name: 'Type text',    note: 'Types fast',       color: '#6fd3ff', def: () => ({ text: '', enter: false }) },
   key:   { name: 'Key / combo',  note: '⌘V, Enter, arrows', color: '#6fd3ff', def: () => ({ key: 'return', times: 1 }) },
   wait:  { name: 'Wait',         note: 'Milliseconds',     color: '#8b929c', def: () => ({ ms: 300 }) },
@@ -237,6 +242,13 @@ const ACTIONS = {
   media: { name: 'Media key',    note: 'Play, volume',     color: '#6fd3ff', def: () => ({ m: 'MEDIA_PLAY_PAUSE' }) },
   buzz:  { name: 'Vibrate Atom', note: 'Pattern . - =',    color: '#bf5af2', def: () => ({ p: '..' }) },
   led:   { name: 'Atom LED',     note: 'Color, blink',     color: '#bf5af2', def: () => ({ c: 'p', mode: '=' }) }
+};
+// App actions: open the app with Spotlight, wait for it, press its shortcut, then type.
+const APP_ACTS = {
+  note:     { label: 'New note',        app: 'Notes',     key: 'cmd-n', field: 'Note text' },
+  message:  { label: 'New message',     app: 'Messages',  key: 'cmd-n', field: 'Message', to: true, send: true },
+  tab:      { label: 'Safari: open website', app: 'Safari', key: 'cmd-t', field: 'Website or search', enter: true },
+  reminder: { label: 'New reminder',    app: 'Reminders', key: 'cmd-n', field: 'Reminder', enter: true }
 };
 const KEY_PRESETS = ['return', 'cmd-v', 'cmd-c', 'cmd-a', 'cmd-space', 'cmd-h', 'cmd-tab', 'backspace', 'tab', 'up', 'down', 'left', 'right', 'escape'];
 const MEDIA = [['MEDIA_PLAY_PAUSE', 'Play / pause'], ['MEDIA_NEXT_TRACK', 'Next track'], ['MEDIA_PREVIOUS_TRACK', 'Previous track'],
@@ -255,7 +267,7 @@ function sample(){
 let db;
 try { db = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
 if (!db || !Array.isArray(db.routines) || !db.routines.length) db = { routines: [sample()], active: null, sel: { b: 1, g: 'click' } };
-db.set = Object.assign({ auto: true, autoUp: false, spot: 300, after: 200, dbl: 300, buzz: false, prevAtom: true, slow: false }, db.set || {});
+db.set = Object.assign({ auto: true, autoUp: false, spot: 300, after: 200, dbl: 300, buzz: false, prevAtom: true, slow: false, launch: 700, lock: false }, db.set || {});
 db.sel = db.sel || { b: 1, g: 'click' };
 if (!db.routines.find(r => r.id === db.active)) db.active = db.routines[0].id;
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) {} };
@@ -279,6 +291,7 @@ $('bClr').onclick = () => { logLines = []; $('log').textContent = ''; };
 function stepSummary(s){
   switch (s.t){
     case 'open': return '⌘Space → “' + (s.app || '') + '” → Enter';
+    case 'app': { const A = APP_ACTS[s.a] || APP_ACTS.note; return A.label + (s.to ? ' → ' + s.to : '') + (s.text ? ' · “' + s.text + '”' : ''); }
     case 'type': return '“' + (s.text || '') + '”' + (s.enter ? ' + Enter' : '');
     case 'key': return s.key + (s.times > 1 ? ' × ' + s.times : '');
     case 'wait': return s.ms + ' ms';
@@ -293,6 +306,7 @@ function stepMs(s){
   const st = db.set;
   switch (s.t){
     case 'open': return st.spot + (s.app || '').length * 25 + st.after + 50;
+    case 'app': { const A = APP_ACTS[s.a] || APP_ACTS.note; return st.spot + A.app.length * 25 + st.after + (+st.launch || 700) + 300 + ((s.to || '').length + (s.text || '').length) * 25 + (s.to ? 500 : 0); }
     case 'type': return (s.text || '').length * 25 + (s.enter ? 30 : 0);
     case 'key': return 30 * (s.times || 1);
     case 'wait': return +s.ms || 0;
@@ -336,6 +350,15 @@ function editorHtml(s, i){
       h += field('App name', `<input data-f="app" value="${esc(s.app || '')}" placeholder="Calculator" autocapitalize="off" autocorrect="off" spellcheck="false">`);
       h += `<div class="hint">Spotlight finds the app from the first letters. “calc” is faster than “Calculator”.</div>`;
       break;
+    case 'app': {
+      const A = APP_ACTS[s.a] || APP_ACTS.note;
+      h += field('Action', `<select data-f="a" data-rerender="1">${Object.entries(APP_ACTS).map(([k, v]) => `<option value="${k}" ${k === s.a ? 'selected' : ''}>${v.label}</option>`).join('')}</select>`);
+      if (A.to) h += field('To', `<input data-f="to" value="${esc(s.to || '')}" placeholder="Contact name" autocorrect="off" spellcheck="false">`);
+      h += field(A.field, `<input data-f="text" value="${esc(s.text || '')}" placeholder="${A.field}" autocorrect="off" spellcheck="false">`);
+      if (A.send) h += field('Send it', `<input type="checkbox" data-f="send" ${s.send ? 'checked' : ''} style="flex:none;width:22px;height:22px;accent-color:var(--ac);box-shadow:none">`);
+      h += `<div class="hint">Opens ${A.app} with Spotlight, waits for it to load, presses ${A.key.replace('cmd-', '⌘').toUpperCase()}, then types.</div>`;
+      break;
+    }
     case 'type':
       h += field('Text', `<input data-f="text" value="${esc(s.text || '')}" placeholder="Text to type" autocorrect="off" spellcheck="false">`);
       h += field('Enter after', `<input type="checkbox" data-f="enter" ${s.enter ? 'checked' : ''} style="flex:none;width:22px;height:22px;accent-color:var(--ac);box-shadow:none">`);
@@ -387,6 +410,7 @@ function renderSteps(){
         let v = inp.type === 'checkbox' ? inp.checked : inp.value;
         if (inp.type === 'number') v = Math.max(+inp.min || 0, Math.min(+inp.max || 1e9, Math.round(+v || 0)));
         s[f] = v; save();
+        if (inp.dataset.rerender){ renderSteps(); return; }
         el.querySelector('.stepTxt span').textContent = stepSummary(s);
         renderMeta();
       };
@@ -438,7 +462,7 @@ $('shade').onclick = closeSheet;
 $('addStep').onclick = () => {
   const btn = (t) => `<button data-add="${t}"><i style="background:${ACTIONS[t].color}"></i><span>${ACTIONS[t].name}<small>${ACTIONS[t].note}</small></span></button>`;
   openSheet(`<h2>Add a step</h2>
-    <div class="lbl">Keyboard (types in any app)</div><div class="agrid">${['open', 'type', 'key', 'home', 'media', 'wait'].map(btn).join('')}</div>
+    <div class="lbl">Keyboard (types in any app)</div><div class="agrid">${['open', 'app', 'type', 'key', 'home', 'media', 'wait'].map(btn).join('')}</div>
     <div class="lbl">Atom</div><div class="agrid">${['buzz', 'led'].map(btn).join('')}</div>`);
   $('sheetBody').querySelectorAll('[data-add]').forEach(b => b.onclick = () => addStep(b.dataset.add));
 };
@@ -468,7 +492,7 @@ function bindSet(id, key, num){
     save(); renderMeta();
   };
 }
-bindSet('sAuto', 'auto'); bindSet('sAutoUp', 'autoUp'); bindSet('sSpot', 'spot'); bindSet('sAfter', 'after'); bindSet('sDbl', 'dbl'); bindSet('sBuzz', 'buzz');
+bindSet('sAuto', 'auto'); bindSet('sAutoUp', 'autoUp'); bindSet('sSpot', 'spot'); bindSet('sAfter', 'after'); bindSet('sDbl', 'dbl'); bindSet('sLaunch', 'launch'); bindSet('sBuzz', 'buzz');
 $('bSets').onclick = () => { const on = $('pSets').classList.toggle('on'); $('bSets').classList.toggle('on', on); };
 $('bHelp').onclick = () => { const h = $('help'); const on = h.style.display === 'none'; h.style.display = on ? 'block' : 'none'; $('bHelp').textContent = on ? 'Hide' : 'Show'; };
 $('bCode').onclick = () => { const on = $('pCode').classList.toggle('on'); $('bCode').classList.toggle('on', on); if (on) $('code').textContent = buildScript(); };
@@ -484,6 +508,15 @@ function stepCode(s, ind){
       if (!(s.app || '').trim()) break;
       L.push(`keyboard.tap('cmd-space');`, `wait(${st.spot});`, `keyboard.type(${q(s.app.trim())});`, `wait(${st.after});`, `keyboard.tap('return');`);
       break;
+    case 'app': {
+      const A = APP_ACTS[s.a] || APP_ACTS.note;
+      L.push(`keyboard.tap('cmd-space');`, `wait(${st.spot});`, `keyboard.type(${q(A.app)});`, `wait(${st.after});`, `keyboard.tap('return');`,
+             `wait(${+st.launch || 700});`, `keyboard.tap('${A.key}');`, `wait(300);`);
+      if (A.to && (s.to || '').trim()){ L.push(`keyboard.type(${q(s.to.trim())});`, `wait(400);`, `keyboard.tap('return');`, `wait(200);`); }
+      if (s.text) L.push(`keyboard.type(${q(s.text)});`);
+      if ((A.enter && s.text) || (A.send && s.send && s.text)) L.push(`keyboard.tap('return');`);
+      break;
+    }
     case 'type':
       if (s.text) L.push(`keyboard.type(${q(s.text)});`);
       if (s.enter) L.push(`keyboard.tap('return');`);
@@ -554,7 +587,7 @@ function main() {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const sim = PhoneSim.mount($('phoneHost')); sim.fit(200);
 let pv = true, runId = 0;
-const PV_KEY = { open: 'Open app', type: 'Type text', key: 'Key', wait: 'Wait', home: 'Go home', media: 'Media key', buzz: 'Vibrate Atom', led: 'Atom LED' };
+const PV_KEY = { app: 'App action', open: 'Open app', type: 'Type text', key: 'Key', wait: 'Wait', home: 'Go home', media: 'Media key', buzz: 'Vibrate Atom', led: 'Atom LED' };
 function renderPrevList(list, cur){
   $('prevTitle').textContent = 'Button ' + db.sel.b + ' · ' + GESTURES.find(x => x[0] === db.sel.g)[1];
   $('bigStep').textContent = $('prevTitle').textContent + (cur >= 0 && cur < list.length ? ' — ' + (cur + 1) + '. ' + PV_KEY[list[cur].t] + ' · ' + stepSummary(list[cur]) : '');
@@ -566,8 +599,10 @@ async function playPreview(b = db.sel.b, g = db.sel.g){
   const my = ++runId, slow = db.set.slow ? 4 : 1, st = db.set, stop = () => my !== runId;
   $('pPrev').classList.add('on'); $('bPrev').classList.add('on');
   const list = stepsOf(b, g);
-  sim.reset(); renderPrevList(list, -1);
-  await sleep(350);
+  sim.reset({ lock: !!db.set.lock, lockImg });
+  renderPrevList(list, -1);
+  await sleep(db.set.lock ? 700 * slow : 350);
+  if (db.set.lock){ if (stop()) return; await sim.unlock(); await sleep(200); }
   for (let i = 0; i < list.length; i++){
     if (stop()) return;
     renderPrevList(list, i);
@@ -578,6 +613,18 @@ async function playPreview(b = db.sel.b, g = db.sel.g){
         await sim.type((s.app || '').trim(), 25 * slow, stop); await sleep(st.after * slow);
         if (stop()) return;
         await sim.key('return'); await sleep(250 * slow); break;
+      case 'app': {
+        const A = APP_ACTS[s.a] || APP_ACTS.note;
+        await sim.key('cmd-space'); await sleep(st.spot * slow);
+        await sim.type(A.app, 25 * slow, stop); await sleep(st.after * slow);
+        if (stop()) return;
+        await sim.key('return'); await sleep((+st.launch || 700) * slow);
+        await sim.key(A.key); await sleep(300 * slow);
+        if (A.to && (s.to || '').trim()){ await sim.type(s.to.trim(), 25 * slow, stop); await sleep(400 * slow); await sim.key('return'); await sleep(200 * slow); }
+        if (s.text) await sim.type(s.text, 25 * slow, stop);
+        if ((A.enter && s.text) || (A.send && s.send && s.text)) await sim.key('return');
+        break;
+      }
       case 'type':
         await sim.type(s.text || '', 25 * slow, stop);
         if (s.enter){ await sleep(40 * slow); await sim.key('return'); }
@@ -612,7 +659,31 @@ $('bigX').onclick = closeBig;
 window.addEventListener('resize', () => { if ($('big').classList.contains('on')) fitBig(); });
 $('bPrev').onclick = () => { playPreview(); setTimeout(() => $('pPrev').scrollIntoView({ behavior: 'smooth', block: 'center' }), 50); };
 $('bPlay').onclick = () => playPreview();
-bindSet('sPrevAtom', 'prevAtom'); bindSet('sSlow', 'slow');
+bindSet('sPrevAtom', 'prevAtom'); bindSet('sSlow', 'slow'); bindSet('sLock', 'lock');
+/* lock screen picture: scaled to the phone size and kept on this phone only */
+const LOCK_KEY = 'atomRoutines.lockpic';
+let lockImg = null;
+try { lockImg = localStorage.getItem(LOCK_KEY); } catch (e) {}
+function lockUI(){ $('bLockClr').style.display = lockImg ? '' : 'none'; $('bLockPic').textContent = lockImg ? 'Change' : 'Choose'; }
+lockUI();
+$('bLockPic').onclick = () => $('lockFile').click();
+$('bLockClr').onclick = () => { lockImg = null; try { localStorage.removeItem(LOCK_KEY); } catch (e) {} lockUI(); toast('Lock screen picture removed'); };
+$('lockFile').onchange = () => {
+  const f = $('lockFile').files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const W = 393 * 2, H = 852 * 2, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const k = Math.max(W / img.width, H / img.height), w = img.width * k, h = img.height * k;
+    c.getContext('2d').drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+    lockImg = c.toDataURL('image/jpeg', 0.82);
+    try { localStorage.setItem(LOCK_KEY, lockImg); } catch (e) { toast('Picture too big to keep'); }
+    URL.revokeObjectURL(img.src);
+    db.set.lock = true; $('sLock').checked = true; save(); lockUI(); toast('Lock screen picture set');
+    playPreview();
+  };
+  img.src = URL.createObjectURL(f);
+  $('lockFile').value = '';
+};
 renderPrevList(stepsOf(db.sel.b, db.sel.g), -1);
 
 /* ================= Atom connection ================= */
