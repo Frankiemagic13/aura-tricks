@@ -159,6 +159,7 @@ async function sendMsg(m){
     if (last) break;
   }
 }
+function lockWrite(m){ if (m[0] !== 0x0E) log('→ ' + hex(m)); return sendMsg(m); }
 function onFrame(u){
   if (!u.length) return;
   if (u[0] === 0x00) return;                       /* ACK from the printer */
@@ -183,6 +184,7 @@ function onMsg(m){
   const w = waiters.splice(i, 1)[0]; clearTimeout(w.t);
   if (c === 0x01) w.rej(new Error('printer error ' + hex(m))); else w.res(m);
 }
+function dropWaiters(want){ for (let i = waiters.length - 1; i >= 0; i--) if (waiters[i].want === want) { clearTimeout(waiters[i].t); waiters.splice(i, 1); } }
 function failAll(e){ while (waiters.length) { const w = waiters.shift(); clearTimeout(w.t); w.rej(e); } }
 function wait(want, ms){
   return new Promise((res, rej) => {
@@ -252,33 +254,66 @@ S.print = async (canvas) => {
     const chunk = () => Math.min(maxMsg - 2, frameMax() - 3), t0 = Date.now();
     log('chunk ' + chunk() + ' bytes, ' + Math.ceil(n / chunk()) + ' chunks, JPEG quality ' + S.get('q', 0.9));
     let off = 0, st = 1;
-    while (off < n) {
-      const per = chunk(), part = jpg.subarray(off, off + per);
-      const m = new Uint8Array(2 + part.length); m[0] = 0x0E; m[1] = fh; m.set(part, 2);
+    const mk = (o, per) => { const part = jpg.subarray(o, o + per); const m = new Uint8Array(2 + part.length); m[0] = 0x0E; m[1] = fh; m.set(part, 2); return m; };
+    const gotOf = a => (a[3] | a[4] << 8 | a[5] << 16 | a[6] << 24) >>> 0;
+    /* 1. the first chunk alone: tests the frame size (a big frame that fails → back to 182) */
+    while (true) {
+      const per = chunk();
       let a;
-      try { a = await request(m, 0x0F, off === 0 && frameMax() > 182 ? 4000 : 15000); }
+      try { a = await request(mk(0, per), 0x0F, frameMax() > 182 ? 4000 : 15000); }
       catch (e) {
-        if (off !== 0 || frameMax() <= 182 || !S.connected) throw e;
+        if (frameMax() <= 182 || !S.connected) throw e;
         log('frame ' + frameMax() + ' failed (' + e.message + ') — back to 182'); frameOver = 182; emit('toast', 'Big frames do not work here – using 182');
         continue;
       }
-      st = a[2];
-      if (off === 0) log('← ' + hex(a));
-      const got = (a[3] | a[4] << 8 | a[5] << 16 | a[6] << 24) >>> 0;
-      if (st === 3 || st === 4) throw new Error(st === 3 ? 'print cancelled' : 'print failed');
-      off = got > off && got <= n ? got : off + part.length;
+      log('← ' + hex(a));
+      st = a[2]; if (st === 3 || st === 4) throw new Error(st === 3 ? 'print cancelled' : 'print failed');
+      const got = gotOf(a); off = got > 0 && got <= n ? got : Math.min(per, n);
       emit('progress', off / n);
-      if (st === 2) break;
+      break;
     }
+    /* 2. the rest, pipelined: up to W chunks are sent before their answers come back,
+          so the page does not wait one round trip for each chunk. The printer's "bytes received" is the truth:
+          if it does not match, the page waits for all answers and goes on one chunk at a time from there. */
+    let W = Math.max(1, +S.get('window', 4) || 1);
+    log('chunks in flight: ' + W);
+    let sent = off;
+    const fly = [];
+    while (st !== 2 && off < n) {
+      while (fly.length < W && sent < n) {
+        const per = chunk(), end = Math.min(sent + per, n);
+        const p = wait(0x0F, 15000); p.catch(() => {});
+        fly.push({ p, end });
+        await lockWrite(mk(sent, per));
+        sent = end;
+      }
+      if (!fly.length) break;
+      const it = fly.shift();
+      const a = await it.p;
+      st = a[2];
+      if (st === 3 || st === 4) throw new Error(st === 3 ? 'print cancelled' : 'print failed');
+      const got = gotOf(a);
+      off = got > 0 && got <= n ? got : it.end;
+      emit('progress', off / n);
+      if (got > 0 && got !== it.end && st !== 2) {
+        log('printer has ' + got + ', page sent up to ' + it.end + ' — slowing down');
+        for (const x of fly) { try { const b = await x.p; const g = gotOf(b); st = b[2]; if (g > 0 && g <= n) off = g; } catch(e){} }
+        fly.length = 0; sent = off; W = 1;
+        if (st === 3 || st === 4) throw new Error(st === 3 ? 'print cancelled' : 'print failed');
+      }
+    }
+    dropWaiters(0x0F);          /* answers for chunks that are not needed any more */
+    const secs = (Date.now() - t0) / 1000;
+    log('speed ' + (n / 1024 / Math.max(secs, 0.1)).toFixed(1) + ' KB/s');
     if (st !== 2) { try { const a = await wait(0x0F, 10000); st = a[2]; } catch(e){ log('no "complete" answer'); } }
-    log('sent in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
+    log('sent in ' + secs.toFixed(1) + ' s');
     ok = st === 2 || off >= n;
     emit('status', ok ? 'Printing ✓' : 'Sent (no done signal)', ok ? 'ok' : 'warn');
   } catch (e) {
     log('print error: ' + e.message);
     emit('status', 'Print error – ' + e.message, 'bad');
     if (!/paper|jam|tray|hot|battery|restart/.test(e.message)) emit('toast', 'Sprocket print error — see Log');
-  } finally { S.busy = false; emit('busy', false); emit('printed', ok); }
+  } finally { dropWaiters(0x0F); S.busy = false; emit('busy', false); emit('printed', ok); }
   return ok;
 };
 

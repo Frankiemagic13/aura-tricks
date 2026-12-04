@@ -83,7 +83,7 @@
 <body>
 <div class="app">
   <header>
-    <h1 id="title">Cube Mirror <span class="ver">v1.31</span></h1>
+    <h1 id="title">Cube Mirror <span class="ver">v1.32</span></h1>
     <div class="pill"><span class="dot" id="dot"></span><span id="status">Not connected</span></div>
   </header>
 
@@ -197,6 +197,7 @@
       <tr id="spFixRow"><td>Size fix (Sprocket 200)</td><td><input type="checkbox" class="sw" id="spFix"></td></tr>
       <tr><td>Fast send (test first)</td><td><input type="checkbox" class="sw" id="spFast"></td></tr>
       <tr><td>Frame size</td><td><select id="spFrameSz"><option value="182">182 B (safe)</option><option value="244">244 B (faster)</option><option value="509">509 B (fastest, test)</option></select></td></tr>
+      <tr><td>Chunks in flight</td><td><select id="spWin"><option value="1">1 (old way)</option><option value="2">2</option><option value="4">4</option><option value="8">8 (fastest, test)</option></select></td></tr>
       <tr><td>Picture quality</td><td><select id="spQ"><option value="0.9">Best (slow)</option><option value="0.8">Good</option><option value="0.7">Fast</option></select></td></tr>
     </table>
     <div class="row"><button id="spCon">Connect Sprocket</button><button id="spGo">Print now</button></div>
@@ -208,7 +209,7 @@
       Print with every photo: the Lock screen or QR reveal also prints the photo.<br>
       Auto connect: the page connects to the Sprocket after the cube is connected (one Bluetooth search at a time), and tries again every 15 s.<br>
       Caption: {date} = today's date and time.<br>
-      Faster send: Fast send on, Frame size 509, Picture quality Good or Fast. If 509 does not work, the page goes back to 182 by itself. If a print stops or comes out wrong, turn Fast send off.<br> If it does not print, open Log and send it to me.</div>
+      Faster send: Chunks in flight 4 or 8 (the page sends the next pieces before the printer answers), Fast send on, Frame size 509, Picture quality Good or Fast. If 509 does not work, the page goes back to 182 by itself. If a print stops or comes out wrong, turn Fast send off.<br> If it does not print, open Log and send it to me.</div>
   </div></div>
 
   <div class="sec" data-grp="set" id="secView"><div class="tab">View</div><div class="body">
@@ -1175,7 +1176,7 @@ document.getElementById('btnCloseHelp').onclick = ()=>help.style.display = 'none
 
 buildCube(); setView(); volStart();
 </script>
-<script src="../sprocket.js?v=4"></script>
+<script src="../sprocket.js?v=5"></script>
 <script>
 /* ---------- HP Sprocket: print the cube photo. Engine: ../sprocket.js (settings shared with Notes: model, light, size fix, fast, big frames) ---------- */
 (function(){
@@ -1218,6 +1219,7 @@ buildCube(); setView(); volStart();
   { const e = $('spFix'); e.checked = S.get('fix', true); e.onchange = () => S.set('fix', e.checked); }
   { const e = $('spFast'); e.checked = !!S.get('fast', false); e.onchange = () => S.set('fast', e.checked); }
   { const e = $('spFrameSz'); e.value = String(S.get('frame', S.get('big', false) ? 244 : 182)); e.onchange = () => S.set('frame', +e.value); }
+  { const e = $('spWin'); e.value = String(S.get('window', 4)); e.onchange = () => S.set('window', +e.value); }
   { const e = $('spQ'); e.value = String(S.get('q', 0.9)); e.onchange = () => S.set('q', +e.value); }
   function rows(){ $('spCustomRow').style.display = cal.spCap === 'custom' ? '' : 'none'; $('spFixRow').style.display = S.model().fix ? '' : 'none'; }
   rows();
