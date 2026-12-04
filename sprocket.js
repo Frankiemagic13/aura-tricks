@@ -38,7 +38,7 @@ S.LED = { off: null, pink: [0xFF,0x00,0x22], purple: [0x33,0x00,0x33], blue: [0x
 /* settings shared by all pages on this site (localStorage "fvtSprocket") */
 const SK = 'fvtSprocket';
 S.get = (k, def) => { try { const o = JSON.parse(localStorage.getItem(SK) || '{}'); return o[k] === undefined ? def : o[k]; } catch(e){ return def; } };
-S.set = (k, v) => { try { const o = JSON.parse(localStorage.getItem(SK) || '{}'); o[k] = v; localStorage.setItem(SK, JSON.stringify(o)); } catch(e){} emit('change'); };
+S.set = (k, v) => { if (k === 'frame') frameOver = 0; try { const o = JSON.parse(localStorage.getItem(SK) || '{}'); o[k] = v; localStorage.setItem(SK, JSON.stringify(o)); } catch(e){} emit('change'); };
 S.model = () => S.MODELS[S.get('model', '200')] || S.MODELS['200'];
 S.size = () => { const m = S.model(); return { w: m.w, h: m.h }; };
 
@@ -132,7 +132,9 @@ async function connectAura(scanS){
 }
 
 /* frame size: the iPhone takes at least 182 bytes in one write. "Big frames" sends 244 (faster, test it first). */
-const frameMax = () => S.get('big', false) ? 244 : 182;
+/* frame size in bytes: 182 (safe), 244, 509 (the Sprocket says MTU 513). If a big frame fails at the start of a print, the page goes back to 182. */
+let frameOver = 0;
+const frameMax = () => frameOver || (+S.get('frame', 0) || (S.get('big', false) ? 244 : 182));
 /* Aura does one write at a time: every write (also the ACKs sent from onFrame) waits in this queue.
    Without it an ACK and a data frame can overlap → "a Bluetooth operation of this kind is already in progress". */
 let wq = Promise.resolve();
@@ -247,13 +249,19 @@ S.print = async (canvas) => {
     }
     emit('status', 'Sending…', 'warn');
     /* one FILE_WRITE = one Bluetooth frame (like openZinkBooth over BLE): frame − header − 0E − handle */
-    const per = Math.min(maxMsg - 2, frameMax() - 3), t0 = Date.now();
-    log('chunk ' + per + ' bytes, ' + Math.ceil(n / per) + ' chunks');
+    const chunk = () => Math.min(maxMsg - 2, frameMax() - 3), t0 = Date.now();
+    log('chunk ' + chunk() + ' bytes, ' + Math.ceil(n / chunk()) + ' chunks, JPEG quality ' + S.get('q', 0.9));
     let off = 0, st = 1;
     while (off < n) {
-      const part = jpg.subarray(off, off + per);
+      const per = chunk(), part = jpg.subarray(off, off + per);
       const m = new Uint8Array(2 + part.length); m[0] = 0x0E; m[1] = fh; m.set(part, 2);
-      const a = await request(m, 0x0F, 15000);
+      let a;
+      try { a = await request(m, 0x0F, off === 0 && frameMax() > 182 ? 4000 : 15000); }
+      catch (e) {
+        if (off !== 0 || frameMax() <= 182 || !S.connected) throw e;
+        log('frame ' + frameMax() + ' failed (' + e.message + ') — back to 182'); frameOver = 182; emit('toast', 'Big frames do not work here – using 182');
+        continue;
+      }
       st = a[2];
       if (off === 0) log('← ' + hex(a));
       const got = (a[3] | a[4] << 8 | a[5] << 16 | a[6] << 24) >>> 0;

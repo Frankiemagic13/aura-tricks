@@ -393,12 +393,13 @@ body.home #home{display:block}
     <div class="r">Printer light color<select id="spLed"><option value="off">Do not change</option><option value="pink">Pink</option><option value="purple">Purple</option><option value="blue">Blue</option><option value="yellow">Yellow</option><option value="green">Green</option></select></div>
     <div class="r">Size fix (Sprocket 200)<input type="checkbox" class="sw" id="spFix"></div>
     <div class="r">Fast send (test first)<input type="checkbox" class="sw" id="spFast"></div>
-    <div class="r">Big frames (test first)<input type="checkbox" class="sw" id="spBig"></div>
+    <div class="r">Frame size<select id="spFrameSz"><option value="182">182 B (safe)</option><option value="244">244 B (faster)</option><option value="509">509 B (fastest, test)</option></select></div>
+    <div class="r">Picture quality<select id="spQ"><option value="0.9">Best (slow)</option><option value="0.8">Good</option><option value="0.7">Fast</option></select></div>
     <div class="r"><button class="sbtn" id="spPrev" style="width:auto;text-align:left">Preview</button><button class="sbtn" id="spLogBtn" style="width:auto">Log</button></div>
     <div id="spPrevBox" style="display:none;padding:10px 18px 14px;text-align:center"><canvas id="spCanvas" style="width:150px;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.5)"></canvas></div>
     <pre id="spLog" style="display:none;margin:0 18px 12px;white-space:pre-wrap;font:12px ui-monospace,Menlo,monospace;color:#8d919c;max-height:220px;overflow:auto"></pre>
   </div>
-  <div class="note">HP Sprocket (ZINK photo paper, 2 × 3 in). Works in Aura Browser over Bluetooth, with no HP app. Close the HP Sprocket app first, and turn the Sprocket on. Connect Sprocket: tap it one time; the page searches for the Sprocket and connects. If it is not connected when a print starts, the page connects first. One print takes about 20–40 s to send (Bluetooth LE), then the Sprocket prints.<br>Print: Photo + caption = a photo with your text under it (Instant photo) or on it (Full photo). Note on yellow paper = the text handwritten on a yellow lined page. Big word = only the text, big, on white.<br>Text: the text that prints. My text: your own text; {word} = last word, {line} = last line, {note} = full note, {sel} = last highlighted word.<br>Photo: Take a photo = the page takes a photo with the camera when the print starts (front camera = mirrored, like a selfie). My photo = a photo you choose (it is kept only on this phone).<br>Print trigger: a volume or PeekSmith button prints with these settings. It replaces what that button did before.<br>Print highlighted word: highlight a word in the note; after 1 s the Sprocket prints it (Big word, or in your caption if Text is "Last highlighted word"). The same highlight prints one time.<br>Printer light color: the color of the light on the Sprocket while it prints.<br>Size fix: the Sprocket 200 cuts the top and bottom of the picture. This fix makes the picture a bit smaller with white space at the top, so all of it prints. Turn it off if your print has a white band at the top.<br>Fast send and Big frames make the send faster. If a print stops or comes out wrong, turn them off.<br>Log: what the page and the printer send. If the Sprocket does not print, send me the log.</div>
+  <div class="note">HP Sprocket (ZINK photo paper, 2 × 3 in). Works in Aura Browser over Bluetooth, with no HP app. Close the HP Sprocket app first, and turn the Sprocket on. Connect Sprocket: tap it one time; the page searches for the Sprocket and connects. If it is not connected when a print starts, the page connects first. One print takes about 20–40 s to send (Bluetooth LE), then the Sprocket prints.<br>Print: Photo + caption = a photo with your text under it (Instant photo) or on it (Full photo). Note on yellow paper = the text handwritten on a yellow lined page. Big word = only the text, big, on white.<br>Text: the text that prints. My text: your own text; {word} = last word, {line} = last line, {note} = full note, {sel} = last highlighted word.<br>Photo: Take a photo = the page takes a photo with the camera when the print starts (front camera = mirrored, like a selfie). My photo = a photo you choose (it is kept only on this phone).<br>Print trigger: a volume or PeekSmith button prints with these settings. It replaces what that button did before.<br>Print highlighted word: highlight a word in the note; after 1 s the Sprocket prints it (Big word, or in your caption if Text is "Last highlighted word"). The same highlight prints one time.<br>Printer light color: the color of the light on the Sprocket while it prints.<br>Size fix: the Sprocket 200 cuts the top and bottom of the picture. This fix makes the picture a bit smaller with white space at the top, so all of it prints. Turn it off if your print has a white band at the top.<br>Faster send: Fast send on, Frame size 509, Picture quality Good or Fast (smaller picture = less to send; on ZINK paper you see almost no difference at Good). If 509 does not work, the page goes back to 182 by itself. If a print stops or comes out wrong, turn Fast send off.<br>Log: what the page and the printer send. If the Sprocket does not print, send me the log.</div>
   <div class="lbl">Notes API</div>
   <div class="grp">
     <div class="r">Send the note to my API<input type="checkbox" id="naOn"></div>
@@ -579,7 +580,7 @@ body.home #home{display:block}
     <div class="r"><button class="sbtn" id="hmClear" style="width:auto;text-align:left;color:#FF453A">Delete all saved notes</button><span id="hmN" style="color:rgba(235,235,245,.6)"></span></div>
   </div>
   <div class="snote">The Back button (top left of a note) opens the main page. It shows all notes on this phone, like the iOS Notes app. Tap a note to open it. Hold a note to pin or delete it. The compose button makes a new note. Type in Search to find a note. Tap the <b>magnifying glass</b> to open these settings. A note with no text is not kept. Notes stay only on this phone. <b>Fill with random notes</b>: adds about 25 everyday notes (groceries, passwords, ideas, lists…) with random dates over the last year, and one pinned note. Each tap makes a new random set and replaces the last random set; your own notes stay. The random notes are normal notes: tap one to open and change it, hold it to pin or delete it. A random note you change stays when you tap Fill again.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v72</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v73</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -625,7 +626,7 @@ body.home #home{display:block}
 </div>
 <script src="https://magicsplitter.fr/aura_peeksmith/aura-peeksmith.js"></script>
 <script src="../cosmos.js?v=2026120302"></script>
-<script src="../sprocket.js?v=3"></script>
+<script src="../sprocket.js?v=4"></script>
 <script src="../relay.js"></script>
 <script src="../notes-api.js?v=6"></script>
 <script src="pics.js?v=2"></script>
@@ -2513,7 +2514,8 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
   {const e=$('spLed');e.value=S.get('led','off');e.onchange=()=>S.set('led',e.value)}
   {const e=$('spFix');e.checked=S.get('fix',true);e.onchange=()=>S.set('fix',e.checked)}
   {const e=$('spFast');e.checked=!!S.get('fast',false);e.onchange=()=>S.set('fast',e.checked)}
-  {const e=$('spBig');e.checked=!!S.get('big',false);e.onchange=()=>S.set('big',e.checked)}
+  {const e=$('spFrameSz');e.value=String(S.get('frame',S.get('big',false)?244:182));e.onchange=()=>S.set('frame',+e.value)}
+  {const e=$('spQ');e.value=String(S.get('q',0.9));e.onchange=()=>S.set('q',+e.value)}
   function rows(){const ph=P.spWhat==='photo';
     $('spPhotoRow').style.display=ph?'':'none';$('spFrameRow').style.display=ph?'':'none';
     $('spPickRow').style.display=ph&&P.spPhoto==='saved'?'':'none';
