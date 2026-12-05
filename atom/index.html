@@ -244,7 +244,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v28</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v29</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -291,7 +291,7 @@
     <div class="sec"><h2>Keyboard mode</h2><button class="ghost" id="clearKeys">Clear</button></div>
     <div class="card"><div id="keys"><span class="note">When the Atom types as a keyboard, the keys show here.</span></div></div>
 
-    <div class="sec"><h2>Atom log</h2><button class="ghost" id="bClr">Clear</button></div>
+    <div class="sec"><h2>Atom log</h2><span><button class="ghost" id="bCopyLog">Copy</button><button class="ghost" id="bClr">Clear</button></span></div>
     <div class="card"><div id="log"><span class="note">Nothing yet</span></div></div>
   </section>
 
@@ -412,7 +412,7 @@
       <p><b>Open app</b> presses ⌘Space, types the app name and presses Enter. Short names are faster: “calc” opens Calculator.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom · <span id="ver2">v28</span></div>
+    <div id="about">Atom · <span id="ver2">v29</span></div>
   </section>
 </div>
 
@@ -443,7 +443,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v28';
+const VERSION = 'v29';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -551,9 +551,18 @@ let logLines = [];
 function log(t){
   const d = new Date();
   logLines.unshift(d.toTimeString().slice(0, 8) + '  ' + t);
-  if (logLines.length > 60) logLines.length = 60;
+  if (logLines.length > 200) logLines.length = 200;
   $('log').textContent = logLines.join('\n');
 }
+$('bCopyLog').onclick = async () => {
+  if (!logLines.length){ toast('The log is empty'); return; }
+  const txt = 'Atom log · ' + VERSION + ' · ' + new Date().toLocaleString() + '\n' + logLines.slice().reverse().join('\n');
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {}
+  if (!ok){ try { const t = document.createElement('textarea'); t.value = txt; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.appendChild(t); t.select(); t.setSelectionRange(0, txt.length); ok = document.execCommand('copy'); t.remove(); } catch (e) {} }
+  toast(ok ? '✓ Log copied · ' + logLines.length + ' lines' : 'Copy failed');
+};
 $('bClr').onclick = () => { logLines = []; $('log').innerHTML = '<span class="note">Nothing yet</span>'; };
 
 /* ================= render ================= */
