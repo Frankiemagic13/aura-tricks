@@ -115,17 +115,18 @@
   #rChips::-webkit-scrollbar{display:none}
   #rChips button{flex:none;padding:8px 14px;border-radius:999px;font-size:13px;background:var(--card2)}
   #rChips button.on{background:var(--ac);color:#fff}
-  .rl{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s}
-  .rl:last-child{border-bottom:0}
-  .rl:active{background:#111216}
-  .rl.cur{background:var(--acbg)}
+  .rrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s}
+  .rrow:last-child{border-bottom:0}
+  .rrow:active{background:#111216}
+  .rrow.cur{background:var(--acbg)}
   .rlB{flex:none;width:38px;height:38px;border-radius:10px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
   .rlB.ps{background:rgba(10,132,255,.18);color:#4aa3ff;font-size:12px}
-  .rl.cur .rlB{background:var(--ac);color:#fff}
+  .rrow.cur .rlB{background:var(--ac);color:#fff}
   .rlT{flex:1;min-width:0}
   .rlT b{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
   .rlT b small{font-weight:500;color:var(--dim);font-size:12px;flex:none}
   .rlT span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;color:var(--dim);line-height:1.35;margin-top:2px}
+  .rlK{display:block;font-style:normal;font-size:12px;font-weight:600;color:var(--ac);margin-top:1px}
   .rlP{flex:none;width:30px;height:30px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--ac)}
   #psMock{display:flex;flex-direction:column;align-items:center;gap:6px}
   #psMock .psDev{width:150px;height:auto;padding:12px;border-radius:18px;flex-direction:row;gap:10px}
@@ -223,7 +224,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v10</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v13</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -297,6 +298,8 @@
     </div>
     <div class="hint" style="margin:8px 4px 0" id="srcHint">Tap a button here, or press it on the Atom.</div>
 
+    <div class="sec"><h2>Title</h2></div>
+    <input id="rTitle" placeholder="Name this routine, e.g. Calculator force" style="width:100%;font-size:16px;font-weight:600" autocorrect="off" spellcheck="false">
     <div class="sec"><h2 id="stepsTitle">Steps</h2><small id="stepsMeta"></small></div>
     <div id="steps"></div>
     <button id="addStep">+ Add step</button>
@@ -314,7 +317,10 @@
   <!-- ================= PREVIEW ================= -->
   <section class="tab" id="tab-preview">
     <div id="rChips"></div>
-    <div class="card" id="prevStage" style="margin-top:10px">
+    <div class="sec" style="margin-top:14px"><h2 id="rlTitle">Routines</h2><small id="rlCount"></small></div>
+    <div class="list" id="rList"></div>
+    <div class="sec"><h2>Spectator phone</h2></div>
+    <div class="card" id="prevStage">
       <div id="prevTitle">Button 1 · Click</div>
       <div id="phoneHost"></div>
       <div id="psMock"><div class="psDev"><div class="psScr" id="psMockScr"></div></div><span class="hint">PeekSmith</span></div>
@@ -322,8 +328,7 @@
     </div>
     <div class="sec"><h2>Steps</h2></div>
     <div class="card" style="padding:8px"><div id="prevSteps"></div></div>
-    <div class="sec"><h2 id="rlTitle">All routines</h2><small id="rlCount"></small></div>
-    <div class="list" id="rList"></div>
+
     <div class="sec"><h2>Preview options</h2></div>
     <div class="list" id="prevSide">
       <div class="r"><span>Play when an Atom button is pressed</span><input type="checkbox" id="sPrevAtom"></div>
@@ -354,6 +359,11 @@
       <div class="r"><span>PeekSmith name<small>Empty = any PeekSmith nearby</small></span><input id="sPsName" placeholder="PeekSmith-0xxxxx" style="width:150px" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
       <div class="r"><span>Peek all typed text<small>Each text the Atom types also shows on the PeekSmith</small></span><input type="checkbox" id="sPsEcho"></div>
     </div>
+    <div class="sec"><h2>ntfy</h2></div>
+    <div class="list">
+      <div class="r"><span>Topic<small>Used by Send clipboard to ntfy</small></span><input id="sNtTopic" placeholder="my-secret-topic" style="width:160px" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+      <div class="r"><span>Server</span><input id="sNtServer" placeholder="ntfy.sh" style="width:160px" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+    </div>
     <div class="sec"><h2>Timing</h2></div>
     <div class="list">
       <div class="r"><span>Spotlight open wait<small>ms</small></span><input type="number" id="sSpot" min="50" max="3000" step="50"></div>
@@ -378,7 +388,7 @@
       <p><b>Open app</b> presses ⌘Space, types the app name and presses Enter. Short names are faster: “calc” opens Calculator.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom Routines · <span id="ver2">v10</span></div>
+    <div id="about">Atom Routines · <span id="ver2">v13</span></div>
   </section>
 </div>
 
@@ -409,7 +419,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v10';
+const VERSION = 'v13';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -436,7 +446,9 @@ const APP_ACTS = {
   note:     { label: 'New note',        app: 'Notes',     key: 'cmd-n', field: 'Note text' },
   message:  { label: 'New message',     app: 'Messages',  key: 'cmd-n', field: 'Message', to: true, send: true },
   tab:      { label: 'Safari: open website', app: 'Safari', key: 'cmd-t', field: 'Website or search', enter: true },
-  reminder: { label: 'New reminder',    app: 'Reminders', key: 'cmd-n', field: 'Reminder', enter: true }
+  reminder: { label: 'New reminder',    app: 'Reminders', key: 'cmd-n', field: 'Reminder', enter: true },
+  ntfy:     { label: 'Send clipboard to ntfy', app: 'Safari', key: 'cmd-t', ntfy: true },
+  shortcut: { label: 'Run a Shortcut',  shortcut: true, field: 'Shortcut name' }
 };
 // Edit and system shortcuts (iOS hardware-keyboard shortcuts).
 const EDIT_OPS = {
@@ -486,13 +498,17 @@ function sample(){
 let db;
 try { db = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
 if (!db || !Array.isArray(db.routines) || !db.routines.length) db = { routines: [sample()], active: null, sel: { b: 1, g: 'click' } };
-db.set = Object.assign({ auto: true, autoUp: false, spot: 300, after: 200, dbl: 300, buzz: false, prevAtom: true, slow: false, launch: 700, lock: false, appName: 'routines', boot: true, clip: '', gly: true, echo: false, hap: true, raw: false, ps: true, psName: '', psEcho: false }, db.set || {});
+db.set = Object.assign({ auto: true, autoUp: false, spot: 300, after: 200, dbl: 300, buzz: false, prevAtom: true, slow: false, launch: 700, lock: false, appName: 'routines', boot: true, clip: '', gly: true, echo: false, hap: true, raw: false, ps: true, psName: '', psEcho: false, ntTopic: '', ntServer: '' }, db.set || {});
 db.sel = db.sel || { b: 1, g: 'click' };
 db.routines.forEach(r => Object.values(r.map).forEach(l => l.forEach(st => { if (st.t === 'led' && st.mode === 'x*') st.mode = '-x-*'; })));
 if (!db.routines.find(r => r.id === db.active)) db.active = db.routines[0].id;
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) {} };
 const R = () => db.routines.find(r => r.id === db.active);
 const keyOf = (b, g) => b + ':' + g;
+const ntTopic = s => String(s.topic || db.set.ntTopic || '').trim().replace(/[^A-Za-z0-9_-]/g, '');
+const ntServer = s => String(s.server || db.set.ntServer || 'ntfy.sh').trim().replace(/^https?:\/\//, '').replace(/\/+$/, '') || 'ntfy.sh';
+const titleOf = (b, g) => ((R().titles || {})[keyOf(b, g)] || '').trim();
+function setTitle(b, g, t){ const r = R(); r.titles = r.titles || {}; if (t.trim()) r.titles[keyOf(b, g)] = t.trim(); else delete r.titles[keyOf(b, g)]; save(); }
 const stepsOf = (b, g) => R().map[keyOf(b, g)] || [];
 let openStep = -1;
 
@@ -511,7 +527,12 @@ $('bClr').onclick = () => { logLines = []; $('log').innerHTML = '<span class="no
 function stepSummary(s){
   switch (s.t){
     case 'open': return '⌘Space → “' + (s.app || '') + '” → Enter';
-    case 'app': { const A = APP_ACTS[s.a] || APP_ACTS.note; return A.label + (s.to ? ' → ' + s.to : '') + (s.text ? ' · “' + s.text + '”' : ''); }
+    case 'app': {
+      const A = APP_ACTS[s.a] || APP_ACTS.note;
+      if (A.ntfy) return (s.copy ? 'Copy all, then ' : '') + 'clipboard → ' + ntServer(s) + '/' + (ntTopic(s) || 'set a topic') + (s.home !== false ? ', then home' : '');
+      if (A.shortcut) return 'Shortcut “' + (s.text || '') + '”';
+      return A.label + (s.to ? ' → ' + s.to : '') + (s.text ? ' · “' + s.text + '”' : '');
+    }
     case 'type': return '“' + (s.text || '') + '”' + (s.enter ? ' + Enter' : '');
     case 'key': return s.key + (s.times > 1 ? ' × ' + s.times : '');
     case 'wait': return s.ms + ' ms';
@@ -528,7 +549,7 @@ function stepMs(s){
   const st = db.set;
   switch (s.t){
     case 'open': return st.spot + (s.app || '').length * 25 + st.after + (+st.launch || 700);
-    case 'app': { const A = APP_ACTS[s.a] || APP_ACTS.note; return st.spot + A.app.length * 25 + st.after + (+st.launch || 700) + 300 + ((s.to || '').length + (s.text || '').length) * 25 + (s.to ? 500 : 0); }
+    case 'app': { const A = APP_ACTS[s.a] || APP_ACTS.note; if (A.shortcut) return st.spot + (s.text || '').length * 25 + st.after + 100; if (A.ntfy) return st.spot + 150 + st.after + (+st.launch || 700) + 300 + 60 * 25 + 400 + (s.copy ? 260 : 0) + (s.home !== false ? 1230 : 0); return st.spot + A.app.length * 25 + st.after + (+st.launch || 700) + 300 + ((s.to || '').length + (s.text || '').length) * 25 + (s.to ? 500 : 0); }
     case 'type': return (s.text || '').length * 25 + (s.enter ? 30 : 0);
     case 'key': return 30 * (s.times || 1);
     case 'wait': return +s.ms || 0;
@@ -592,6 +613,19 @@ function editorHtml(s, i){
     case 'app': {
       const A = APP_ACTS[s.a] || APP_ACTS.note;
       h += field('Action', `<select data-f="a" data-rerender="1">${Object.entries(APP_ACTS).map(([k, v]) => `<option value="${k}" ${k === s.a ? 'selected' : ''}>${v.label}</option>`).join('')}</select>`);
+      if (A.ntfy){
+        h += field('Topic', `<input data-f="topic" value="${esc(s.topic || '')}" placeholder="${esc(db.set.ntTopic || 'my-secret-topic')}" autocapitalize="off" autocorrect="off" spellcheck="false">`);
+        h += field('Server', `<input data-f="server" value="${esc(s.server || '')}" placeholder="${esc(db.set.ntServer || 'ntfy.sh')}" autocapitalize="off" autocorrect="off" spellcheck="false">`);
+        h += field('Copy all first', `<input type="checkbox" data-f="copy" ${s.copy ? 'checked' : ''}>`);
+        h += field('Go home after', `<input type="checkbox" data-f="home" ${s.home !== false ? 'checked' : ''}>`);
+        h += `<div class="hint">${!ntTopic(s) ? '<b style="color:var(--bad)">Set a topic here or in Settings › ntfy.</b> ' : ''}${s.copy ? 'Selects all text in the open app and copies it. Then it' : 'It'} opens Safari, types ${esc(ntServer(s) + '/' + (ntTopic(s) || 'topic'))}/publish?message=, pastes the clipboard and presses Enter. Your ntfy app gets it as a notification. Empty Topic and Server use Settings › ntfy. Text with &amp;, # or ? can break the link: then use Run a Shortcut.</div>`;
+        break;
+      }
+      if (A.shortcut){
+        h += field('Shortcut', `<input data-f="text" value="${esc(s.text || '')}" placeholder="Clipboard to ntfy" autocorrect="off" spellcheck="false">`);
+        h += `<div class="hint">Presses ⌘Space, types the Shortcut name and presses Enter. Spotlight runs the Shortcut. Example: a Shortcut “Clipboard to ntfy” with Get Clipboard → Get Contents of URL (POST to ntfy.sh/your-topic).</div>`;
+        break;
+      }
       if (A.to) h += field('To', `<input data-f="to" value="${esc(s.to || '')}" placeholder="Contact name" autocorrect="off" spellcheck="false">`);
       h += field(A.field, `<input data-f="text" value="${esc(s.text || '')}" placeholder="${A.field}" autocorrect="off" spellcheck="false">`);
       if (A.send) h += field('Send it', `<input type="checkbox" data-f="send" ${s.send ? 'checked' : ''} style="flex:none;width:22px;height:22px;accent-color:var(--ac);box-shadow:none">`);
@@ -643,7 +677,10 @@ function editorHtml(s, i){
   h += `<div class="tools"><button data-act="up">↑ Up</button><button data-act="down">↓ Down</button><button data-act="dup">Copy</button><button data-act="del" class="del">Delete</button></div>`;
   return h;
 }
+function renderTitle(){ const el = $('rTitle'); if (document.activeElement !== el) el.value = titleOf(db.sel.b, db.sel.g); }
+$('rTitle').addEventListener('input', () => { setTitle(db.sel.b, db.sel.g, $('rTitle').value); if (typeof renderList === 'function') renderList(); renderPrevList(stepsOf(db.sel.b, db.sel.g), -1); });
 function renderSteps(){
+  renderTitle();
   const n = db.sel.b, g = db.sel.g, list = stepsOf(n, g);
   $('stepsTitle').textContent = 'Steps · ' + selName(n, g);
   const ms = list.reduce((a, s) => a + stepMs(s), 0);
@@ -721,6 +758,10 @@ $('addStep').onclick = () => {
   const btn = (t) => `<button data-add="${t}"><i style="background:${ACTIONS[t].color}"></i><span>${ACTIONS[t].name}<small>${ACTIONS[t].note}</small></span></button>`;
   openSheet(`<h2>Add a step</h2>
     <div class="lbl">Keyboard (types in any app)</div><div class="agrid">${['open', 'app', 'type', 'key', 'home', 'media', 'wait'].map(btn).join('')}</div>
+    <div class="lbl">Send</div><div class="agrid">
+      <button data-nt="0"><i style="background:#5fe0a0"></i><span>Clipboard → ntfy<small>Send what is copied</small></span></button>
+      <button data-nt="1"><i style="background:#5fe0a0"></i><span>Copy all → ntfy<small>Copy the text, then send</small></span></button>
+      <button data-sc="1"><i style="background:#5fe0a0"></i><span>Run a Shortcut<small>By name, with Spotlight</small></span></button></div>
     <div class="lbl">Edit and system</div><div class="agrid">${EDIT_SHEET.map(op => `<button data-edit="${op}"><i style="background:#ffcc66"></i><span>${EDIT_OPS[op].label}<small>${EDIT_OPS[op].keys.map(keyLabel).join(' then ')}</small></span></button>`).join('')}</div>
     <div class="lbl">PeekSmith</div><div class="agrid">
       <button data-peek="show"><i style="background:#0a84ff"></i><span>Show text<small>Peek {typed}, cards…</small></span></button>
@@ -730,6 +771,8 @@ $('addStep').onclick = () => {
     <div class="lbl">Atom</div><div class="agrid">${['buzz', 'led'].map(btn).join('')}</div>`);
   $('sheetBody').querySelectorAll('[data-peek]').forEach(b => b.onclick = () => addStep('peek', { op: b.dataset.peek, text: b.dataset.peek === 'show' ? '{typed}' : '', sep: 'space' }));
   $('sheetBody').querySelectorAll('[data-add]').forEach(b => b.onclick = () => addStep(b.dataset.add));
+  $('sheetBody').querySelectorAll('[data-nt]').forEach(b => b.onclick = () => { addStep('app', { a: 'ntfy', copy: b.dataset.nt === '1', home: true, text: '', to: '' }); if (!db.set.ntTopic) toast('Set your ntfy topic in Settings'); });
+  $('sheetBody').querySelectorAll('[data-sc]').forEach(b => b.onclick = () => addStep('app', { a: 'shortcut', text: '' }));
   $('sheetBody').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => addStep('edit', { op: b.dataset.edit }));
 };
 $('bRMenu').onclick = () => {
@@ -758,7 +801,9 @@ function bindSet(id, key, num){
     save(); renderMeta();
   };
 }
-bindSet('sAuto', 'auto'); bindSet('sAutoUp', 'autoUp'); bindSet('sSpot', 'spot'); bindSet('sAfter', 'after'); bindSet('sDbl', 'dbl'); bindSet('sPs', 'ps'); bindSet('sPsEcho', 'psEcho');
+bindSet('sAuto', 'auto'); bindSet('sAutoUp', 'autoUp'); bindSet('sSpot', 'spot'); bindSet('sAfter', 'after'); bindSet('sDbl', 'dbl');
+$('sNtTopic').value = db.set.ntTopic || ''; $('sNtTopic').onchange = () => { db.set.ntTopic = $('sNtTopic').value.trim().replace(/[^A-Za-z0-9_-]/g, ''); $('sNtTopic').value = db.set.ntTopic; save(); renderAll(); };
+$('sNtServer').value = db.set.ntServer || ''; $('sNtServer').onchange = () => { db.set.ntServer = $('sNtServer').value.trim(); save(); renderAll(); }; bindSet('sPs', 'ps'); bindSet('sPsEcho', 'psEcho');
 $('sPsName').value = db.set.psName || ''; $('sPsName').onchange = () => { db.set.psName = $('sPsName').value.trim(); save(); renderMeta(); }; bindSet('sGly', 'gly'); bindSet('sEcho', 'echo'); bindSet('sHap', 'hap'); bindSet('sRaw', 'raw'); bindSet('sBoot', 'boot');
 $('sApp').value = db.set.appName; $('sApp').onchange = () => { const v = $('sApp').value.toLowerCase().replace(/[^a-z0-9_-]/g, '').replace(/^_+/, '').slice(0, 12) || 'routines'; db.set.appName = v; $('sApp').value = v; save(); }; bindSet('sLaunch', 'launch'); bindSet('sBuzz', 'buzz');
 async function showCode(){
@@ -781,6 +826,20 @@ function stepCode(s, ind){
       break;
     case 'app': {
       const A = APP_ACTS[s.a] || APP_ACTS.note;
+      if (A.shortcut){
+        if ((s.text || '').trim()) L.push(`keyboard.tap('cmd-space');`, `wait(${st.spot});`, `keyboard.type(${q(s.text.trim())});`, `wait(${st.after + 100});`, `keyboard.tap('return');`);
+        break;
+      }
+      if (A.ntfy){
+        const topic = ntTopic(s), server = ntServer(s);
+        if (!topic) break;
+        if (s.copy) L.push(`keyboard.tap('cmd-a');`, `wait(60);`, `keyboard.tap('cmd-c');`, `wait(150);`);
+        L.push(`keyboard.tap('cmd-space');`, `wait(${st.spot});`, `keyboard.type('Safari');`, `wait(${st.after});`, `keyboard.tap('return');`,
+               `wait(${+st.launch || 700});`, `keyboard.tap('cmd-t');`, `wait(300);`, `keyboard.type(${q(server + '/' + topic + '/publish?message=')});`,
+               `keyboard.tap('cmd-v');`, `wait(150);`, `keyboard.tap('return');`);
+        if (s.home !== false) L.push(`wait(1200);`, `keyboard.tap('cmd-h');`);
+        break;
+      }
       L.push(`keyboard.tap('cmd-space');`, `wait(${st.spot});`, `keyboard.type(${q(A.app)});`, `wait(${st.after});`, `keyboard.tap('return');`,
              `wait(${+st.launch || 700});`, `keyboard.tap('${A.key}');`, `wait(300);`);
       if (A.to && (s.to || '').trim()){ L.push(`keyboard.type(${q(s.to.trim())});`, `wait(400);`, `keyboard.tap('return');`, `wait(200);`); }
@@ -883,8 +942,9 @@ const sim = PhoneSim.mount($('phoneHost')); sim.fit(200);
 let pv = true, runId = 0;
 const PV_KEY = { peek: 'PeekSmith', edit: 'Edit', app: 'App action', open: 'Open app', type: 'Type text', key: 'Key', wait: 'Wait', home: 'Go home', media: 'Media key', buzz: 'Vibrate Atom', led: 'Atom LED' };
 function renderPrevList(list, cur){
-  $('prevTitle').textContent = selName(db.sel.b, db.sel.g);
-  $('bigStep').textContent = $('prevTitle').textContent + (cur >= 0 && cur < list.length ? ' — ' + (cur + 1) + '. ' + PV_KEY[list[cur].t] + ' · ' + stepSummary(list[cur]) : '');
+  const tt = titleOf(db.sel.b, db.sel.g);
+  $('prevTitle').innerHTML = tt ? esc(tt) + '<div class="hint" style="text-align:center;font-weight:500">' + esc(selName(db.sel.b, db.sel.g)) + '</div>' : esc(selName(db.sel.b, db.sel.g));
+  $('bigStep').textContent = (tt || selName(db.sel.b, db.sel.g)) + (cur >= 0 && cur < list.length ? ' — ' + (cur + 1) + '. ' + PV_KEY[list[cur].t] + ' · ' + stepSummary(list[cur]) : '');
   $('prevSteps').innerHTML = list.length ? list.map((s, i) =>
     `<div class="${i === cur ? 'now' : i < cur ? 'done' : ''}">${i + 1}. ${esc(PV_KEY[s.t])} · ${esc(stepSummary(s))}</div>`).join('')
     : '<div>No steps for this button.</div>';
@@ -910,6 +970,8 @@ function stepWords(s){
       if (s.a === 'message') return (s.send && t ? 'texts ' : 'writes a message to ') + (s.to || 'someone') + (t ? ' ' + qt(t) : '');
       if (s.a === 'tab') return 'opens ' + (t || 'a new tab') + ' in Safari';
       if (s.a === 'reminder') return 'adds the reminder' + (t ? ' ' + qt(t) : '');
+      if (s.a === 'ntfy') return (s.copy ? 'copies all text, then ' : '') + 'sends the clipboard to ntfy (' + (ntTopic(s) || 'no topic') + ')';
+      if (s.a === 'shortcut') return 'runs the Shortcut ' + qt(t);
       return '';
     }
     case 'type': return s.text ? 'types ' + qt(s.text) + (s.enter ? ' + Enter' : '') : (s.enter ? 'presses Enter' : '');
@@ -942,22 +1004,23 @@ function renderList(){
   $('rChips').innerHTML = db.routines.map(r => `<button data-rid="${r.id}" class="${r.id === db.active ? 'on' : ''}">${esc(r.name)}</button>`).join('');
   $('rChips').querySelectorAll('[data-rid]').forEach(b => b.onclick = () => { db.active = b.dataset.rid; openStep = -1; save(); renderAll(); });
   const items = ORDER_KEYS().filter(([b, g]) => stepsOf(b, g).length);
-  $('rlTitle').textContent = 'All buttons in ' + R().name;
+  $('rlTitle').textContent = 'Routines in ' + R().name;
   $('rlCount').textContent = items.length ? items.length + (items.length === 1 ? ' routine' : ' routines') : '';
-  if (!items.length){ $('rList').innerHTML = '<div class="rl" style="cursor:default"><span class="hint">No routines yet. Add steps in the Routines tab.</span></div>'; return; }
+  if (!items.length){ $('rList').innerHTML = '<div class="rrow" style="cursor:default"><span class="hint">No routines yet. Add steps in the Routines tab.</span></div>'; return; }
   $('rList').innerHTML = items.map(([b, g]) => {
     const list = stepsOf(b, g), ms = list.reduce((a, s) => a + stepMs(s), 0);
     const cur = b == db.sel.b && g === db.sel.g;
     const badge = isPs(b) ? `<div class="rlB ps">PS ${({ p1: 'L', p2: 'R', p0: 'S' })[b]}</div>` : `<div class="rlB">${b}</div>`;
     const gname = (gestsFor(b).find(x => x[0] === g) || ['', g])[1];
-    return `<div class="rl ${cur ? 'cur' : ''}" data-b="${b}" data-g="${g}">${badge}
-      <div class="rlT"><b>${isPs(b) ? 'PeekSmith ' + PS_BTNS[b].toLowerCase() : 'Button ' + b} · ${gname}<small>${(ms / 1000).toFixed(1)} s</small></b><span>${esc(describe(list))}</span></div>
+    return `<div class="rrow ${cur ? 'cur' : ''}" data-b="${b}" data-g="${g}">${badge}
+      <div class="rlT"><b>${esc(titleOf(b, g) || ((isPs(b) ? 'PeekSmith ' + PS_BTNS[b].toLowerCase() : 'Button ' + b) + ' · ' + gname))}<small>${(ms / 1000).toFixed(1)} s</small></b>
+        ${titleOf(b, g) ? `<em class="rlK">${isPs(b) ? 'PeekSmith ' + PS_BTNS[b].toLowerCase() : 'Button ' + b} · ${gname}</em>` : ''}<span>${esc(describe(list))}</span></div>
       <div class="rlP"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg></div></div>`;
   }).join('');
-  $('rList').querySelectorAll('.rl[data-b]').forEach(el => el.onclick = () => {
+  $('rList').querySelectorAll('.rrow[data-b]').forEach(el => el.onclick = () => {
     const b = isPs(el.dataset.b) ? el.dataset.b : +el.dataset.b, g = el.dataset.g;
     db.sel.b = b; db.sel.g = g; openStep = -1; save(); renderAll();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    $('prevStage').scrollIntoView({ behavior: 'smooth', block: 'start' });
     playPreview(b, g);
   });
 }
@@ -982,6 +1045,24 @@ async function playPreview(b = db.sel.b, g = db.sel.g){
         await sim.key('return'); await sleep((+st.launch || 700) * slow); break;
       case 'app': {
         const A = APP_ACTS[s.a] || APP_ACTS.note;
+        if (A.shortcut){
+          await sim.key('cmd-space'); await sleep(st.spot * slow);
+          await sim.type((s.text || '').trim(), 25 * slow, stop); await sleep((st.after + 100) * slow);
+          sim.hud('Runs Shortcut “' + esc((s.text || '').trim()) + '”'); await sim.key('escape'); await sleep(500 * slow);
+          break;
+        }
+        if (A.ntfy){
+          const topic = ntTopic(s) || 'topic', server = ntServer(s);
+          if (s.copy){ await sim.key('cmd-a'); await sleep(60 * slow); await sim.key('cmd-c'); await sleep(150 * slow); }
+          await sim.key('cmd-space'); await sleep(st.spot * slow);
+          await sim.type('Safari', 25 * slow, stop); await sleep(st.after * slow);
+          await sim.key('return'); await sleep((+st.launch || 700) * slow);
+          await sim.key('cmd-t'); await sleep(300 * slow);
+          await sim.type(server + '/' + topic + '/publish?message=', 15 * slow, stop);
+          await sim.key('cmd-v'); await sleep(150 * slow); await sim.key('return'); await sleep(300 * slow);
+          if (s.home !== false){ await sleep(1200 * slow); await sim.key('cmd-h'); await sleep(300 * slow); }
+          break;
+        }
         await sim.key('cmd-space'); await sleep(st.spot * slow);
         await sim.type(A.app, 25 * slow, stop); await sleep(st.after * slow);
         if (stop()) return;
