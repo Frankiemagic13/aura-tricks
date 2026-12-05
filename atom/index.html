@@ -464,7 +464,7 @@
 
   <!-- ================= ROUTINES ================= -->
   <section class="tab ios" id="tab-routines">
-    <div id="rname" style="margin-top:6px">
+    <div id="rname" style="margin-top:50px">
       <select id="rSel" aria-label="Routine"></select>
       <button id="bRMenu">Edit</button>
     </div>
@@ -648,7 +648,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v54';
+const VERSION = 'v55';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -1520,9 +1520,10 @@ function deleteStep(i){
 }
 function swipeStep(wrap, el, i){
   const row = el.querySelector('.stepRow'), del = wrap.querySelector('.rdel');
-  const close = () => { el.classList.add('anim'); el.style.transform = ''; el._open = false; setTimeout(() => { if (!el._open) wrap.classList.remove('sw'); }, 250); };
+  const dw = v => { del.style.width = v; };
+  const close = () => { el.classList.add('anim'); el.style.transform = ''; el._open = false; setTimeout(() => { if (!el._open){ wrap.classList.remove('sw'); dw(''); } }, 250); };
   const gone = () => {
-    el.classList.add('anim'); el.style.transform = 'translateX(-110%)';
+    el.classList.add('anim'); el.style.transform = 'translateX(-110%)'; dw('100%');
     wrap.style.transition = 'height .2s ease,margin .2s ease'; wrap.style.height = wrap.offsetHeight + 'px';
     setTimeout(() => { wrap.style.height = '0px'; wrap.style.marginBottom = '0px'; }, 180);
     setTimeout(() => deleteStep(i), 380);
@@ -1532,19 +1533,19 @@ function swipeStep(wrap, el, i){
   row.addEventListener('touchstart', e => {
     const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; mode = ''; base = el._open ? -OPEN_X : 0;
     el.classList.remove('anim');
-    $('steps').querySelectorAll('.step').forEach(o => { if (o !== el && o._open){ o.classList.add('anim'); o.style.transform = ''; o._open = false; const w = o.parentNode; setTimeout(() => w.classList.remove('sw'), 250); } });
+    $('steps').querySelectorAll('.step').forEach(o => { if (o !== el && o._open){ o.classList.add('anim'); o.style.transform = ''; o._open = false; const w = o.parentNode; setTimeout(() => { w.classList.remove('sw'); w.querySelector('.rdel').style.width = ''; }, 250); } });
   }, { passive: true });
   row.addEventListener('touchmove', e => {
     const t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0;
     if (!mode){ if (Math.abs(mx) > 8 && Math.abs(mx) > Math.abs(my)) mode = 'x'; else if (Math.abs(my) > 8) mode = 'y'; }
     if (mode !== 'x') return;
-    e.preventDefault(); wrap.classList.add('sw'); dx = Math.min(0, base + mx); el.style.transform = `translateX(${dx}px)`;
+    e.preventDefault(); wrap.classList.add('sw'); dx = Math.min(0, base + mx); el.style.transform = `translateX(${dx}px)`; dw((-dx + 20) + 'px');
   }, { passive: false });
   row.addEventListener('touchend', () => {
     if (mode !== 'x') return;
     row._swiped = true; setTimeout(() => { row._swiped = false; }, 350);
     if (dx < -el.offsetWidth * 0.55){ try { if (window.Aura && Aura.haptic) Aura.haptic('impact', { style: 'medium' }); } catch (e) {} gone(); }
-    else if (dx < -OPEN_X / 2){ el.classList.add('anim'); el.style.transform = `translateX(${-OPEN_X}px)`; el._open = true; }
+    else if (dx < -OPEN_X / 2){ el.classList.add('anim'); el.style.transform = `translateX(${-OPEN_X}px)`; dw((OPEN_X + 20) + 'px'); el._open = true; }
     else close();
   });
   row._close = () => { if (el._open){ close(); return true; } return false; };
