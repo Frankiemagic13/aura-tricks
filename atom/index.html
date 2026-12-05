@@ -224,7 +224,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v20</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v21</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -391,7 +391,7 @@
       <p><b>Open app</b> presses ⌘Space, types the app name and presses Enter. Short names are faster: “calc” opens Calculator.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom · <span id="ver2">v20</span></div>
+    <div id="about">Atom · <span id="ver2">v21</span></div>
   </section>
 </div>
 
@@ -422,7 +422,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v20';
+const VERSION = 'v21';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -904,16 +904,34 @@ function stepCode(s, ind){
   }
   return L.filter(Boolean).map(l => ind + l).join('\n');
 }
+// wait() blocks the Atom script engine (no buttons, no timers), so a routine is cut at each wait
+// into stages that a setTimeout chain runs. The Atom stays free between stages.
+function routineFn(name, title, lines){
+  const segs = [{ code: [], ms: 0 }];
+  for (const l of lines){
+    const m = /^wait\((\d+)\);$/.exec(l.trim());
+    if (m){ const last = segs[segs.length - 1]; if (!last.code.length && segs.length > 1) segs[segs.length - 2].ms += +m[1]; else { last.ms += +m[1]; segs.push({ code: [], ms: 0 }); } }
+    else segs[segs.length - 1].code.push(l.trim());
+  }
+  while (segs.length > 1 && !segs[segs.length - 1].code.length){ segs.pop(); }
+  segs[segs.length - 1].ms = 0;
+  let out = `// ${title}\nfunction ${name}() {\n  if (busy) return;\n  busy = true;\n  busyId = setTimeout(() => { busy = false; }, ${Math.min(60000, segs.reduce((a, x) => a + x.ms, 0) + 5000)});\n  ${name}_s(0);\n}\nfunction ${name}_s(n) {\n`;
+  segs.forEach((g, i) => {
+    out += `  ${i ? 'else ' : ''}if (n == ${i}) {\n` + g.code.map(c => '    ' + c + '\n').join('') +
+      (i < segs.length - 1 ? `    setTimeout(() => { ${name}_s(${i + 1}); }, ${g.ms || 1});\n` : `    clearTimeout(busyId);\n    busy = false;\n`) + `  }\n`;
+  });
+  return out + '}';
+}
 function buildScript(r = R(), opts = {}){
   const st = db.set, map = r.map;
   const fns = [], used = {};
   for (const k of Object.keys(map)){
     const list = map[k]; if (!list || !list.length) continue;
     const [b, g] = k.split(':');
-    const body = list.map(s => stepCode(s, '  ')).filter(Boolean).join('\n');
+    const body = list.map(s => stepCode(s, '')).filter(Boolean).join('\n');
     if (!body) continue;
     used[k] = true;
-    fns.push(`// ${selName(b, g)}\nfunction r${b}_${g}() {\n${st.buzz ? "  atom.vibrate('.');\n" : ''}${body}\n}`);
+    fns.push(routineFn(`r${b}_${g}`, selName(b, g), ((st.buzz ? "atom.vibrate('.');\n" : '') + body).split('\n')));
   }
   const has = (b, g) => used[b + ':' + g];
   let click = '', hold = '';
@@ -933,6 +951,8 @@ function buildScript(r = R(), opts = {}){
 // Made with aura-tricks/atom. Buttons 1–12 = Atom 0–11 (top left to bottom right).
 let pendBtn = '';
 let pendId = 0;
+let busy = false;  // true while a routine runs (presses are ignored)
+let busyId = 0;
 let typed = '';   // last text the Atom typed (for {typed})
 let peek = '';    // text on the PeekSmith now (for Add text)
 
@@ -1525,8 +1545,8 @@ async function upload(test, persist){
   if (test){
     const list = stepsOf(db.sel.b, db.sel.g);
     if (!list.length){ toast('No steps to test'); return; }
-    const body = list.map(s => stepCode(s, '    ')).filter(Boolean).join('\n');
-    extra = `\n  // Test run of button ${db.sel.b} · ${db.sel.g}, 2 s after upload\n  setTimeout(() => {\n${body}\n  }, 2000);`;
+    if (!list.map(s => stepCode(s, '')).filter(Boolean).length){ toast('No steps to test'); return; }
+    extra = `\n  // Test run of button ${db.sel.b} · ${db.sel.g}, 2 s after upload\n  setTimeout(() => { r${db.sel.b}_${db.sel.g}(); }, 2000);`;
   }
   const code = buildScript(R(), { test: extra });
   const b = persist ? $('bSave') : test ? $('bTest') : $('bUp'); const old = b.textContent;
