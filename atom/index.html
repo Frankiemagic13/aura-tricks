@@ -656,7 +656,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v57';
+const VERSION = 'v58';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -726,7 +726,7 @@ const EDIT_SHEET = ['copy', 'paste', 'cut', 'selall', 'copyall', 'clear', 'paste
 const PHONE_SHEET = ['wake', 'switcher', 'prevapp', 'spotlight', 'screenshot', 'shotedit'];
 const KEY_PRESETS = ['return', 'cmd-c', 'cmd-v', 'cmd-x', 'cmd-a', 'cmd-z', 'cmd-space', 'cmd-h', 'cmd-tab', 'backspace', 'tab', 'up', 'down', 'left', 'right', 'escape'];
 const MEDIA = [['MEDIA_PLAY_PAUSE', 'Play / pause'], ['MEDIA_NEXT_TRACK', 'Next track'], ['MEDIA_PREVIOUS_TRACK', 'Previous track'],
-  ['MEDIA_VOLUME_UP', 'Volume up'], ['MEDIA_VOLUME_DOWN', 'Volume down'], ['MEDIA_MUTE', 'Mute']];
+  ['MEDIA_VOLUME_UP', 'Volume up'], ['MEDIA_VOLUME_DOWN', 'Volume down'], ['MEDIA_MUTE', 'Mute'], ['MEDIA_STOP', 'Stop']];
 const LEDC = [['p', 'Purple'], ['r', 'Red'], ['g', 'Green'], ['b', 'Blue'], ['y', 'Yellow'], ['o', 'Orange'], ['c', 'Cyan'], ['w', 'White'], ['x', 'Off']];
 const LEDM = [['.', 'Quick flash'], ['-', '¼ second'], ['=', '1 second'], ['-x-*', 'Blink'], ['*', 'Stay on']];
 
@@ -823,7 +823,8 @@ function explain(s){
       return PH[s.op] ? `The Atom presses ${K}. ${PH[s.op]}` : `The Atom presses ${K} (${E.label}). Copy, cut and paste use the iPhone clipboard.`; }
     case 'wait': return `The Atom waits ${ms(+s.ms || 0)} before the next step. Use it while an app opens or a page loads.`;
     case 'home': return 'The Atom presses ⌘H and goes to the iPhone home screen.';
-    case 'media': return `The Atom presses the media key <b>${esc((MEDIA.find(m => m[0] === s.m) || ['', s.m])[1])}</b>. It works with Music, Spotify, YouTube and others.`;
+    case 'media': { const nm = esc((MEDIA.find(m => m[0] === s.m) || ['', s.m])[1]), n = /VOLUME/.test(s.m) ? (+s.n || 1) : 1;
+      return `The Atom presses the media key <b>${nm}</b>${n > 1 ? ` <b>${n} times</b>` : ''}. ` + (/VOLUME|MUTE/.test(s.m) ? 'It changes the iPhone volume, the same as the side buttons.' : 'It works with Music, Spotify, YouTube and others.'); }
     case 'peek':
       if (s.op === 'clear') return 'The PeekSmith screen goes blank.';
       if (s.op === 'vibrate') return `The PeekSmith vibrates: <b>${esc(s.p || '')}</b> (. short, - long, = extra long).`;
@@ -855,7 +856,7 @@ function tokenLine(s){
     case 'edit': { const E = EDIT_OPS[s.op] || EDIT_OPS.copy; return `${esc(E.label)} ${T(E.keys.map(keyLabel).join(' '))}`; }
     case 'wait': return `Wait ${T(((+s.ms || 0) / 1000).toFixed(1).replace(/\.0$/, '') + ' s')}`;
     case 'home': return 'Go to the home screen';
-    case 'media': return `Press ${T((MEDIA.find(m => m[0] === s.m) || ['', s.m])[1])}`;
+    case 'media': return `Press ${T((MEDIA.find(m => m[0] === s.m) || ['', s.m])[1])}${/VOLUME/.test(s.m) && +s.n > 1 ? ' × ' + (+s.n) : ''}`;
     case 'peek': return s.op === 'clear' ? 'Clear the PeekSmith' : s.op === 'vibrate' ? `Vibrate the PeekSmith ${T(s.p)}` : `${s.op === 'add' ? 'Add' : 'Show'} ${T(s.text)} on the PeekSmith`;
     case 'buzz': return `Vibrate the Atom ${T(s.p)}`;
     case 'led': return `Atom LED ${T((LEDC.find(c => c[0] === s.c) || ['', s.c])[1])} ${esc(((LEDM.find(m => m[0] === s.mode) || ['', s.mode])[1]).toLowerCase())}`;
@@ -879,7 +880,7 @@ function stepSummary(s){
     case 'peek': return s.op === 'clear' ? 'Clear the screen' : s.op === 'vibrate' ? 'Buzz ' + (s.p || '') : s.op === 'add' ? 'Add “' + (s.text || '') + '”' + (s.sep === 'none' ? '' : s.sep === 'dot' ? ' after ·' : ' after a space') : 'Show “' + (s.text || '') + '”';
     case 'edit': { const E = EDIT_OPS[s.op] || EDIT_OPS.copy; return E.label + ' · ' + E.keys.map(keyLabel).join(' '); }
     case 'home': return 'cmd-h';
-    case 'media': return (MEDIA.find(m => m[0] === s.m) || ['', s.m])[1];
+    case 'media': return (MEDIA.find(m => m[0] === s.m) || ['', s.m])[1] + (/VOLUME/.test(s.m) && +s.n > 1 ? ' ×' + (+s.n) : '');
     case 'buzz': return s.p;
     case 'led': return (LEDC.find(c => c[0] === s.c) || ['', s.c])[1] + ' · ' + (LEDM.find(m => m[0] === s.mode) || ['', s.mode])[1];
   }
@@ -895,6 +896,7 @@ function stepMs(s){
     case 'wait': return +s.ms || 0;
     case 'peek': return 40;
     case 'edit': return 60 * (EDIT_OPS[s.op] || EDIT_OPS.copy).keys.length;
+    case 'media': return /VOLUME/.test(s.m) ? 120 * (+s.n || 1) : 30;
     default: return 30;
   }
 }
@@ -1027,7 +1029,11 @@ function editorHtml(s, i){
 
       break;
     case 'media':
-      h += field('Key', `<select data-f="m">${MEDIA.map(([v, l]) => `<option value="${v}" ${v === s.m ? 'selected' : ''}>${l}</option>`).join('')}</select>`);
+      h += field('Key', `<select data-f="m" data-rerender="1">${MEDIA.map(([v, l]) => `<option value="${v}" ${v === s.m ? 'selected' : ''}>${l}</option>`).join('')}</select>`);
+      if (/VOLUME/.test(s.m)){
+        h += field('Times', `<input type="number" data-f="n" min="1" max="16" value="${+s.n || 1}">`);
+        h += `<div class="hint">One press = one volume step. iPhone has 16 steps, so 16 times goes from silent to full (or full to silent).</div>`;
+      }
       break;
     case 'buzz':
       h += field('Pattern', `<input data-f="p" value="${esc(s.p || '')}" placeholder=". - =" autocapitalize="off" autocorrect="off" spellcheck="false">`);
@@ -1195,7 +1201,7 @@ $('addStep').onclick = () => {
     <div class="lbl">Edit and system</div><div class="agrid">${EDIT_SHEET.map(op => `<button data-edit="${op}"><i style="background:#ffcc66"></i><span>${EDIT_OPS[op].label}<small>${EDIT_OPS[op].keys.map(keyLabel).join(' then ')}</small></span></button>`).join('')}</div>
     <div class="lbl">Phone</div><div class="agrid">${PHONE_SHEET.map(op => `<button data-edit="${op}"><i style="background:#64d2ff"></i><span>${EDIT_OPS[op].label}<small>${EDIT_OPS[op].keys.map(keyLabel).join(' then ')}</small></span></button>`).join('')}
       <button data-add="home"><i style="background:#64d2ff"></i><span>Go home<small>⌘H</small></span></button>
-      ${[['MEDIA_VOLUME_UP', 'Volume up'], ['MEDIA_VOLUME_DOWN', 'Volume down'], ['MEDIA_MUTE', 'Mute']].map(([m, l]) => `<button data-media="${m}"><i style="background:#64d2ff"></i><span>${l}<small>Media key</small></span></button>`).join('')}</div>
+      ${[['MEDIA_VOLUME_UP', 'Volume up', 1, 'One step'], ['MEDIA_VOLUME_DOWN', 'Volume down', 1, 'One step'], ['MEDIA_VOLUME_UP', 'Volume full', 16, 'Up 16 times'], ['MEDIA_VOLUME_DOWN', 'Volume silent', 16, 'Down 16 times'], ['MEDIA_MUTE', 'Mute', 1, 'Media key']].map(([m, l, n, sm]) => `<button data-media="${m}" data-n="${n}"><i style="background:#64d2ff"></i><span>${l}<small>${sm}</small></span></button>`).join('')}</div>
     <div class="lbl">PeekSmith</div><div class="agrid">
       <button data-peek="show"><i style="background:#0a84ff"></i><span>Show text<small>Peek {typed}, cards…</small></span></button>
       <button data-peek="add"><i style="background:#0a84ff"></i><span>Add text<small>Adds to the peek</small></span></button>
@@ -1205,7 +1211,7 @@ $('addStep').onclick = () => {
   stepSearchInit();
   $('sheetBody').querySelectorAll('[data-peek]').forEach(b => b.onclick = () => addStep('peek', { op: b.dataset.peek, text: b.dataset.peek === 'show' ? '{typed}' : '', sep: 'space' }));
   $('sheetBody').querySelectorAll('[data-add]').forEach(b => b.onclick = () => addStep(b.dataset.add));
-  $('sheetBody').querySelectorAll('[data-media]').forEach(b => b.onclick = () => addStep('media', { m: b.dataset.media }));
+  $('sheetBody').querySelectorAll('[data-media]').forEach(b => b.onclick = () => addStep('media', { m: b.dataset.media, n: +b.dataset.n || 1 }));
   $('sheetBody').querySelectorAll('[data-nt]').forEach(b => b.onclick = () => { addStep('app', { a: 'ntfy', copy: b.dataset.nt === '1', home: true, text: '', to: '' }); if (!db.set.ntTopic) toast('Set your ntfy topic in Settings'); });
   $('sheetBody').querySelectorAll('[data-link]').forEach(b => b.onclick = () => addStep('app', { a: 'link', text: '' }));
   $('sheetBody').querySelectorAll('[data-srch]').forEach(b => b.onclick = () => { addStep('app', { a: 'search', home: false, text: '', to: '' }); if (!apiParts()) toast('Paste the Notes API link in Settings › ntfy'); });
@@ -1329,7 +1335,7 @@ function stepCode(s, ind){
     case 'wait': if (+s.ms > 0) L.push(`wait(${Math.round(+s.ms)});`); break;
     case 'edit': (EDIT_OPS[s.op] || EDIT_OPS.copy).keys.forEach((k, i) => { if (i) L.push('wait(150);'); L.push(`keyboard.tap('${k}');`); }); break;
     case 'home': L.push(`keyboard.tap('cmd-h');`); break;
-    case 'media': if (MEDIA.some(m => m[0] === s.m)) L.push(`media.tap(${s.m});`); break;
+    case 'media': if (MEDIA.some(m => m[0] === s.m)){ const n = /VOLUME/.test(s.m) ? Math.max(1, Math.min(16, +s.n || 1)) : 1; for (let k = 0; k < n; k++){ if (k) L.push('wait(120);'); L.push(`media.tap(${s.m});`); } } break;
     case 'buzz': { const p = String(s.p || '').replace(/[^.\-=!' ]/g, ''); if (p) L.push(`atom.vibrate(${q(p)});`); break; }
     case 'led': {
       const c = LEDC.some(x => x[0] === s.c) ? s.c : 'p', m = LEDM.some(x => x[0] === s.mode) ? s.mode : '=';
