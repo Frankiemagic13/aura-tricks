@@ -376,7 +376,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v48</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v49</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -591,7 +591,7 @@
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
     </div>
-    <div id="about">Atom · <span id="ver2">v48</span></div>
+    <div id="about">Atom · <span id="ver2">v49</span></div>
   </section>
 </div>
 
@@ -622,7 +622,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v48';
+const VERSION = 'v49';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -710,7 +710,12 @@ if (!db.routines.find(r => r.id === db.active)) db.active = db.routines[0].id;
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) {} };
 const R = () => db.routines.find(r => r.id === db.active);
 const keyOf = (b, g) => b + ':' + g;
-const cleanLink = t => String(t || '').trim().replace(/\s+/g, '%20');
+// With https:// Safari treats the line as an address (not a search), also when it holds spaces
+const cleanLink = t => {
+  const raw = String(t || '').trim(), v = raw.replace(/\s+/g, '%20');
+  if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return v;                       // has a scheme already
+  return /^[^\s/]+\.[a-z]{2,}(\/|$|\?)/i.test(raw) ? 'https://' + v : raw;   // address → https://, else a search keeps its spaces
+};
 const ntTopic = s => String(s.topic || db.set.ntTopic || '').trim().replace(/[^A-Za-z0-9_-]/g, '');
 const ntServer = s => String(s.server || db.set.ntServer || 'ntfy.sh').trim().replace(/^https?:\/\//, '').replace(/\/+$/, '') || 'ntfy.sh';
 const titleOf = (b, g) => ((R().titles || {})[keyOf(b, g)] || '').trim();
@@ -754,7 +759,7 @@ function explain(s){
     case 'open': return s.app ? `The Atom ${spot}, types ${q2(s.app)} and presses Enter. Then it waits ${ms(+st.launch || 700)} so the app can open.` : 'Type the name of the app to open, for example “Notes”.';
     case 'app': {
       const A = APP_ACTS[s.a] || APP_ACTS.note;
-      if (A.ntfy) return `${s.copy ? 'The Atom selects all text in the open app and copies it (⌘A, ⌘C). This works only where a text cursor blinks, for example in an open note. Then it' : 'The Atom'} ${spot}, opens Safari, opens a new tab (⌘T, ⌘L), types <b>${esc(ntServer(s) + '/' + (ntTopic(s) || 'topic'))}/publish?message=</b>, pastes the clipboard (⌘V) and presses Enter${s.close !== false ? ', then closes the tab (⌘W)' : ''}${s.home !== false ? ' and goes home' : ''}. Your ntfy app shows the text as a notification.${!ntTopic(s) ? ' <b style="color:var(--bad)">Set a topic first.</b>' : ''}`;
+      if (A.ntfy) return `${s.copy ? 'The Atom selects all text in the open app and copies it (⌘A, ⌘C). This works only where a text cursor blinks, for example in an open note. Then it' : 'The Atom'} ${spot}, opens Safari, opens a new tab (⌘T, ⌘L), types <b>https://${esc(ntServer(s) + '/' + (ntTopic(s) || 'topic'))}/publish?message=</b>, pastes the clipboard (⌘V) and presses Enter${s.close !== false ? ', then closes the tab (⌘W)' : ''}${s.home !== false ? ' and goes home' : ''}. Your ntfy app shows the text as a notification.${!ntTopic(s) ? ' <b style="color:var(--bad)">Set a topic first.</b>' : ''}`;
       if (A.link) return s.text ? `The Atom ${spot}, opens Safari, opens a new tab (⌘T, ⌘L), types ${q2(s.text)} and presses Enter.` : 'Type the link to open, for example “example.com”.';
       if (A.shortcut) return s.text ? `The Atom ${spot}, types ${q2(s.text)} and presses Enter. Spotlight runs the Shortcut with this name.` : 'Type the exact name of a Shortcut from the Shortcuts app.';
       const what = { note: 'a new note', message: 'a new message', tab: 'a new tab', reminder: 'a new reminder' }[s.a] || 'a new item';
@@ -1150,7 +1155,7 @@ function stepCode(s, ind){
         if (!topic) break;
         if (s.copy) L.push(`keyboard.tap('cmd-a');`, `wait(250);`, `keyboard.tap('cmd-c');`, `wait(300);`);   // iOS needs time to select before it copies
         L.push(`keyboard.tap('cmd-space');`, `wait(${st.spot});`, `keyboard.type('Safari');`, `wait(${st.after});`, `keyboard.tap('return');`,
-               `wait(${(+st.launch || 700) + 300});`, `keyboard.tap('cmd-t');`, `wait(600);`, `keyboard.tap('cmd-l');`, `wait(150);`, `keyboard.type(${q(server + '/' + topic + '/publish?message=')});`,
+               `wait(${(+st.launch || 700) + 300});`, `keyboard.tap('cmd-t');`, `wait(600);`, `keyboard.tap('cmd-l');`, `wait(150);`, `keyboard.type(${q('https://' + server + '/' + topic + '/publish?message=')});`,
                `keyboard.tap('cmd-v');`, `wait(150);`, `keyboard.tap('return');`);
         if (s.close !== false || s.home !== false) L.push(`wait(1200);`);
         if (s.close !== false) L.push(`keyboard.tap('cmd-w');`, `wait(300);`);
@@ -1526,7 +1531,7 @@ async function runSteps(S, list, o){
           await S.key('return'); await sleep(((+st.launch || 700) + 300) * slow);
           await S.key('cmd-t'); await sleep(600 * slow);
           await S.key('cmd-l'); await sleep(150 * slow);
-          await S.type(server + '/' + topic + '/publish?message=', 15 * slow, stop);
+          await S.type('https://' + server + '/' + topic + '/publish?message=', 15 * slow, stop);
           await S.key('cmd-v'); await sleep(150 * slow); await S.key('return'); await sleep(300 * slow);
           if (s.close !== false || s.home !== false) await sleep(1200 * slow);
           if (s.close !== false){ await S.key('cmd-w'); await sleep(300 * slow); }
