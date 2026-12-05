@@ -376,7 +376,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v49</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v50</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -591,7 +591,7 @@
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
     </div>
-    <div id="about">Atom · <span id="ver2">v49</span></div>
+    <div id="about">Atom · <span id="ver2">v50</span></div>
   </section>
 </div>
 
@@ -622,7 +622,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v49';
+const VERSION = 'v50';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -717,6 +717,9 @@ const cleanLink = t => {
   return /^[^\s/]+\.[a-z]{2,}(\/|$|\?)/i.test(raw) ? 'https://' + v : raw;   // address → https://, else a search keeps its spaces
 };
 const ntTopic = s => String(s.topic || db.set.ntTopic || '').trim().replace(/[^A-Za-z0-9_-]/g, '');
+// ntfy publish address up to message= (GET publish); the clipboard is pasted after it
+const ntUrl = s => 'https://' + ntServer(s) + '/' + (ntTopic(s) || 'topic') + '/publish?' + (s.prio !== false ? 'priority=high&' : '') +
+  (String(s.title || '').trim() ? 'title=' + encodeURIComponent(String(s.title).trim()) + '&' : '') + 'message=';
 const ntServer = s => String(s.server || db.set.ntServer || 'ntfy.sh').trim().replace(/^https?:\/\//, '').replace(/\/+$/, '') || 'ntfy.sh';
 const titleOf = (b, g) => ((R().titles || {})[keyOf(b, g)] || '').trim();
 function setTitle(b, g, t){ const r = R(); r.titles = r.titles || {}; if (t.trim()) r.titles[keyOf(b, g)] = t.trim(); else delete r.titles[keyOf(b, g)]; save(); }
@@ -759,7 +762,7 @@ function explain(s){
     case 'open': return s.app ? `The Atom ${spot}, types ${q2(s.app)} and presses Enter. Then it waits ${ms(+st.launch || 700)} so the app can open.` : 'Type the name of the app to open, for example “Notes”.';
     case 'app': {
       const A = APP_ACTS[s.a] || APP_ACTS.note;
-      if (A.ntfy) return `${s.copy ? 'The Atom selects all text in the open app and copies it (⌘A, ⌘C). This works only where a text cursor blinks, for example in an open note. Then it' : 'The Atom'} ${spot}, opens Safari, opens a new tab (⌘T, ⌘L), types <b>https://${esc(ntServer(s) + '/' + (ntTopic(s) || 'topic'))}/publish?message=</b>, pastes the clipboard (⌘V) and presses Enter${s.close !== false ? ', then closes the tab (⌘W)' : ''}${s.home !== false ? ' and goes home' : ''}. Your ntfy app shows the text as a notification.${!ntTopic(s) ? ' <b style="color:var(--bad)">Set a topic first.</b>' : ''}`;
+      if (A.ntfy) return `${s.copy ? 'The Atom selects all text in the open app and copies it (⌘A, ⌘C). This works only where a text cursor blinks, for example in an open note. Then it' : 'The Atom'} ${spot}, opens Safari, opens a new tab (⌘T, ⌘L), types <b>${esc(ntUrl(s))}</b>, pastes the clipboard (⌘V) and presses Enter${s.close !== false ? ', then closes the tab (⌘W)' : ''}${s.home !== false ? ' and goes home' : ''}. Your ntfy app shows the text as a notification.${!ntTopic(s) ? ' <b style="color:var(--bad)">Set a topic first.</b>' : ''}`;
       if (A.link) return s.text ? `The Atom ${spot}, opens Safari, opens a new tab (⌘T, ⌘L), types ${q2(s.text)} and presses Enter.` : 'Type the link to open, for example “example.com”.';
       if (A.shortcut) return s.text ? `The Atom ${spot}, types ${q2(s.text)} and presses Enter. Spotlight runs the Shortcut with this name.` : 'Type the exact name of a Shortcut from the Shortcuts app.';
       const what = { note: 'a new note', message: 'a new message', tab: 'a new tab', reminder: 'a new reminder' }[s.a] || 'a new item';
@@ -915,6 +918,8 @@ function editorHtml(s, i){
         h += field('Topic', `<input data-f="topic" value="${esc(s.topic || '')}" placeholder="${esc(db.set.ntTopic || 'my-secret-topic')}" autocapitalize="off" autocorrect="off" spellcheck="false">`);
         h += field('Server', `<input data-f="server" value="${esc(s.server || '')}" placeholder="${esc(db.set.ntServer || 'ntfy.sh')}" autocapitalize="off" autocorrect="off" spellcheck="false">`);
         h += field('Copy all first', `<input type="checkbox" data-f="copy" ${s.copy ? 'checked' : ''}>`);
+        h += field('High priority', `<input type="checkbox" data-f="prio" ${s.prio !== false ? 'checked' : ''}>`);
+        h += field('Title', `<input data-f="title" value="${esc(s.title || '')}" placeholder="None" autocorrect="off" spellcheck="false">`);
         h += field('Close the tab', `<input type="checkbox" data-f="close" ${s.close !== false ? 'checked' : ''}>`);
         h += field('Go home after', `<input type="checkbox" data-f="home" ${s.home !== false ? 'checked' : ''}>`);
         h += `<div class="hint">Empty Topic and Server use Settings › ntfy. Text with &amp;, # or ? can break the link: then use Run a Shortcut.</div>`;
@@ -1155,7 +1160,7 @@ function stepCode(s, ind){
         if (!topic) break;
         if (s.copy) L.push(`keyboard.tap('cmd-a');`, `wait(250);`, `keyboard.tap('cmd-c');`, `wait(300);`);   // iOS needs time to select before it copies
         L.push(`keyboard.tap('cmd-space');`, `wait(${st.spot});`, `keyboard.type('Safari');`, `wait(${st.after});`, `keyboard.tap('return');`,
-               `wait(${(+st.launch || 700) + 300});`, `keyboard.tap('cmd-t');`, `wait(600);`, `keyboard.tap('cmd-l');`, `wait(150);`, `keyboard.type(${q('https://' + server + '/' + topic + '/publish?message=')});`,
+               `wait(${(+st.launch || 700) + 300});`, `keyboard.tap('cmd-t');`, `wait(600);`, `keyboard.tap('cmd-l');`, `wait(150);`, `keyboard.type(${q(ntUrl(s))});`,
                `keyboard.tap('cmd-v');`, `wait(150);`, `keyboard.tap('return');`);
         if (s.close !== false || s.home !== false) L.push(`wait(1200);`);
         if (s.close !== false) L.push(`keyboard.tap('cmd-w');`, `wait(300);`);
@@ -1531,7 +1536,7 @@ async function runSteps(S, list, o){
           await S.key('return'); await sleep(((+st.launch || 700) + 300) * slow);
           await S.key('cmd-t'); await sleep(600 * slow);
           await S.key('cmd-l'); await sleep(150 * slow);
-          await S.type('https://' + server + '/' + topic + '/publish?message=', 15 * slow, stop);
+          await S.type(ntUrl(s), 15 * slow, stop);
           await S.key('cmd-v'); await sleep(150 * slow); await S.key('return'); await sleep(300 * slow);
           if (s.close !== false || s.home !== false) await sleep(1200 * slow);
           if (s.close !== false){ await S.key('cmd-w'); await sleep(300 * slow); }
