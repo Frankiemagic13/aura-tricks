@@ -239,6 +239,11 @@
   .rsw .rrow{position:relative;z-index:1;border-bottom:0;background:var(--card);touch-action:pan-y;will-change:transform}
   .rsw .rrow.cur{background:linear-gradient(var(--acbg),var(--acbg)),var(--card)}
   .rsw .rrow.anim{transition:transform .22s ease}
+  .what{margin:2px 0 12px;padding:10px 12px;border-radius:10px;background:var(--acbg);border-left:3px solid var(--ac);font-size:13.5px;line-height:1.45;color:var(--tx)}
+  .what>b{display:block;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--ac);margin-bottom:3px}
+  .what span b{font-weight:600;color:#fff}
+  #dock button{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15}
+  #dock button small{font-size:10.5px;font-weight:500;opacity:.7}
   .ssw{position:relative;margin-bottom:8px;border-radius:14px;overflow:hidden}
   .ssw .step{position:relative;z-index:1;margin-bottom:0;will-change:transform}
   .ssw .step.anim{transition:transform .22s ease,border-color .2s}
@@ -255,7 +260,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v38</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v39</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -401,10 +406,10 @@
     </div>
     <div class="sec"><h2>Timing</h2></div>
     <div class="list">
-      <div class="r"><span>Spotlight open wait<small>ms</small></span><input type="number" id="sSpot" min="50" max="3000" step="50"></div>
-      <div class="r"><span>Wait after typing<small>ms</small></span><input type="number" id="sAfter" min="0" max="3000" step="50"></div>
-      <div class="r"><span>App load wait<small>ms</small></span><input type="number" id="sLaunch" min="200" max="4000" step="50"></div>
-      <div class="r"><span>Double-click time<small>ms</small></span><input type="number" id="sDbl" min="150" max="800" step="10"></div>
+      <div class="r"><span>Spotlight open wait<small>ms after ⌘Space, before typing (600 or more)</small></span><input type="number" id="sSpot" min="600" max="3000" step="50"></div>
+      <div class="r"><span>Wait after typing<small>ms after the app name, before Enter</small></span><input type="number" id="sAfter" min="0" max="3000" step="50"></div>
+      <div class="r"><span>App load wait<small>ms for an app to open</small></span><input type="number" id="sLaunch" min="200" max="4000" step="50"></div>
+      <div class="r"><span>Double-click time<small>ms between two clicks of a double</small></span><input type="number" id="sDbl" min="150" max="800" step="10"></div>
     </div>
     <div class="sec"><h2>Feedback</h2></div>
     <div class="list">
@@ -420,17 +425,19 @@
       <p><b>3. Make routines.</b> In Routines, tap a button on the remote picture (or press it on the Atom). Pick Click, Double or Hold. Add steps.</p>
       <p><b>4. Check them.</b> Preview plays the routine on a spectator phone. Test runs it on your own phone.</p>
       <p><b>5. Save to Atom.</b> The routine is stored on the Atom and starts each time the Atom turns on. After that you do not need Aura: the Atom types the steps in any app. Upload runs it only until the Atom turns off.</p>
-      <p><b>Open app</b> presses ⌘Space, types the app name and presses Enter. Short names are faster: “calc” opens Calculator.</p>
+      <p><b>Open app</b> goes home (⌘H), presses ⌘Space, types the app name and presses Enter. Short names are faster: “calc” opens Calculator.</p>
+      <p><b>Each step</b> has a box “What this step does”. Tap a step to open it and read the box.</p>
+      <p><b>Red flash on the Atom?</b> A step failed. The routine stops, but the next press works. The Atom log on the Remote tab shows which step.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom · <span id="ver2">v38</span></div>
+    <div id="about">Atom · <span id="ver2">v39</span></div>
   </section>
 </div>
 
 <div id="dock">
-  <button id="bTest">Test</button>
-  <button id="bUp">Upload</button>
-  <button id="bSave" class="pri">Save to Atom</button>
+  <button id="bTest">Test<small>this button, once</small></button>
+  <button id="bUp">Upload<small>until power off</small></button>
+  <button id="bSave" class="pri">Save to Atom<small>keeps it, no Aura</small></button>
 </div>
 
 <nav id="tabs"><div class="in">
@@ -454,7 +461,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v38';
+const VERSION = 'v39';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -464,17 +471,17 @@ const gestsFor = b => isPs(b) ? [['press', 'Press']] : GESTURES;
 const selName = (b, g) => (isPs(b) ? 'PeekSmith ' + PS_BTNS[b].toLowerCase() : 'Button ' + b) + ' · ' + ((gestsFor(b).find(x => x[0] === g) || ['', g])[1]);
 const ACTIONS = {
   // ic = short badge shown on the step
-  open:  { ic: 'App', name: 'Open app',     note: 'Spotlight + type', color: '#6fd3ff', def: () => ({ app: 'Calculator' }) },
-  app:   { ic: 'New', name: 'App action',   note: 'New note, message…', color: '#5fe0a0', def: () => ({ a: 'note', text: '', to: '' }) },
-  type:  { ic: 'Aa', name: 'Type text',    note: 'Types fast',       color: '#6fd3ff', def: () => ({ text: '', enter: false }) },
-  key:   { ic: '⌘', name: 'Key / combo',  note: '⌘V, Enter, arrows', color: '#6fd3ff', def: () => ({ key: 'return', times: 1 }) },
+  open:  { ic: 'App', name: 'Open app',     note: 'Opens any app by its name', color: '#6fd3ff', def: () => ({ app: 'Calculator' }) },
+  app:   { ic: 'New', name: 'App action',   note: 'Opens an app and starts a new item', color: '#5fe0a0', def: () => ({ a: 'note', text: '', to: '' }) },
+  type:  { ic: 'Aa', name: 'Type text',    note: 'Types your text at the cursor',       color: '#6fd3ff', def: () => ({ text: '', enter: false }) },
+  key:   { ic: '⌘', name: 'Key / combo',  note: 'Presses one key or shortcut', color: '#6fd3ff', def: () => ({ key: 'return', times: 1 }) },
   edit:  { ic: '⧉', name: 'Edit / system', note: 'Copy, paste, undo…', color: '#ffcc66', def: () => ({ op: 'copy' }) },
-  wait:  { ic: '⏱', name: 'Wait',         note: 'Milliseconds',     color: '#8b929c', def: () => ({ ms: 300 }) },
-  home:  { ic: '⌂', name: 'Go home',      note: '⌘H',               color: '#6fd3ff', def: () => ({}) },
-  media: { ic: '♪', name: 'Media key',    note: 'Play, volume',     color: '#6fd3ff', def: () => ({ m: 'MEDIA_PLAY_PAUSE' }) },
+  wait:  { ic: '⏱', name: 'Wait',         note: 'Pauses before the next step',     color: '#8b929c', def: () => ({ ms: 300 }) },
+  home:  { ic: '⌂', name: 'Go home',      note: 'Goes to the home screen',               color: '#6fd3ff', def: () => ({}) },
+  media: { ic: '♪', name: 'Media key',    note: 'Play, pause, volume, next',     color: '#6fd3ff', def: () => ({ m: 'MEDIA_PLAY_PAUSE' }) },
   peek:  { ic: '◉', name: 'PeekSmith', note: 'Show text, buzz', color: '#0a84ff', def: () => ({ op: 'show', text: '{typed}', p: '..' }) },
-  buzz:  { ic: '≋', name: 'Vibrate Atom', note: 'Pattern . - =',    color: '#bf5af2', def: () => ({ p: '..' }) },
-  led:   { ic: '●', name: 'Atom LED',     note: 'Color, blink',     color: '#bf5af2', def: () => ({ c: 'p', mode: '=' }) }
+  buzz:  { ic: '≋', name: 'Vibrate Atom', note: 'Buzzes the Atom (only you feel it)',    color: '#bf5af2', def: () => ({ p: '..' }) },
+  led:   { ic: '●', name: 'Atom LED',     note: 'Lights the Atom LED',     color: '#bf5af2', def: () => ({ c: 'p', mode: '=' }) }
 };
 // App actions: open the app with Spotlight, wait for it, press its shortcut, then type.
 const APP_ACTS = {
@@ -534,7 +541,8 @@ function sample(){
 let db;
 try { db = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
 if (!db || !Array.isArray(db.routines) || !db.routines.length) db = { routines: [sample()], active: null, sel: { b: 1, g: 'click' } };
-db.set = Object.assign({ auto: true, autoUp: false, spot: 300, after: 200, dbl: 300, buzz: false, prevAtom: true, slow: false, launch: 700, lock: false, appName: 'routines', boot: true, clip: '', gly: true, echo: false, hap: true, raw: false, ps: true, psName: '', psEcho: false, ntTopic: '', ntServer: '' }, db.set || {});
+db.set = Object.assign({ auto: true, autoUp: false, spot: 600, after: 200, dbl: 300, buzz: false, prevAtom: true, slow: false, launch: 700, lock: false, appName: 'routines', boot: true, clip: '', gly: true, echo: false, hap: true, raw: false, ps: true, psName: '', psEcho: false, ntTopic: '', ntServer: '' }, db.set || {});
+if ((+db.set.spot || 0) < 600) db.set.spot = 600;   // the Atom always waits at least 600 ms (v36)
 db.sel = db.sel || { b: 1, g: 'click' };
 db.routines.forEach(r => Object.values(r.map).forEach(l => l.forEach(st => { if (st.t === 'led' && st.mode === 'x*') st.mode = '-x-*'; })));
 if (!db.routines.find(r => r.id === db.active)) db.active = db.routines[0].id;
@@ -577,9 +585,42 @@ $('bCopyLog').onclick = async () => {
 $('bClr').onclick = () => { logLines = []; $('log').innerHTML = '<span class="note">Nothing yet</span>'; };
 
 /* ================= render ================= */
+// One plain sentence for each step: exactly what the Atom will do with these values
+function explain(s){
+  const st = db.set, q2 = t => '<b>“' + esc(t) + '”</b>', ms = n => (n / 1000).toFixed(1).replace(/\.0$/, '') + ' s';
+  const spot = 'goes home (⌘H), opens Spotlight (⌘Space)';
+  switch (s.t){
+    case 'open': return s.app ? `The Atom ${spot}, types ${q2(s.app)} and presses Enter. Then it waits ${ms(+st.launch || 700)} so the app can open.` : 'Type the name of the app to open, for example “Notes”.';
+    case 'app': {
+      const A = APP_ACTS[s.a] || APP_ACTS.note;
+      if (A.ntfy) return `${s.copy ? 'The Atom selects all text in the open app and copies it (⌘A, ⌘C). Then it' : 'The Atom'} ${spot}, opens Safari, opens a new tab (⌘T, ⌘L), types <b>${esc(ntServer(s) + '/' + (ntTopic(s) || 'topic'))}/publish?message=</b>, pastes the clipboard (⌘V) and presses Enter${s.close !== false ? ', then closes the tab (⌘W)' : ''}${s.home !== false ? ' and goes home' : ''}. Your ntfy app shows the text as a notification.${!ntTopic(s) ? ' <b style="color:var(--bad)">Set a topic first.</b>' : ''}`;
+      if (A.link) return s.text ? `The Atom ${spot}, opens Safari, opens a new tab (⌘T, ⌘L), types ${q2(s.text)} and presses Enter.` : 'Type the link to open, for example “example.com”.';
+      if (A.shortcut) return s.text ? `The Atom ${spot}, types ${q2(s.text)} and presses Enter. Spotlight runs the Shortcut with this name.` : 'Type the exact name of a Shortcut from the Shortcuts app.';
+      const what = { note: 'a new note', message: 'a new message', tab: 'a new tab', reminder: 'a new reminder' }[s.a] || 'a new item';
+      let t = `The Atom ${spot}, opens ${A.app}, waits for it to load and presses ${keyLabel(A.key)} for ${what}.`;
+      if (A.to && s.to) t += ` It types ${q2(s.to)} as the contact and presses Enter.`;
+      if (s.text) t += ` Then it types ${q2(s.text)}${(A.enter || (A.send && s.send)) ? ' and presses Enter' : ''}.`;
+      if (A.send && !s.send && s.text) t += ' The message is not sent: turn on “Send it” to send it.';
+      return t;
+    }
+    case 'type': return s.text ? `The Atom types ${q2(s.text)} where the cursor is now${s.enter ? ', then presses Enter' : ''}. Open an app or a text field first.` : 'Type the text for the Atom to type.';
+    case 'key': return `The Atom presses <b>${esc(keyLabel(s.key || ''))}</b>${(+s.times || 1) > 1 ? ' ' + s.times + ' times' : ''}.`;
+    case 'edit': { const E = EDIT_OPS[s.op] || EDIT_OPS.copy; return `The Atom presses <b>${E.keys.map(keyLabel).join('</b>, then <b>')}</b> (${E.label}). Copy, cut and paste use the iPhone clipboard.`; }
+    case 'wait': return `The Atom waits ${ms(+s.ms || 0)} before the next step. Use it while an app opens or a page loads.`;
+    case 'home': return 'The Atom presses ⌘H and goes to the iPhone home screen.';
+    case 'media': return `The Atom presses the media key <b>${esc((MEDIA.find(m => m[0] === s.m) || ['', s.m])[1])}</b>. It works with Music, Spotify, YouTube and others.`;
+    case 'peek':
+      if (s.op === 'clear') return 'The PeekSmith screen goes blank.';
+      if (s.op === 'vibrate') return `The PeekSmith vibrates: <b>${esc(s.p || '')}</b> (. short, - long, = extra long).`;
+      return `The PeekSmith ${s.op === 'add' ? 'adds' : 'shows'} ${q2(s.text || '')}${s.op === 'add' ? ' after the text that is there now' : ''}. {typed} is the last text the Atom typed.`;
+    case 'buzz': return `The Atom vibrates: <b>${esc(s.p || '')}</b>. . is short, - is long, = is extra long. Only you feel it.`;
+    case 'led': return `The Atom LED shows <b>${esc((LEDC.find(c => c[0] === s.c) || ['', s.c])[1])}</b>, ${esc(((LEDM.find(m => m[0] === s.mode) || ['', s.mode])[1]).toLowerCase())}.`;
+  }
+  return '';
+}
 function stepSummary(s){
   switch (s.t){
-    case 'open': return '⌘Space → “' + (s.app || '') + '” → Enter';
+    case 'open': return '⌘H → ⌘Space → “' + (s.app || '') + '” → Enter';
     case 'app': {
       const A = APP_ACTS[s.a] || APP_ACTS.note;
       if (A.ntfy) return (s.copy ? 'Copy all, then ' : '') + 'clipboard → ' + ntServer(s) + '/' + (ntTopic(s) || 'set a topic') + (s.close !== false ? ', close tab' : '') + (s.home !== false ? ', home' : '');
@@ -673,23 +714,25 @@ function editorHtml(s, i){
         h += field('Copy all first', `<input type="checkbox" data-f="copy" ${s.copy ? 'checked' : ''}>`);
         h += field('Close the tab', `<input type="checkbox" data-f="close" ${s.close !== false ? 'checked' : ''}>`);
         h += field('Go home after', `<input type="checkbox" data-f="home" ${s.home !== false ? 'checked' : ''}>`);
-        h += `<div class="hint">${!ntTopic(s) ? '<b style="color:var(--bad)">Set a topic here or in Settings › ntfy.</b> ' : ''}${s.copy ? 'Selects all text in the open app and copies it. Then it' : 'It'} opens Safari, opens a new tab (⌘T, then ⌘L), types ${esc(ntServer(s) + '/' + (ntTopic(s) || 'topic'))}/publish?message=, pastes the clipboard and presses Enter${s.close !== false ? ', then closes the Safari tab with ⌘W' : ''}. Your ntfy app gets it as a notification. Empty Topic and Server use Settings › ntfy. Text with &amp;, # or ? can break the link: then use Run a Shortcut.</div>`;
+        h += `<div class="hint">Empty Topic and Server use Settings › ntfy. Text with &amp;, # or ? can break the link: then use Run a Shortcut.</div>`;
+
         break;
       }
       if (A.link){
         h += field('Link', `<input data-f="text" value="${esc(s.text || '')}" placeholder="example.com/page" type="url" autocapitalize="off" autocorrect="off" spellcheck="false">`);
-        h += `<div class="hint">Opens Safari, opens a new tab (⌘T, then ⌘L), types the link and presses Enter. You can leave out https://. Text that is not a link becomes a Google search.</div>`;
+        h += `<div class="hint">You can leave out https://. Text that is not a link becomes a search.</div>`;
+
         break;
       }
       if (A.shortcut){
         h += field('Shortcut', `<input data-f="text" value="${esc(s.text || '')}" placeholder="Clipboard to ntfy" autocorrect="off" spellcheck="false">`);
-        h += `<div class="hint">Presses ⌘Space, types the Shortcut name and presses Enter. Spotlight runs the Shortcut. Example: a Shortcut “Clipboard to ntfy” with Get Clipboard → Get Contents of URL (POST to ntfy.sh/your-topic).</div>`;
+
         break;
       }
       if (A.to) h += field('To', `<input data-f="to" value="${esc(s.to || '')}" placeholder="Contact name" autocorrect="off" spellcheck="false">`);
       h += field(A.field, `<input data-f="text" value="${esc(s.text || '')}" placeholder="${A.field}" autocorrect="off" spellcheck="false">`);
       if (A.send) h += field('Send it', `<input type="checkbox" data-f="send" ${s.send ? 'checked' : ''} style="flex:none;width:22px;height:22px;accent-color:var(--ac);box-shadow:none">`);
-      h += `<div class="hint">Opens ${A.app} with Spotlight, waits for it to load, presses ${A.key.replace('cmd-', '⌘').toUpperCase()}, then types.</div>`;
+
       break;
     }
     case 'type':
@@ -720,7 +763,7 @@ function editorHtml(s, i){
       h += field('Milliseconds', `<input type="number" data-f="ms" min="0" max="10000" step="50" value="${s.ms}">`);
       break;
     case 'home':
-      h += `<div class="hint">Presses ⌘H. This goes to the iPhone home screen.</div>`;
+
       break;
     case 'media':
       h += field('Key', `<select data-f="m">${MEDIA.map(([v, l]) => `<option value="${v}" ${v === s.m ? 'selected' : ''}>${l}</option>`).join('')}</select>`);
@@ -753,7 +796,7 @@ function renderSteps(){
     el.className = 'step' + (i === openStep ? ' open' : '');
     el.innerHTML = `<div class="stepRow"><span class="num">${i + 1}</span><div class="bar" style="background:${A.color}">${A.ic || ''}</div>
       <div class="stepTxt"><b>${A.name}</b><span>${esc(stepSummary(s))}</span></div><span style="color:var(--dim)">${i === openStep ? '▴' : '▾'}</span></div>
-      <div class="edit">${editorHtml(s, i)}</div>`;
+      <div class="edit"><div class="what"><b>What this step does</b><span>${explain(s)}</span></div>${editorHtml(s, i)}</div>`;
     el.querySelector('.stepRow').onclick = () => { const r = el.querySelector('.stepRow'); if (r._swiped) return; if (r._close && r._close()) return; openStep = openStep === i ? -1 : i; renderSteps(); };
     el.querySelectorAll('[data-f]').forEach(inp => {
       const f = inp.dataset.f;
@@ -763,6 +806,7 @@ function renderSteps(){
         s[f] = v; save();
         if (inp.dataset.rerender){ renderSteps(); return; }
         el.querySelector('.stepTxt span').textContent = stepSummary(s);
+        el.querySelector('.what span').innerHTML = explain(s);
         renderMeta();
       };
       inp.oninput = upd; inp.onchange = upd;
@@ -819,7 +863,7 @@ function closeSheet(){ $('shade').classList.remove('on'); $('sheet').classList.r
 $('shade').onclick = closeSheet;
 $('addStep').onclick = () => {
   const btn = (t) => `<button data-add="${t}"><i style="background:${ACTIONS[t].color}"></i><span>${ACTIONS[t].name}<small>${ACTIONS[t].note}</small></span></button>`;
-  openSheet(`<h2>Add a step</h2>
+  openSheet(`<h2>Add a step</h2><p class="hint" style="margin:-4px 0 12px">Tap a step to add it. Open the step later: the box at the top tells you exactly what it does.</p>
     <div class="lbl">Keyboard (types in any app)</div><div class="agrid">${['open', 'app', 'type', 'key', 'home', 'media', 'wait'].map(btn).join('')}</div>
     <div class="lbl">Send and open</div><div class="agrid">
       <button data-link="1"><i style="background:#5fe0a0"></i><span>Open a link<small>New Safari tab</small></span></button>
@@ -1853,7 +1897,7 @@ async function upload(test, persist){
   }
   const code = buildScript(R(), { test: extra });
   upBusy = true;
-  const b = persist ? $('bSave') : test ? $('bTest') : $('bUp'); const old = b.textContent;
+  const b = persist ? $('bSave') : test ? $('bTest') : $('bUp'); const old = b.innerHTML;
   b.disabled = true;
   try {
     b.textContent = 'Building…'; prog(0.04);
@@ -1918,7 +1962,7 @@ async function upload(test, persist){
       log('Check after a restart: the log shows “loading mini-app: ' + name + '”');
     } else toast(test ? 'Test runs in 2 s' : 'Uploaded · runs until the Atom turns off');
   } catch (e) { prog(null); log((persist ? 'Save' : 'Upload') + ' failed: ' + e.message); toast(e.message.slice(0, 60)); }
-  finally { b.textContent = old; b.disabled = false; upBusy = false; }
+  finally { b.innerHTML = old; b.disabled = false; upBusy = false; }
 }
 $('bSave').onclick = () => upload(false, true);
 $('bUp').onclick = () => upload(false);
