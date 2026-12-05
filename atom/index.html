@@ -141,6 +141,25 @@
   #tab-routines .ssw{border-radius:14px}
   #dock button{border-radius:14px;padding:9px 6px;background:#1c1c1e;color:var(--ac)}
   #dock #bSave{background:var(--ac);color:#fff}
+  /* ---- Routines: compact header pill (look D) ---- */
+  #tab-routines #rname{margin-bottom:12px}
+  #pickPill{display:inline-flex;align-items:center;gap:9px;background:#1c1c1e;border-radius:999px;padding:6px 14px 6px 6px;font-size:16px;font-weight:600;color:var(--tx)}
+  #ppNum{width:30px;height:30px;border-radius:50%;background:var(--ac);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  #ppChev{color:rgba(235,235,245,.6);transition:transform .2s} #ppChev svg{width:14px;height:14px}
+  #pickPill[aria-expanded="true"] #ppChev{transform:rotate(180deg)}
+  #ppMeta{margin-left:10px;font-size:13px;color:rgba(235,235,245,.6)}
+  #pickWrap{display:none} #pickWrap.on{display:block}
+  #tab-routines #stepsMeta{display:none}
+  #tab-routines #grid button.has{background:rgba(191,90,242,.22);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(191,90,242,.7)}
+  #tab-routines #grid button.has::after{display:none}
+  #tab-routines #grid button.sel{background:var(--ac);color:#fff;box-shadow:none}
+  #tab-routines .psB.has,#tab-routines .psSide.has{box-shadow:0 0 0 2px var(--ac)}
+  /* floating Test / Save pills */
+  #dock{background:none;justify-content:center;gap:10px;padding:10px 16px}
+  #dock #bUp{display:none}
+  #dock button{flex:0 0 auto;min-width:118px;height:50px;border-radius:25px;padding:0 22px;box-shadow:0 10px 30px rgba(0,0,0,.65)}
+  #dock #bSave{flex:0 0 auto;min-width:170px;box-shadow:0 10px 30px rgba(191,90,242,.4)}
+  #dock button small{display:none}
   /* dashboard tiles (Remote tab) */
   .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;min-height:128px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0}
@@ -357,7 +376,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v46</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v47</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -426,7 +445,9 @@
       <button id="bRMenu">Edit</button>
     </div>
 
-    <div class="card" style="margin-top:12px;padding:12px">
+    <button id="pickPill" aria-expanded="false" aria-controls="pickCard"><span id="ppNum">1</span><span id="ppTxt">Button 1 · Click</span><span class="chev" id="ppChev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button><span id="ppMeta"></span>
+    <div id="pickWrap">
+    <div class="card" id="pickCard" style="margin-top:10px;padding:12px">
       <div class="seg" id="srcSeg"><button data-src="atom" class="on">Atom buttons</button><button data-src="ps">PeekSmith buttons</button></div>
       <div id="top">
         <div id="psPic"><div class="psDev"><div class="psScr" id="psPicScr">PeekSmith</div>
@@ -445,6 +466,7 @@
       </div>
     </div>
     <div class="hint" style="margin:8px 4px 0" id="srcHint">Tap a button here, or press it on the Atom.</div>
+    </div>
 
     <div class="sec"><h2>Title</h2></div>
     <input id="rTitle" placeholder="Name this routine, e.g. Calculator force" style="width:100%;font-size:16px;font-weight:600" autocorrect="off" spellcheck="false">
@@ -452,7 +474,7 @@
     <div id="steps"></div>
     <button id="addStep">+ Add step</button>
 
-    <div class="sec"><h2>MagiScript</h2><button class="ghost" id="bCode">Show</button></div>
+    <div class="sec"><h2>MagiScript</h2><span><button class="ghost" id="bUp2">Upload only</button><button class="ghost" id="bCode">Show</button></span></div>
     <div class="card panel" id="pCode">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
         <span id="codeChk" style="font-size:13px;font-weight:600"></span>
@@ -569,7 +591,7 @@
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
     </div>
-    <div id="about">Atom · <span id="ver2">v46</span></div>
+    <div id="about">Atom · <span id="ver2">v47</span></div>
   </section>
 </div>
 
@@ -600,7 +622,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v46';
+const VERSION = 'v47';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -837,7 +859,16 @@ function renderGrid(){
     g.appendChild(b);
   }
 }
+function renderPill(){
+  const n = db.sel.b, g = db.sel.g, ps = isPs(n), list = stepsOf(n, g);
+  const gname = (gestsFor(n).find(x => x[0] === g) || ['', g])[1];
+  $('ppNum').textContent = ps ? ({ p1: 'L', p2: 'R', p0: 'S' })[n] : n;
+  $('ppTxt').textContent = (ps ? 'PeekSmith ' + PS_BTNS[n].toLowerCase() : 'Button ' + n) + ' · ' + gname;
+  const ms = list.reduce((a, x) => a + stepMs(x), 0);
+  $('ppMeta').textContent = list.length ? list.length + (list.length === 1 ? ' step · ' : ' steps · ') + (ms / 1000).toFixed(1) + ' s' : 'No steps yet';
+}
 function renderSel(){
+  try { renderPill(); } catch (e) {}
   const n = db.sel.b, ps = isPs(n);
   document.body.classList.toggle('src-ps', ps);
   document.querySelectorAll('#srcSeg button').forEach(b => b.classList.toggle('on', (b.dataset.src === 'ps') === ps));
@@ -952,7 +983,7 @@ $('rTitle').addEventListener('input', () => { setTitle(db.sel.b, db.sel.g, $('rT
 function renderSteps(){
   renderTitle();
   const n = db.sel.b, g = db.sel.g, list = stepsOf(n, g);
-  $('stepsTitle').textContent = 'Steps · ' + selName(n, g);
+  $('stepsTitle').textContent = 'Steps';
   const ms = list.reduce((a, s) => a + stepMs(s), 0);
   $('stepsMeta').textContent = list.length ? list.length + (list.length === 1 ? ' step' : ' steps') + ' · about ' + (ms / 1000).toFixed(1) + ' s' : '';
   const box = $('steps'); box.innerHTML = '';
@@ -995,6 +1026,7 @@ function renderSteps(){
   });
 }
 function renderMeta(){
+  try { renderPill(); } catch (e) {}
   const list = stepsOf(db.sel.b, db.sel.g);
   const ms = list.reduce((a, s) => a + stepMs(s), 0);
   $('stepsMeta').textContent = list.length ? list.length + (list.length === 1 ? ' step' : ' steps') + ' · about ' + (ms / 1000).toFixed(1) + ' s' : '';
@@ -2258,6 +2290,8 @@ async function upload(test, persist){
   finally { b.innerHTML = old; b.disabled = false; upBusy = false; }
 }
 $('bSave').onclick = () => upload(false, true);
+$('bUp2').onclick = () => upload(false);
+$('pickPill').onclick = () => { const on = !$('pickWrap').classList.contains('on'); $('pickWrap').classList.toggle('on', on); $('pickPill').setAttribute('aria-expanded', on); };
 $('bUp').onclick = () => upload(false);
 $('bTest').onclick = () => upload(true);
 
