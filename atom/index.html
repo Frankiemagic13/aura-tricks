@@ -464,7 +464,7 @@
 
   <!-- ================= ROUTINES ================= -->
   <section class="tab ios" id="tab-routines">
-    <div id="rname" style="margin-top:50px">
+    <div id="rname" style="margin-top:6px">
       <select id="rSel" aria-label="Routine"></select>
       <button id="bRMenu">Edit</button>
     </div>
@@ -648,7 +648,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v55';
+const VERSION = 'v56';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -1968,6 +1968,7 @@ function glySearch(on){
     if (!db.set.gly || glySearching || (atom && atom.connected)) return;
     clearTimeout(glyT); glySearching = true;
     gEl.innerHTML = glySvg() + '<span class="gd"><i></i><i></i><i></i></span>'; gEl.style.opacity = 1;
+    glyT = setTimeout(() => { if (glySearching) glyHide(); }, 6000);
   } else if (glySearching){ glySearching = false; glyHide(); }
 }
 
