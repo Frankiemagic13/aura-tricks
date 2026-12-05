@@ -82,6 +82,43 @@
   .seg button.on{background:#2c2d33;color:var(--tx)}
   .seg button.has::after{content:"";position:absolute;right:6px;top:6px;width:5px;height:5px;border-radius:50%;background:var(--ac)}
   /* ===== remote tab ===== */
+  /* ---- Apple style (Remote + Settings): grouped lists, icon squares, green toggles ---- */
+  .ios .sec{margin:24px 16px 7px}
+  .ios .sec h2{font-size:13px;font-weight:400;letter-spacing:0;color:rgba(235,235,245,.6)}
+  .ios .list{background:#1c1c1e;border:0;border-radius:12px}
+  .ios .list .r{position:relative;border-bottom:0;min-height:46px;padding:9px 16px;font-size:16.5px;letter-spacing:-.3px;width:100%;box-sizing:border-box;background:transparent;border-radius:0;text-align:left;font-weight:400;color:var(--tx)}
+  .ios .list button.r:active{background:#2c2c2e;transform:none}
+  .ios .list .r + .r::before{content:'';position:absolute;top:0;right:0;left:16px;height:.5px;background:#38383a}
+  .ios .list .r.hasI + .r::before,.ios .list .r + .r.hasI::before{left:57px}
+  .ios .list .r small{font-size:13px;color:rgba(235,235,245,.6);letter-spacing:0}
+  .ios .list .r .val{color:rgba(235,235,245,.6);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+  .ios .list .r .ghost{color:var(--ac);font-weight:500;font-size:16px;padding:4px 2px}
+  .ios input[type=checkbox]{width:51px;height:31px;border-radius:16px;background:#39393d}
+  .ios input[type=checkbox]::after{width:27px;height:27px}
+  .ios input[type=checkbox]:checked{background:#30d158} .ios input[type=checkbox]:checked::after{transform:translateX(20px)}
+  .ios .list input:not([type=checkbox]){background:transparent;border:0;text-align:right;color:rgba(235,235,245,.6);font-size:16px;padding:4px 0}
+  .ios .list input:not([type=checkbox]):focus{color:var(--tx)}
+  .ios .list .r > span.isq{flex:0 0 29px}
+  .ios .list .r > .isq + span{flex:1;min-width:0}
+  .isq{width:29px;height:29px;flex:none;border-radius:7px;display:flex;align-items:center;justify-content:center}
+  .isq svg{width:17px;height:17px}
+  .chev{color:rgba(235,235,245,.3);display:flex;flex:none} .chev svg{width:14px;height:14px}
+  .ios .tile{background:#1c1c1e;border:0;border-radius:18px}
+  .tState{flex:1;text-align:right;font-size:13px;font-weight:600;color:var(--dim)}
+  #tAtom.on .tState{color:#30d158}
+  #tAtom:not(.on) #dIcon{background:#48484a!important}
+  #tBat{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}
+  .ring{width:64px;height:64px;flex:none} .ring text{font:700 15px -apple-system,Inter,sans-serif;fill:#fff}
+  #lastCard .lastRow{gap:16px}
+  #lastRun{color:var(--ac);font-size:15px;margin-top:1px}
+  .devCard{display:flex;align-items:center;gap:14px;width:100%;margin-top:6px;padding:12px 16px;background:#1c1c1e;border-radius:12px;text-align:left;font-weight:400}
+  .devIc{width:58px;height:58px;flex:none;border-radius:14px;background:linear-gradient(145deg,#c56cf0,#8e2de2);display:flex;align-items:center;justify-content:center}
+  .devIc svg{width:32px;height:32px}
+  .devT{flex:1;min-width:0;display:flex;flex-direction:column} .devT b{font-size:20px;font-weight:600;letter-spacing:-.4px} .devT span{font-size:15px;color:rgba(235,235,245,.6)}
+  #tab-settings .sub{display:none} #tab-settings.subOn .main{display:none} #tab-settings .sub.on{display:block}
+  .back{display:flex;align-items:center;gap:2px;background:none;padding:6px 0;color:var(--ac);font-weight:400;font-size:17px;margin-top:4px}
+  .back .chev{color:var(--ac)} .back .chev svg{width:18px;height:18px}
+  .subT{margin:6px 0 4px;font-size:28px;font-weight:700;letter-spacing:.2px}
   /* dashboard tiles (Remote tab) */
   .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;min-height:128px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0}
@@ -298,34 +335,34 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v42</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v43</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
 
   <!-- ================= REMOTE ================= -->
-  <section class="tab on" id="tab-remote">
+  <section class="tab on ios" id="tab-remote">
     <div class="dash" style="margin-top:6px">
       <div class="tile" id="tAtom">
-        <div class="tH"><h2>Atom</h2><i class="dot" id="dDot"></i></div>
-        <div><div class="tBig" id="infName">–</div><div class="tSub"><span id="dState">Not connected</span> · fw <span id="infFw">–</span></div></div>
+        <div class="tH"><span class="isq" id="dIcon" style="background:#30d158"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12v9M8.5 8.5a5 5 0 0 1 7 0M5.6 5.6a9 9 0 0 1 12.8 0"/><circle cx="12" cy="11" r="1.4"/></svg></span><span class="tState" id="dState">Not connected</span><i class="dot" id="dDot" style="display:none"></i></div>
+        <div><div class="tBig" id="infName">–</div><div class="tSub">Firmware <span id="infFw">–</span></div></div>
       </div>
       <div class="tile" id="tBat">
-        <div class="tH"><h2>Battery</h2><span class="tSub" id="dChg"></span></div>
-        <div><div class="tBig" id="dBatPct">–</div><div class="tBar"><i id="dBatBar"></i></div><div class="tSub" id="infBat">–</div></div>
+        <svg class="ring" viewBox="0 0 64 64" role="img" aria-label="Atom battery"><circle cx="32" cy="32" r="26" fill="none" stroke="#2c2c2e" stroke-width="7"/><circle id="dBatBar" cx="32" cy="32" r="26" fill="none" stroke="#30d158" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 164" transform="rotate(-90 32 32)"/><text id="dBatPct" x="32" y="37" text-anchor="middle">–</text></svg>
+        <div style="min-width:0"><div class="tBig" style="font-size:17px">Battery</div><div class="tSub" id="infBat">–</div><div class="tSub" id="dChg"></div></div>
       </div>
       <div class="tile wide" id="lastCard">
-        <div class="tH"><h2>Last press</h2><span class="tSub" id="lastRaw"></span></div>
-        <div class="lastRow"><div id="lastBtn">–</div><div style="min-width:0"><div id="lastEv">Press a button on the Atom</div><div class="tSub" id="lastRun"></div></div></div>
-      </div>
-      <div class="tile wide" id="tOn">
-        <div class="tH"><h2>On the Atom</h2><button class="ghost" id="bDir">Check</button></div>
-        <div class="tPair"><span>Running now<b id="infRun">–</b></span><span>Starts at power-on<b id="infBoot">–</b></span></div>
-        <div class="chips" id="dChips"></div>
-        <div class="tSub" id="infApps">Tap Check to read the Atom's files</div>
+        <div class="lastRow"><div id="lastBtn">–</div><div style="min-width:0;flex:1"><div class="tSub">Last press <span id="lastRaw"></span></div><div id="lastEv">Press a button on the Atom</div><div id="lastRun"></div></div></div>
       </div>
     </div>
-
+    <div class="sec"><h2>On the Atom</h2></div>
+    <div class="list">
+      <button class="r hasI" id="rRoutines"><span class="isq" style="background:#bf5af2"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></span><span>Routines</span><span class="val" id="dRCount">0</span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      <div class="r hasI"><span class="isq" style="background:#30d158"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><span>Running now</span><span class="val" id="infRun">–</span></div>
+      <div class="r hasI"><span class="isq" style="background:#ff9f0a"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></span><span>Starts at power-on</span><span class="val" id="infBoot">–</span></div>
+      <div class="r hasI"><span class="isq" style="background:#0a84ff"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><span>Files on the Atom<small id="infApps">Tap Check to read the Atom's files</small></span><button class="ghost" id="bDir">Check</button></div>
+    </div>
+    <div class="chips" id="dChips" style="display:none"></div>
     <div class="sec"><h2>Buttons</h2><button class="ghost" id="resetCounts">Reset counts</button></div>
     <div class="card" id="remoteBig">
       <div id="rgrid"></div>
@@ -333,17 +370,14 @@
       <div id="extra"></div>
     </div>
 
-    <div class="sec"><h2>Atom controls</h2></div>
+    <div class="sec"><h2>Controls</h2></div>
     <div class="list">
-      <div class="r" style="flex-direction:column;align-items:stretch;gap:12px">
-        <span style="display:flex;justify-content:space-between;align-items:center">LED<span class="seg" id="ledMode" style="width:190px"><button data-m="solid" class="on">Solid</button><button data-m="blink">Blink</button><button data-m="flash">Flash</button></span></span>
+      <div class="r hasI" style="flex-direction:column;align-items:stretch;gap:12px">
+        <span style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="isq" style="background:#ffd60a"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><span style="flex:1">LED</span><span class="seg" id="ledMode" style="width:180px"><button data-m="solid" class="on">Solid</button><button data-m="blink">Blink</button><button data-m="flash">Flash</button></span></span>
         <div class="leds" id="leds"></div>
       </div>
-      <div class="r"><span>Vibrate</span><span style="display:flex;gap:6px"><button id="bBuzz1">Short</button><button id="bBuzz2">Pattern</button></span></div>
-    </div>
-    <div class="sec"><h2>Launcher</h2></div>
-    <div class="list">
-      <div class="r"><span>Built-in launcher apps<small>Removes starsign, atom_alias and the others from the Atom's launcher</small></span><button id="bClrL">Remove</button></div>
+      <div class="r hasI"><span class="isq" style="background:#ff375f"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l2-5 4 10 2-5h7"/></svg></span><span>Vibrate</span><span style="display:flex;gap:4px"><button class="ghost" id="bBuzz1">Short</button><button class="ghost" id="bBuzz2">Pattern</button></span></div>
+      <div class="r hasI"><span class="isq" style="background:#8e8e93"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 17h6M17 14v6"/></svg></span><span>Built-in launcher apps<small>Removes starsign, atom_alias and the others</small></span><button class="ghost" id="bClrL">Remove</button></div>
     </div>
 
     <div class="sec"><h2>PeekSmith</h2><small>through the Atom</small></div>
@@ -435,44 +469,69 @@
   </section>
 
   <!-- ================= SETTINGS ================= -->
-  <section class="tab" id="tab-settings">
-    <div class="sec" style="margin-top:10px"><h2>Connection</h2></div>
+  <section class="tab ios" id="tab-settings">
+    <div class="main" id="setMain">
+    <button class="devCard" id="devCard"><span class="devIc"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10 6.5h4M10 9.5h4M10 12.5h4"/></svg></span><span class="devT"><b id="devName">Atom</b><span id="devSub">Not connected</span></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    <div class="sec"><h2>Connection</h2></div>
     <div class="list">
-      <div class="r"><span>Auto connect</span><input type="checkbox" id="sAuto"></div>
-      <div class="r"><span>Upload when the Atom connects</span><input type="checkbox" id="sAutoUp"></div>
-      <div class="r"><span>Connect glyph</span><input type="checkbox" id="sGly"></div>
+      <div class="r hasI"><span class="isq" style="background:#30d158"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12v9M8.5 8.5a5 5 0 0 1 7 0M5.6 5.6a9 9 0 0 1 12.8 0"/><circle cx="12" cy="11" r="1.4"/></svg></span><span>Auto connect</span><input type="checkbox" id="sAuto"></div>
+      <div class="r hasI"><span class="isq" style="background:#0a84ff"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span>Upload on connect</span><input type="checkbox" id="sAutoUp"></div>
+      <div class="r hasI"><span class="isq" style="background:#bf5af2"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10 6.5h4M10 9.5h4M10 12.5h4"/></svg></span><span>Connect glyph</span><input type="checkbox" id="sGly"></div>
     </div>
     <div class="sec"><h2>Save to Atom</h2></div>
     <div class="list">
-      <div class="r"><span>Mini-app name<small>a–z, 0–9, _ and -, up to 12</small></span><input id="sApp" maxlength="12" style="width:130px" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
-      <div class="r"><span>Start it when the Atom turns on</span><input type="checkbox" id="sBoot"></div>
+      <div class="r hasI"><span class="isq" style="background:#0a84ff"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><span>Mini-app name<small>a–z, 0–9, _ -, up to 12</small></span><input id="sApp" maxlength="12" style="width:130px" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+      <div class="r hasI"><span class="isq" style="background:#ff9f0a"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></span><span>Start at power-on</span><input type="checkbox" id="sBoot"></div>
+      <button class="r hasI" data-sub="ps"><span class="isq" style="background:#64d2ff"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></span><span>PeekSmith</span><span class="val" id="vPs"></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      <button class="r hasI" data-sub="nt"><span class="isq" style="background:#ff453a"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg></span><span>ntfy</span><span class="val" id="vNt"></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
     </div>
-    <div class="sec"><h2>PeekSmith</h2></div>
+    <div class="sec"><h2>More</h2></div>
     <div class="list">
+      <button class="r hasI" data-sub="timing"><span class="isq" style="background:#8e8e93"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4M9 2h6"/></svg></span><span>Timing</span><span class="val" id="vTiming"></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      <button class="r hasI" data-sub="fb"><span class="isq" style="background:#ff375f"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9v6M21 9v6"/></svg></span><span>Feedback</span><span class="val" id="vFb"></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      <button class="r hasI" data-sub="help"><span class="isq" style="background:#0a84ff"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg></span><span>Help</span><span class="val" id="vHelp"></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
+    </div>
+    </div>
+    <div class="sub" id="sub-ps">
+      <button class="back" data-back="1"><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>Settings</button>
+      <h2 class="subT">PeekSmith</h2>
+<div class="list">
       <div class="r"><span>Connect the Atom to a PeekSmith<small>The saved routine connects by itself</small></span><input type="checkbox" id="sPs"></div>
       <div class="r"><span>PeekSmith name<small>Empty = any PeekSmith nearby</small></span><input id="sPsName" placeholder="PeekSmith-0xxxxx" style="width:150px" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
       <div class="r"><span>Peek all typed text<small>Each text the Atom types also shows on the PeekSmith</small></span><input type="checkbox" id="sPsEcho"></div>
     </div>
-    <div class="sec"><h2>ntfy</h2></div>
-    <div class="list">
+    </div>
+    <div class="sub" id="sub-nt">
+      <button class="back" data-back="1"><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>Settings</button>
+      <h2 class="subT">ntfy</h2>
+<div class="list">
       <div class="r"><span>Topic<small>Used by Send clipboard to ntfy</small></span><input id="sNtTopic" placeholder="my-secret-topic" style="width:160px" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
       <div class="r"><span>Server</span><input id="sNtServer" placeholder="ntfy.sh" style="width:160px" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
     </div>
-    <div class="sec"><h2>Timing</h2></div>
-    <div class="list">
+    </div>
+    <div class="sub" id="sub-timing">
+      <button class="back" data-back="1"><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>Settings</button>
+      <h2 class="subT">Timing</h2>
+<div class="list">
       <div class="r"><span>Spotlight open wait<small>ms after ⌘Space, before typing (600 or more)</small></span><input type="number" id="sSpot" min="600" max="3000" step="50"></div>
       <div class="r"><span>Wait after typing<small>ms after the app name, before Enter</small></span><input type="number" id="sAfter" min="0" max="3000" step="50"></div>
       <div class="r"><span>App load wait<small>ms for an app to open</small></span><input type="number" id="sLaunch" min="200" max="4000" step="50"></div>
       <div class="r"><span>Double-click time<small>ms between two clicks of a double</small></span><input type="number" id="sDbl" min="150" max="800" step="10"></div>
     </div>
-    <div class="sec"><h2>Feedback</h2></div>
-    <div class="list">
+    </div>
+    <div class="sub" id="sub-fb">
+      <button class="back" data-back="1"><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>Settings</button>
+      <h2 class="subT">Feedback</h2>
+<div class="list">
       <div class="r"><span>Atom buzzes when a routine runs</span><input type="checkbox" id="sBuzz"></div>
       <div class="r"><span>Atom buzzes on each click<small>Remote tab</small></span><input type="checkbox" id="sEcho"></div>
       <div class="r"><span>Phone haptic on each click</span><input type="checkbox" id="sHap"></div>
       <div class="r"><span>Log press and release</span><input type="checkbox" id="sRaw"></div>
     </div>
-    <div class="sec"><h2>Help</h2></div>
+    </div>
+    <div class="sub" id="sub-help">
+      <button class="back" data-back="1"><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>Settings</button>
+      <h2 class="subT">Help</h2>
     <div class="card" id="help">
       <p><b>1. Pair the Atom as a keyboard.</b> Open iOS Settings › Bluetooth and pair the Atom. Accept the keyboard prompt. Do this one time only.</p>
       <p><b>2. Connect.</b> Open this page in Aura and tap Connect at the top. Close the PeekSmith app first.</p>
@@ -484,7 +543,8 @@
       <p><b>Red flash on the Atom?</b> A step failed. The routine stops, but the next press works. The Atom log on the Remote tab shows which step.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom · <span id="ver2">v42</span></div>
+    </div>
+    <div id="about">Atom · <span id="ver2">v43</span></div>
   </section>
 </div>
 
@@ -515,7 +575,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v42';
+const VERSION = 'v43';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -1559,12 +1619,16 @@ function setStatus(t, cls){
   const on = !!(atom && atom.connected);
   $('dDot').className = 'dot' + (on ? ' ok' : cls === 'bad' ? ' bad' : '');
   $('dState').textContent = on ? 'Connected' : t === 'Connect' ? 'Not connected' : t;
+  $('tAtom').classList.toggle('on', on);
+  $('devName').textContent = on ? ($('infName').textContent || 'Atom') : 'Atom';
+  if (!on) $('devSub').textContent = t === 'Connect' ? 'Not connected · tap to connect' : t;
 }
 // Routines of the active act as chips on the dashboard
 function renderDashChips(){
   const box = $('dChips'); if (!box) return;
   const g2 = { click: 'click', double: 'double', hold: 'hold', press: 'press' };
   const items = ORDER_KEYS().filter(([b, g]) => stepsOf(b, g).length);
+  $('dRCount').textContent = items.length + ' in ' + R().name;
   box.innerHTML = items.length ? items.map(([b, g]) => `<span><b>${isPs(b) ? 'PS ' + ({ p1: 'L', p2: 'R', p0: 'S' })[b] : b}</b>${g !== 'click' ? esc(g2[g] || g) + ' · ' : ''}${esc(titleOf(b, g) || describe(stepsOf(b, g)).slice(0, 28))}</span>`).join('')
     : '<span style="color:var(--dim)">No routines in ' + esc(R().name) + ' yet</span>';
 }
@@ -1676,13 +1740,16 @@ function battPct(raw){
 function showBatt(p, chg){
   const b = $('batt');
   p = battPct(p);
-  if (p == null){ b.classList.remove('on'); $('infBat').textContent = '–'; $('dBatPct').textContent = '–'; $('dBatBar').style.width = '0'; return; }
+  if (p == null){ b.classList.remove('on'); $('infBat').textContent = '–'; $('dBatPct').textContent = '–'; $('dBatBar').setAttribute('stroke-dasharray', '0 164'); return; }
   p = Math.max(0, Math.min(100, Math.round(p / 5) * 5));            // the estimate is not more exact than 5 %
   $('bat').textContent = p + '%'; $('battLvl').style.width = Math.max(4, p) + '%';
   b.classList.add('on'); b.classList.toggle('low', p <= 20); b.classList.toggle('mid', p > 20 && p <= 40);
   if (chg != null) b.classList.toggle('chg', !!chg);
-  $('infBat').textContent = battV ? battV.toFixed(2) + ' V' + (battV ? ' · estimate' : '') : 'from the Atom';
-  $('dBatPct').textContent = (battV ? '~' : '') + p + '%'; $('dBatBar').style.width = p + '%';
+  $('infBat').textContent = battV ? battV.toFixed(2) + ' V' : 'from the Atom';
+  $('dBatPct').textContent = p + '%';
+  $('dBatBar').setAttribute('stroke-dasharray', (163.4 * p / 100).toFixed(1) + ' 164');
+  $('dBatBar').setAttribute('stroke', p <= 20 ? '#ff453a' : p <= 40 ? '#ffd60a' : '#30d158');
+  $('devSub').textContent = (atom && atom.connected ? 'Connected' : 'Not connected') + ' · ' + p + '%' + (fwVer ? ' · fw ' + fwVer : '');
   $('dChg').textContent = b.classList.contains('chg') ? 'Charging · reads high' : '';
   $('tBat').classList.toggle('low', p <= 20); $('tBat').classList.toggle('mid', p > 20 && p <= 40);
   b.title = 'Atom battery' + (battV ? ': ' + battV.toFixed(2) + ' V, about ' + p + '%' : '');
@@ -1760,7 +1827,7 @@ async function connect(quiet){
       else if (s.state === 'connected') setStatus(s.name || 'Connected', 'ok');
     });
     atom.on('connect', d => {
-      log('Connected: ' + d.name); $('infName').textContent = d.name || '–';
+      log('Connected: ' + d.name); $('infName').textContent = d.name || '–'; $('devName').textContent = d.name || 'Atom';
       wasOn = true; showDots = false; glyphShow();
       haptic(); setTimeout(haptic, 160);
       atom.vibrate('..').catch(() => {});
@@ -2017,6 +2084,26 @@ function recoverApp(){
     try { await binQ([6, ...name.split('').map(c => c.charCodeAt(0))]); log('Started “' + name + '” again after the error'); } catch (e) { log('Could not restart the mini-app: ' + e.message); }
   }, 600);
 }
+/* ---- Apple-style Settings: sub-screens and the values shown on their rows ---- */
+function setSummary(){
+  const st = db.set;
+  $('vPs').textContent = !st.ps ? 'Off' : (st.psName || 'Any');
+  $('vNt').textContent = st.ntTopic ? (st.ntTopic.length > 12 ? st.ntTopic.slice(0, 11) + '…' : st.ntTopic) : 'Not set';
+  $('vTiming').textContent = (+st.spot || 600) + ' ms';
+  $('vFb').textContent = [st.buzz && 'Buzz', st.hap && 'Haptic'].filter(Boolean).join(', ') || 'Off';
+}
+function openSub(k){
+  const t = $('tab-settings');
+  t.querySelectorAll('.sub').forEach(x => x.classList.toggle('on', x.id === 'sub-' + k));
+  t.classList.toggle('subOn', !!k); window.scrollTo({ top: 0 });
+  if (!k) setSummary();
+}
+document.querySelectorAll('#tab-settings [data-sub]').forEach(b => b.onclick = () => openSub(b.dataset.sub));
+document.querySelectorAll('#tab-settings [data-back]').forEach(b => b.onclick = () => openSub(null));
+$('tab-settings').addEventListener('change', setSummary);
+$('devCard').onclick = () => { if (atom && atom.connected) showTab('remote'); else $('bConnect').click(); };
+$('rRoutines').onclick = () => showTab('routines');
+setSummary();
 /* ---- remove the built-in apps from the launcher (slots 0–10) ---- */
 let clrArm = 0;
 $('bClrL').onclick = async () => {
