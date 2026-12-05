@@ -33,7 +33,8 @@
   header{position:sticky;top:0;z-index:30;margin:0 -16px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px;
     background:rgba(0,0,0,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid transparent;transition:border-color .2s}
   header.sc{border-bottom-color:var(--line)}
-  header h1{flex:1;margin:0;font-size:28px;font-weight:800;letter-spacing:-.6px}
+  header h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.6px}
+  .ver{flex:1;align-self:center;margin-top:6px;font-size:11px;font-weight:600;color:var(--dim2);font-variant-numeric:tabular-nums}
   #conn{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 10px;border-radius:999px;background:var(--card2);font-size:13px;max-width:190px}
   #conn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dot{width:8px;height:8px;border-radius:50%;background:var(--dim2);flex:none}
@@ -100,6 +101,38 @@
   #rname select{flex:1;font-size:17px;font-weight:700;padding:10px 12px}
   #top{display:flex;gap:16px;align-items:stretch}
   #remote{flex:none;width:150px;padding:12px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:8px}
+  #psPic{display:none;flex:none;width:150px;align-items:center;justify-content:center;padding:6px 0}
+  body.src-ps #psPic{display:flex} body.src-ps #remote{display:none}
+  .psDev{position:relative;width:96px;height:150px;border-radius:20px;background:#1b1c20;border:1px solid var(--line2);display:flex;flex-direction:column;align-items:center;padding:12px 10px}
+  .psScr{width:76px;height:54px;border-radius:8px;background:#000;border:1px solid #2a2b30;display:flex;align-items:center;justify-content:center;font:600 10px -apple-system,system-ui;color:#0a84ff;text-align:center;overflow:hidden;padding:2px}
+  .psBtns{display:flex;gap:10px;margin-top:18px}
+  .psB{width:30px;height:30px;border-radius:50%;padding:0;background:var(--card2);border:1px solid var(--line2);font-size:10px;color:var(--dim)}
+  .psSide{position:absolute;right:-6px;top:40px;width:6px;height:34px;border-radius:0 4px 4px 0;padding:0;background:var(--card2);border:1px solid var(--line2);border-left:0}
+  .psB.sel,.psSide.sel{background:var(--ac);color:#fff;border-color:var(--ac)}
+  .psB.has::after,.psSide.has::after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:var(--ac);transform:translate(10px,-10px)}
+  #srcSeg{margin-bottom:12px}
+  #rChips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;margin-top:6px;scrollbar-width:none}
+  #rChips::-webkit-scrollbar{display:none}
+  #rChips button{flex:none;padding:8px 14px;border-radius:999px;font-size:13px;background:var(--card2)}
+  #rChips button.on{background:var(--ac);color:#fff}
+  .rl{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s}
+  .rl:last-child{border-bottom:0}
+  .rl:active{background:#111216}
+  .rl.cur{background:var(--acbg)}
+  .rlB{flex:none;width:38px;height:38px;border-radius:10px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+  .rlB.ps{background:rgba(10,132,255,.18);color:#4aa3ff;font-size:12px}
+  .rl.cur .rlB{background:var(--ac);color:#fff}
+  .rlT{flex:1;min-width:0}
+  .rlT b{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:15px}
+  .rlT b small{font-weight:500;color:var(--dim);font-size:12px;flex:none}
+  .rlT span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;color:var(--dim);line-height:1.35;margin-top:2px}
+  .rlP{flex:none;width:30px;height:30px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--ac)}
+  #psMock{display:flex;flex-direction:column;align-items:center;gap:6px}
+  #psMock .psDev{width:150px;height:auto;padding:12px;border-radius:18px;flex-direction:row;gap:10px}
+  #psMock .psDev{width:190px}
+  #psMock .psScr{flex:1;height:54px;font-size:12px;line-height:1.2;transition:opacity .2s;word-break:break-word}
+  #psMock .psBz{animation:psBz .35s}
+  @keyframes psBz{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
   #grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
   #grid button{height:32px;border-radius:8px;font-size:12px;padding:0;position:relative;color:var(--dim2);background:var(--card2)}
   #grid button.has{color:var(--tx)}
@@ -190,7 +223,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v10</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -222,6 +255,14 @@
       <div class="r"><span>Name</span><span class="val" id="infName">–</span></div>
     </div>
 
+    <div class="sec"><h2>PeekSmith</h2><small>through the Atom</small></div>
+    <div class="list">
+      <div class="r"><input id="psTxt" placeholder="Text for the PeekSmith" style="flex:1" autocorrect="off" spellcheck="false"><button id="psAdd">Add</button><button id="psSend" class="pri">Show</button></div>
+      <div class="r"><span>On the PeekSmith now<small id="psNow">–</small></span><button id="psClr">Clear</button></div>
+      <div class="r"><span>Vibrate PeekSmith</span><button id="psBuzz">Buzz</button></div>
+      <div class="r"><span class="hint">Works while your saved routine runs on the Atom and the Atom is connected to the PeekSmith.</span></div>
+    </div>
+
     <div class="sec"><h2>Keyboard mode</h2><button class="ghost" id="clearKeys">Clear</button></div>
     <div class="card"><div id="keys"><span class="note">When the Atom types as a keyboard, the keys show here.</span></div></div>
 
@@ -237,7 +278,11 @@
     </div>
 
     <div class="card" style="margin-top:12px;padding:12px">
+      <div class="seg" id="srcSeg"><button data-src="atom" class="on">Atom buttons</button><button data-src="ps">PeekSmith buttons</button></div>
       <div id="top">
+        <div id="psPic"><div class="psDev"><div class="psScr" id="psPicScr">PeekSmith</div>
+          <div class="psBtns"><button class="psB" data-ps="p1" aria-label="Front left button">L</button><button class="psB" data-ps="p2" aria-label="Front right button">R</button></div>
+          <button class="psSide" data-ps="p0" aria-label="Side button"></button></div></div>
         <div id="remote">
           <div id="grid"></div>
           <div class="rdot" id="rdot"></div>
@@ -250,7 +295,7 @@
         </div>
       </div>
     </div>
-    <div class="hint" style="margin:8px 4px 0">Tap a button here, or press it on the Atom.</div>
+    <div class="hint" style="margin:8px 4px 0" id="srcHint">Tap a button here, or press it on the Atom.</div>
 
     <div class="sec"><h2 id="stepsTitle">Steps</h2><small id="stepsMeta"></small></div>
     <div id="steps"></div>
@@ -268,13 +313,17 @@
 
   <!-- ================= PREVIEW ================= -->
   <section class="tab" id="tab-preview">
-    <div class="card" id="prevStage" style="margin-top:6px">
+    <div id="rChips"></div>
+    <div class="card" id="prevStage" style="margin-top:10px">
       <div id="prevTitle">Button 1 · Click</div>
       <div id="phoneHost"></div>
+      <div id="psMock"><div class="psDev"><div class="psScr" id="psMockScr"></div></div><span class="hint">PeekSmith</span></div>
       <div id="prevCtl"><button id="bPlay" class="pri">▶ Play</button><button id="bBig">Full screen</button></div>
     </div>
     <div class="sec"><h2>Steps</h2></div>
     <div class="card" style="padding:8px"><div id="prevSteps"></div></div>
+    <div class="sec"><h2 id="rlTitle">All routines</h2><small id="rlCount"></small></div>
+    <div class="list" id="rList"></div>
     <div class="sec"><h2>Preview options</h2></div>
     <div class="list" id="prevSide">
       <div class="r"><span>Play when an Atom button is pressed</span><input type="checkbox" id="sPrevAtom"></div>
@@ -298,6 +347,12 @@
     <div class="list">
       <div class="r"><span>Mini-app name<small>a–z, 0–9, _ and -, up to 12</small></span><input id="sApp" maxlength="12" style="width:130px" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
       <div class="r"><span>Start it when the Atom turns on</span><input type="checkbox" id="sBoot"></div>
+    </div>
+    <div class="sec"><h2>PeekSmith</h2></div>
+    <div class="list">
+      <div class="r"><span>Connect the Atom to a PeekSmith<small>The saved routine connects by itself</small></span><input type="checkbox" id="sPs"></div>
+      <div class="r"><span>PeekSmith name<small>Empty = any PeekSmith nearby</small></span><input id="sPsName" placeholder="PeekSmith-0xxxxx" style="width:150px" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+      <div class="r"><span>Peek all typed text<small>Each text the Atom types also shows on the PeekSmith</small></span><input type="checkbox" id="sPsEcho"></div>
     </div>
     <div class="sec"><h2>Timing</h2></div>
     <div class="list">
@@ -323,7 +378,7 @@
       <p><b>Open app</b> presses ⌘Space, types the app name and presses Enter. Short names are faster: “calc” opens Calculator.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom Routines · v8</div>
+    <div id="about">Atom Routines · <span id="ver2">v10</span></div>
   </section>
 </div>
 
@@ -354,8 +409,14 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
+const VERSION = 'v10';
+$('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
+const PS_BTNS = { p1: 'Front left', p2: 'Front right', p0: 'Side' };
+const isPs = b => /^p\d$/.test(String(b));
+const gestsFor = b => isPs(b) ? [['press', 'Press']] : GESTURES;
+const selName = (b, g) => (isPs(b) ? 'PeekSmith ' + PS_BTNS[b].toLowerCase() : 'Button ' + b) + ' · ' + ((gestsFor(b).find(x => x[0] === g) || ['', g])[1]);
 const ACTIONS = {
   // ic = short badge shown on the step
   open:  { ic: 'App', name: 'Open app',     note: 'Spotlight + type', color: '#6fd3ff', def: () => ({ app: 'Calculator' }) },
@@ -366,6 +427,7 @@ const ACTIONS = {
   wait:  { ic: '⏱', name: 'Wait',         note: 'Milliseconds',     color: '#8b929c', def: () => ({ ms: 300 }) },
   home:  { ic: '⌂', name: 'Go home',      note: '⌘H',               color: '#6fd3ff', def: () => ({}) },
   media: { ic: '♪', name: 'Media key',    note: 'Play, volume',     color: '#6fd3ff', def: () => ({ m: 'MEDIA_PLAY_PAUSE' }) },
+  peek:  { ic: '◉', name: 'PeekSmith', note: 'Show text, buzz', color: '#0a84ff', def: () => ({ op: 'show', text: '{typed}', p: '..' }) },
   buzz:  { ic: '≋', name: 'Vibrate Atom', note: 'Pattern . - =',    color: '#bf5af2', def: () => ({ p: '..' }) },
   led:   { ic: '●', name: 'Atom LED',     note: 'Color, blink',     color: '#bf5af2', def: () => ({ c: 'p', mode: '=' }) }
 };
@@ -424,7 +486,7 @@ function sample(){
 let db;
 try { db = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
 if (!db || !Array.isArray(db.routines) || !db.routines.length) db = { routines: [sample()], active: null, sel: { b: 1, g: 'click' } };
-db.set = Object.assign({ auto: true, autoUp: false, spot: 300, after: 200, dbl: 300, buzz: false, prevAtom: true, slow: false, launch: 700, lock: false, appName: 'routines', boot: true, clip: '', gly: true, echo: false, hap: true, raw: false }, db.set || {});
+db.set = Object.assign({ auto: true, autoUp: false, spot: 300, after: 200, dbl: 300, buzz: false, prevAtom: true, slow: false, launch: 700, lock: false, appName: 'routines', boot: true, clip: '', gly: true, echo: false, hap: true, raw: false, ps: true, psName: '', psEcho: false }, db.set || {});
 db.sel = db.sel || { b: 1, g: 'click' };
 db.routines.forEach(r => Object.values(r.map).forEach(l => l.forEach(st => { if (st.t === 'led' && st.mode === 'x*') st.mode = '-x-*'; })));
 if (!db.routines.find(r => r.id === db.active)) db.active = db.routines[0].id;
@@ -453,6 +515,7 @@ function stepSummary(s){
     case 'type': return '“' + (s.text || '') + '”' + (s.enter ? ' + Enter' : '');
     case 'key': return s.key + (s.times > 1 ? ' × ' + s.times : '');
     case 'wait': return s.ms + ' ms';
+    case 'peek': return s.op === 'clear' ? 'Clear the screen' : s.op === 'vibrate' ? 'Buzz ' + (s.p || '') : s.op === 'add' ? 'Add “' + (s.text || '') + '”' + (s.sep === 'none' ? '' : s.sep === 'dot' ? ' after ·' : ' after a space') : 'Show “' + (s.text || '') + '”';
     case 'edit': { const E = EDIT_OPS[s.op] || EDIT_OPS.copy; return E.label + ' · ' + E.keys.map(keyLabel).join(' '); }
     case 'home': return 'cmd-h';
     case 'media': return (MEDIA.find(m => m[0] === s.m) || ['', s.m])[1];
@@ -469,6 +532,7 @@ function stepMs(s){
     case 'type': return (s.text || '').length * 25 + (s.enter ? 30 : 0);
     case 'key': return 30 * (s.times || 1);
     case 'wait': return +s.ms || 0;
+    case 'peek': return 40;
     case 'edit': return 60 * (EDIT_OPS[s.op] || EDIT_OPS.copy).keys.length;
     default: return 30;
   }
@@ -484,17 +548,25 @@ function renderGrid(){
     b.textContent = n; b.setAttribute('aria-label', 'Button ' + n);
     const has = GESTURES.some(([k]) => (map[keyOf(n, k)] || []).length);
     b.className = (has ? 'has ' : '') + (n === db.sel.b ? 'sel' : '');
+    if (isPs(db.sel.b)) b.classList.remove('sel');
     b.dataset.n = n;
     b.onclick = () => { db.sel.b = n; openStep = -1; save(); renderAll(); };
     g.appendChild(b);
   }
 }
 function renderSel(){
-  const n = db.sel.b;
-  $('selBig').textContent = 'Button ' + n;
-  $('selPos').textContent = 'Row ' + (Math.floor((n - 1) / 3) + 1) + ' · ' + ['left', 'middle', 'right'][(n - 1) % 3];
+  const n = db.sel.b, ps = isPs(n);
+  document.body.classList.toggle('src-ps', ps);
+  document.querySelectorAll('#srcSeg button').forEach(b => b.classList.toggle('on', (b.dataset.src === 'ps') === ps));
+  $('srcHint').textContent = ps ? 'Tap a PeekSmith button. Pressing it starts the routine on the Atom.' : 'Tap a button here, or press it on the Atom.';
+  document.querySelectorAll('[data-ps]').forEach(b => {
+    b.classList.toggle('sel', b.dataset.ps === n);
+    b.classList.toggle('has', !!(R().map[keyOf(b.dataset.ps, 'press')] || []).length);
+  });
+  $('selBig').textContent = ps ? PS_BTNS[n] : 'Button ' + n;
+  $('selPos').textContent = ps ? 'PeekSmith button' : 'Row ' + (Math.floor((n - 1) / 3) + 1) + ' · ' + ['left', 'middle', 'right'][(n - 1) % 3];
   $('gest').innerHTML = '';
-  GESTURES.forEach(([k, label]) => {
+  gestsFor(n).forEach(([k, label]) => {
     const b = document.createElement('button');
     b.textContent = label;
     b.className = (k === db.sel.g ? 'on ' : '') + (stepsOf(n, k).length ? 'has' : '');
@@ -502,6 +574,13 @@ function renderSel(){
     $('gest').appendChild(b);
   });
 }
+document.querySelectorAll('#srcSeg button').forEach(b => b.onclick = () => {
+  const ps = b.dataset.src === 'ps';
+  if (ps === isPs(db.sel.b)) return;
+  db.sel = ps ? { b: 'p1', g: 'press', lastAtom: db.sel } : (db.sel.lastAtom || { b: 1, g: 'click' });
+  openStep = -1; save(); renderAll();
+});
+document.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => { db.sel.b = b.dataset.ps; db.sel.g = 'press'; openStep = -1; save(); renderAll(); });
 function field(label, html){ return `<div class="r"><label>${label}</label>${html}</div>`; }
 function editorHtml(s, i){
   let h = '';
@@ -532,6 +611,17 @@ function editorHtml(s, i){
       h += field('Action', `<select data-f="op" data-rerender="1">${Object.entries(EDIT_OPS).map(([k, v]) => `<option value="${k}" ${k === s.op ? 'selected' : ''}>${v.label}</option>`).join('')}</select>`);
       h += `<div class="hint">Presses ${(EDIT_OPS[s.op] || EDIT_OPS.copy).keys.map(keyLabel).join(', then ')}. Copy, cut and paste use the iPhone clipboard.</div>`;
       break;
+    case 'peek':
+      h += field('Action', `<select data-f="op" data-rerender="1"><option value="show" ${s.op === 'show' ? 'selected' : ''}>Show text (replace)</option><option value="add" ${s.op === 'add' ? 'selected' : ''}>Add text (keep what is there)</option><option value="clear" ${s.op === 'clear' ? 'selected' : ''}>Clear screen</option><option value="vibrate" ${s.op === 'vibrate' ? 'selected' : ''}>Vibrate</option></select>`);
+      if (s.op === 'add') h += field('Between', `<select data-f="sep"><option value="space" ${(s.sep || 'space') === 'space' ? 'selected' : ''}>Space</option><option value="dot" ${s.sep === 'dot' ? 'selected' : ''}>· (dot)</option><option value="none" ${s.sep === 'none' ? 'selected' : ''}>Nothing</option></select>`);
+      if (s.op === 'show' || s.op === 'add'){
+        h += field('Text', `<input data-f="text" value="${esc(s.text || '')}" placeholder="{typed}" autocorrect="off" spellcheck="false">`);
+        h += `<div class="presets"><button data-ins="{typed}">{typed}</button><button data-ins="AH">AH card</button><button data-ins="star">star</button><button data-ins="yellow">yellow</button></div>`;
+        h += `<div class="hint">${s.op === 'add' ? 'Adds to the text that is on the PeekSmith now. Clear screen starts again from empty. ' : ''}{typed} is the last text the Atom typed. Card codes (AH, 7D KS), ESP signs (star) and colors (yellow) show as pictures on the PeekSmith.</div>`;
+      } else if (s.op === 'vibrate'){
+        h += field('Pattern', `<input data-f="p" value="${esc(s.p || '')}" placeholder=". - =" autocapitalize="off" autocorrect="off" spellcheck="false">`);
+      }
+      break;
     case 'wait':
       h += field('Milliseconds', `<input type="number" data-f="ms" min="0" max="10000" step="50" value="${s.ms}">`);
       break;
@@ -555,7 +645,7 @@ function editorHtml(s, i){
 }
 function renderSteps(){
   const n = db.sel.b, g = db.sel.g, list = stepsOf(n, g);
-  $('stepsTitle').textContent = 'Steps · button ' + n + ' · ' + GESTURES.find(x => x[0] === g)[1];
+  $('stepsTitle').textContent = 'Steps · ' + selName(n, g);
   const ms = list.reduce((a, s) => a + stepMs(s), 0);
   $('stepsMeta').textContent = list.length ? list.length + (list.length === 1 ? ' step' : ' steps') + ' · about ' + (ms / 1000).toFixed(1) + ' s' : '';
   const box = $('steps'); box.innerHTML = '';
@@ -585,6 +675,10 @@ function renderSteps(){
       el.querySelector('[data-f="key"]').value = s.key;
       el.querySelector('.stepTxt span').textContent = stepSummary(s);
     });
+    el.querySelectorAll('[data-ins]').forEach(b => b.onclick = () => {
+      s.text = b.dataset.ins === '{typed}' ? (s.text || '') + '{typed}' : b.dataset.ins; save();
+      el.querySelector('[data-f="text"]').value = s.text; el.querySelector('.stepTxt span').textContent = stepSummary(s);
+    });
     el.querySelectorAll('[data-act]').forEach(b => b.onclick = () => stepAct(b.dataset.act, i));
     box.appendChild(el);
   });
@@ -595,7 +689,7 @@ function renderMeta(){
   $('stepsMeta').textContent = list.length ? list.length + (list.length === 1 ? ' step' : ' steps') + ' · about ' + (ms / 1000).toFixed(1) + ' s' : '';
   if ($('pCode').classList.contains('on')) $('code').textContent = buildScript();
 }
-function renderAll(){ renderRoutines(); renderGrid(); renderSel(); renderSteps(); if (typeof renderPrevList === 'function' && pv) { runId++; renderPrevList(stepsOf(db.sel.b, db.sel.g), -1); } if ($('pCode').classList.contains('on')) $('code').textContent = buildScript(); }
+function renderAll(){ renderRoutines(); renderGrid(); renderSel(); renderSteps(); if (typeof renderList === 'function') renderList(); if (typeof renderPrevList === 'function' && pv) { runId++; renderPrevList(stepsOf(db.sel.b, db.sel.g), -1); } if ($('pCode').classList.contains('on')) $('code').textContent = buildScript(); }
 
 /* ================= step editing ================= */
 function setList(list){
@@ -628,7 +722,13 @@ $('addStep').onclick = () => {
   openSheet(`<h2>Add a step</h2>
     <div class="lbl">Keyboard (types in any app)</div><div class="agrid">${['open', 'app', 'type', 'key', 'home', 'media', 'wait'].map(btn).join('')}</div>
     <div class="lbl">Edit and system</div><div class="agrid">${EDIT_SHEET.map(op => `<button data-edit="${op}"><i style="background:#ffcc66"></i><span>${EDIT_OPS[op].label}<small>${EDIT_OPS[op].keys.map(keyLabel).join(' then ')}</small></span></button>`).join('')}</div>
+    <div class="lbl">PeekSmith</div><div class="agrid">
+      <button data-peek="show"><i style="background:#0a84ff"></i><span>Show text<small>Peek {typed}, cards…</small></span></button>
+      <button data-peek="add"><i style="background:#0a84ff"></i><span>Add text<small>Adds to the peek</small></span></button>
+      <button data-peek="clear"><i style="background:#0a84ff"></i><span>Clear screen<small>Blank PeekSmith</small></span></button>
+      <button data-peek="vibrate"><i style="background:#0a84ff"></i><span>Vibrate<small>Pattern . - =</small></span></button></div>
     <div class="lbl">Atom</div><div class="agrid">${['buzz', 'led'].map(btn).join('')}</div>`);
+  $('sheetBody').querySelectorAll('[data-peek]').forEach(b => b.onclick = () => addStep('peek', { op: b.dataset.peek, text: b.dataset.peek === 'show' ? '{typed}' : '', sep: 'space' }));
   $('sheetBody').querySelectorAll('[data-add]').forEach(b => b.onclick = () => addStep(b.dataset.add));
   $('sheetBody').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => addStep('edit', { op: b.dataset.edit }));
 };
@@ -640,7 +740,7 @@ $('bRMenu').onclick = () => {
   $('rnIn').oninput = () => { R().name = $('rnIn').value.trim() || 'Routine'; save(); renderRoutines(); };
   $('rNew').onclick = () => { const r = { id: uid(), name: 'Routine ' + (db.routines.length + 1), map: {} }; db.routines.push(r); db.active = r.id; save(); closeSheet(); renderAll(); };
   $('rDup').onclick = () => { const r = JSON.parse(JSON.stringify(R())); r.id = uid(); r.name += ' copy'; db.routines.push(r); db.active = r.id; save(); closeSheet(); renderAll(); };
-  $('rClearB').onclick = () => { GESTURES.forEach(([k]) => delete R().map[keyOf(db.sel.b, k)]); save(); closeSheet(); renderAll(); toast('Button ' + db.sel.b + ' cleared'); };
+  $('rClearB').onclick = () => { gestsFor(db.sel.b).forEach(([k]) => delete R().map[keyOf(db.sel.b, k)]); save(); closeSheet(); renderAll(); toast(selName(db.sel.b, db.sel.g).split(' · ')[0] + ' cleared'); };
   $('rDel').onclick = () => {
     if (db.routines.length === 1){ toast('Keep at least one routine'); return; }
     db.routines = db.routines.filter(r => r.id !== db.active); db.active = db.routines[0].id; save(); closeSheet(); renderAll();
@@ -658,7 +758,8 @@ function bindSet(id, key, num){
     save(); renderMeta();
   };
 }
-bindSet('sAuto', 'auto'); bindSet('sAutoUp', 'autoUp'); bindSet('sSpot', 'spot'); bindSet('sAfter', 'after'); bindSet('sDbl', 'dbl'); bindSet('sGly', 'gly'); bindSet('sEcho', 'echo'); bindSet('sHap', 'hap'); bindSet('sRaw', 'raw'); bindSet('sBoot', 'boot');
+bindSet('sAuto', 'auto'); bindSet('sAutoUp', 'autoUp'); bindSet('sSpot', 'spot'); bindSet('sAfter', 'after'); bindSet('sDbl', 'dbl'); bindSet('sPs', 'ps'); bindSet('sPsEcho', 'psEcho');
+$('sPsName').value = db.set.psName || ''; $('sPsName').onchange = () => { db.set.psName = $('sPsName').value.trim(); save(); renderMeta(); }; bindSet('sGly', 'gly'); bindSet('sEcho', 'echo'); bindSet('sHap', 'hap'); bindSet('sRaw', 'raw'); bindSet('sBoot', 'boot');
 $('sApp').value = db.set.appName; $('sApp').onchange = () => { const v = $('sApp').value.toLowerCase().replace(/[^a-z0-9_-]/g, '').replace(/^_+/, '').slice(0, 12) || 'routines'; db.set.appName = v; $('sApp').value = v; save(); }; bindSet('sLaunch', 'launch'); bindSet('sBuzz', 'buzz');
 async function showCode(){
   const code = buildScript(); $('code').textContent = code;
@@ -683,13 +784,25 @@ function stepCode(s, ind){
       L.push(`keyboard.tap('cmd-space');`, `wait(${st.spot});`, `keyboard.type(${q(A.app)});`, `wait(${st.after});`, `keyboard.tap('return');`,
              `wait(${+st.launch || 700});`, `keyboard.tap('${A.key}');`, `wait(300);`);
       if (A.to && (s.to || '').trim()){ L.push(`keyboard.type(${q(s.to.trim())});`, `wait(400);`, `keyboard.tap('return');`, `wait(200);`); }
-      if (s.text) L.push(`keyboard.type(${q(s.text)});`);
+      if (s.text){ L.push(`typed = ${q(s.text)};`, `keyboard.type(typed);`); if (st.psEcho && st.ps) L.push(`peek = typed;`, `ps.print(peek);`); }
       if ((A.enter && s.text) || (A.send && s.send && s.text)) L.push(`keyboard.tap('return');`);
       break;
     }
     case 'type':
-      if (s.text) L.push(`keyboard.type(${q(s.text)});`);
+      if (s.text){ L.push(`typed = ${q(s.text)};`, `keyboard.type(typed);`); if (st.psEcho && st.ps) L.push(`peek = typed;`, `ps.print(peek);`); }
       if (s.enter) L.push(`keyboard.tap('return');`);
+      break;
+    case 'peek':
+      if (s.op === 'clear') L.push(`peek = '';`, `ps.print('');`);
+      else if (s.op === 'vibrate'){ const p = String(s.p || '').replace(/[^.\-=!' ]/g, ''); if (p) L.push(`ps.vibrate(${q(p)});`); }
+      else {
+        const ex = []; String(s.text || '').split('{typed}').forEach((p, i) => { if (i) ex.push('typed'); if (p) ex.push(q(p)); });
+        const val = ex.join(' + ') || "''";
+        if (s.op === 'add'){
+          const sep = s.sep === 'none' ? '' : s.sep === 'dot' ? ' · ' : ' ';
+          L.push(sep ? `if (peek != '') { peek = peek + ${q(sep)}; }` : '', `peek = peek + ${val};`, `ps.print(peek);`);
+        } else L.push(`peek = ${val};`, `ps.print(peek);`);
+      }
       break;
     case 'key': {
       const k = safeKey(s.key); if (!k) break;
@@ -707,7 +820,7 @@ function stepCode(s, ind){
       L.push(`atom.led(${q(c === 'x' ? 'x*' : c + m)});`); break;
     }
   }
-  return L.map(l => ind + l).join('\n');
+  return L.filter(Boolean).map(l => ind + l).join('\n');
 }
 function buildScript(r = R(), opts = {}){
   const st = db.set, map = r.map;
@@ -718,7 +831,7 @@ function buildScript(r = R(), opts = {}){
     const body = list.map(s => stepCode(s, '  ')).filter(Boolean).join('\n');
     if (!body) continue;
     used[k] = true;
-    fns.push(`// Button ${b} · ${g}\nfunction r${b}_${g}() {\n${st.buzz ? "  atom.vibrate('.');\n" : ''}${body}\n}`);
+    fns.push(`// ${selName(b, g)}\nfunction r${b}_${g}() {\n${st.buzz ? "  atom.vibrate('.');\n" : ''}${body}\n}`);
   }
   const has = (b, g) => used[b + ':' + g];
   let click = '', hold = '';
@@ -730,24 +843,34 @@ function buildScript(r = R(), opts = {}){
     } else if (has(b, 'click')) click += `    if (b == '${v}') { r${b}_click(); }\n`;
     if (has(b, 'hold')) hold += `    if (b == '${v}') { r${b}_hold(); }\n`;
   }
+  let psPress = '';
+  for (const k of ['p0', 'p1', 'p2']) if (has(k, 'press')) psPress += `      if (b == '${k.slice(1)}') { r${k}_press(); }\n`;
+  const usesPs = st.ps && (psPress || Object.values(map).some(l => (l || []).some(x => x.t === 'peek')) || st.psEcho);
   const test = opts.test ? opts.test : '';
   return `// Atom routine: ${String(r.name).replace(/[\r\n]/g, ' ')}
 // Made with aura-tricks/routines. Buttons 1–12 = Atom 0–11 (top left to bottom right).
 let pendBtn = '';
 let pendId = 0;
+let typed = '';   // last text the Atom typed (for {typed})
+let peek = '';    // text on the PeekSmith now (for Add text)
 
 ${fns.join('\n\n') || '// No steps yet'}
 
 function onEvent(e) {
+  const b = e.value;${psPress ? `
+  if (e.source == 'ps:button') {
+    if (e.type == 'press') {
+${psPress}    }
+    return;
+  }` : ''}
   if (e.source != 'atom:button') return;
-  const b = e.value;
   if (e.type == 'click') {
 ${click}  }
   if (e.type == 'longpress') {
 ${hold}  }
 }
 
-function main() {
+function main() {${usesPs ? `\n  ps.connect(${q(st.psName || '*')});` : ''}
   atom.led('p=');
   atom.vibrate('.');${test}
 }
@@ -758,15 +881,88 @@ function main() {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const sim = PhoneSim.mount($('phoneHost')); sim.fit(200);
 let pv = true, runId = 0;
-const PV_KEY = { edit: 'Edit', app: 'App action', open: 'Open app', type: 'Type text', key: 'Key', wait: 'Wait', home: 'Go home', media: 'Media key', buzz: 'Vibrate Atom', led: 'Atom LED' };
+const PV_KEY = { peek: 'PeekSmith', edit: 'Edit', app: 'App action', open: 'Open app', type: 'Type text', key: 'Key', wait: 'Wait', home: 'Go home', media: 'Media key', buzz: 'Vibrate Atom', led: 'Atom LED' };
 function renderPrevList(list, cur){
-  $('prevTitle').textContent = 'Button ' + db.sel.b + ' · ' + GESTURES.find(x => x[0] === db.sel.g)[1];
+  $('prevTitle').textContent = selName(db.sel.b, db.sel.g);
   $('bigStep').textContent = $('prevTitle').textContent + (cur >= 0 && cur < list.length ? ' — ' + (cur + 1) + '. ' + PV_KEY[list[cur].t] + ' · ' + stepSummary(list[cur]) : '');
   $('prevSteps').innerHTML = list.length ? list.map((s, i) =>
     `<div class="${i === cur ? 'now' : i < cur ? 'done' : ''}">${i + 1}. ${esc(PV_KEY[s.t])} · ${esc(stepSummary(s))}</div>`).join('')
     : '<div>No steps for this button.</div>';
 }
+let pvTyped = '', pvPeek = '';
+function psShow(s){
+  const scr = $('psMockScr'), dev = scr.parentNode;
+  if (s.op === 'vibrate'){ dev.classList.remove('psBz'); void dev.offsetWidth; dev.classList.add('psBz'); sim.hud('PeekSmith buzzes ' + esc(s.p || '')); return; }
+  const v = String(s.text || '').split('{typed}').join(pvTyped);
+  const sep = s.sep === 'none' ? '' : s.sep === 'dot' ? ' · ' : ' ';
+  pvPeek = s.op === 'clear' ? '' : s.op === 'add' ? (pvPeek ? pvPeek + sep : '') + v : v;
+  const t = pvPeek;
+  scr.style.opacity = 0; setTimeout(() => { scr.textContent = t; scr.style.fontSize = t.length > 40 ? '10px' : t.length > 18 ? '12px' : '16px'; scr.style.opacity = 1; }, 120);
+}
+/* ---- routine list: what each button does, in plain words ---- */
+const qt = t => '“' + String(t) + '”';
+function stepWords(s){
+  switch (s.t){
+    case 'open': return s.app ? 'opens ' + s.app : '';
+    case 'app': {
+      const t = s.text || '';
+      if (s.a === 'note') return 'makes a new note' + (t ? ' ' + qt(t) : '');
+      if (s.a === 'message') return (s.send && t ? 'texts ' : 'writes a message to ') + (s.to || 'someone') + (t ? ' ' + qt(t) : '');
+      if (s.a === 'tab') return 'opens ' + (t || 'a new tab') + ' in Safari';
+      if (s.a === 'reminder') return 'adds the reminder' + (t ? ' ' + qt(t) : '');
+      return '';
+    }
+    case 'type': return s.text ? 'types ' + qt(s.text) + (s.enter ? ' + Enter' : '') : (s.enter ? 'presses Enter' : '');
+    case 'key': return 'presses ' + keyLabel(s.key || '') + (s.times > 1 ? ' ×' + s.times : '');
+    case 'edit': return ((EDIT_OPS[s.op] || EDIT_OPS.copy).label).toLowerCase();
+    case 'home': return 'goes home';
+    case 'media': return ((MEDIA.find(m => m[0] === s.m) || ['', 'media key'])[1]).toLowerCase();
+    case 'buzz': return 'Atom buzzes';
+    case 'led': return 'Atom LED ' + ((LEDC.find(c => c[0] === s.c) || ['', ''])[1]).toLowerCase();
+    case 'peek':
+      if (s.op === 'clear') return 'clears the PeekSmith';
+      if (s.op === 'vibrate') return 'PeekSmith buzzes';
+      return (s.op === 'add' ? 'adds ' : 'peeks ') + qt((s.text || '').replace(/\{typed\}/g, '[typed]')) + (s.op === 'add' ? ' to the peek' : '');
+    default: return '';
+  }
+}
+function describe(list){
+  const w = list.map(stepWords).filter(Boolean);
+  if (!w.length) return 'Only waits';
+  const t = w.join(' → ');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+const ORDER_KEYS = () => {
+  const k = [];
+  for (let b = 1; b <= 12; b++) GESTURES.forEach(([g]) => k.push([b, g]));
+  ['p1', 'p2', 'p0'].forEach(b => k.push([b, 'press']));
+  return k;
+};
+function renderList(){
+  $('rChips').innerHTML = db.routines.map(r => `<button data-rid="${r.id}" class="${r.id === db.active ? 'on' : ''}">${esc(r.name)}</button>`).join('');
+  $('rChips').querySelectorAll('[data-rid]').forEach(b => b.onclick = () => { db.active = b.dataset.rid; openStep = -1; save(); renderAll(); });
+  const items = ORDER_KEYS().filter(([b, g]) => stepsOf(b, g).length);
+  $('rlTitle').textContent = 'All buttons in ' + R().name;
+  $('rlCount').textContent = items.length ? items.length + (items.length === 1 ? ' routine' : ' routines') : '';
+  if (!items.length){ $('rList').innerHTML = '<div class="rl" style="cursor:default"><span class="hint">No routines yet. Add steps in the Routines tab.</span></div>'; return; }
+  $('rList').innerHTML = items.map(([b, g]) => {
+    const list = stepsOf(b, g), ms = list.reduce((a, s) => a + stepMs(s), 0);
+    const cur = b == db.sel.b && g === db.sel.g;
+    const badge = isPs(b) ? `<div class="rlB ps">PS ${({ p1: 'L', p2: 'R', p0: 'S' })[b]}</div>` : `<div class="rlB">${b}</div>`;
+    const gname = (gestsFor(b).find(x => x[0] === g) || ['', g])[1];
+    return `<div class="rl ${cur ? 'cur' : ''}" data-b="${b}" data-g="${g}">${badge}
+      <div class="rlT"><b>${isPs(b) ? 'PeekSmith ' + PS_BTNS[b].toLowerCase() : 'Button ' + b} · ${gname}<small>${(ms / 1000).toFixed(1)} s</small></b><span>${esc(describe(list))}</span></div>
+      <div class="rlP"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg></div></div>`;
+  }).join('');
+  $('rList').querySelectorAll('.rl[data-b]').forEach(el => el.onclick = () => {
+    const b = isPs(el.dataset.b) ? el.dataset.b : +el.dataset.b, g = el.dataset.g;
+    db.sel.b = b; db.sel.g = g; openStep = -1; save(); renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    playPreview(b, g);
+  });
+}
 async function playPreview(b = db.sel.b, g = db.sel.g){
+  pvTyped = ''; pvPeek = ''; $('psMockScr').textContent = '';
   const my = ++runId, slow = db.set.slow ? 4 : 1, st = db.set, stop = () => my !== runId;
   const list = stepsOf(b, g);
   sim.reset({ lock: !!db.set.lock, lockImg });
@@ -792,18 +988,21 @@ async function playPreview(b = db.sel.b, g = db.sel.g){
         await sim.key('return'); await sleep((+st.launch || 700) * slow);
         await sim.key(A.key); await sleep(300 * slow);
         if (A.to && (s.to || '').trim()){ await sim.type(s.to.trim(), 25 * slow, stop); await sleep(400 * slow); await sim.key('return'); await sleep(200 * slow); }
-        if (s.text) await sim.type(s.text, 25 * slow, stop);
+        if (s.text){ pvTyped = s.text; await sim.type(s.text, 25 * slow, stop); if (st.psEcho && st.ps) psShow({ op: 'show', text: '{typed}' }); }
         if ((A.enter && s.text) || (A.send && s.send && s.text)) await sim.key('return');
         break;
       }
       case 'type':
+        if (s.text) pvTyped = s.text;
         await sim.type(s.text || '', 25 * slow, stop);
+        if (s.text && st.psEcho && st.ps) psShow({ op: 'show', text: '{typed}' });
         if (s.enter){ await sleep(40 * slow); await sim.key('return'); }
         break;
       case 'key':
         for (let n = 0; n < Math.max(1, +s.times || 1); n++){ if (stop()) return; await sim.key(safeKey(s.key)); await sleep(90 * slow); }
         break;
       case 'wait': await sleep((+s.ms || 0) * slow); break;
+      case 'peek': psShow(s); await sleep(250 * slow); break;
       case 'edit':
         for (const k of (EDIT_OPS[s.op] || EDIT_OPS.copy).keys){ if (stop()) return; await sim.key(k); await sleep(90 * slow); }
         break;
@@ -867,7 +1066,8 @@ function showTab(t){
   curTab = t; db.tab = t; save();
   document.querySelectorAll('.tab').forEach(el => el.classList.toggle('on', el.id === 'tab-' + t));
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-  document.body.className = 't-' + t;
+  [...document.body.classList].filter(c => c.startsWith('t-')).forEach(c => document.body.classList.remove(c));
+  document.body.classList.add('t-' + t);
   $('title').textContent = TITLES[t];
   window.scrollTo(0, 0);
   if (t === 'preview'){ fitPhone(); renderPrevList(stepsOf(db.sel.b, db.sel.g), -1); }
@@ -939,6 +1139,18 @@ let ledMode = 'solid';
 document.querySelectorAll('#ledMode button').forEach(b => b.onclick = () => {
   ledMode = b.dataset.m; document.querySelectorAll('#ledMode button').forEach(x => x.classList.toggle('on', x === b));
 });
+let psBuf = '';
+function psOut(t){
+  if (!(atom && atom.connected)){ toast('Connect the Atom first'); return; }
+  psBuf = t; $('psNow').textContent = t || '–';
+  atom.send('*#' + t).then(() => log('PeekSmith ← ' + (t || '(clear)'))).catch(e => log(e.message));
+}
+const psIn = () => $('psTxt').value.replace(/[\r\n]/g, ' ').trim();
+$('psSend').onclick = () => { psOut(psIn()); $('psTxt').value = ''; };
+$('psAdd').onclick = () => { const t = psIn(); if (!t) return; psOut(psBuf ? psBuf + ' ' + t : t); $('psTxt').value = ''; };
+$('psClr').onclick = () => psOut('');
+$('psTxt').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('psAdd').click(); } });
+$('psBuzz').onclick = () => { if (atom && atom.connected) atom.send('*~.').then(() => log('PeekSmith buzz')).catch(e => log(e.message)); else toast('Connect the Atom first'); };
 $('bBuzz1').onclick = () => { if (atom && atom.connected) atom.vibrate('.').catch(e => log(e.message)); else toast('Connect the Atom first'); };
 $('bBuzz2').onclick = () => { if (atom && atom.connected) atom.vibrate('.-.').catch(e => log(e.message)); else toast('Connect the Atom first'); };
 /* keyboard mode */
