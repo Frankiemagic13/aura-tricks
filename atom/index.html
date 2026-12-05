@@ -244,7 +244,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v31</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v32</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -412,7 +412,7 @@
       <p><b>Open app</b> presses ⌘Space, types the app name and presses Enter. Short names are faster: “calc” opens Calculator.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom · <span id="ver2">v31</span></div>
+    <div id="about">Atom · <span id="ver2">v32</span></div>
   </section>
 </div>
 
@@ -443,7 +443,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v31';
+const VERSION = 'v32';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -941,13 +941,25 @@ function stepCode(s, ind){
   }
   return L.filter(Boolean).map(l => ind + l).join('\n');
 }
-// wait() pauses this routine only (the compiler marks it as suspending), so other events still run.
-// The busy flag stops two routines typing at the same time; a safety timer clears it if a routine stops halfway.
+// No wait() in routines: on firmware 2.5.9, a button event that pauses with wait() stops all later button events
+// (seen in the Atom log: one run, then no more events). So each pause is a setTimeout stage instead.
 function routineFn(name, title, lines){
-  lines = lines.map(l => l.trim()).filter(Boolean);
-  const total = lines.reduce((a, l) => { const m = /^wait\((\d+)\);$/.exec(l); return a + (m ? +m[1] : 0); }, 0);
-  return `// ${title}\nfunction ${name}() {\n  if (busy) { console.log('skip ${name} (busy)'); return; }\n  busy = true;\n  console.log('start ${name}');\n  busyId = setTimeout(() => { busy = false; }, ${Math.min(60000, total + 5000)});\n` +
-    lines.map(l => '  ' + l + '\n').join('') + `  clearTimeout(busyId);\n  busy = false;\n  console.log('end ${name}');\n}`;
+  const segs = [{ code: [], ms: 0 }];
+  for (const l of lines.map(x => x.trim()).filter(Boolean)){
+    const m = /^wait\((\d+)\);$/.exec(l);
+    if (m){ const last = segs[segs.length - 1]; if (!last.code.length && segs.length > 1) segs[segs.length - 2].ms += +m[1]; else { last.ms += +m[1]; segs.push({ code: [], ms: 0 }); } }
+    else segs[segs.length - 1].code.push(l);
+  }
+  while (segs.length > 1 && !segs[segs.length - 1].code.length) segs.pop();
+  segs[segs.length - 1].ms = 0;
+  const total = segs.reduce((a, x) => a + x.ms, 0);
+  let out = `// ${title}\nfunction ${name}() {\n  if (busy) { console.log('skip ${name} (busy)'); return; }\n  busy = true;\n  console.log('start ${name}');\n` +
+    `  busyId = setTimeout(() => { busy = false; }, ${Math.min(60000, total + 5000)});\n  ${name}_s(0);\n}\nfunction ${name}_s(n) {\n`;
+  segs.forEach((g, i) => {
+    out += `  ${i ? 'else ' : ''}if (n == ${i}) {\n` + g.code.map(c => '    ' + c + '\n').join('') +
+      (i < segs.length - 1 ? `    setTimeout(() => { ${name}_s(${i + 1}); }, ${g.ms || 1});\n` : `    clearTimeout(busyId);\n    busy = false;\n    console.log('end ${name}');\n`) + `  }\n`;
+  });
+  return out + '}';
 }
 function buildScript(r = R(), opts = {}){
   const st = db.set, map = r.map;
@@ -1553,7 +1565,7 @@ async function compile(code){
 const bin = data => BT().write(atom.id, FFE0, FFE2, Array.from(data), { withoutResponse: false });
 // Like the Electricks editor: file commands go without a write answer (the Atom answers late while it writes its memory)
 const binQ = async data => { try { await BT().write(atom.id, FFE0, FFE2, Array.from(data), { withoutResponse: true }); } catch (e) { await bin(data); } };
-const isTimeout = e => /time(d)? ?out/i.test(String(e && e.message || e));
+const isTimeout = e => /time(d)? ?out|insufficient|busy/i.test(String(e && e.message || e));
 async function tryStep(label, fn, wait = 0){            // a timeout here does not stop the save
   try { return await fn(); } catch (e) { if (!isTimeout(e)) throw e; log(label + ': the Atom answered late, going on'); if (wait) await sleep(wait); return undefined; }
 }
