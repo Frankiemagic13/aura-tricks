@@ -212,7 +212,10 @@
 
     <div class="sec"><h2>Atom</h2></div>
     <div class="list">
-      <div class="r" style="flex-direction:column;align-items:stretch;gap:12px"><span>LED color</span><div class="leds" id="leds"></div></div>
+      <div class="r" style="flex-direction:column;align-items:stretch;gap:12px">
+        <span style="display:flex;justify-content:space-between;align-items:center">LED<span class="seg" id="ledMode" style="width:190px"><button data-m="solid" class="on">Solid</button><button data-m="blink">Blink</button><button data-m="flash">Flash</button></span></span>
+        <div class="leds" id="leds"></div>
+      </div>
       <div class="r"><span>Vibrate</span><span style="display:flex;gap:6px"><button id="bBuzz1">Short</button><button id="bBuzz2">Pattern</button></span></div>
       <div class="r"><span>Battery</span><span class="val" id="infBat">–</span></div>
       <div class="r"><span>Firmware</span><span class="val" id="infFw">–</span></div>
@@ -320,7 +323,7 @@
       <p><b>Open app</b> presses ⌘Space, types the app name and presses Enter. Short names are faster: “calc” opens Calculator.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom Routines · v7</div>
+    <div id="about">Atom Routines · v8</div>
   </section>
 </div>
 
@@ -408,7 +411,7 @@ const KEY_PRESETS = ['return', 'cmd-c', 'cmd-v', 'cmd-x', 'cmd-a', 'cmd-z', 'cmd
 const MEDIA = [['MEDIA_PLAY_PAUSE', 'Play / pause'], ['MEDIA_NEXT_TRACK', 'Next track'], ['MEDIA_PREVIOUS_TRACK', 'Previous track'],
   ['MEDIA_VOLUME_UP', 'Volume up'], ['MEDIA_VOLUME_DOWN', 'Volume down'], ['MEDIA_MUTE', 'Mute']];
 const LEDC = [['p', 'Purple'], ['r', 'Red'], ['g', 'Green'], ['b', 'Blue'], ['y', 'Yellow'], ['o', 'Orange'], ['c', 'Cyan'], ['w', 'White'], ['x', 'Off']];
-const LEDM = [['.', 'Flash'], ['-', '¼ second'], ['=', '1 second'], ['x*', 'Blink'], ['*', 'Stay on']];
+const LEDM = [['.', 'Quick flash'], ['-', '¼ second'], ['=', '1 second'], ['-x-*', 'Blink'], ['*', 'Stay on']];
 
 const uid = () => Math.random().toString(36).slice(2, 9);
 function sample(){
@@ -423,6 +426,7 @@ try { db = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
 if (!db || !Array.isArray(db.routines) || !db.routines.length) db = { routines: [sample()], active: null, sel: { b: 1, g: 'click' } };
 db.set = Object.assign({ auto: true, autoUp: false, spot: 300, after: 200, dbl: 300, buzz: false, prevAtom: true, slow: false, launch: 700, lock: false, appName: 'routines', boot: true, clip: '', gly: true, echo: false, hap: true, raw: false }, db.set || {});
 db.sel = db.sel || { b: 1, g: 'click' };
+db.routines.forEach(r => Object.values(r.map).forEach(l => l.forEach(st => { if (st.t === 'led' && st.mode === 'x*') st.mode = '-x-*'; })));
 if (!db.routines.find(r => r.id === db.active)) db.active = db.routines[0].id;
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) {} };
 const R = () => db.routines.find(r => r.id === db.active);
@@ -808,7 +812,7 @@ async function playPreview(b = db.sel.b, g = db.sel.g){
       case 'buzz': sim.hud('Atom buzzes ' + esc(s.p || '')); rdot.classList.add('on'); setTimeout(() => rdot.classList.remove('on'), 350); await sleep(350 * slow); break;
       case 'led': {
         const col = { p: '#bf5af2', r: '#ff453a', g: '#30d158', b: '#0a84ff', y: '#ffd60a', o: '#ff9f0a', c: '#64d2ff', w: '#fff', x: '#3a2a44' }[s.c] || '#bf5af2';
-        rdot.style.background = col; setTimeout(() => rdot.style.background = '', s.mode === '*' || s.mode === 'x*' ? 2500 : 1000);
+        rdot.style.background = col; setTimeout(() => rdot.style.background = '', /\*$/.test(s.mode) ? 2500 : s.mode === '=' ? 1000 : s.mode === '-' ? 250 : 120);
         sim.hud('Atom LED'); await sleep(250 * slow); break;
       }
     }
@@ -921,8 +925,19 @@ function remoteInput(d){
 [['r', '#ff453a'], ['g', '#30d158'], ['b', '#0a84ff'], ['y', '#ffd60a'], ['o', '#ff9f0a'], ['p', '#bf5af2'], ['c', '#64d2ff'], ['w', '#ffffff'], [null, '#2a2d34']].forEach(([code, css]) => {
   const b = document.createElement('button'); b.className = 'led'; b.style.background = css;
   b.setAttribute('aria-label', code ? 'LED ' + code : 'LED off'); if (!code){ b.textContent = '×'; b.style.color = '#8e939c'; }
-  b.onclick = () => { if (atom && atom.connected) atom.led(code).catch(e => log(e.message)); else toast('Connect the Atom first'); };
+  b.onclick = () => {
+    if (!(atom && atom.connected)){ toast('Connect the Atom first'); return; }
+    // Same pattern codes as MagiScript atom.led(): color letter + timing. '*' repeats forever.
+    const pat = !code ? '' : ledMode === 'blink' ? code + '-x-*' : ledMode === 'flash' ? code + '=' : code + '*';
+    atom.send('%' + pat).then(() => log('LED ' + (pat || 'off'))).catch(e => log(e.message));
+    document.querySelectorAll('#leds .led').forEach(x => x.style.outline = '');
+    if (code && ledMode !== 'flash') b.style.outline = '2px solid #fff';
+  };
   $('leds').appendChild(b);
+});
+let ledMode = 'solid';
+document.querySelectorAll('#ledMode button').forEach(b => b.onclick = () => {
+  ledMode = b.dataset.m; document.querySelectorAll('#ledMode button').forEach(x => x.classList.toggle('on', x === b));
 });
 $('bBuzz1').onclick = () => { if (atom && atom.connected) atom.vibrate('.').catch(e => log(e.message)); else toast('Connect the Atom first'); };
 $('bBuzz2').onclick = () => { if (atom && atom.connected) atom.vibrate('.-.').catch(e => log(e.message)); else toast('Connect the Atom first'); };
