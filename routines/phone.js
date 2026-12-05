@@ -401,6 +401,7 @@
         setTimeout(() => { th.style.opacity = '0'; setTimeout(() => { th.remove(); f.remove(); }, 400); }, 1600);
         return true;
       }
+      if (k === 'cmd-l') { hud('Address bar'); return true; }
       if (k === 'cmd-tab') { hud('App switcher'); return true; }
       if (k === 'cmd-f') { hud('Find in app'); return true; }
       if (k === 'cmd-w') {
