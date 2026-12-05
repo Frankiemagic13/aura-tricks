@@ -244,7 +244,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v35</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v36</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -412,7 +412,7 @@
       <p><b>Open app</b> presses ⌘Space, types the app name and presses Enter. Short names are faster: “calc” opens Calculator.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom · <span id="ver2">v35</span></div>
+    <div id="about">Atom · <span id="ver2">v36</span></div>
   </section>
 </div>
 
@@ -443,7 +443,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v35';
+const VERSION = 'v36';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -939,7 +939,15 @@ function stepCode(s, ind){
       L.push(`atom.led(${q(c === 'x' ? 'x*' : c + m)});`); break;
     }
   }
-  return L.filter(Boolean).map(l => ind + l).join('\n');
+  // Robust Spotlight: ⌘H first (wakes the Atom keyboard if iOS drops the first key, and closes an open
+  // Spotlight or Siri, so ⌘Space always opens Spotlight), then wait long enough before typing
+  const spotWait = `wait(${st.spot});`, out = [];
+  for (let i = 0; i < L.length; i++){
+    if (L[i] === `keyboard.tap('cmd-space');` && L[i + 1] === spotWait){
+      out.push(`keyboard.tap('cmd-h');`, `wait(450);`, `keyboard.tap('cmd-space');`, `wait(${Math.max(600, +st.spot || 0)});`); i++;
+    } else out.push(L[i]);
+  }
+  return out.filter(Boolean).map(l => ind + l).join('\n');
 }
 // No wait() in routines: on firmware 2.5.9, a button event that pauses with wait() stops all later button events
 // (seen in the Atom log: one run, then no more events). So each pause is a setTimeout stage instead.
