@@ -398,7 +398,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v51</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v52</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -512,15 +512,17 @@
     <div class="fmHead"><b id="fmTitle">Filmstrip</b><small id="fmMeta"></small></div>
     <div id="fmWrap"><div id="film" role="list" aria-label="What the spectator sees after each step"></div></div>
     <div id="fmBar"><i></i></div>
-    <div id="prevCtl"><button id="bPlay" class="pri">▶ Play</button><button id="bBig">Full Screen</button></div>
+    <div id="prevCtl"><button id="bPlay" class="pri">▶ Play</button><button id="bBig" hidden>Full Screen</button></div>
     <div class="what" id="fmWhat" style="margin-top:12px"><b>Tap a frame</b><span>Each frame shows the spectator's phone after that step.</span></div>
     <div class="sec" style="margin-top:14px"><h2 id="rlTitle">Routines</h2><small id="rlCount"></small></div>
     <div class="list" id="rList"></div>
-    <div class="sec"><h2>Spectator phone</h2></div>
+    <div hidden aria-hidden="true">
+    
     <div class="card" id="prevStage">
       <div id="prevTitle">Button 1 · Click</div>
       <div id="phoneHost"></div>
       <div id="psMock"><div class="psDev"><div class="psScr" id="psMockScr"></div></div><span class="hint">PeekSmith</span></div>
+    </div>
     </div>
     <div hidden aria-hidden="true"><div id="prevSteps"></div></div>
 
@@ -612,7 +614,7 @@
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
     </div>
-    <div id="about">Atom · <span id="ver2">v51</span></div>
+    <div id="about">Atom · <span id="ver2">v52</span></div>
   </section>
 </div>
 
@@ -643,7 +645,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v51';
+const VERSION = 'v52';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -1430,7 +1432,7 @@ function renderList(){
     if (el._open){ closeRow(el); return; }
     const b = isPs(el.dataset.b) ? el.dataset.b : +el.dataset.b, g = el.dataset.g;
     db.sel.b = b; db.sel.g = g; openStep = -1; save(); renderAll();
-    $('prevStage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('fmWrap').scrollIntoView({ behavior: 'smooth', block: 'center' });
     playPreview(b, g);
   });
 }
@@ -1676,7 +1678,7 @@ $('bBig').onclick = () => { openBig(); playPreview(); };
 $('bigPlay').onclick = () => playPreview();
 $('bigX').onclick = closeBig;
 window.addEventListener('resize', () => { if ($('big').classList.contains('on')) fitBig(); });
-$('bPlay').onclick = () => playPreview();
+$('bPlay').onclick = () => { openBig(); playPreview(); };   // the phone plays in full screen
 bindSet('sPrevAtom', 'prevAtom'); bindSet('sSlow', 'slow'); bindSet('sLock', 'lock');
 $('sClip').value = db.set.clip || ''; $('sClip').oninput = () => { db.set.clip = $('sClip').value; save(); };
 /* lock screen picture: scaled to the phone size and kept on this phone only */
