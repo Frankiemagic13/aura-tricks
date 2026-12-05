@@ -2,10 +2,10 @@ import ActivityKit
 import AVFoundation
 import Foundation
 
-/// Listens to the calculator channel (ntfy.sh) and shows each peek in the Live Activity.
+/// Listens to the peek channel (ntfy.sh, with Firebase as backup) and shows each peek in the Live Activity.
 @MainActor
 final class PeekModel: ObservableObject {
-    @Published var topic: String { didSet { UserDefaults.standard.set(topic, forKey: "topic") } }
+    @Published var topic: String { didSet { UserDefaults.standard.set(topic, forKey: "topic"); lastNtfyID = "" } }
     @Published var title: String { didSet { UserDefaults.standard.set(title, forKey: "title") } }
     @Published var keepAlive: Bool { didSet { UserDefaults.standard.set(keepAlive, forKey: "keepAlive") } }
     @Published var popOpen: Bool { didSet { UserDefaults.standard.set(popOpen, forKey: "popOpen") } }
@@ -220,6 +220,8 @@ final class PeekModel: ObservableObject {
     // MARK: Channel
 
     private struct NtfyMessage: Decodable {
+        let id: String?
+        let time: Double?
         let event: String
         let message: String?
     }
@@ -239,8 +241,9 @@ final class PeekModel: ObservableObject {
     private static let firebase = "https://peek-island-default-rtdb.firebaseio.com/peeks/"
     private var recent: [String: Date] = [:]
     private var lastFirebaseID = ""
+    private var lastNtfyID = ""
 
-    /// Both channels can bring the same peek (Firebase is main, ntfy.sh is the backup): show it once.
+    /// Both channels can bring the same peek (ntfy.sh is main, Firebase is the backup): show it once.
     private func deliver(_ text: String) async {
         let now = Date()
         recent = recent.filter { now.timeIntervalSince($0.value) < 5 }
@@ -251,8 +254,8 @@ final class PeekModel: ObservableObject {
 
     private func listenLoop() async {
         await withTaskGroup(of: Void.self) { group in
-            group.addTask { await self.firebaseLoop() }
             group.addTask { await self.ntfyLoop() }
+            group.addTask { await self.firebaseLoop() }
         }
     }
 
@@ -268,7 +271,7 @@ final class PeekModel: ObservableObject {
             .addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? topic
     }
 
-    /// Main channel: Firebase streaming (server-sent events), no daily message limit.
+    /// Backup channel: Firebase streaming (used by the pages only when ntfy.sh refuses a peek).
     private func firebaseLoop() async {
         let session = makeSession()
         while !Task.isCancelled {
@@ -276,9 +279,7 @@ final class PeekModel: ObservableObject {
             var req = URLRequest(url: url)
             req.setValue("text/event-stream", forHTTPHeaderField: "Accept")
             do {
-                status = "Connecting…"
                 let (bytes, _) = try await session.bytes(for: req)
-                status = "Listening"
                 var event = "", first = true
                 for try await line in bytes.lines {
                     if Task.isCancelled { break }
@@ -299,31 +300,49 @@ final class PeekModel: ObservableObject {
                 }
             } catch {
                 if Task.isCancelled { break }
-                status = "Reconnecting…"
             }
             try? await Task.sleep(nanoseconds: 2_000_000_000)
         }
     }
 
-    /// Backup channel: ntfy.sh (used by the pages only when Firebase cannot be reached).
+    /// Main channel: ntfy.sh JSON stream. After a reconnect it asks for the peeks it missed (since=last ID).
     private func ntfyLoop() async {
         let session = makeSession()
         while !Task.isCancelled {
-            guard let url = URL(string: "https://ntfy.sh/\(safeTopic)/json") else { return }
+            var s = "https://ntfy.sh/\(safeTopic)/json"
+            if !lastNtfyID.isEmpty { s += "?since=\(lastNtfyID)" }
+            guard let url = URL(string: s) else { status = "Bad channel name"; return }
             do {
-                let (bytes, _) = try await session.bytes(from: url)
+                status = "Connecting…"
+                let (bytes, resp) = try await session.bytes(from: url)
+                if let code = (resp as? HTTPURLResponse)?.statusCode, code != 200 {
+                    status = "ntfy.sh answered \(code)"
+                    if code == 400 { lastNtfyID = "" }      // old ID is no longer known: start fresh
+                    try? await Task.sleep(nanoseconds: 5_000_000_000)
+                    continue
+                }
                 for try await line in bytes.lines {
                     if Task.isCancelled { break }
                     guard let data = line.data(using: .utf8),
                           let m = try? JSONDecoder().decode(NtfyMessage.self, from: data) else { continue }
-                    if m.event == "message", let text = m.message {
-                        await deliver(text)
+                    switch m.event {
+                    case "open", "keepalive":
+                        status = "Listening"
+                    case "message":
+                        status = "Listening"
+                        if let id = m.id { lastNtfyID = id }
+                        // A missed peek older than 2 minutes is not shown
+                        if let t = m.time, Date().timeIntervalSince1970 - t > 120 { continue }
+                        if let text = m.message { await deliver(text) }
+                    default:
+                        break
                     }
                 }
             } catch {
                 if Task.isCancelled { break }
             }
-            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            if !Task.isCancelled { status = "Reconnecting…" }
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
         }
     }
 

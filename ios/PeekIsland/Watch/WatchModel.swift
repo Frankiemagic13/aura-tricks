@@ -28,7 +28,7 @@ enum Buzz: String, CaseIterable, Identifiable {
     }
 }
 
-/// Listens to the same Firebase channel as Peek Island on the iPhone.
+/// Listens to the same channel as Peek Island on the iPhone (ntfy.sh, with Firebase as backup).
 /// The watch connects by itself (through the iPhone, Wi-Fi or cellular), so the iPhone app does not have to run.
 @MainActor
 final class WatchModel: NSObject, ObservableObject {
@@ -53,7 +53,8 @@ final class WatchModel: NSObject, ObservableObject {
     private var runtime: WKExtendedRuntimeSession?
     private var lastID = ""
     private var gotFirst = false
-    private var streamLive = false
+    private var lastNtfyID = ""
+    private var recent: [String: Date] = [:]
 
     override init() {
         let d = UserDefaults.standard
@@ -93,7 +94,6 @@ final class WatchModel: NSObject, ObservableObject {
         task?.cancel()
         task = nil
         running = false
-        streamLive = false
         status = "Off"
         stopRuntime()
     }
@@ -103,6 +103,7 @@ final class WatchModel: NSObject, ObservableObject {
         stop()
         gotFirst = false
         lastID = ""
+        lastNtfyID = ""
         start()
     }
 
@@ -113,7 +114,6 @@ final class WatchModel: NSObject, ObservableObject {
             return
         }
         task?.cancel()
-        streamLive = false
         task = Task { await self.listen() }
         if keepRunning { startRuntime() }
     }
@@ -148,7 +148,7 @@ final class WatchModel: NSObject, ObservableObject {
 
     private func makeSession() -> URLSession {
         let config = URLSessionConfiguration.default
-        config.timeoutIntervalForRequest = 90           // Firebase sends a keep-alive every 30 s
+        config.timeoutIntervalForRequest = 120          // ntfy.sh and Firebase send a keep-alive within 60 s
         config.timeoutIntervalForResource = 60 * 60 * 24
         config.waitsForConnectivity = false
         return URLSession(configuration: config)
@@ -156,28 +156,68 @@ final class WatchModel: NSObject, ObservableObject {
 
     private func listen() async {
         await withTaskGroup(of: Void.self) { group in
+            group.addTask { await self.ntfyLoop() }
             group.addTask { await self.streamLoop() }
-            group.addTask { await self.pollLoop() }
         }
     }
 
-    /// Main way: Firebase streaming (server-sent events). New peeks come in at once.
+    private struct NtfyMessage: Decodable {
+        let id: String?
+        let time: Double?
+        let event: String
+        let message: String?
+    }
+
+    /// Main way: ntfy.sh JSON stream. After a reconnect it asks for the peeks it missed (since=last ID).
+    private func ntfyLoop() async {
+        let session = makeSession()
+        while !Task.isCancelled {
+            let safe = topic.trimmingCharacters(in: .whitespacesAndNewlines)
+                .addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? topic
+            var s = "https://ntfy.sh/\(safe)/json"
+            if !lastNtfyID.isEmpty { s += "?since=\(lastNtfyID)" }
+            guard let u = URL(string: s) else { status = "Bad channel name"; return }
+            do {
+                if status != "Listening" { status = "Connecting…" }
+                let (bytes, resp) = try await session.bytes(from: u)
+                if let code = (resp as? HTTPURLResponse)?.statusCode, code != 200 {
+                    status = "ntfy.sh answered \(code)"
+                    if code == 400 { lastNtfyID = "" }
+                    try? await Task.sleep(nanoseconds: 5_000_000_000)
+                    continue
+                }
+                for try await line in bytes.lines {
+                    if Task.isCancelled { break }
+                    guard let d = line.data(using: .utf8),
+                          let m = try? JSONDecoder().decode(NtfyMessage.self, from: d) else { continue }
+                    status = "Listening"
+                    guard m.event == "message" else { continue }
+                    if let id = m.id { lastNtfyID = id }
+                    if let t = m.time, Date().timeIntervalSince1970 - t > 120 { continue }   // older than 2 minutes
+                    if let text = m.message { deliverOnce(text) }
+                }
+            } catch {
+                if Task.isCancelled { break }
+            }
+            if !Task.isCancelled { status = "Reconnecting…" }
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+        }
+    }
+
+    /// Backup way: Firebase streaming (the pages use it only when ntfy.sh refuses a peek).
     private func streamLoop() async {
         let session = makeSession()
         while !Task.isCancelled {
-            guard let url else { status = "Bad channel name"; return }
+            guard let url else { return }
             var req = URLRequest(url: url)
             req.setValue("text/event-stream", forHTTPHeaderField: "Accept")
             do {
-                if status != "Listening" { status = "Connecting…" }
                 let (bytes, _) = try await session.bytes(for: req)
                 var event = ""
                 for try await line in bytes.lines {
                     if Task.isCancelled { break }
                     if line.hasPrefix("event:") {
                         event = line.dropFirst(6).trimmingCharacters(in: .whitespaces)
-                        streamLive = true
-                        status = "Listening"
                     } else if line.hasPrefix("data:"), event == "put" {
                         let json = line.dropFirst(5).trimmingCharacters(in: .whitespaces)
                         guard let d = json.data(using: .utf8),
@@ -189,29 +229,17 @@ final class WatchModel: NSObject, ObservableObject {
             } catch {
                 if Task.isCancelled { break }
             }
-            streamLive = false
-            if !Task.isCancelled { status = "Reconnecting…" }
             try? await Task.sleep(nanoseconds: 2_000_000_000)
         }
     }
 
-    /// Backup way: when the stream is down, ask Firebase for the last peek every 1.5 s.
-    private func pollLoop() async {
-        let session = makeSession()
-        while !Task.isCancelled {
-            try? await Task.sleep(nanoseconds: 1_500_000_000)
-            if Task.isCancelled { break }
-            if streamLive { continue }
-            guard let url, let result = try? await session.data(from: url) else { continue }
-            let d = result.0
-            if streamLive || Task.isCancelled { continue }
-            if let p = try? JSONDecoder().decode(FBPeek?.self, from: d) {
-                handle(p)
-            } else {
-                handle(nil)
-            }
-            if !streamLive { status = "Listening (backup)" }
-        }
+    /// Both ways can bring the same peek: show it once.
+    private func deliverOnce(_ text: String) {
+        let now = Date()
+        recent = recent.filter { now.timeIntervalSince($0.value) < 5 }
+        guard recent[text] == nil else { return }
+        recent[text] = now
+        deliver(text)
     }
 
     private func handle(_ p: FBPeek?) {
@@ -224,7 +252,7 @@ final class WatchModel: NSObject, ObservableObject {
         guard id != lastID else { return }
         lastID = id
         if let t = p.t, Date().timeIntervalSince1970 * 1000 - t > 120_000 { return }   // older than 2 minutes
-        deliver(text)
+        deliverOnce(text)
     }
 
     private func deliver(_ text: String) {

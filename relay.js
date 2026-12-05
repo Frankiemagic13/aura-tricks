@@ -1,6 +1,7 @@
 /* PeekRelay — sends and receives peeks.
-   Main:   Firebase Realtime Database (free, no daily message limit)
-   Backup: ntfy.sh (250 messages per day per connection) — used only if Firebase fails. */
+   Main:   ntfy.sh
+   Backup: Firebase Realtime Database — used only if ntfy.sh refuses the peek
+           (for example after the ntfy.sh daily limit of 250 messages). */
 (function () {
   const FB = 'https://peek-island-default-rtdb.firebaseio.com/peeks/';
   const NTFY = 'https://ntfy.sh/';
@@ -8,15 +9,15 @@
 
   async function send(topic, text, title) {
     if (!topic || !text) return false;
-    const body = JSON.stringify({ m: String(text), title: title || 'Peek', t: Date.now(), id: rid() });
     try {
-      const r = await fetch(FB + encodeURIComponent(topic) + '.json', { method: 'PUT', body, keepalive: true });
+      const r = await fetch(NTFY + encodeURIComponent(topic) + '?title=' + encodeURIComponent(title || 'Peek'),
+        { method: 'POST', body: String(text), keepalive: true });
       if (r.ok) return true;
     } catch (e) {}
     try {
-      await fetch(NTFY + encodeURIComponent(topic) + '?title=' + encodeURIComponent(title || 'Peek'),
-        { method: 'POST', body: String(text), keepalive: true });
-      return true;
+      const body = JSON.stringify({ m: String(text), title: title || 'Peek', t: Date.now(), id: rid() });
+      const r = await fetch(FB + encodeURIComponent(topic) + '.json', { method: 'PUT', body, keepalive: true });
+      return r.ok;
     } catch (e) { return false; }
   }
 
@@ -45,14 +46,14 @@
           deliver(d.m, 'm:' + d.m);
         } catch (err) {}
       });
-      fbES.onopen = () => onState && onState('Listening');
-      fbES.onerror = () => { onState && onState('Reconnecting…'); if (fbES.readyState === 2) setTimeout(fb, 2000); };
+      fbES.onerror = () => { if (fbES.readyState === 2) setTimeout(fb, 2000); };
     }
     function ntfy() {
       if (stopped) return;
       nES = new EventSource(NTFY + encodeURIComponent(topic) + '/sse' + (sinceMs ? '?since=' + Math.ceil(sinceMs / 1000) + 's' : ''));
       nES.onmessage = e => { try { const m = JSON.parse(e.data); if (m.event && m.event !== 'message') return; if (typeof m.message === 'string') deliver(m.message, 'm:' + m.message); } catch (err) {} };
-      nES.onerror = () => { if (nES.readyState === 2) setTimeout(ntfy, 3000); };
+      nES.onopen = () => onState && onState('Listening');
+      nES.onerror = () => { onState && onState('Reconnecting…'); if (nES.readyState === 2) setTimeout(ntfy, 3000); };
     }
     fb(); ntfy();
     return () => { stopped = true; fbES && fbES.close(); nES && nES.close(); };

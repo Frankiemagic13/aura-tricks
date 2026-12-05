@@ -2,8 +2,11 @@
 
 Shows the calculator peeks in the Dynamic Island and on the lock screen of your iPhone (Live Activity).
 
-The calculator (`c/index.html`) sends each peek to the ntfy.sh channel `fvt-c-k27x9m4q8w`.
+The pages (calculator, Notes, pincode and others, through `relay.js`) send each peek to the ntfy.sh channel `fvt-c-k27x9m4q8w`.
 This app listens to the same channel and updates the Live Activity.
+
+- **Main channel:** ntfy.sh. After a reconnect, the app gets the peeks it missed (not older than 2 minutes).
+- **Backup channel:** Firebase. The pages use it only when ntfy.sh refuses a peek (ntfy.sh allows about 250 messages per day from one phone). The app listens to both and shows each peek one time.
 
 ## Build and install (one time)
 
@@ -61,7 +64,7 @@ Long-press the Dynamic Island, or look at the lock screen, to see the full text.
 
 ## Apple Watch
 
-Peek Island has a watch app. It listens to the same Firebase channel by itself, so the iPhone app does not have to run.
+Peek Island has a watch app. It listens to the same channel (ntfy.sh, Firebase as backup) by itself, so the iPhone app does not have to run.
 
 Install: connect the iPhone that is paired with your watch, select it in Xcode, and click **Run**. The watch app installs with the iPhone app
 (on the watch: Settings → Privacy & Security → **Developer Mode** → On, if the watch asks).
