@@ -336,6 +336,14 @@
   #sheet.on{transform:none}
   #sheet .grab{width:38px;height:5px;border-radius:3px;background:#3a3f47;margin:0 auto 12px}
   #sheet h2{margin:0 0 12px;font-size:20px;font-weight:800}
+  #sheet.drag{transition:none}
+  #sheet .grab{touch-action:none;padding:0}
+  #stepQw{position:sticky;top:-10px;z-index:2;background:#0b0b0d;margin:0 -16px 6px;padding:6px 16px 8px}
+  #stepQ{width:100%;box-sizing:border-box;background:#1c1c1e;border:0;border-radius:11px;padding:10px 12px 10px 36px;font-size:17px;color:#fff;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:11px center;background-size:17px;-webkit-appearance:none;appearance:none}
+  #stepQ::placeholder{color:#8e8e93}
+  #stepNone{display:none;text-align:center;color:var(--dim);padding:28px 0}
   .agrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 16px}
   .agrid button{display:flex;align-items:center;gap:10px;padding:11px 10px;text-align:left;background:var(--card);border:1px solid var(--line)}
   .agrid button i{width:9px;height:9px;border-radius:50%;flex:none}
@@ -648,7 +656,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v56';
+const VERSION = 'v57';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -707,11 +715,15 @@ const EDIT_OPS = {
   close:      { label: 'Close (⌘W)',    keys: ['cmd-w'] },
   switcher:   { label: 'App switcher',  keys: ['cmd-tab'] },
   screenshot: { label: 'Screenshot',    keys: ['cmd-shift-3'] },
-  spotlight:  { label: 'Spotlight',     keys: ['cmd-space'] }
+  spotlight:  { label: 'Spotlight',     keys: ['cmd-space'] },
+  wake:       { label: 'Wake screen',   keys: ['escape'] },
+  shotedit:   { label: 'Screenshot + edit', keys: ['cmd-shift-4'] },
+  prevapp:    { label: 'Last app',      keys: ['cmd-tab', 'return'] }
 };
 const KEYSYM = { cmd: '⌘', shift: '⇧', alt: '⌥', option: '⌥', ctrl: '⌃', backspace: '⌫', return: '⏎', space: 'Space', tab: '⇥', left: '←', right: '→', up: '↑', down: '↓', escape: 'esc' };
 const keyLabel = k => String(k).split('-').map(p => KEYSYM[p] || p.toUpperCase()).join('');
-const EDIT_SHEET = ['copy', 'paste', 'cut', 'selall', 'copyall', 'clear', 'pasteenter', 'undo', 'redo', 'delword', 'delline', 'screenshot', 'switcher', 'find'];
+const EDIT_SHEET = ['copy', 'paste', 'cut', 'selall', 'copyall', 'clear', 'pasteenter', 'undo', 'redo', 'delword', 'delline', 'find'];
+const PHONE_SHEET = ['wake', 'switcher', 'prevapp', 'spotlight', 'screenshot', 'shotedit'];
 const KEY_PRESETS = ['return', 'cmd-c', 'cmd-v', 'cmd-x', 'cmd-a', 'cmd-z', 'cmd-space', 'cmd-h', 'cmd-tab', 'backspace', 'tab', 'up', 'down', 'left', 'right', 'escape'];
 const MEDIA = [['MEDIA_PLAY_PAUSE', 'Play / pause'], ['MEDIA_NEXT_TRACK', 'Next track'], ['MEDIA_PREVIOUS_TRACK', 'Previous track'],
   ['MEDIA_VOLUME_UP', 'Volume up'], ['MEDIA_VOLUME_DOWN', 'Volume down'], ['MEDIA_MUTE', 'Mute']];
@@ -804,7 +816,11 @@ function explain(s){
     }
     case 'type': return s.text ? `The Atom types ${q2(s.text)} where the cursor is now${s.enter ? ', then presses Enter' : ''}. Open an app or a text field first.` : 'Type the text for the Atom to type.';
     case 'key': return `The Atom presses <b>${esc(keyLabel(s.key || ''))}</b>${(+s.times || 1) > 1 ? ' ' + s.times + ' times' : ''}.`;
-    case 'edit': { const E = EDIT_OPS[s.op] || EDIT_OPS.copy; return `The Atom presses <b>${E.keys.map(keyLabel).join('</b>, then <b>')}</b> (${E.label}). Copy, cut and paste use the iPhone clipboard.`; }
+    case 'edit': { const E = EDIT_OPS[s.op] || EDIT_OPS.copy, K = `<b>${E.keys.map(keyLabel).join('</b>, then <b>')}</b>`;
+      const PH = { wake: 'It turns on the iPhone screen when it is dark. It does not unlock the phone. In an open app, Esc can close a menu or a sheet.',
+        shotedit: 'It takes a screenshot and opens the edit screen.', screenshot: 'It takes a screenshot and saves it to Photos.',
+        prevapp: 'It goes back to the app you used before this one.', switcher: 'It shows the app switcher while ⌘ is down.', spotlight: 'It opens the Spotlight search.' };
+      return PH[s.op] ? `The Atom presses ${K}. ${PH[s.op]}` : `The Atom presses ${K} (${E.label}). Copy, cut and paste use the iPhone clipboard.`; }
     case 'wait': return `The Atom waits ${ms(+s.ms || 0)} before the next step. Use it while an app opens or a page loads.`;
     case 'home': return 'The Atom presses ⌘H and goes to the iPhone home screen.';
     case 'media': return `The Atom presses the media key <b>${esc((MEDIA.find(m => m[0] === s.m) || ['', s.m])[1])}</b>. It works with Music, Spotify, YouTube and others.`;
@@ -1107,10 +1123,69 @@ function addStep(t, extra){
 function openSheet(html){ $('sheetBody').innerHTML = html; $('shade').classList.add('on'); $('sheet').classList.add('on'); }
 function closeSheet(){ $('shade').classList.remove('on'); $('sheet').classList.remove('on'); }
 $('shade').onclick = closeSheet;
+// Extra words, so a search finds a step by what it does
+const STEP_KW = [
+  [/ntfy/i, 'notification notify send push phone message'], [/open app/i, 'launch start spotlight'],
+  [/app action/i, 'new note message mail launch'], [/type text/i, 'write keyboard words letters'],
+  [/key \/ combo/i, 'shortcut press keyboard command cmd'], [/go home/i, 'home screen close exit'],
+  [/media/i, 'music song volume play pause next skip'], [/wait/i, 'delay pause sleep time seconds'],
+  [/open a link/i, 'url website web safari browser'], [/safari search/i, 'google wikipedia youtube bing search words browser'],
+  [/shortcut/i, 'shortcuts automation'], [/buzz|vibrat/i, 'vibrate haptic feel'], [/led/i, 'light color colour lamp'],
+  [/peek|show text|add text|clear screen/i, 'peeksmith screen peek'],
+  [/wake/i, 'unlock screen on display lock sleep'], [/screenshot/i, 'screen shot picture capture image photo'],
+  [/last app|switcher/i, 'switch apps back previous multitask'], [/volume|mute/i, 'sound audio louder quieter']
+];
+function stepSearchInit(){
+  const q = $('stepQ'); if (!q) return;
+  const body = $('sheetBody');
+  body.querySelectorAll('.agrid button').forEach(b => {
+    const lbl = b.parentNode.previousElementSibling, t = b.textContent + ' ' + (lbl ? lbl.textContent : '');
+    b.dataset.k = (t + ' ' + STEP_KW.filter(([re]) => re.test(b.textContent)).map(x => x[1]).join(' ')).toLowerCase();
+  });
+  q.oninput = () => {
+    const words = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    let any = 0;
+    body.querySelectorAll('.agrid').forEach(g => {
+      let n = 0;
+      g.querySelectorAll('button').forEach(b => { const ok = words.every(w => b.dataset.k.includes(w)); b.style.display = ok ? '' : 'none'; if (ok) n++; });
+      g.style.display = n ? '' : 'none';
+      const lbl = g.previousElementSibling; if (lbl && lbl.classList.contains('lbl')) lbl.style.display = n ? '' : 'none';
+      any += n;
+    });
+    $('stepNone').style.display = any ? 'none' : 'block';
+    body.querySelector('p.hint').style.display = words.length ? 'none' : '';
+  };
+  q.onkeydown = e => { if (e.key === 'Enter'){ const first = [...body.querySelectorAll('.agrid button')].find(b => b.style.display !== 'none'); if (first){ q.blur(); first.click(); } } };
+}
+// Swipe the sheet down to close it (from the grab bar, or anywhere when the sheet is scrolled to the top)
+(function(){
+  const sh = $('sheet'); let y0 = 0, dy = 0, t0 = 0, on = false, can = false;
+  sh.addEventListener('touchstart', e => {
+    if (!sh.classList.contains('on')) return;
+    const fromGrab = e.target.closest('.grab');
+    can = fromGrab || sh.scrollTop <= 0; on = false; dy = 0; y0 = e.touches[0].clientY; t0 = Date.now();
+  }, { passive: true });
+  sh.addEventListener('touchmove', e => {
+    if (!can) return;
+    const d = e.touches[0].clientY - y0;
+    if (!on){ if (d > 6 && (sh.scrollTop <= 0 || e.target.closest('.grab'))){ on = true; sh.classList.add('drag'); const a = document.activeElement; if (a && a.blur && sh.contains(a)) a.blur(); } else if (d < -6){ can = false; return; } else return; }
+    dy = Math.max(0, d); e.preventDefault(); sh.style.transform = `translateY(${dy}px)`;
+    $('shade').style.opacity = String(Math.max(0.2, 1 - dy / 500));
+  }, { passive: false });
+  const end = () => {
+    if (!on) return; on = false; sh.classList.remove('drag');
+    const fast = dy > 40 && dy / Math.max(1, Date.now() - t0) > 0.5;
+    sh.style.transform = ''; $('shade').style.opacity = '';
+    if (dy > Math.min(140, sh.offsetHeight * 0.25) || fast){ try { if (window.Aura && Aura.haptic) Aura.haptic('selection'); } catch (e) {} closeSheet(); }
+  };
+  sh.addEventListener('touchend', end); sh.addEventListener('touchcancel', end);
+})();
 $('addStep').onclick = () => {
   const btn = (t) => `<button data-add="${t}"><i style="background:${ACTIONS[t].color}"></i><span>${ACTIONS[t].name}<small>${ACTIONS[t].note}</small></span></button>`;
   openSheet(`<h2>Add a step</h2><p class="hint" style="margin:-4px 0 12px">Tap a step to add it. Open the step later: the box at the top tells you exactly what it does.</p>
-    <div class="lbl">Keyboard (types in any app)</div><div class="agrid">${['open', 'app', 'type', 'key', 'home', 'media', 'wait'].map(btn).join('')}</div>
+    <div id="stepQw"><input id="stepQ" type="search" placeholder="Search steps" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
+    <div id="stepNone">No step found</div>
+    <div class="lbl">Keyboard (types in any app)</div><div class="agrid">${['open', 'app', 'type', 'key', 'media', 'wait'].map(btn).join('')}</div>
     <div class="lbl">Send and open</div><div class="agrid">
       <button data-link="1"><i style="background:#5fe0a0"></i><span>Open a link<small>New Safari tab</small></span></button>
       <button data-nt="0"><i style="background:#5fe0a0"></i><span>Clipboard → ntfy<small>Send what is copied</small></span></button>
@@ -1118,14 +1193,19 @@ $('addStep').onclick = () => {
       <button data-sc="1"><i style="background:#5fe0a0"></i><span>Run a Shortcut<small>By name, with Spotlight</small></span></button>
       <button data-srch="1"><i style="background:#30d158"></i><span>Safari search → ntfy<small>Only the searched words</small></span></button></div>
     <div class="lbl">Edit and system</div><div class="agrid">${EDIT_SHEET.map(op => `<button data-edit="${op}"><i style="background:#ffcc66"></i><span>${EDIT_OPS[op].label}<small>${EDIT_OPS[op].keys.map(keyLabel).join(' then ')}</small></span></button>`).join('')}</div>
+    <div class="lbl">Phone</div><div class="agrid">${PHONE_SHEET.map(op => `<button data-edit="${op}"><i style="background:#64d2ff"></i><span>${EDIT_OPS[op].label}<small>${EDIT_OPS[op].keys.map(keyLabel).join(' then ')}</small></span></button>`).join('')}
+      <button data-add="home"><i style="background:#64d2ff"></i><span>Go home<small>⌘H</small></span></button>
+      ${[['MEDIA_VOLUME_UP', 'Volume up'], ['MEDIA_VOLUME_DOWN', 'Volume down'], ['MEDIA_MUTE', 'Mute']].map(([m, l]) => `<button data-media="${m}"><i style="background:#64d2ff"></i><span>${l}<small>Media key</small></span></button>`).join('')}</div>
     <div class="lbl">PeekSmith</div><div class="agrid">
       <button data-peek="show"><i style="background:#0a84ff"></i><span>Show text<small>Peek {typed}, cards…</small></span></button>
       <button data-peek="add"><i style="background:#0a84ff"></i><span>Add text<small>Adds to the peek</small></span></button>
       <button data-peek="clear"><i style="background:#0a84ff"></i><span>Clear screen<small>Blank PeekSmith</small></span></button>
       <button data-peek="vibrate"><i style="background:#0a84ff"></i><span>Vibrate<small>Pattern . - =</small></span></button></div>
     <div class="lbl">Atom</div><div class="agrid">${['buzz', 'led'].map(btn).join('')}</div>`);
+  stepSearchInit();
   $('sheetBody').querySelectorAll('[data-peek]').forEach(b => b.onclick = () => addStep('peek', { op: b.dataset.peek, text: b.dataset.peek === 'show' ? '{typed}' : '', sep: 'space' }));
   $('sheetBody').querySelectorAll('[data-add]').forEach(b => b.onclick = () => addStep(b.dataset.add));
+  $('sheetBody').querySelectorAll('[data-media]').forEach(b => b.onclick = () => addStep('media', { m: b.dataset.media }));
   $('sheetBody').querySelectorAll('[data-nt]').forEach(b => b.onclick = () => { addStep('app', { a: 'ntfy', copy: b.dataset.nt === '1', home: true, text: '', to: '' }); if (!db.set.ntTopic) toast('Set your ntfy topic in Settings'); });
   $('sheetBody').querySelectorAll('[data-link]').forEach(b => b.onclick = () => addStep('app', { a: 'link', text: '' }));
   $('sheetBody').querySelectorAll('[data-srch]').forEach(b => b.onclick = () => { addStep('app', { a: 'search', home: false, text: '', to: '' }); if (!apiParts()) toast('Paste the Notes API link in Settings › ntfy'); });
