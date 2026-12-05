@@ -49,3 +49,10 @@ The coloring page (colorcorner.pages.dev) sends its hand-colored picture to `POS
 The Worker keeps the newest one for 6 hours at `GET /pic.png?ch=cc`.
 iPhone Shortcut: **Get Contents of URL** `https://notes-api.<you>.workers.dev/pic.png?ch=cc` → **Set Wallpaper**.
 No setting is needed: the Worker accepts pictures from colorcorner.pages.dev and from ALLOWED_ORIGINS.
+
+## Atom: Send Safari search
+`GET /s/KEY/<copied Safari address>` (KEY = the API key) sends only the search words to ntfy, with the site as the title:
+Google, Bing, DuckDuckGo, Yahoo, Brave, Ecosia (`q=`), YouTube (`search_query=`), Wikipedia (article name or `search=`).
+Example: `/s/KEY/https://en.wikipedia.org/wiki/Foo_Fighters` → title "Wikipedia", text "Foo Fighters".
+The Atom page action **Send Safari search to ntfy** types this address and pastes the copied page address after it.
+A wrong key answers "Not found". The mute switch also stops these notifications.

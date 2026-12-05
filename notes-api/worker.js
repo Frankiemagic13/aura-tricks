@@ -13,6 +13,8 @@
 //                            POST /admin/clear     -> clears saved note + inbox
 //                            POST /admin/mute      {on, ttl} -> no notifications while on (ends by itself after ttl s)
 // Color Corner             -> POST /pic?ch=cc (PNG bytes) / GET /pic.png?ch=cc  newest picture for a Shortcut
+// Atom "Send Safari search" -> GET /s/KEY/<copied Safari address>  sends only the search words
+//                            (Google q=, Wikipedia article, YouTube search…) to ntfy, header = site name
 
 export default {
   async fetch(req, env, ctx) {
@@ -32,6 +34,19 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
 
     const p = url.pathname.replace(/\/$/, "") || "/";
+
+    // ---------- Atom: search words from a copied Safari address (key in the path) ----------
+    if (p.startsWith("/s/")) {
+      const raw = req.url, rest = raw.slice(raw.indexOf("/s/") + 3);   // raw: keeps the copied address' own ?query
+      const cut = rest.indexOf("/"), key = cut < 0 ? rest : rest.slice(0, cut), inner = cut < 0 ? "" : rest.slice(cut + 1);
+      const real = await getKey(env);
+      if (!real || key !== real) return page("Not found", 404);
+      const found = searchFrom(inner);
+      if (!found.text) return page("Nothing to send", 200);
+      let r = "muted";
+      if (env.NTFY_TOPIC && !(await env.STORE.get("mute"))) r = await notify(env, found.text, found.site, "mag");
+      return page(r === "muted" ? "Muted" : "✓", 200);
+    }
     // Channel: one saved text per page (?ch=calc for the Calculator). Default = Notes.
     const ch = (url.searchParams.get("ch") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 20);
     const NOTE = ch ? "note:" + ch : "note";
@@ -137,8 +152,8 @@ export default {
 };
 
 // Sends the notification and tries again if ntfy is busy (429/5xx). NTFY_TOKEN (secret, optional) = ntfy access token.
-async function notify(env, text, title) {
-  const headers = { Title: title || "Notes", Tags: "memo", Priority: "high" };
+async function notify(env, text, title, tags) {
+  const headers = { Title: title || "Notes", Tags: tags || "memo", Priority: "high" };
   if (env.NTFY_TOKEN) headers.Authorization = "Bearer " + env.NTFY_TOKEN;
   let status = 0;
   for (let i = 0; i < 3; i++) {
@@ -152,6 +167,35 @@ async function notify(env, text, title) {
   }
   console.log("ntfy failed", status);
   return status;
+}
+
+// Search words from a copied address: Google/Bing/DuckDuckGo/Yahoo/Brave/Ecosia (q= or p=), YouTube, Wikipedia
+function searchFrom(inner) {
+  let s = String(inner || "").trim();
+  if (!s) return { site: "Search", text: "" };
+  s = s.replace(/^(https?):\/+/i, "$1://");                     // a path can lose one slash of https://
+  if (!/^https?:\/\//i.test(s) && /%[0-9a-f]{2}/i.test(s)) { try { s = decodeURIComponent(s); } catch {} }
+  let u;
+  try { u = new URL(/^https?:\/\//i.test(s) ? s : "https://" + s); } catch { return { site: "Search", text: s.slice(0, 300) }; }
+  const h = u.hostname.replace(/^(www|m|mobile)\./, ""), q = (k) => (u.searchParams.get(k) || "").trim();
+  const engines = [["google.", "Google"], ["bing.", "Bing"], ["duckduckgo.", "DuckDuckGo"], ["yahoo.", "Yahoo"], ["brave.", "Brave"], ["ecosia.", "Ecosia"]];
+  for (const [part, name] of engines) if (h.includes(part)) return { site: name, text: q("q") || q("p") };
+  if (h.includes("youtube.")) return { site: "YouTube", text: q("search_query") || q("q") };
+  if (h.includes("wikipedia.org")) {
+    const lang = h.split(".")[0];
+    const search = q("search");
+    if (search) return { site: "Wikipedia", text: search };
+    const m = u.pathname.match(/\/wiki\/([^?#]+)/);
+    if (m) { let t = m[1]; try { t = decodeURIComponent(t); } catch {} t = t.replace(/_/g, " ");
+      if (!/^Special:/i.test(t)) return { site: "Wikipedia" + (lang && lang !== "en" && lang.length <= 3 ? " (" + lang + ")" : ""), text: t }; }
+    return { site: "Wikipedia", text: "" };
+  }
+  return { site: h, text: q("q") || q("query") || q("search") || (h + u.pathname).slice(0, 300) };
+}
+
+function page(msg, status) {
+  return new Response(`<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:0;background:#000;color:#555;font:16px -apple-system;display:flex;align-items:center;justify-content:center;height:100vh">${msg}</body>`,
+    { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
 async function getKey(env) {

@@ -398,7 +398,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v52</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v53</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -577,6 +577,7 @@
 <div class="list">
       <div class="r"><span>Topic<small>Used by Send clipboard to ntfy</small></span><input id="sNtTopic" placeholder="my-secret-topic" style="width:160px" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
       <div class="r"><span>Server</span><input id="sNtServer" placeholder="ntfy.sh" style="width:160px" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+      <div class="r"><span>Notes API link<small>For “Send Safari search”: Notes › Settings › API › Copy URL</small></span><input id="sApiUrl" placeholder="Paste" style="width:120px" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
     </div>
     </div>
     <div class="sub" id="sub-timing">
@@ -614,7 +615,7 @@
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
     </div>
-    <div id="about">Atom · <span id="ver2">v52</span></div>
+    <div id="about">Atom · <span id="ver2">v53</span></div>
   </section>
 </div>
 
@@ -645,7 +646,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v52';
+const VERSION = 'v53';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -675,7 +676,8 @@ const APP_ACTS = {
   reminder: { label: 'New reminder',    app: 'Reminders', key: 'cmd-n', field: 'Reminder', enter: true },
   link:     { label: 'Open a link',     app: 'Safari', key: 'cmd-t', link: true, field: 'Link' },
   ntfy:     { label: 'Send clipboard to ntfy', app: 'Safari', key: 'cmd-t', ntfy: true },
-  shortcut: { label: 'Run a Shortcut',  shortcut: true, field: 'Shortcut name' }
+  shortcut: { label: 'Run a Shortcut',  shortcut: true, field: 'Shortcut name' },
+  search:   { label: 'Send Safari search to ntfy', search: true }
 };
 // Edit and system shortcuts (iOS hardware-keyboard shortcuts).
 const EDIT_OPS = {
@@ -740,6 +742,8 @@ const cleanLink = t => {
   return /^[^\s/]+\.[a-z]{2,}(\/|$|\?)/i.test(raw) ? 'https://' + v : raw;   // address → https://, else a search keeps its spaces
 };
 const ntTopic = s => String(s.topic || db.set.ntTopic || '').trim().replace(/[^A-Za-z0-9_-]/g, '');
+// Notes API link (Notes › Settings › API › Copy URL) → worker address + key, for "Send Safari search"
+const apiParts = () => { try { const u = new URL(String(db.set.apiUrl || '').trim()); const key = u.searchParams.get('key') || ''; return key ? { base: u.origin, key } : null; } catch (e) { return null; } };
 // ntfy publish address up to message= (GET publish); the clipboard is pasted after it
 const ntUrl = s => 'https://' + ntServer(s) + '/' + (ntTopic(s) || 'topic') + '/publish?' + (s.prio !== false ? 'priority=high&' : '') +
   (String(s.title || '').trim() ? 'title=' + encodeURIComponent(String(s.title).trim()) + '&' : '') + 'message=';
@@ -786,6 +790,7 @@ function explain(s){
     case 'app': {
       const A = APP_ACTS[s.a] || APP_ACTS.note;
       if (A.ntfy) return `${s.copy ? 'The Atom selects all text in the open app and copies it (⌘A, ⌘C). This works only where a text cursor blinks, for example in an open note. Then it' : 'The Atom'} ${spot}, opens Safari, opens a new tab (⌘T, ⌘L), types <b>${esc(ntUrl(s))}</b>, pastes the clipboard (⌘V) and presses Enter${s.close !== false ? ', then closes the tab (⌘W)' : ''}${s.home !== false ? ' and goes home' : ''}. Your ntfy app shows the text as a notification.${!ntTopic(s) ? ' <b style="color:var(--bad)">Set a topic first.</b>' : ''}`;
+      if (A.search) return `The Atom copies the address of the open Safari page (⌘L, ⌘C), opens a new tab (⌘T), types your Notes API address and pastes it, presses Enter, then closes that tab (⌘W)${s.home ? ' and goes home' : ', so Safari is back on their page'}. Your notes-api worker sends only the search words to ntfy, for example <b>“Foo Fighters”</b> with the header <b>Wikipedia</b>.${apiParts() ? '' : ' <b style="color:var(--bad)">Paste the Notes API link in Settings › ntfy first.</b>'}`;
       if (A.link) return s.text ? `The Atom ${spot}, opens Safari, opens a new tab (⌘T, ⌘L), types ${q2(s.text)} and presses Enter.` : 'Type the link to open, for example “example.com”.';
       if (A.shortcut) return s.text ? `The Atom ${spot}, types ${q2(s.text)} and presses Enter. Spotlight runs the Shortcut with this name.` : 'Type the exact name of a Shortcut from the Shortcuts app.';
       const what = { note: 'a new note', message: 'a new message', tab: 'a new tab', reminder: 'a new reminder' }[s.a] || 'a new item';
@@ -819,6 +824,7 @@ function tokenLine(s){
     case 'app': {
       const A = APP_ACTS[s.a] || APP_ACTS.note;
       if (A.ntfy) return `${s.copy ? 'Copy all, then send' : 'Send'} the clipboard to ${T(ntTopic(s) || 'set a topic')}`;
+      if (A.search) return `Send the Safari search to ${T('ntfy')}`;
       if (A.link) return `Open ${T(s.text)} in Safari`;
       if (A.shortcut) return `Run the Shortcut ${T(s.text)}`;
       if (s.a === 'message') return `New message to ${T(s.to)}: ${T(s.text)}${s.send ? ' and send' : ''}`;
@@ -845,6 +851,7 @@ function stepSummary(s){
       const A = APP_ACTS[s.a] || APP_ACTS.note;
       if (A.ntfy) return (s.copy ? 'Copy all, then ' : '') + 'clipboard → ' + ntServer(s) + '/' + (ntTopic(s) || 'set a topic') + (s.close !== false ? ', close tab' : '') + (s.home !== false ? ', home' : '');
       if (A.shortcut) return 'Shortcut “' + (s.text || '') + '”';
+      if (A.search) return 'Safari search → ntfy' + (s.home ? ', home' : '');
       if (A.link) return 'Open ' + (s.text || 'a link') + ' in a new Safari tab';
       return A.label + (s.to ? ' → ' + s.to : '') + (s.text ? ' · “' + s.text + '”' : '');
     }
@@ -864,7 +871,7 @@ function stepMs(s){
   const st = db.set;
   switch (s.t){
     case 'open': return st.spot + (s.app || '').length * 25 + st.after + (+st.launch || 700);
-    case 'app': { const A = APP_ACTS[s.a] || APP_ACTS.note; if (A.shortcut) return st.spot + (s.text || '').length * 25 + st.after + 100; if (A.link) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + (s.text || '').length * 25 + 50; if (A.ntfy) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + 60 * 25 + 400 + (s.copy ? 260 : 0) + (s.close !== false || s.home !== false ? 1200 : 0) + (s.close !== false ? 330 : 0) + (s.home !== false ? 30 : 0); return st.spot + A.app.length * 25 + st.after + (+st.launch || 700) + 300 + ((s.to || '').length + (s.text || '').length) * 25 + (s.to ? 500 : 0); }
+    case 'app': { const A = APP_ACTS[s.a] || APP_ACTS.note; if (A.search) return 3200 + 40 * 25 + (s.home ? 330 : 0); if (A.shortcut) return st.spot + (s.text || '').length * 25 + st.after + 100; if (A.link) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + (s.text || '').length * 25 + 50; if (A.ntfy) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + 60 * 25 + 400 + (s.copy ? 260 : 0) + (s.close !== false || s.home !== false ? 1200 : 0) + (s.close !== false ? 330 : 0) + (s.home !== false ? 30 : 0); return st.spot + A.app.length * 25 + st.after + (+st.launch || 700) + 300 + ((s.to || '').length + (s.text || '').length) * 25 + (s.to ? 500 : 0); }
     case 'type': return (s.text || '').length * 25 + (s.enter ? 30 : 0);
     case 'key': return 30 * (s.times || 1);
     case 'wait': return +s.ms || 0;
@@ -947,6 +954,11 @@ function editorHtml(s, i){
         h += field('Go home after', `<input type="checkbox" data-f="home" ${s.home !== false ? 'checked' : ''}>`);
         h += `<div class="hint">Empty Topic and Server use Settings › ntfy. Text with &amp;, # or ? can break the link: then use Run a Shortcut.</div>`;
 
+        break;
+      }
+      if (A.search){
+        h += field('Go home after', `<input type="checkbox" data-f="home" ${s.home ? 'checked' : ''}>`);
+        h += `<div class="hint">${apiParts() ? '' : '<b style="color:var(--bad)">Paste the Notes API link in Settings › ntfy first.</b> '}Start it on the Google, Wikipedia or YouTube page in Safari. Your notes-api worker takes only the search words and sends them to ntfy, with the site as the header.</div>`;
         break;
       }
       if (A.link){
@@ -1101,7 +1113,8 @@ $('addStep').onclick = () => {
       <button data-link="1"><i style="background:#5fe0a0"></i><span>Open a link<small>New Safari tab</small></span></button>
       <button data-nt="0"><i style="background:#5fe0a0"></i><span>Clipboard → ntfy<small>Send what is copied</small></span></button>
       <button data-nt="1"><i style="background:#5fe0a0"></i><span>Copy all → ntfy<small>Copy the text, then send</small></span></button>
-      <button data-sc="1"><i style="background:#5fe0a0"></i><span>Run a Shortcut<small>By name, with Spotlight</small></span></button></div>
+      <button data-sc="1"><i style="background:#5fe0a0"></i><span>Run a Shortcut<small>By name, with Spotlight</small></span></button>
+      <button data-srch="1"><i style="background:#30d158"></i><span>Safari search → ntfy<small>Only the searched words</small></span></button></div>
     <div class="lbl">Edit and system</div><div class="agrid">${EDIT_SHEET.map(op => `<button data-edit="${op}"><i style="background:#ffcc66"></i><span>${EDIT_OPS[op].label}<small>${EDIT_OPS[op].keys.map(keyLabel).join(' then ')}</small></span></button>`).join('')}</div>
     <div class="lbl">PeekSmith</div><div class="agrid">
       <button data-peek="show"><i style="background:#0a84ff"></i><span>Show text<small>Peek {typed}, cards…</small></span></button>
@@ -1113,6 +1126,7 @@ $('addStep').onclick = () => {
   $('sheetBody').querySelectorAll('[data-add]').forEach(b => b.onclick = () => addStep(b.dataset.add));
   $('sheetBody').querySelectorAll('[data-nt]').forEach(b => b.onclick = () => { addStep('app', { a: 'ntfy', copy: b.dataset.nt === '1', home: true, text: '', to: '' }); if (!db.set.ntTopic) toast('Set your ntfy topic in Settings'); });
   $('sheetBody').querySelectorAll('[data-link]').forEach(b => b.onclick = () => addStep('app', { a: 'link', text: '' }));
+  $('sheetBody').querySelectorAll('[data-srch]').forEach(b => b.onclick = () => { addStep('app', { a: 'search', home: false, text: '', to: '' }); if (!apiParts()) toast('Paste the Notes API link in Settings › ntfy'); });
   $('sheetBody').querySelectorAll('[data-sc]').forEach(b => b.onclick = () => addStep('app', { a: 'shortcut', text: '' }));
   $('sheetBody').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => addStep('edit', { op: b.dataset.edit }));
 };
@@ -1144,6 +1158,7 @@ function bindSet(id, key, num){
 }
 bindSet('sAuto', 'auto'); bindSet('sAutoUp', 'autoUp'); bindSet('sSpot', 'spot'); bindSet('sAfter', 'after'); bindSet('sDbl', 'dbl');
 $('sNtTopic').value = db.set.ntTopic || ''; $('sNtTopic').onchange = () => { db.set.ntTopic = $('sNtTopic').value.trim().replace(/[^A-Za-z0-9_-]/g, ''); $('sNtTopic').value = db.set.ntTopic; save(); renderAll(); };
+$('sApiUrl').value = db.set.apiUrl || ''; $('sApiUrl').onchange = () => { db.set.apiUrl = $('sApiUrl').value.trim(); save(); renderAll(); toast(apiParts() ? '✓ Notes API link saved' : 'This is not a Notes API link'); };
 $('sNtServer').value = db.set.ntServer || ''; $('sNtServer').onchange = () => { db.set.ntServer = $('sNtServer').value.trim(); save(); renderAll(); }; bindSet('sPs', 'ps'); bindSet('sPsEcho', 'psEcho');
 $('sPsName').value = db.set.psName || ''; $('sPsName').onchange = () => { db.set.psName = $('sPsName').value.trim(); save(); renderMeta(); }; bindSet('sGly', 'gly'); bindSet('sEcho', 'echo'); bindSet('sHap', 'hap'); bindSet('sRaw', 'raw'); bindSet('sBoot', 'boot');
 $('sApp').value = db.set.appName; $('sApp').onchange = () => { const v = $('sApp').value.toLowerCase().replace(/[^a-z0-9_-]/g, '').replace(/^_+/, '').slice(0, 12) || 'routines'; db.set.appName = v; $('sApp').value = v; save(); }; bindSet('sLaunch', 'launch'); bindSet('sBuzz', 'buzz');
@@ -1176,6 +1191,16 @@ function stepCode(s, ind){
         L.push(`keyboard.tap('cmd-space');`, `wait(${st.spot});`, `keyboard.type('Safari');`, `wait(${st.after});`, `keyboard.tap('return');`,
                `wait(${(+st.launch || 700) + 300});`, `keyboard.tap('cmd-t');`, `wait(600);`, `keyboard.tap('cmd-l');`, `wait(150);`,
                `keyboard.type(${q(u)});`, `keyboard.tap('return');`);
+        break;
+      }
+      if (A.search){
+        const api = apiParts();
+        if (!api){ L.push(`console.log('Send Safari search: set the Notes API link in Settings');`); break; }
+        L.push(`keyboard.tap('cmd-l');`, `wait(250);`, `keyboard.tap('cmd-c');`, `wait(300);`,          // copy the address of the open page
+               `keyboard.tap('cmd-t');`, `wait(600);`, `keyboard.tap('cmd-l');`, `wait(150);`,
+               `keyboard.type(${q(api.base + '/s/' + api.key + '/')});`, `keyboard.tap('cmd-v');`, `wait(150);`,
+               `keyboard.tap('return');`, `wait(1500);`, `keyboard.tap('cmd-w');`);                     // close our tab: back to their page
+        if (s.home){ L.push(`wait(300);`, `keyboard.tap('cmd-h');`); }
         break;
       }
       if (A.ntfy){
@@ -1380,6 +1405,7 @@ function stepWords(s){
       if (s.a === 'reminder') return 'adds the reminder' + (t ? ' ' + qt(t) : '');
       if (s.a === 'ntfy') return (s.copy ? 'copies all text, then ' : '') + 'sends the clipboard to ntfy (' + (ntTopic(s) || 'no topic') + ')';
       if (s.a === 'shortcut') return 'runs the Shortcut ' + qt(t);
+      if (s.a === 'search') return 'sends the Safari search to ntfy';
       if (s.a === 'link') return 'opens ' + (t || 'a link') + ' in Safari';
       return '';
     }
@@ -1549,6 +1575,16 @@ async function runSteps(S, list, o){
           await S.key('cmd-t'); await sleep(600 * slow);
           await S.key('cmd-l'); await sleep(150 * slow);
           await S.type(cleanLink(s.text), 25 * slow, stop); await S.key('return'); await sleep(400 * slow);
+          break;
+        }
+        if (A.search){
+          const api = apiParts();
+          await S.key('cmd-l'); await sleep(250 * slow); await S.key('cmd-c'); await sleep(300 * slow);
+          await S.key('cmd-t'); await sleep(600 * slow); await S.key('cmd-l'); await sleep(150 * slow);
+          await S.type((api ? api.base + '/s/' + api.key.slice(0, 4) + '…/' : 'notes-api/s/KEY/'), 15 * slow, stop);
+          await S.key('cmd-v'); await sleep(150 * slow); await S.key('return'); await sleep(900 * slow);
+          S.hud('Search sent to ntfy'); await sleep(600 * slow); await S.key('cmd-w'); await sleep(300 * slow);
+          if (s.home){ await S.key('cmd-h'); await sleep(300 * slow); }
           break;
         }
         if (A.ntfy){
