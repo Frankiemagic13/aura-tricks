@@ -244,7 +244,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v29</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v30</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -412,7 +412,7 @@
       <p><b>Open app</b> presses ⌘Space, types the app name and presses Enter. Short names are faster: “calc” opens Calculator.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom · <span id="ver2">v29</span></div>
+    <div id="about">Atom · <span id="ver2">v30</span></div>
   </section>
 </div>
 
@@ -443,7 +443,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v29';
+const VERSION = 'v30';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -1598,6 +1598,7 @@ async function listenFFE2(){
       if (!atom || d.id !== atom.id || !/ffe2/i.test(String(d.characteristic))) return;
       if (ffe2Seen++ < 2) log('FFE2 data (' + (d.value && d.value.constructor ? d.value.constructor.name : typeof d.value) + '): ' + String(Array.isArray(d.value) || typeof d.value === 'string' ? d.value : toBytes(d.value).join(' ')).slice(0, 60));
       const m = toBytes(d.value);
+      if (m[0] >= 48 && m[0] <= 67){ ftpNote(m); return; }
       if (m[0] !== 5) return;
       if (m[1] === 0 || !dirBuf) dirBuf = [];
       if (m[1] === 1 || m[1] === 2) dirBuf.push({ type: m[1] === 1 ? 'built-in' : 'user', size: 256 * m[2] + m[3], filename: String.fromCharCode(...m.slice(4)) });
@@ -1606,6 +1607,47 @@ async function listenFFE2(){
     await BT().startNotifications(atom.id, FFE0, FFE2);
   } catch (e) { ffe2On = false; log('File list not available: ' + e.message); }
 }
+/* ---- Atom file protocol (firmware 2.5.x, same as the Electricks editor): opcodes 48–67 on FFE2 ---- */
+let ftpP = null;
+const fwAtLeast = (v, min) => { const a = String(v || '0').split('.').map(Number), b = min.split('.').map(Number); for (let i = 0; i < 3; i++){ if ((a[i] || 0) !== b[i]) return (a[i] || 0) > b[i]; } return true; };
+function ftpCmd(cmd, path, flags = 0){ const pb = Array.from(new TextEncoder().encode(path === '/' ? '' : path)); return [cmd, flags, pb.length & 255, pb.length >> 8, ...pb]; }
+function ftpRun(type, data, ms = 6000){
+  return new Promise(async res => {
+    const p = { type, res, entries: [] }; ftpP = p;
+    p.timer = setTimeout(() => { if (ftpP === p){ ftpP = null; res(null); } }, ms);
+    try { await bin(data); } catch (e) { clearTimeout(p.timer); if (ftpP === p) ftpP = null; res(null); }
+  });
+}
+function ftpDone(v){ const p = ftpP; if (!p) return; clearTimeout(p.timer); ftpP = null; p.res(v); }
+function ftpNote(m){
+  const p = ftpP; if (!p) return;
+  const u16 = i => m[i] | (m[i + 1] << 8), u32 = i => (m[i] | (m[i + 1] << 8) | (m[i + 2] << 16) | (m[i + 3] << 24)) >>> 0;
+  const txt = (a, b) => new TextDecoder().decode(Uint8Array.from(m.slice(a, b)));
+  if (m[0] === 55 && p.type === 'delete') return ftpDone(m[1] === 1);
+  if (m[0] === 63 && p.type === 'list'){
+    if (m[1] !== 1) return ftpDone(p.entries);
+    const count = m[2], md5 = (m[3] & 2) ? 16 : 0, last = (m[3] & 1) === 1; let off = 4;
+    for (let i = 0; i < count && off + 6 + md5 <= m.length; i++){
+      const fl = m[off], size = u32(off + 1), nl = m[off + 5 + md5];
+      p.entries.push({ name: txt(off + 6 + md5, off + 6 + md5 + nl), size, dir: (fl & 1) === 1 }); off += 6 + md5 + nl;
+    }
+    if (last) ftpDone(p.entries); else { clearTimeout(p.timer); p.timer = setTimeout(() => { if (ftpP === p){ ftpP = null; p.res(p.entries); } }, 6000); }
+    return;
+  }
+  if (m[0] === 59 && p.type === 'list'){
+    if (m[1] !== 1) return ftpDone(p.entries);
+    const len = u16(2); if (!len) return ftpDone(p.entries);
+    p.entries.push({ name: txt(28, 28 + len), size: u32(24), dir: (u32(12) & 1) === 1 });
+  }
+}
+async function ftpList(path = '/'){
+  await listenFFE2(); if (!ffe2On) return null;
+  const packed = fwAtLeast(fwVer, '2.5.3');
+  return ftpRun('list', ftpCmd(packed ? 62 : 58, path));
+}
+async function ftpDelete(path){ await listenFFE2(); if (!ffe2On) return null; return ftpRun('delete', ftpCmd(54, path)); }
+const ftpFind = (list, name) => (list || []).find(f => !f.dir && f.name.replace(/^\//, '').replace(/\.ms$/, '') === name);
+const ftpFiles = list => (list || []).filter(f => !f.dir).map(f => ({ filename: f.name.replace(/^\//, ''), size: f.size, type: f.name.replace(/^\//, '').startsWith('_') ? 'built-in' : 'user' }));
 async function dirList(){
   await listenFFE2();
   if (!ffe2On) return null;
@@ -1632,7 +1674,10 @@ function showStorage(files){
 $('bDir').onclick = async () => {
   if (!(atom && atom.connected)){ toast('Connect the Atom first'); return; }
   $('bDir').disabled = true; $('infApps').textContent = 'Asking the Atom…';
-  const files = await dirList();
+  if (!fwVer){ try { fwVer = await atom.firmware(); } catch (e) {} }
+  const fl = await ftpList();
+  if (fl) log('Atom files: ' + (fl.map(f => f.name + (f.dir ? '/' : ' ' + f.size + ' B')).join(', ') || '(none)'));
+  const files = fl ? ftpFiles(fl) : await dirList();
   bootApp = null; runApp = null;
   try { await atom.send('/?a'); await sleep(300); await atom.send('/?sr'); } catch (e) {}
   await sleep(900);
@@ -1685,13 +1730,26 @@ async function upload(test, persist){
       await waitRunning(3000);                                   // let the new mini-app start first
       await sleep(800);
       const nameB = name.split('').map(c => c.charCodeAt(0));
-      try { await bin([7, ...nameB]); log('Old “' + name + '” deleted'); } catch (e) { log('No old “' + name + '” to delete'); }   // overwrite: delete the old copy first
-      await sleep(600);
+      // Overwrite: the Atom does not replace a file with the same name, so delete the old file first
+      const before = await ftpList();
+      if (before){
+        const old = ftpFind(before, name);
+        if (old){
+          const path = old.name.startsWith('/') ? old.name : '/' + old.name;
+          const ok = await ftpDelete(path);
+          log(ok ? 'Old file ' + path + ' deleted (' + old.size + ' B)' : 'Could not delete ' + path);
+          if (!ok) throw new Error('Could not delete the old ' + name + ' on the Atom');
+        } else log('No old “' + name + '” file');
+      } else { try { await bin([7, ...nameB]); } catch (e) {} log('File list not available, sent the old delete command'); }
+      await sleep(500);
       await bin([3, ...nameB]);                                  // persist = save to the Atom's storage
       await sleep(1200);
       b.textContent = 'Checking…'; prog(0.75, 'up', 2000);
-      const files = await dirList();
-      const saved = files ? files.some(f => f.filename.replace(/^\//, '').replace(/\.ms$/, '') === name) : null;
+      const after = await ftpList();
+      const nf = ftpFind(after, name);
+      if (after) log(nf ? 'Saved file: ' + nf.name + ' (' + nf.size + ' B)' : 'The new file is not on the Atom');
+      const files = after ? ftpFiles(after) : await dirList();
+      const saved = after ? !!nf : (files ? files.some(f => f.filename.replace(/^\//, '').replace(/\.ms$/, '') === name) : null);
       if (files && files.length) log('Atom files: ' + (files.filter(f => f.type === 'user').map(f => f.filename).join(', ') || '(no saved mini-apps)'));
       let boot = null;
       if (db.set.boot){
@@ -1707,7 +1765,7 @@ async function upload(test, persist){
       await waitRunning(3000);
       showStorage(files); prog(1);
       // Firmware 2.5.x answers the file list with only "5 0", so the start-up app (/?a) is the reliable check.
-      if (saved === false && files && files.length){ log('Save failed: “' + name + '” is not in the Atom files'); toast('Not saved. See the Atom log'); }
+      if (saved === false && (after || (files && files.length))){ log('Save failed: “' + name + '” is not in the Atom files'); toast('Not saved. See the Atom log'); }
       else if (db.set.boot && boot === false){ toast('Saved, but the start-up app did not change'); }
       else if (db.set.boot && boot) toast('✓ Saved on the Atom · starts at power-on');
       else toast(saved ? '✓ Saved on the Atom' : '✓ Saved on the Atom');
