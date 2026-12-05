@@ -5,224 +5,339 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Atom Routines</title>
+<meta name="theme-color" content="#0d0e11">
+<title>Atom</title>
 <style>
   :root{
-    --bg:#1e2126; --bg2:#23272d; --hi:#2b3038; --sh:#15171b;
-    --tx:#e6e8eb; --dim:#8b929c; --ac:#bf5af2; --kb:#6fd3ff; --ok:#5fe0a0; --warn:#ffcc66; --bad:#ff6b6b;
+    --bg:#0d0e11; --card:#17191e; --card2:#1f2228; --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
+    --tx:#f2f3f5; --dim:#8e939c; --dim2:#5d626b; --ac:#bf5af2; --ac2:#9b3fd0; --acbg:rgba(191,90,242,.14);
+    --kb:#64d2ff; --ok:#30d158; --warn:#ffd60a; --bad:#ff453a; --edit:#ffb340; --app:#5fe0a0;
+    --r:16px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);
-    font:15px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
-  #app{padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 96px);max-width:520px;margin:0 auto}
-  header{display:flex;align-items:center;gap:10px;padding:14px 2px 6px}
-  .dot{width:10px;height:10px;border-radius:50%;background:var(--dim);box-shadow:0 0 0 3px var(--bg2);flex:none}
-  .dot.ok{background:var(--ok)} .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad)}
-  #status{flex:1;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dim)}
-  #bat{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
-  .ver{font-size:11px;opacity:.4}
-  button{border:0;font:inherit;font-weight:600;color:var(--tx);background:var(--bg);border-radius:14px;cursor:pointer;
-    box-shadow:4px 4px 9px var(--sh),-4px -4px 9px var(--hi)}
-  button:active,button.on{box-shadow:inset 3px 3px 7px var(--sh),inset -3px -3px 7px var(--hi);color:var(--ac)}
-  .card{border-radius:20px;background:var(--bg2);padding:12px;margin-bottom:12px;box-shadow:inset 4px 4px 10px var(--sh),inset -4px -4px 10px var(--hi)}
+    font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  button{border:0;font:inherit;font-weight:600;color:var(--tx);background:var(--card2);border-radius:12px;cursor:pointer;padding:10px 14px;transition:background .15s,transform .1s,opacity .15s}
+  button:active{transform:scale(.97);background:#2a2e36}
+  button.on{background:var(--acbg);color:var(--ac)}
+  button.pri{background:var(--ac);color:#fff} button.pri:active{background:var(--ac2)}
+  button.ghost{background:transparent;color:var(--ac);padding:6px 4px}
+  button:disabled{opacity:.45}
+  input,select{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0;outline:none}
+  input:focus,select:focus{border-color:var(--ac)}
+  input[type=checkbox]{-webkit-appearance:none;appearance:none;width:46px;height:28px;border-radius:14px;background:#3a3d44;border:0;padding:0;position:relative;flex:none;cursor:pointer;transition:background .2s}
+  input[type=checkbox]::after{content:"";position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+  input[type=checkbox]:checked{background:var(--ac)} input[type=checkbox]:checked::after{transform:translateX(18px)}
+  #app{max-width:560px;margin:0 auto;padding:0 16px calc(env(safe-area-inset-bottom) + 96px)}
+  /* header */
+  header{position:sticky;top:0;z-index:30;margin:0 -16px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px;
+    background:rgba(13,14,17,.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid transparent;transition:border-color .2s}
+  header.sc{border-bottom-color:var(--line)}
+  header h1{flex:1;margin:0;font-size:28px;font-weight:800;letter-spacing:-.6px}
+  #conn{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 10px;border-radius:999px;background:var(--card2);font-size:13px;max-width:190px}
+  #conn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--dim2);flex:none}
+  .dot.ok{background:var(--ok);box-shadow:0 0 0 3px rgba(48,209,88,.18)} .dot.warn{background:var(--warn);animation:pulse 1.2s infinite} .dot.bad{background:var(--bad)}
+  @keyframes pulse{50%{opacity:.35}}
+  #batt{display:none;align-items:center;gap:5px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--dim)}
+  #batt.on{display:flex}
+  #batt .shell{position:relative;width:24px;height:12px;border:1.5px solid #6d727b;border-radius:4px;padding:1.5px}
+  #batt .shell::after{content:"";position:absolute;right:-4px;top:3px;width:2px;height:4px;border-radius:0 2px 2px 0;background:#6d727b}
+  #batt .lvl{height:100%;border-radius:1.5px;background:var(--ok);transition:width .4s}
+  #batt .bolt{display:none;width:9px;height:12px} #batt.chg .bolt{display:block}
+  #batt.low .lvl{background:var(--bad)} #batt.low .pct{color:var(--bad)} #batt.mid .lvl{background:var(--warn)}
+  /* glyph */
+  #cglyph{position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 64px);height:38px;padding:5px 12px 5px 7px;border-radius:999px;background:rgba(0,0,0,.85);
+    border:1px solid var(--line);display:flex;align-items:center;gap:7px;z-index:45;opacity:0;pointer-events:none;transition:opacity .3s}
+  #cglyph svg{display:block;width:26px;height:26px;flex:none;overflow:visible}
+  #cglyph .gp{font:600 13px -apple-system,system-ui;font-variant-numeric:tabular-nums;color:var(--ac);opacity:0;transition:opacity .3s}
+  #cglyph .gd{display:flex;gap:3px}#cglyph .gd i{width:4px;height:4px;border-radius:50%;background:var(--ac);animation:gdot 1s infinite}
+  #cglyph .gd i:nth-child(2){animation-delay:.15s}#cglyph .gd i:nth-child(3){animation-delay:.3s}
+  @keyframes gdot{0%,100%{opacity:.2}40%{opacity:1}} @keyframes gflash{0%,100%{opacity:1}50%{opacity:.12}}
+  #cglyph .lowb{animation:gflash .55s infinite} #cglyph .k{transition:opacity .25s}
+  /* layout */
+  .tab{display:none;padding-top:6px} .tab.on{display:block;animation:fadein .2s}
+  @keyframes fadein{from{opacity:0;transform:translateY(4px)}}
+  .sec{display:flex;align-items:baseline;justify-content:space-between;margin:22px 4px 8px}
+  .sec h2{margin:0;font-size:13px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+  .sec small{font-size:12px;color:var(--dim)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+  .list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .list .r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);min-height:52px}
+  .list .r:last-child{border-bottom:0}
+  .list .r > span:first-child{flex:1}
+  .list .r small{display:block;font-size:12px;color:var(--dim);margin-top:1px}
+  .list .r input[type=number]{width:92px;text-align:right}
+  .list .r .val{color:var(--dim);font-variant-numeric:tabular-nums}
+  .hint{font-size:12px;color:var(--dim);line-height:1.4}
   .lbl{font-size:12px;font-weight:600;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
-  input,select{font:inherit;color:var(--tx);background:var(--bg);border:0;border-radius:10px;padding:9px 10px;min-width:0;
-    box-shadow:inset 2px 2px 5px var(--sh),inset -2px -2px 5px var(--hi)}
-  input:focus,select:focus{outline:1.5px solid var(--ac)}
-  #rname{display:flex;align-items:center;gap:8px;padding:2px 2px 12px}
-  #rname select{flex:1;font-size:20px;font-weight:700;padding:6px 8px;background:transparent;box-shadow:none}
-  #rname button{flex:none;padding:8px 12px;font-size:13px}
-  #top{display:flex;gap:14px;align-items:flex-start}
-  #remote{flex:none;width:146px;padding:12px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;margin:0}
+  .seg{display:flex;padding:3px;border-radius:11px;background:var(--card2);gap:2px}
+  .seg button{flex:1;padding:7px 8px;border-radius:9px;background:transparent;font-size:13px;color:var(--dim);position:relative}
+  .seg button.on{background:#3a3d45;color:var(--tx)}
+  .seg button.has::after{content:"";position:absolute;right:6px;top:6px;width:5px;height:5px;border-radius:50%;background:var(--ac)}
+  /* ===== remote tab ===== */
+  #lastCard{text-align:center;padding:26px 14px 22px;position:relative;overflow:hidden}
+  #lastBtn{font-size:76px;font-weight:800;line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+  #lastEv{margin-top:8px;font-size:17px;font-weight:600;color:var(--ac);min-height:24px}
+  #lastRaw{margin-top:6px;font:12px ui-monospace,Menlo,monospace;color:var(--dim2);min-height:16px}
+  #remoteBig{display:flex;flex-direction:column;align-items:center;padding:18px 14px 14px}
+  #rgrid{display:grid;grid-template-columns:repeat(3,1fr);column-gap:14px;width:100%;max-width:300px}
+  .slot{display:flex;flex-direction:column;gap:7px;padding:7px;border-radius:14px;background:#0e0f12;border:1px solid var(--line)}
+  .key{position:relative;height:54px;border-radius:11px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;transition:background .12s,color .12s,transform .1s}
+  .key .n{position:absolute;right:7px;bottom:4px;font-size:10px;font-weight:600;color:var(--dim)}
+  .key.down{background:var(--acbg);color:var(--ac);transform:scale(.95)}
+  .key.flash{background:rgba(48,209,88,.2);color:var(--ok)} .key.long{background:rgba(255,214,10,.16);color:var(--warn)}
+  .rdot{align-self:flex-end;margin:14px 22px 0 0;width:13px;height:13px;border-radius:50%;background:#3a2a44;transition:background .2s}
+  .rdot.on{background:var(--ac);box-shadow:0 0 10px var(--ac)}
+  #extra{display:flex;gap:10px;margin-top:10px;width:100%;max-width:300px} #extra .key{flex:1;height:42px;font-size:14px}
+  .leds{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;justify-items:center}
+  .led{width:30px;height:30px;border-radius:50%;padding:0;border:2px solid rgba(255,255,255,.08);font-size:14px}
+  #keys{min-height:22px;font:14px ui-monospace,Menlo,monospace;word-break:break-all}
+  #log{max-height:180px;overflow:auto;font:12px/1.55 ui-monospace,Menlo,monospace;color:#9fb3c8;white-space:pre-wrap}
+  .note{color:var(--dim);font-family:-apple-system,system-ui,sans-serif;font-size:13px}
+  /* ===== routines tab ===== */
+  #rname{display:flex;align-items:center;gap:8px}
+  #rname select{flex:1;font-size:17px;font-weight:700;padding:10px 12px}
+  #top{display:flex;gap:16px;align-items:stretch}
+  #remote{flex:none;width:150px;padding:12px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:8px}
   #grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
-  #grid button{height:30px;border-radius:8px;font-size:12px;padding:0;position:relative;color:#6b717a;box-shadow:2px 2px 4px var(--sh),-2px -2px 4px var(--hi)}
+  #grid button{height:32px;border-radius:8px;font-size:12px;padding:0;position:relative;color:var(--dim2);background:var(--card2)}
   #grid button.has{color:var(--tx)}
-  #grid button.has::after{content:"";position:absolute;right:4px;top:4px;width:5px;height:5px;border-radius:50%;background:var(--ac)}
-  #grid button.sel{color:var(--ac);outline:1.5px solid var(--ac);box-shadow:inset 2px 2px 4px var(--sh),inset -2px -2px 4px var(--hi)}
-  #grid button.hit{background:#3a2a44}
-  .rdot{align-self:flex-end;width:9px;height:9px;border-radius:50%;background:#3a2a44;margin-right:6px;transition:background .15s}
-  .rdot.on{background:var(--ac)}
-  #selInfo{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
-  #selBig{font-size:32px;font-weight:700;line-height:1}
+  #grid button.has::after{content:"";position:absolute;right:3px;top:3px;width:5px;height:5px;border-radius:50%;background:var(--ac)}
+  #grid button.sel{color:#fff;background:var(--ac)} #grid button.sel::after{background:#fff}
+  #grid button.hit{box-shadow:0 0 0 2px var(--ok)}
+  #remote .rdot{width:9px;height:9px;margin:2px 6px 0 0}
+  #selInfo{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0;justify-content:center}
+  #selBig{font-size:30px;font-weight:800;line-height:1.05;letter-spacing:-.5px}
   #selPos{font-size:13px;color:var(--dim)}
-  .chips{display:flex;flex-wrap:wrap;gap:6px}
-  .chips button{padding:7px 11px;border-radius:999px;font-size:13px;position:relative}
-  .chips button.has::after{content:"";position:absolute;right:3px;top:3px;width:5px;height:5px;border-radius:50%;background:var(--ac)}
-  #stepsHead{display:flex;justify-content:space-between;align-items:baseline;margin:16px 2px 8px}
-  #stepsHead span:last-child{font-size:12px;color:var(--dim)}
-  .step{border-radius:14px;background:var(--bg2);margin-bottom:8px;box-shadow:inset 3px 3px 7px var(--sh),inset -3px -3px 7px var(--hi)}
-  .stepRow{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}
-  .bar{width:6px;height:30px;border-radius:3px;flex:none}
+  #gest{margin-top:6px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;overflow:hidden;transition:border-color .2s}
+  .step.open{border-color:var(--line2)}
+  .stepRow{display:flex;align-items:center;gap:11px;padding:11px 12px;cursor:pointer}
+  .bar{width:30px;height:30px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#0d0e11}
   .stepTxt{flex:1;min-width:0}
   .stepTxt b{display:block;font-weight:600}
   .stepTxt span{display:block;font:12px ui-monospace,Menlo,monospace;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .num{font-size:12px;color:var(--dim);width:16px;text-align:right;flex:none}
-  .edit{display:none;padding:0 12px 12px;flex-direction:column;gap:8px}
+  .num{display:none}
+  .edit{display:none;padding:2px 12px 12px;flex-direction:column;gap:9px;border-top:1px solid var(--line);margin-top:0;padding-top:12px}
   .step.open .edit{display:flex}
-  .edit .r{display:flex;align-items:center;gap:8px}
-  .edit .r label{flex:none;width:92px;font-size:13px;color:var(--dim)}
-  .edit .r input,.edit .r select{flex:1}
-  .edit .tools{display:flex;gap:8px}
-  .edit .tools button{flex:1;padding:9px 6px;font-size:13px}
+  .edit .r{display:flex;align-items:center;gap:10px}
+  .edit .r label{flex:none;width:96px;font-size:13px;color:var(--dim)}
+  .edit .r input:not([type=checkbox]),.edit .r select{flex:1}
+  .edit .tools{display:flex;gap:6px;margin-top:2px}
+  .edit .tools button{flex:1;padding:8px 4px;font-size:12px}
   .edit .tools .del{color:var(--bad)}
   .presets{display:flex;flex-wrap:wrap;gap:6px}
-  .presets button{padding:6px 9px;border-radius:9px;font:600 12px ui-monospace,Menlo,monospace;color:var(--kb)}
-  .hint{font-size:12px;color:var(--dim)}
-  #addStep{width:100%;padding:12px;color:var(--ac)}
-  #empty{padding:14px 4px;color:var(--dim);font-size:14px;text-align:center}
-  #dock{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(env(safe-area-inset-bottom) + 12px);background:linear-gradient(transparent,var(--bg) 30%);display:flex;gap:10px;max-width:520px;margin:0 auto}
-  #dock button{flex:1;padding:14px 8px}
-  #dock #bSave{flex:1.4;color:var(--ac)}
-  #dock button{font-size:14px;padding:14px 4px}
-  /* sheet */
-  #shade{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:40}
-  #shade.on{display:block}
-  #sheet{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;z-index:41;background:var(--bg);border-radius:24px 24px 0 0;
-    padding:10px 16px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .25s;max-height:86vh;overflow:auto}
-  #sheet.on{transform:none}
-  #sheet .grab{width:38px;height:5px;border-radius:3px;background:#3a3f47;margin:0 auto 10px}
-  #sheet h2{margin:0 0 10px;font-size:19px}
-  .agrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 14px}
-  .agrid button{display:flex;align-items:center;gap:8px;padding:11px 10px;text-align:left}
-  .agrid button i{width:8px;height:8px;border-radius:50%;flex:none}
-  .agrid button span{display:flex;flex-direction:column;font-size:14px}
-  .agrid button small{font-size:11px;font-weight:400;color:var(--dim)}
-  /* panels */
+  .presets button{padding:5px 9px;border-radius:8px;font:600 12px ui-monospace,Menlo,monospace;color:var(--kb)}
+  #addStep{width:100%;padding:13px;color:var(--ac);background:transparent;border:1.5px dashed rgba(191,90,242,.4);border-radius:14px}
+  #empty{padding:22px 4px;color:var(--dim);font-size:14px;text-align:center}
+  pre{margin:0;max-height:300px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;color:#c9d3df;white-space:pre}
   .panel{display:none} .panel.on{display:block}
-  .set .r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05)}
-  .set .r:last-child{border:0}
-  .set .r input[type=number]{width:90px;text-align:right}
-  .set .r input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac);box-shadow:none}
-  .set p{margin:0 0 8px;font-size:14px;color:var(--dim)} .set p b{color:var(--tx)}
-  pre{margin:0;max-height:260px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;color:#c9d3df;white-space:pre}
-  #log{max-height:140px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;color:#9fb3c8;white-space:pre-wrap}
-  .row2{display:flex;gap:10px;margin-bottom:12px} .row2 button{flex:1;padding:11px 6px;font-size:13px}
-  /* phone preview */
-  #pPrev .wrap{display:flex;gap:14px;align-items:flex-start}
-  #prevSide{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
-  #prevSteps{font-size:12px;color:var(--dim);display:flex;flex-direction:column;gap:4px}
-  #prevSteps div{padding:5px 8px;border-radius:8px}
-  #prevSteps div.now{background:#3a2a44;color:var(--tx)}
-  #prevSteps div.done{color:#5d636c}
-  #prevSide .r{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;line-height:1.25;color:var(--dim)}
-  #prevSide input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac);box-shadow:none}
+  #dock{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 58px);z-index:25;padding:10px 16px;display:none;gap:8px;max-width:560px;margin:0 auto;
+    background:linear-gradient(transparent,var(--bg) 35%)}
+  body.t-routines #dock{display:flex}
+  body.t-routines #app{padding-bottom:calc(env(safe-area-inset-bottom) + 150px)}
+  #dock button{flex:1;padding:13px 6px;font-size:14px}
+  #dock #bSave{flex:1.5}
+  /* ===== preview tab ===== */
+  #prevStage{display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 10px}
+  #prevCtl{display:flex;gap:8px;width:100%}
+  #prevCtl button{flex:1}
+  #prevTitle{font-weight:700;font-size:17px}
+  #prevSteps{font-size:13px;color:var(--dim);display:flex;flex-direction:column;gap:4px}
+  #prevSteps div{padding:8px 10px;border-radius:10px}
+  #prevSteps div.now{background:var(--acbg);color:var(--tx)}
+  #prevSteps div.done{color:var(--dim2)}
   #phoneHost{flex:none}
   #big{position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 12px 12px}
   #big.on{display:flex}
   #bigTop{display:flex;align-items:center;gap:8px;width:100%;max-width:520px;margin-bottom:10px}
   #bigStep{flex:1;font-size:14px;font-weight:600;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #bigHost{flex:1;align-self:stretch;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
-  #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 50px);transform:translateX(-50%);padding:9px 16px;border-radius:999px;
-    background:#2b2f36;font-size:14px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;white-space:nowrap}
+  /* ===== settings ===== */
+  #help p{margin:0 0 10px;font-size:14px;color:var(--dim);line-height:1.45} #help b{color:var(--tx)}
+  #about{text-align:center;color:var(--dim2);font-size:12px;margin:26px 0 8px}
+  /* tab bar */
+  #tabs{position:fixed;left:0;right:0;bottom:0;z-index:35;display:flex;justify-content:center;padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);
+    background:rgba(18,19,23,.86);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-top:1px solid var(--line)}
+  #tabs .in{display:flex;width:100%;max-width:560px}
+  #tabs button{flex:1;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 2px;font-size:10px;font-weight:600;color:var(--dim2);border-radius:10px}
+  #tabs button svg{width:25px;height:25px}
+  #tabs button.on{color:var(--ac);background:transparent}
+  #tabs button:active{transform:none;background:transparent}
+  /* sheet */
+  #shade{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:50}
+  #shade.on{display:block}
+  #sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;z-index:51;background:#15171b;border-radius:22px 22px 0 0;border:1px solid var(--line);
+    padding:10px 16px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.3,1);max-height:86vh;overflow:auto}
+  #sheet.on{transform:none}
+  #sheet .grab{width:38px;height:5px;border-radius:3px;background:#3a3f47;margin:0 auto 12px}
+  #sheet h2{margin:0 0 12px;font-size:20px;font-weight:800}
+  .agrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 16px}
+  .agrid button{display:flex;align-items:center;gap:10px;padding:11px 10px;text-align:left;background:var(--card);border:1px solid var(--line)}
+  .agrid button i{width:9px;height:9px;border-radius:50%;flex:none}
+  .agrid button span{display:flex;flex-direction:column;font-size:14px}
+  .agrid button small{font-size:11px;font-weight:400;color:var(--dim)}
+  .set .r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0}
+  .row2{display:flex;gap:8px;margin-top:10px} .row2 button{flex:1;padding:12px 6px;font-size:13px}
+  #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,-6px);padding:10px 18px;border-radius:999px;
+    background:#2a2d34;border:1px solid var(--line2);font-size:14px;font-weight:600;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:70;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
-<body>
+<body class="t-remote">
 <div id="toast"></div>
+<div id="cglyph" aria-hidden="true"></div>
 <div id="app">
-  <header>
-    <div id="dot" class="dot"></div>
-    <div id="status">Not connected</div>
-    <div id="bat"></div>
-    <div class="ver">v5</div>
+  <header id="hdr">
+    <h1 id="title">Remote</h1>
+    <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
+    <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
 
-  <div id="rname">
-    <select id="rSel" aria-label="Routine"></select>
-    <button id="bRMenu">Edit</button>
-  </div>
-
-  <div id="top">
-    <div class="card" id="remote">
-      <div id="grid"></div>
-      <div class="rdot" id="rdot"></div>
+  <!-- ================= REMOTE ================= -->
+  <section class="tab on" id="tab-remote">
+    <div class="card" id="lastCard" style="margin-top:6px">
+      <div id="lastBtn">–</div>
+      <div id="lastEv">Press a button on the Atom</div>
+      <div id="lastRaw"></div>
     </div>
-    <div id="selInfo">
-      <div class="lbl">Selected</div>
-      <div id="selBig">Button 1</div>
-      <div id="selPos">Row 1 · left</div>
-      <div class="chips" id="gest"></div>
-      <div class="hint">Press a button on the Atom to select it here.</div>
+
+    <div class="sec"><h2>Buttons</h2><button class="ghost" id="resetCounts">Reset counts</button></div>
+    <div class="card" id="remoteBig">
+      <div id="rgrid"></div>
+      <div class="rdot" id="rdot2"></div>
+      <div id="extra"></div>
     </div>
-  </div>
 
-  <div id="stepsHead"><span class="lbl" id="stepsTitle">Steps</span><span id="stepsMeta"></span></div>
-  <div id="steps"></div>
-  <button id="addStep">+ Add step</button>
-
-  <div class="row2" style="margin-top:16px">
-    <button id="bConnect">Connect</button>
-    <button id="bSets">Settings</button>
-    <button id="bCode">Script</button>
-  </div>
-
-  <div class="card panel" id="pPrev">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <span class="lbl">Spectator phone preview</span>
-      <span style="display:flex;gap:8px"><button id="bBig" style="padding:7px 12px;font-size:13px">⤢ Big</button><button id="bPlay" style="padding:7px 14px;font-size:13px;color:var(--ac)">▶ Play</button></span>
+    <div class="sec"><h2>Atom</h2></div>
+    <div class="list">
+      <div class="r" style="flex-direction:column;align-items:stretch;gap:12px"><span>LED color</span><div class="leds" id="leds"></div></div>
+      <div class="r"><span>Vibrate</span><span style="display:flex;gap:6px"><button id="bBuzz1">Short</button><button id="bBuzz2">Pattern</button></span></div>
+      <div class="r"><span>Battery</span><span class="val" id="infBat">–</span></div>
+      <div class="r"><span>Firmware</span><span class="val" id="infFw">–</span></div>
+      <div class="r"><span>Name</span><span class="val" id="infName">–</span></div>
     </div>
-    <div class="wrap">
-      <div id="phoneHost"></div>
-      <div id="prevSide">
-        <div id="prevTitle" style="font-weight:600">Button 1 · Click</div>
-        <div id="prevSteps"></div>
-        <div style="flex:1"></div>
-        <div class="r"><span>Play when the Atom button is pressed</span><input type="checkbox" id="sPrevAtom"></div>
-        <div class="r"><span>Slow motion</span><input type="checkbox" id="sSlow"></div>
-        <div class="r"><span>Clipboard at start</span><input id="sClip" placeholder="empty" style="width:96px;padding:6px 8px;font-size:12px" autocorrect="off" spellcheck="false"></div>
-        <div class="r"><span>Start on lock screen</span><input type="checkbox" id="sLock"></div>
-        <div class="r"><span id="lockLbl">Lock screen picture</span><span style="display:flex;gap:6px"><button id="bLockPic" style="padding:6px 10px;font-size:12px">Choose</button><button id="bLockClr" style="padding:6px 10px;font-size:12px;display:none">×</button></span></div>
-        <input type="file" id="lockFile" accept="image/*" style="display:none">
+
+    <div class="sec"><h2>Keyboard mode</h2><button class="ghost" id="clearKeys">Clear</button></div>
+    <div class="card"><div id="keys"><span class="note">When the Atom types as a keyboard, the keys show here.</span></div></div>
+
+    <div class="sec"><h2>Atom log</h2><button class="ghost" id="bClr">Clear</button></div>
+    <div class="card"><div id="log"><span class="note">Nothing yet</span></div></div>
+  </section>
+
+  <!-- ================= ROUTINES ================= -->
+  <section class="tab" id="tab-routines">
+    <div id="rname" style="margin-top:6px">
+      <select id="rSel" aria-label="Routine"></select>
+      <button id="bRMenu">Edit</button>
+    </div>
+
+    <div class="card" style="margin-top:12px;padding:12px">
+      <div id="top">
+        <div id="remote">
+          <div id="grid"></div>
+          <div class="rdot" id="rdot"></div>
+        </div>
+        <div id="selInfo">
+          <div class="lbl">Selected</div>
+          <div id="selBig">Button 1</div>
+          <div id="selPos">Row 1 · left</div>
+          <div class="seg" id="gest"></div>
+        </div>
       </div>
     </div>
-  </div>
+    <div class="hint" style="margin:8px 4px 0">Tap a button here, or press it on the Atom.</div>
 
-  <div class="card panel set" id="pSets">
-    <div class="lbl" style="margin-bottom:6px">Settings</div>
-    <div class="r"><span>Auto connect</span><input type="checkbox" id="sAuto"></div>
-    <div class="r"><span>Upload when the Atom connects</span><input type="checkbox" id="sAutoUp"></div>
-    <div class="r"><span>Spotlight open wait (ms)</span><input type="number" id="sSpot" min="50" max="3000" step="50"></div>
-    <div class="r"><span>Wait after typing (ms)</span><input type="number" id="sAfter" min="0" max="3000" step="50"></div>
-    <div class="r"><span>App load wait (ms)</span><input type="number" id="sLaunch" min="200" max="4000" step="50"></div>
-    <div class="r"><span>Double-click time (ms)</span><input type="number" id="sDbl" min="150" max="800" step="10"></div>
-    <div class="r"><span>Saved app name</span><input id="sApp" maxlength="12" style="width:120px" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
-    <div class="r"><span>Start it when the Atom turns on</span><input type="checkbox" id="sBoot"></div>
-    <div class="r"><span>Atom buzz on each routine</span><input type="checkbox" id="sBuzz"></div>
-    <div class="r"><span>Help</span><button id="bHelp" style="padding:8px 14px">Show</button></div>
-    <div id="help" style="display:none;padding-top:8px">
+    <div class="sec"><h2 id="stepsTitle">Steps</h2><small id="stepsMeta"></small></div>
+    <div id="steps"></div>
+    <button id="addStep">+ Add step</button>
+
+    <div class="sec"><h2>MagiScript</h2><button class="ghost" id="bCode">Show</button></div>
+    <div class="card panel" id="pCode">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span id="codeChk" style="font-size:13px;font-weight:600"></span>
+        <button id="bCopy" style="padding:6px 12px;font-size:12px">Copy</button>
+      </div>
+      <pre id="code"></pre>
+    </div>
+  </section>
+
+  <!-- ================= PREVIEW ================= -->
+  <section class="tab" id="tab-preview">
+    <div class="card" id="prevStage" style="margin-top:6px">
+      <div id="prevTitle">Button 1 · Click</div>
+      <div id="phoneHost"></div>
+      <div id="prevCtl"><button id="bPlay" class="pri">▶ Play</button><button id="bBig">Full screen</button></div>
+    </div>
+    <div class="sec"><h2>Steps</h2></div>
+    <div class="card" style="padding:8px"><div id="prevSteps"></div></div>
+    <div class="sec"><h2>Preview options</h2></div>
+    <div class="list" id="prevSide">
+      <div class="r"><span>Play when an Atom button is pressed</span><input type="checkbox" id="sPrevAtom"></div>
+      <div class="r"><span>Slow motion</span><input type="checkbox" id="sSlow"></div>
+      <div class="r"><span>Clipboard at start</span><input id="sClip" placeholder="Empty" style="width:150px" autocorrect="off" spellcheck="false"></div>
+      <div class="r"><span>Start on lock screen</span><input type="checkbox" id="sLock"></div>
+      <div class="r"><span id="lockLbl">Lock screen picture<small>A screenshot of your own lock screen</small></span><span style="display:flex;gap:6px"><button id="bLockPic">Choose</button><button id="bLockClr" style="display:none">Remove</button></span></div>
+    </div>
+    <input type="file" id="lockFile" accept="image/*" style="display:none">
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section class="tab" id="tab-settings">
+    <div class="sec" style="margin-top:10px"><h2>Connection</h2></div>
+    <div class="list">
+      <div class="r"><span>Auto connect</span><input type="checkbox" id="sAuto"></div>
+      <div class="r"><span>Upload when the Atom connects</span><input type="checkbox" id="sAutoUp"></div>
+      <div class="r"><span>Connect glyph</span><input type="checkbox" id="sGly"></div>
+    </div>
+    <div class="sec"><h2>Save to Atom</h2></div>
+    <div class="list">
+      <div class="r"><span>Mini-app name<small>a–z, 0–9, _ and -, up to 12</small></span><input id="sApp" maxlength="12" style="width:130px" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+      <div class="r"><span>Start it when the Atom turns on</span><input type="checkbox" id="sBoot"></div>
+    </div>
+    <div class="sec"><h2>Timing</h2></div>
+    <div class="list">
+      <div class="r"><span>Spotlight open wait<small>ms</small></span><input type="number" id="sSpot" min="50" max="3000" step="50"></div>
+      <div class="r"><span>Wait after typing<small>ms</small></span><input type="number" id="sAfter" min="0" max="3000" step="50"></div>
+      <div class="r"><span>App load wait<small>ms</small></span><input type="number" id="sLaunch" min="200" max="4000" step="50"></div>
+      <div class="r"><span>Double-click time<small>ms</small></span><input type="number" id="sDbl" min="150" max="800" step="10"></div>
+    </div>
+    <div class="sec"><h2>Feedback</h2></div>
+    <div class="list">
+      <div class="r"><span>Atom buzzes when a routine runs</span><input type="checkbox" id="sBuzz"></div>
+      <div class="r"><span>Atom buzzes on each click<small>Remote tab</small></span><input type="checkbox" id="sEcho"></div>
+      <div class="r"><span>Phone haptic on each click</span><input type="checkbox" id="sHap"></div>
+      <div class="r"><span>Log press and release</span><input type="checkbox" id="sRaw"></div>
+    </div>
+    <div class="sec"><h2>Help</h2></div>
+    <div class="card" id="help">
       <p><b>1. Pair the Atom as a keyboard.</b> Open iOS Settings › Bluetooth and pair the Atom. Accept the keyboard prompt. Do this one time only.</p>
-      <p><b>2. Connect this page.</b> Open this page in Aura and tap Connect. The page finds your Atom.</p>
-      <p><b>3. Make routines.</b> Tap a button on the remote picture (or press it on the Atom). Pick Click, Double or Hold. Add steps.</p>
-      <p><b>4. Upload or save.</b> <b>Upload</b> runs the routine on the Atom until it turns off. <b>Save to Atom</b> stores it on the Atom as a mini-app and starts it each time the Atom turns on. After you save, you do not need Aura: the Atom types the steps in any app.</p>
-      <p><b>Open app</b> presses ⌘Space (Spotlight), types the app name and presses Enter. Short names are faster: type “calc” for Calculator.</p>
-      <p><b>Change a routine:</b> edit it here, then tap Save to Atom again. The new version replaces the old one.</p>
-      <p><b>On-screen keyboard gone?</b> Press the Atom power button one time to show it again.</p>
+      <p><b>2. Connect.</b> Open this page in Aura and tap Connect at the top. Close the PeekSmith app first.</p>
+      <p><b>3. Make routines.</b> In Routines, tap a button on the remote picture (or press it on the Atom). Pick Click, Double or Hold. Add steps.</p>
+      <p><b>4. Check them.</b> Preview plays the routine on a spectator phone. Test runs it on your own phone.</p>
+      <p><b>5. Save to Atom.</b> The routine is stored on the Atom and starts each time the Atom turns on. After that you do not need Aura: the Atom types the steps in any app. Upload runs it only until the Atom turns off.</p>
+      <p><b>Open app</b> presses ⌘Space, types the app name and presses Enter. Short names are faster: “calc” opens Calculator.</p>
+      <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-  </div>
-
-  <div class="card panel" id="pCode">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <span class="lbl">MagiScript <span id="codeChk" style="text-transform:none;letter-spacing:0;font-weight:600"></span></span>
-      <button id="bCopy" style="padding:6px 12px;font-size:12px">Copy</button>
-    </div>
-    <pre id="code"></pre>
-  </div>
-
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-      <span class="lbl">Atom log</span><button id="bClr" style="padding:5px 11px;font-size:12px">Clear</button>
-    </div>
-    <div id="log"></div>
-  </div>
+    <div id="about">Atom Routines · v6</div>
+  </section>
 </div>
 
 <div id="dock">
-  <button id="bPrev">Preview</button>
   <button id="bTest">Test</button>
   <button id="bUp">Upload</button>
-  <button id="bSave">Save to Atom</button>
+  <button id="bSave" class="pri">Save to Atom</button>
 </div>
 
-<div id="big"><div id="bigTop"><div id="bigStep">Button 1 · Click</div><button id="bigPlay" style="padding:8px 14px;color:var(--ac)">▶ Play</button><button id="bigX" style="padding:8px 14px">Close</button></div><div id="bigHost"></div></div>
+<nav id="tabs"><div class="in">
+  <button data-tab="remote" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M9.5 6h.01M12 6h.01M14.5 6h.01M9.5 8.5h.01M12 8.5h.01M14.5 8.5h.01M9.5 11h.01M12 11h.01M14.5 11h.01" stroke-width="2.4" stroke-linecap="round"/><circle cx="14.5" cy="18" r=".9" fill="currentColor" stroke="none"/></svg>Remote</button>
+  <button data-tab="routines"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.4"/><circle cx="4.5" cy="12" r="1.4"/><circle cx="4.5" cy="18" r="1.4"/></svg>Routines</button>
+  <button data-tab="preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor"/></svg>Preview</button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Settings</button>
+</div></nav>
+
+<div id="big"><div id="bigTop"><div id="bigStep">Button 1 · Click</div><button id="bigPlay" class="pri">▶ Play</button><button id="bigX">Close</button></div><div id="bigHost"></div></div>
 <div id="shade"></div>
 <div id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
 
@@ -239,16 +354,17 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
 const ACTIONS = {
-  open:  { name: 'Open app',     note: 'Spotlight + type', color: '#6fd3ff', def: () => ({ app: 'Calculator' }) },
-  app:   { name: 'App action',   note: 'New note, message…', color: '#5fe0a0', def: () => ({ a: 'note', text: '', to: '' }) },
-  type:  { name: 'Type text',    note: 'Types fast',       color: '#6fd3ff', def: () => ({ text: '', enter: false }) },
-  key:   { name: 'Key / combo',  note: '⌘V, Enter, arrows', color: '#6fd3ff', def: () => ({ key: 'return', times: 1 }) },
-  edit:  { name: 'Edit / system', note: 'Copy, paste, undo…', color: '#ffcc66', def: () => ({ op: 'copy' }) },
-  wait:  { name: 'Wait',         note: 'Milliseconds',     color: '#8b929c', def: () => ({ ms: 300 }) },
-  home:  { name: 'Go home',      note: '⌘H',               color: '#6fd3ff', def: () => ({}) },
-  media: { name: 'Media key',    note: 'Play, volume',     color: '#6fd3ff', def: () => ({ m: 'MEDIA_PLAY_PAUSE' }) },
-  buzz:  { name: 'Vibrate Atom', note: 'Pattern . - =',    color: '#bf5af2', def: () => ({ p: '..' }) },
-  led:   { name: 'Atom LED',     note: 'Color, blink',     color: '#bf5af2', def: () => ({ c: 'p', mode: '=' }) }
+  // ic = short badge shown on the step
+  open:  { ic: 'App', name: 'Open app',     note: 'Spotlight + type', color: '#6fd3ff', def: () => ({ app: 'Calculator' }) },
+  app:   { ic: 'New', name: 'App action',   note: 'New note, message…', color: '#5fe0a0', def: () => ({ a: 'note', text: '', to: '' }) },
+  type:  { ic: 'Aa', name: 'Type text',    note: 'Types fast',       color: '#6fd3ff', def: () => ({ text: '', enter: false }) },
+  key:   { ic: '⌘', name: 'Key / combo',  note: '⌘V, Enter, arrows', color: '#6fd3ff', def: () => ({ key: 'return', times: 1 }) },
+  edit:  { ic: '⧉', name: 'Edit / system', note: 'Copy, paste, undo…', color: '#ffcc66', def: () => ({ op: 'copy' }) },
+  wait:  { ic: '⏱', name: 'Wait',         note: 'Milliseconds',     color: '#8b929c', def: () => ({ ms: 300 }) },
+  home:  { ic: '⌂', name: 'Go home',      note: '⌘H',               color: '#6fd3ff', def: () => ({}) },
+  media: { ic: '♪', name: 'Media key',    note: 'Play, volume',     color: '#6fd3ff', def: () => ({ m: 'MEDIA_PLAY_PAUSE' }) },
+  buzz:  { ic: '≋', name: 'Vibrate Atom', note: 'Pattern . - =',    color: '#bf5af2', def: () => ({ p: '..' }) },
+  led:   { ic: '●', name: 'Atom LED',     note: 'Color, blink',     color: '#bf5af2', def: () => ({ c: 'p', mode: '=' }) }
 };
 // App actions: open the app with Spotlight, wait for it, press its shortcut, then type.
 const APP_ACTS = {
@@ -305,7 +421,7 @@ function sample(){
 let db;
 try { db = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
 if (!db || !Array.isArray(db.routines) || !db.routines.length) db = { routines: [sample()], active: null, sel: { b: 1, g: 'click' } };
-db.set = Object.assign({ auto: true, autoUp: false, spot: 300, after: 200, dbl: 300, buzz: false, prevAtom: true, slow: false, launch: 700, lock: false, appName: 'routines', boot: true, clip: '' }, db.set || {});
+db.set = Object.assign({ auto: true, autoUp: false, spot: 300, after: 200, dbl: 300, buzz: false, prevAtom: true, slow: false, launch: 700, lock: false, appName: 'routines', boot: true, clip: '', gly: true, echo: false, hap: true, raw: false }, db.set || {});
 db.sel = db.sel || { b: 1, g: 'click' };
 if (!db.routines.find(r => r.id === db.active)) db.active = db.routines[0].id;
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) {} };
@@ -315,7 +431,7 @@ const stepsOf = (b, g) => R().map[keyOf(b, g)] || [];
 let openStep = -1;
 
 /* ================= toast + log ================= */
-function toast(t){ const el = $('toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(el._t); el._t = setTimeout(() => el.style.opacity = 0, 1800); }
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1900); }
 let logLines = [];
 function log(t){
   const d = new Date();
@@ -323,7 +439,7 @@ function log(t){
   if (logLines.length > 60) logLines.length = 60;
   $('log').textContent = logLines.join('\n');
 }
-$('bClr').onclick = () => { logLines = []; $('log').textContent = ''; };
+$('bClr').onclick = () => { logLines = []; $('log').innerHTML = '<span class="note">Nothing yet</span>'; };
 
 /* ================= render ================= */
 function stepSummary(s){
@@ -444,7 +560,7 @@ function renderSteps(){
     const A = ACTIONS[s.t];
     const el = document.createElement('div');
     el.className = 'step' + (i === openStep ? ' open' : '');
-    el.innerHTML = `<div class="stepRow"><span class="num">${i + 1}</span><div class="bar" style="background:${A.color}"></div>
+    el.innerHTML = `<div class="stepRow"><span class="num">${i + 1}</span><div class="bar" style="background:${A.color}">${A.ic || ''}</div>
       <div class="stepTxt"><b>${A.name}</b><span>${esc(stepSummary(s))}</span></div><span style="color:var(--dim)">${i === openStep ? '▴' : '▾'}</span></div>
       <div class="edit">${editorHtml(s, i)}</div>`;
     el.querySelector('.stepRow').onclick = () => { openStep = openStep === i ? -1 : i; renderSteps(); };
@@ -538,16 +654,14 @@ function bindSet(id, key, num){
     save(); renderMeta();
   };
 }
-bindSet('sAuto', 'auto'); bindSet('sAutoUp', 'autoUp'); bindSet('sSpot', 'spot'); bindSet('sAfter', 'after'); bindSet('sDbl', 'dbl'); bindSet('sBoot', 'boot');
+bindSet('sAuto', 'auto'); bindSet('sAutoUp', 'autoUp'); bindSet('sSpot', 'spot'); bindSet('sAfter', 'after'); bindSet('sDbl', 'dbl'); bindSet('sGly', 'gly'); bindSet('sEcho', 'echo'); bindSet('sHap', 'hap'); bindSet('sRaw', 'raw'); bindSet('sBoot', 'boot');
 $('sApp').value = db.set.appName; $('sApp').onchange = () => { const v = $('sApp').value.toLowerCase().replace(/[^a-z0-9_-]/g, '').replace(/^_+/, '').slice(0, 12) || 'routines'; db.set.appName = v; $('sApp').value = v; save(); }; bindSet('sLaunch', 'launch'); bindSet('sBuzz', 'buzz');
-$('bSets').onclick = () => { const on = $('pSets').classList.toggle('on'); $('bSets').classList.toggle('on', on); };
-$('bHelp').onclick = () => { const h = $('help'); const on = h.style.display === 'none'; h.style.display = on ? 'block' : 'none'; $('bHelp').textContent = on ? 'Hide' : 'Show'; };
 async function showCode(){
   const code = buildScript(); $('code').textContent = code;
   try { const bc = await compile(code); $('codeChk').textContent = '✓ Compiles · ' + bc.length + ' bytes'; $('codeChk').style.color = 'var(--ok)'; }
   catch (e) { $('codeChk').textContent = e.message; $('codeChk').style.color = 'var(--bad)'; }
 }
-$('bCode').onclick = () => { const on = $('pCode').classList.toggle('on'); $('bCode').classList.toggle('on', on); if (on) showCode(); };
+$('bCode').onclick = () => { const on = $('pCode').classList.toggle('on'); $('bCode').textContent = on ? 'Hide' : 'Show'; if (on) showCode(); };
 $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(buildScript()); toast('Script copied'); } catch (e) { toast('Copy failed'); } };
 
 /* ================= MagiScript generator ================= */
@@ -650,7 +764,6 @@ function renderPrevList(list, cur){
 }
 async function playPreview(b = db.sel.b, g = db.sel.g){
   const my = ++runId, slow = db.set.slow ? 4 : 1, st = db.set, stop = () => my !== runId;
-  $('pPrev').classList.add('on'); $('bPrev').classList.add('on');
   const list = stepsOf(b, g);
   sim.reset({ lock: !!db.set.lock, lockImg });
   sim.setClip(db.set.clip || '');
@@ -709,12 +822,11 @@ function fitBig(){
   sim.fit(Math.floor(Math.min(w, h / k, 430)));
 }
 function openBig(){ $('big').classList.add('on'); $('bigHost').appendChild(sim.el); fitBig(); }
-function closeBig(){ $('big').classList.remove('on'); $('phoneHost').appendChild(sim.el); sim.fit(200); }
+function closeBig(){ $('big').classList.remove('on'); $('phoneHost').appendChild(sim.el); fitPhone(); }
 $('bBig').onclick = () => { openBig(); playPreview(); };
 $('bigPlay').onclick = () => playPreview();
 $('bigX').onclick = closeBig;
 window.addEventListener('resize', () => { if ($('big').classList.contains('on')) fitBig(); });
-$('bPrev').onclick = () => { playPreview(); setTimeout(() => $('pPrev').scrollIntoView({ behavior: 'smooth', block: 'center' }), 50); };
 $('bPlay').onclick = () => playPreview();
 bindSet('sPrevAtom', 'prevAtom'); bindSet('sSlow', 'slow'); bindSet('sLock', 'lock');
 $('sClip').value = db.set.clip || ''; $('sClip').oninput = () => { db.set.clip = $('sClip').value; save(); };
@@ -744,64 +856,226 @@ $('lockFile').onchange = () => {
 };
 renderPrevList(stepsOf(db.sel.b, db.sel.g), -1);
 
+/* ================= tabs ================= */
+const TITLES = { remote: 'Remote', routines: 'Routines', preview: 'Preview', settings: 'Settings' };
+let curTab = 'remote';
+function showTab(t){
+  curTab = t; db.tab = t; save();
+  document.querySelectorAll('.tab').forEach(el => el.classList.toggle('on', el.id === 'tab-' + t));
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  document.body.className = 't-' + t;
+  $('title').textContent = TITLES[t];
+  window.scrollTo(0, 0);
+  if (t === 'preview'){ fitPhone(); renderPrevList(stepsOf(db.sel.b, db.sel.g), -1); }
+}
+function fitPhone(){
+  if ($('big').classList.contains('on')) return;
+  const w = Math.min(300, ($('prevStage').clientWidth || 320) - 40);
+  sim.fit(Math.max(200, w));
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+window.addEventListener('scroll', () => $('hdr').classList.toggle('sc', window.scrollY > 4), { passive: true });
+window.addEventListener('resize', () => { if (curTab === 'preview') fitPhone(); });
+
 /* ================= Atom connection ================= */
-let atom = null, busy = false, userOff = false;
+let atom = null, busy = false, userOff = false, wasOn = false, showDots = true;
 function setStatus(t, cls){ $('status').textContent = t; $('dot').className = 'dot' + (cls ? ' ' + cls : ''); }
-const rdot = $('rdot');
+const rdot = $('rdot'), rdot2 = $('rdot2');
+const haptic = () => { try { if (window.Aura && Aura.haptic) Aura.haptic('impact', { style: 'medium' }); } catch (e) {} };
 function flashKey(n){
   const k = $('grid').querySelector(`[data-n="${n}"]`); if (!k) return;
   k.classList.add('hit'); setTimeout(() => k.classList.remove('hit'), 220);
   rdot.classList.add('on'); setTimeout(() => rdot.classList.remove('on'), 180);
 }
+
+/* ---- remote tab: 3 slots of 4 buttons, like the real remote ---- */
+const rkeys = {}, counts = {};
+function makeKey(n, parent){
+  const el = document.createElement('div'); el.className = 'key';
+  el.innerHTML = `${n}<span class="n" id="c${n}"></span>`;
+  parent.appendChild(el); rkeys[n] = el; return el;
+}
+(() => {
+  const slots = [0, 1, 2].map(() => { const d = document.createElement('div'); d.className = 'slot'; $('rgrid').appendChild(d); return d; });
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) makeKey(r * 3 + c + 1, slots[c]);
+})();
+const keyFor = n => rkeys[n] || makeKey(n, $('extra'));
+function bump(n){ counts[n] = (counts[n] || 0) + 1; const c = $('c' + n); if (c) c.textContent = counts[n]; }
+function flashR(el, cls){ el.classList.remove('flash', 'long'); void el.offsetWidth; el.classList.add(cls); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove(cls), 350); }
+$('resetCounts').onclick = () => { for (const n in counts){ counts[n] = 0; const c = $('c' + n); if (c) c.textContent = ''; } };
+const EV_NAMES = { press: 'press', release: 'release', click: 'click', longpress: 'long press', repeatpress: 'repeat' };
+const evName = (ev, clicks) => clicks > 1 ? (clicks === 2 ? 'double click' : clicks === 3 ? 'triple click' : clicks + '× click') : (EV_NAMES[ev] || ev);
+function remoteInput(d){
+  const n = d.button + 1, el = keyFor(n);
+  if (d.event === 'press'){ el.classList.add('down'); if (db.set.raw) log(`#${n} press`); return; }
+  if (d.event === 'release'){ el.classList.remove('down'); if (db.set.raw) log(`#${n} release`); return; }
+  const name = evName(d.event, d.clicks);
+  $('lastBtn').textContent = n; $('lastEv').textContent = name; $('lastRaw').textContent = d.raw;
+  bump(n); flashR(el, d.event === 'longpress' || d.event === 'repeatpress' ? 'long' : 'flash');
+  rdot2.classList.add('on'); setTimeout(() => rdot2.classList.remove('on'), 180);
+  log(`#${n} ${name}   (${d.raw})`);
+  if (db.set.hap) haptic();
+  if (db.set.echo && atom) atom.vibrate('.').catch(() => {});
+}
+/* LED + vibrate */
+[['r', '#ff453a'], ['g', '#30d158'], ['b', '#0a84ff'], ['y', '#ffd60a'], ['o', '#ff9f0a'], ['p', '#bf5af2'], ['c', '#64d2ff'], ['w', '#ffffff'], [null, '#2a2d34']].forEach(([code, css]) => {
+  const b = document.createElement('button'); b.className = 'led'; b.style.background = css;
+  b.setAttribute('aria-label', code ? 'LED ' + code : 'LED off'); if (!code){ b.textContent = '×'; b.style.color = '#8e939c'; }
+  b.onclick = () => { if (atom && atom.connected) atom.led(code).catch(e => log(e.message)); else toast('Connect the Atom first'); };
+  $('leds').appendChild(b);
+});
+$('bBuzz1').onclick = () => { if (atom && atom.connected) atom.vibrate('.').catch(e => log(e.message)); else toast('Connect the Atom first'); };
+$('bBuzz2').onclick = () => { if (atom && atom.connected) atom.vibrate('.-.').catch(e => log(e.message)); else toast('Connect the Atom first'); };
+/* keyboard mode */
+let keyLog = [];
+const KEY_NAMES = { ' ': '␣', Enter: '⏎', Backspace: '⌫', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Tab: '⇥', Escape: 'esc' };
+document.addEventListener('keydown', e => {
+  if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+  const mods = (e.metaKey ? '⌘' : '') + (e.ctrlKey ? '⌃' : '') + (e.altKey ? '⌥' : '') + (e.shiftKey && e.key.length > 1 ? '⇧' : '');
+  const k = mods + (KEY_NAMES[e.key] || (e.key.length === 1 ? e.key : '[' + e.key + ']'));
+  if (/^\[(Meta|Shift|Control|Alt)\]$/.test(k.replace(/[⌘⌃⌥⇧]/g, ''))) return;
+  keyLog.push(k); if (keyLog.length > 60) keyLog.shift();
+  $('keys').textContent = keyLog.join(' ');
+  if (curTab === 'remote'){ $('lastBtn').textContent = k; $('lastEv').textContent = 'key (keyboard mode)'; $('lastRaw').textContent = 'key=' + e.key + '  code=' + e.code; }
+  log('key ' + k + ' (' + e.code + ')');
+  e.preventDefault();
+});
+$('clearKeys').onclick = () => { keyLog = []; $('keys').innerHTML = '<span class="note">When the Atom types as a keyboard, the keys show here.</span>'; };
+
+/* ---- battery ---- */
+function showBatt(p, chg){
+  const b = $('batt');
+  if (p == null || !Number.isFinite(+p)){ b.classList.remove('on'); $('infBat').textContent = '–'; return; }
+  p = Math.max(0, Math.min(100, Math.round(+p)));
+  $('bat').textContent = p + '%'; $('battLvl').style.width = Math.max(4, p) + '%';
+  b.classList.add('on'); b.classList.toggle('low', p <= 20); b.classList.toggle('mid', p > 20 && p <= 40);
+  if (chg != null) b.classList.toggle('chg', !!chg);
+  $('infBat').textContent = p + '%' + (b.classList.contains('chg') ? ' · charging' : '');
+}
 async function readBatt(){
   if (!atom || !atom.connected) return;
-  try { const p = await atom.battery(); $('bat').textContent = Math.round(+p) + '%'; } catch (e) {}
+  let p = null, c = null;
+  try { p = await atom.battery(); } catch (e) {}
+  try { c = await atom.isCharging(); } catch (e) {}
+  if (p != null) showBatt(p, c);
 }
 setInterval(readBatt, 60000);
 
+/* ---- connect glyph (the remote: 3 slots of 4 buttons + the round dot) ---- */
+const GC = '#bf5af2', gEl = $('cglyph');
+let glyT = null, glySearching = false;
+function glySvg(){
+  let k = '';
+  for (let c = 0; c < 3; c++) for (let r = 0; r < 4; r++)
+    k += `<rect class="k" data-i="${c * 4 + r}" x="${13.9 + c * 4.7}" y="${5.6 + r * 3.9}" width="2.9" height="3" rx=".6" fill="${GC}" stroke="none" opacity=".25"/>`;
+  return `<svg viewBox="0 0 40 40" fill="none" stroke="${GC}" stroke-width="2.2" stroke-linejoin="round"><rect x="10.5" y="1.5" width="19" height="37" rx="3.5"/>
+    ${[0, 1, 2].map(c => `<rect x="${13.2 + c * 4.7}" y="4.5" width="4.3" height="16.8" rx="1" stroke-width="1.1"/>`).join('')}
+    ${k}<circle class="ld" cx="25.6" cy="34.2" r="1.5" fill="${GC}" stroke="none" opacity=".25" style="transition:opacity .2s"/></svg>`;
+}
+function glyHide(){ gEl.style.opacity = 0; setTimeout(() => { if (gEl.style.opacity === '0') gEl.innerHTML = ''; }, 350); }
+function glyphShow(){
+  if (!db.set.gly) return;
+  clearTimeout(glyT); glySearching = false;
+  gEl.innerHTML = glySvg() + '<span class="gp"></span>'; gEl.style.opacity = 1;
+  const ld = gEl.querySelector('.ld');
+  gEl.querySelectorAll('.k').forEach(k => setTimeout(() => k.setAttribute('opacity', '1'), 120 + (+k.dataset.i) * 45));
+  [0, 1, 2].forEach(i => setTimeout(() => ld.setAttribute('opacity', i % 2 ? '.25' : '1'), 750 + i * 160));
+  setTimeout(() => ld.setAttribute('opacity', '1'), 1250);
+  if (atom && atom.connected) Promise.race([atom.battery(), sleep(1500).then(() => null)]).then(p => {
+    const g = gEl.querySelector('.gp'); if (!g || p == null || !Number.isFinite(+p)) return;
+    p = Math.max(0, Math.min(100, Math.round(+p)));
+    g.textContent = p + '%'; g.style.opacity = 1;
+    if (p <= 20){ g.style.color = '#ff453a'; g.classList.add('lowb'); ld.setAttribute('fill', '#ff453a'); ld.classList.add('lowb'); }
+    showBatt(p);
+  }).catch(() => {});
+  glyT = setTimeout(glyHide, 2800);
+}
+function glyphOff(){
+  if (!db.set.gly) return;
+  clearTimeout(glyT); glySearching = false;
+  gEl.innerHTML = glySvg(); gEl.style.opacity = 1;
+  const svg = gEl.querySelector('svg');
+  gEl.querySelectorAll('.k,.ld').forEach(k => k.setAttribute('opacity', '1'));
+  svg.insertAdjacentHTML('beforeend', '<rect class="wp" x="8" y="0" width="24" height="0" fill="#000" stroke="none" style="transition:height .7s linear"/><path class="ln" d="M7 0h26" stroke="#ff453a" stroke-width="2.4" style="opacity:0;transition:transform .7s linear"/>');
+  setTimeout(() => {
+    svg.querySelector('.wp').setAttribute('height', '40');
+    const ln = svg.querySelector('.ln'); ln.style.opacity = 1; ln.style.transform = 'translateY(40px)';
+    setTimeout(() => { ln.style.transition = 'opacity .2s'; ln.style.opacity = 0; }, 700);
+  }, 450);
+  glyT = setTimeout(glyHide, 1700);
+}
+function glySearch(on){
+  if (on){
+    if (!db.set.gly || glySearching || (atom && atom.connected)) return;
+    clearTimeout(glyT); glySearching = true;
+    gEl.innerHTML = glySvg() + '<span class="gd"><i></i><i></i><i></i></span>'; gEl.style.opacity = 1;
+  } else if (glySearching){ glySearching = false; glyHide(); }
+}
+
+/* ---- connect ---- */
 async function connect(quiet){
   if (busy || (atom && atom.connected)) return;
-  if (!window.AuraAtom || !AuraAtom.isAvailable()){ setStatus('Open this page in Aura to connect', 'bad'); return; }
-  busy = true; userOff = false; $('bConnect').disabled = true;
+  if (!window.AuraAtom || !AuraAtom.isAvailable()){ setStatus('Open in Aura', 'bad'); if (!quiet) toast('Open this page in Aura to connect'); return; }
+  busy = true; userOff = false;
   try {
     atom = new AuraAtom({ lang: 'en', timeout: 15, autoReconnect: false });
     atom.on('status', s => {
-      if (s.state === 'scanning') setStatus(quiet ? 'Auto connect: searching…' : 'Searching for Atom…', 'warn');
+      if (s.state === 'scanning'){ setStatus('Searching…', 'warn'); if (showDots) glySearch(true); }
       else if (s.state === 'connecting') setStatus('Connecting…', 'warn');
       else if (s.state === 'connected') setStatus(s.name || 'Connected', 'ok');
     });
     atom.on('connect', d => {
-      log('Connected: ' + d.name); $('bConnect').textContent = 'Disconnect';
-      try { if (window.Aura && Aura.haptic) Aura.haptic('impact', { style: 'medium' }); } catch (e) {}
-      setTimeout(readBatt, 500);
-      if (db.set.autoUp) setTimeout(() => upload(false), 900);
+      log('Connected: ' + d.name); $('infName').textContent = d.name || '–';
+      wasOn = true; showDots = false; glyphShow();
+      haptic(); setTimeout(haptic, 160);
+      atom.vibrate('..').catch(() => {});
+      setTimeout(async () => {
+        await readBatt();
+        try { fwVer = await atom.firmware(); $('infFw').textContent = fwVer; } catch (e) {}
+      }, 600);
+      if (db.set.autoUp) setTimeout(() => upload(false), 1400);
     });
     atom.on('disconnect', () => {
-      log('Disconnected'); setStatus('Disconnected', ''); $('bConnect').textContent = 'Connect'; $('bat').textContent = '';
+      log('Disconnected'); setStatus('Connect', '');
+      if (wasOn){ wasOn = false; glyphOff(); }
+      showBatt(null); Object.values(rkeys).forEach(k => k.classList.remove('down'));
+      showDots = true;
       if (db.set.auto && !userOff) setTimeout(() => connect(true), 2500);
     });
     atom.on('button', d => {
+      remoteInput(d);
       if (d.event !== 'click' && !/^click\d/.test(d.event) && d.event !== 'longpress') return;
       const n = d.button + 1;
       if (n < 1 || n > 12) return;
       const g = d.event === 'longpress' ? 'hold' : (d.clicks === 2 ? 'double' : 'click');
       flashKey(n);
       if (n !== db.sel.b || g !== db.sel.g){ db.sel.b = n; db.sel.g = g; openStep = -1; save(); renderAll(); }
-      if (db.set.prevAtom && $('pPrev').classList.contains('on')) playPreview(n, g);
+      if (db.set.prevAtom && curTab === 'preview') playPreview(n, g);
     });
     atom.on('line', ({ line }) => { if (!/^isb\d+,/.test(line)) log('« ' + line); });
     await atom.connect();
   } catch (e) {
-    setStatus(quiet ? 'Auto connect: no Atom found' : 'Could not connect: ' + e.message, quiet ? '' : 'bad');
+    glySearch(false); showDots = false;
+    setStatus(quiet ? 'Connect' : 'Not found', quiet ? '' : 'bad');
+    if (!quiet) toast('No Atom found. Is it on?');
     if (quiet && db.set.auto && !userOff && document.visibilityState === 'visible') setTimeout(() => connect(true), 4000);
-  } finally { busy = false; $('bConnect').disabled = false; }
+  } finally { busy = false; }
 }
 async function disconnect(){
   userOff = true;
   if (atom){ try { await atom.disconnect(); } catch (e) {} }
-  setStatus('Disconnected', ''); $('bConnect').textContent = 'Connect'; $('bat').textContent = '';
+  setStatus('Connect', ''); showBatt(null);
 }
-$('bConnect').onclick = () => (atom && atom.connected) ? disconnect() : connect(false);
+$('bConnect').onclick = () => {
+  if (atom && atom.connected){ if (confirmDisc()) disconnect(); }
+  else { showDots = true; connect(false); }
+};
+function confirmDisc(){
+  openSheet(`<h2>${esc($('status').textContent)}</h2><div class="hint" style="margin-bottom:14px">The Atom is connected.</div>
+    <div class="row2"><button id="dcNo">Keep connected</button><button id="dcYes" style="color:var(--bad)">Disconnect</button></div>`);
+  $('dcNo').onclick = closeSheet; $('dcYes').onclick = () => { closeSheet(); disconnect(); };
+  return false;
+}
 
 /* ---- compile + upload (same commands as the Electricks MagiScript Editor) ---- */
 const BT = () => window.Aura && Aura.bluetooth;
@@ -869,8 +1143,9 @@ $('bTest').onclick = () => upload(true);
 
 /* ================= start ================= */
 renderAll();
+showTab(TITLES[db.tab] ? db.tab : 'remote');
 if (db.set.auto) setTimeout(() => connect(true), 400);
-else setStatus(window.Aura && Aura.bluetooth ? 'Tap Connect' : 'Open this page in Aura to connect', '');
+else setStatus(window.Aura && Aura.bluetooth ? 'Connect' : 'Open in Aura', '');
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && db.set.auto && !userOff && !(atom && atom.connected)) connect(true);
 });
