@@ -244,7 +244,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v25</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v26</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -275,6 +275,7 @@
       <div class="r"><span>Firmware</span><span class="val" id="infFw">–</span></div>
       <div class="r"><span>Name</span><span class="val" id="infName">–</span></div>
       <div class="r"><span>Mini-apps on the Atom<small id="infApps">Tap Check</small></span><button id="bDir">Check</button></div>
+      <div class="r"><span>Built-in launcher apps<small>Removes starsign, atom_alias and the others from the launcher</small></span><button id="bClrL">Remove</button></div>
       <div class="r"><span>Starts at power-on</span><span class="val" id="infBoot">–</span></div>
       <div class="r"><span>Running now</span><span class="val" id="infRun">–</span></div>
     </div>
@@ -411,7 +412,7 @@
       <p><b>Open app</b> presses ⌘Space, types the app name and presses Enter. Short names are faster: “calc” opens Calculator.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom · <span id="ver2">v25</span></div>
+    <div id="about">Atom · <span id="ver2">v26</span></div>
   </section>
 </div>
 
@@ -442,7 +443,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v25';
+const VERSION = 'v26';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -1483,7 +1484,7 @@ async function connect(quiet){
       if (db.set.prevAtom && curTab === 'preview') playPreview(n, g);
     });
     atom.on('line', ({ line }) => {
-      if (/^isb\d+,/.test(line)) return;
+      if (/^isb\d+,/.test(line)){ const m = /^isb(\d+),(\w+)/.exec(line); if (m && m[2] !== 'press' && m[2] !== 'release') log('« button ' + (+m[1] + 1) + ' ' + m[2]); return; }
       if (line.startsWith('iaa:')) bootApp = line.slice(4).trim();
       else if (/^ia\d+:/.test(line)){ const m = /^ia(\d+):(.*)$/.exec(line); launcher[+m[1]] = m[2].trim(); }
       else if (line.includes('loading mini-app:')){ const m = /loading mini-app:\s*([\w-]+)/.exec(line); if (m){ runApp = m[1]; $('infRun').textContent = m[1]; } }
@@ -1623,6 +1624,26 @@ $('bDir').onclick = async () => {
   await sleep(900);
   if (!files && !launcher.filter(Boolean).length) $('infApps').textContent = 'No answer from the Atom';
   showStorage(files); $('bDir').disabled = false;
+};
+/* ---- remove the built-in apps from the launcher (slots 0–10) ---- */
+let clrArm = 0;
+$('bClrL').onclick = async () => {
+  if (!(atom && atom.connected)){ toast('Connect the Atom first'); return; }
+  if (Date.now() - clrArm > 3000){ clrArm = Date.now(); toast('Tap Remove again to clear the launcher'); return; }
+  clrArm = 0; const b = $('bClrL'); b.disabled = true; b.textContent = 'Removing…';
+  try {
+    for (let n = 0; n <= 10; n++){
+      prog((n + 1) / 12, 'up', 150);
+      await atom.send('/A' + n + ':'); await sleep(120);      // short form (like /Aa:, which works on 2.5.9)
+      await atom.send('/LA' + n + ':'); await sleep(120);     // documented form
+    }
+    launcher = []; await atom.send('/?a'); await sleep(1500); prog(1);
+    const left = launcher.filter(Boolean);
+    $('infApps').textContent = left.length ? 'Launcher: ' + left.join(', ') : 'Launcher: empty';
+    log(left.length ? 'Launcher still has: ' + left.join(', ') : 'Launcher cleared');
+    toast(left.length ? 'The Atom did not clear all slots. See the log' : '✓ Built-in apps removed from the launcher');
+  } catch (e) { prog(null); log('Remove failed: ' + e.message); toast('Remove failed'); }
+  finally { b.disabled = false; b.textContent = 'Remove'; }
 };
 async function upload(test, persist){
   if (!atom || !atom.connected){ toast('Connect the Atom first'); if (!busy) connect(false); return; }
