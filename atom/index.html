@@ -244,7 +244,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v33</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v34</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -412,7 +412,7 @@
       <p><b>Open app</b> presses ⌘Space, types the app name and presses Enter. Short names are faster: “calc” opens Calculator.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom · <span id="ver2">v33</span></div>
+    <div id="about">Atom · <span id="ver2">v34</span></div>
   </section>
 </div>
 
@@ -443,7 +443,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v33';
+const VERSION = 'v34';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -958,8 +958,9 @@ function routineFn(name, title, lines){
   let out = `// ${title}\n`;
   for (let i = segs.length - 1; i >= 0; i--){
     const g = segs[i];
-    out += `function ${name}_${i}() {\n` + g.code.map(c => '  ' + c + '\n').join('') +
-      (i < segs.length - 1 ? `  setTimeout(() => { ${name}_${i + 1}(); }, ${g.ms || 1});\n` : `  clearTimeout(busyId);\n  busy = false;\n  console.log('end ${name}');\n`) + `}\n`;
+    out += `function ${name}_${i}() {\n  try {\n` + g.code.map(c => '    ' + c + '\n').join('') +
+      (i < segs.length - 1 ? `    setTimeout(() => { ${name}_${i + 1}(); }, ${g.ms || 1});\n` : `    clearTimeout(busyId);\n    busy = false;\n    console.log('end ${name}');\n`) +
+      `  } catch (e) { stepFail('${name}', ${i}, e); }\n}\n`;
   }
   return out + `function ${name}() {\n  if (busy) { console.log('skip ${name} (busy)'); return; }\n  busy = true;\n  console.log('start ${name}');\n` +
     `  busyId = setTimeout(() => { busy = false; }, ${Math.min(60000, total + 5000)});\n  ${name}_0();\n}`;
@@ -999,9 +1000,17 @@ let busyId = 0;
 let typed = '';   // last text the Atom typed (for {typed})
 let peek = '';    // text on the PeekSmith now (for Add text)
 
+// A step that fails frees the routine and keeps the mini-app running (red LED flash as a sign)
+function stepFail(name, n, e) {
+  clearTimeout(busyId);
+  busy = false;
+  console.log('step failed ' + name + ' ' + n + ': ' + e);
+  atom.led('r=');
+}
+
 ${fns.join('\n\n') || '// No steps yet'}
 
-function onEvent(e) {
+function handle(e) {
   const b = e.value;
   console.log('event ' + e.source + ' ' + e.type + ' ' + b);${psPress ? `
   if (e.source == 'ps:button') {
@@ -1016,6 +1025,17 @@ ${click}  }
 ${multi}  }
   if (e.type == 'longpress') {
 ${hold}  }
+}
+
+// Every button event goes through here: an error never stops the mini-app
+function onEvent(e) {
+  try {
+    handle(e);
+  } catch (err) {
+    busy = false;
+    console.log('step failed onEvent: ' + err);
+    atom.led('r=');
+  }
 }
 
 function main() {${usesPs ? `\n  ps.connect(${q(st.psName || '*')});` : ''}
@@ -1522,7 +1542,9 @@ async function connect(quiet){
         try { const j = JSON.parse(line.slice(1)); let v = j.value; try { v = JSON.parse(v); } catch (e) {}
           if (j.source === 'atom:ms' && /^event atom:button (press|release)/.test(String(v))) return;   // too noisy
           log((j.type === 'error' ? '⚠ ' : '› ') + v);
-          if (j.type === 'error'){ toast('⚠ Atom script error: ' + String(v).slice(0, 40)); prog(null); }
+          const failed = j.type === 'error' || /^step failed/.test(String(v));
+          if (failed){ toast('⚠ Atom script error: ' + String(v).replace(/^step failed /, '').slice(0, 40)); prog(null); }
+          if (j.type === 'error') recoverApp();
           return; } catch (e) {}
       }
       log('« ' + line);
@@ -1559,7 +1581,24 @@ async function compilerReady(){
   for (let i = 0; i < 60 && typeof window.MagiScriptCompiler !== 'function'; i++) await sleep(100);
   if (typeof window.MagiScriptCompiler !== 'function') throw new Error('Compiler did not load (needs internet)');
 }
+// Rules the Atom enforces only at run time (the compiler accepts them): check them before every upload
+function lintScript(code){
+  const L = code.split('\n'), def = {};
+  L.forEach((l, i) => { const m = /^function (\w+)\s*\(/.exec(l); if (m) def[m[1]] = i; });
+  let cur = null;
+  L.forEach((l, i) => {
+    const m = /^function (\w+)\s*\(/.exec(l); if (m) cur = m[1];
+    const t = l.replace(/'(?:[^'\\]|\\.)*'/g, "''").replace(/\/\/.*$/, '').replace(/^function \w+\s*\(/, '(');   // no strings, comments, own name
+    if (/\bwait\s*\(/.test(t)) throw new Error('Script check: wait() in line ' + (i + 1) + ' would stop the Atom');
+    for (const c of t.matchAll(/\b(\w+)\s*\(/g)){
+      const n = c[1]; if (def[n] === undefined) continue;
+      if (n === cur) throw new Error('Script check: ' + n + '() calls itself in line ' + (i + 1));
+      if (def[n] > i) throw new Error('Script check: line ' + (i + 1) + ' calls ' + n + '() before it is defined');
+    }
+  });
+}
 async function compile(code){
+  lintScript(code);
   await compilerReady();
   let caps = [];
   try { if (fwVer && MagiScriptCompiler.wizard && MagiScriptCompiler.wizard.capabilitiesFor) caps = MagiScriptCompiler.wizard.capabilitiesFor('atom', fwVer) || []; } catch (e) {}
@@ -1708,6 +1747,16 @@ $('bDir').onclick = async () => {
   if (!files && !launcher.filter(Boolean).length) $('infApps').textContent = 'No answer from the Atom';
   showStorage(files); $('bDir').disabled = false;
 };
+/* ---- after a runtime error the Atom stops the mini-app: start the saved copy again (at most every 15 s) ---- */
+let lastRecover = 0, upBusy = false;
+function recoverApp(){
+  if (upBusy || !(atom && atom.connected) || Date.now() - lastRecover < 15000) return;
+  lastRecover = Date.now();
+  const name = db.set.appName || 'routines';
+  setTimeout(async () => {
+    try { await binQ([6, ...name.split('').map(c => c.charCodeAt(0))]); log('Started “' + name + '” again after the error'); } catch (e) { log('Could not restart the mini-app: ' + e.message); }
+  }, 600);
+}
 /* ---- remove the built-in apps from the launcher (slots 0–10) ---- */
 let clrArm = 0;
 $('bClrL').onclick = async () => {
@@ -1738,6 +1787,7 @@ async function upload(test, persist){
     extra = `\n  // Test run of button ${db.sel.b} · ${db.sel.g}, 2 s after upload\n  setTimeout(() => { r${db.sel.b}_${db.sel.g}(); }, 2000);`;
   }
   const code = buildScript(R(), { test: extra });
+  upBusy = true;
   const b = persist ? $('bSave') : test ? $('bTest') : $('bUp'); const old = b.textContent;
   b.disabled = true;
   try {
@@ -1778,7 +1828,9 @@ async function upload(test, persist){
       const saved = after ? !!nf : (files ? files.some(f => f.filename.replace(/^\//, '').replace(/\.ms$/, '') === name) : null);
       if (files && files.length) log('Atom files: ' + (files.filter(f => f.type === 'user').map(f => f.filename).join(', ') || '(no saved mini-apps)'));
       let boot = null;
-      if (db.set.boot){
+      if (db.set.boot && bootApp !== null && bootApp.replace(/^\//, '').replace(/\.ms$/, '') === name){
+        boot = true; log('Start-up app is already ' + name);
+      } else if (db.set.boot){
         prog(0.88, 'up', 1500);
         await tryStep('Start-up app', () => atom.send('/Aa:' + name), 1000);   // "When Atom starts, launch …"
         await sleep(700);
@@ -1798,7 +1850,7 @@ async function upload(test, persist){
       log('Check after a restart: the log shows “loading mini-app: ' + name + '”');
     } else toast(test ? 'Test runs in 2 s' : 'Uploaded · runs until the Atom turns off');
   } catch (e) { prog(null); log((persist ? 'Save' : 'Upload') + ' failed: ' + e.message); toast(e.message.slice(0, 60)); }
-  finally { b.textContent = old; b.disabled = false; }
+  finally { b.textContent = old; b.disabled = false; upBusy = false; }
 }
 $('bSave').onclick = () => upload(false, true);
 $('bUp').onclick = () => upload(false);
