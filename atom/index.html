@@ -234,6 +234,12 @@
   .rsw .rrow{position:relative;z-index:1;border-bottom:0;background:var(--card);touch-action:pan-y;will-change:transform}
   .rsw .rrow.cur{background:linear-gradient(var(--acbg),var(--acbg)),var(--card)}
   .rsw .rrow.anim{transition:transform .22s ease}
+  .ssw{position:relative;margin-bottom:8px;border-radius:14px;overflow:hidden}
+  .ssw .step{position:relative;z-index:1;margin-bottom:0;will-change:transform}
+  .ssw .step.anim{transition:transform .22s ease,border-color .2s}
+  .ssw .stepRow{touch-action:pan-y}
+  .ssw .rdel{border-radius:14px;opacity:0;transition:opacity .15s}
+  .ssw.sw .rdel{opacity:1}
   .rdel{position:absolute;inset:0 0 0 auto;width:100%;display:flex;align-items:center;justify-content:flex-end;padding-right:24px;
     background:var(--bad);color:#fff;font-weight:700;font-size:15px;gap:8px;cursor:pointer}
 </style>
@@ -244,7 +250,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v36</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v37</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -412,7 +418,7 @@
       <p><b>Open app</b> presses ⌘Space, types the app name and presses Enter. Short names are faster: “calc” opens Calculator.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom · <span id="ver2">v36</span></div>
+    <div id="about">Atom · <span id="ver2">v37</span></div>
   </section>
 </div>
 
@@ -443,7 +449,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v36';
+const VERSION = 'v37';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -743,7 +749,7 @@ function renderSteps(){
     el.innerHTML = `<div class="stepRow"><span class="num">${i + 1}</span><div class="bar" style="background:${A.color}">${A.ic || ''}</div>
       <div class="stepTxt"><b>${A.name}</b><span>${esc(stepSummary(s))}</span></div><span style="color:var(--dim)">${i === openStep ? '▴' : '▾'}</span></div>
       <div class="edit">${editorHtml(s, i)}</div>`;
-    el.querySelector('.stepRow').onclick = () => { openStep = openStep === i ? -1 : i; renderSteps(); };
+    el.querySelector('.stepRow').onclick = () => { const r = el.querySelector('.stepRow'); if (r._swiped) return; if (r._close && r._close()) return; openStep = openStep === i ? -1 : i; renderSteps(); };
     el.querySelectorAll('[data-f]').forEach(inp => {
       const f = inp.dataset.f;
       const upd = () => {
@@ -766,7 +772,10 @@ function renderSteps(){
       el.querySelector('[data-f="text"]').value = s.text; el.querySelector('.stepTxt span').textContent = stepSummary(s);
     });
     el.querySelectorAll('[data-act]').forEach(b => b.onclick = () => stepAct(b.dataset.act, i));
-    box.appendChild(el);
+    const wrap = document.createElement('div'); wrap.className = 'ssw';
+    wrap.innerHTML = '<div class="rdel"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4"/></svg>Delete</div>';
+    wrap.appendChild(el); box.appendChild(wrap);
+    swipeStep(wrap, el, i);
   });
 }
 function renderMeta(){
@@ -1186,6 +1195,49 @@ function swipeRow(el){
     else if (dx < -OPEN_X / 2){ el.classList.add('anim'); el.style.transform = `translateX(${-OPEN_X}px)`; el._open = true; }
     else closeRow(el);
   });
+}
+/* ---- swipe left on a step's top row to delete it ---- */
+function deleteStep(i){
+  const list = stepsOf(db.sel.b, db.sel.g); if (!list[i]) return;
+  const [gone] = list.splice(i, 1), b = db.sel.b, g = db.sel.g;
+  if (!list.length) delete R().map[keyOf(b, g)];
+  openStep = -1; save(); renderAll();
+  toastUndo('Step deleted', () => {
+    const k = keyOf(b, g); R().map[k] = R().map[k] || [];
+    R().map[k].splice(Math.min(i, R().map[k].length), 0, gone);
+    save(); renderAll();
+  });
+}
+function swipeStep(wrap, el, i){
+  const row = el.querySelector('.stepRow'), del = wrap.querySelector('.rdel');
+  const close = () => { el.classList.add('anim'); el.style.transform = ''; el._open = false; setTimeout(() => { if (!el._open) wrap.classList.remove('sw'); }, 250); };
+  const gone = () => {
+    el.classList.add('anim'); el.style.transform = 'translateX(-110%)';
+    wrap.style.transition = 'height .2s ease,margin .2s ease'; wrap.style.height = wrap.offsetHeight + 'px';
+    setTimeout(() => { wrap.style.height = '0px'; wrap.style.marginBottom = '0px'; }, 180);
+    setTimeout(() => deleteStep(i), 380);
+  };
+  del.onclick = e => { e.stopPropagation(); gone(); };
+  let x0 = 0, y0 = 0, dx = 0, base = 0, mode = '';
+  row.addEventListener('touchstart', e => {
+    const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; mode = ''; base = el._open ? -OPEN_X : 0;
+    el.classList.remove('anim');
+    $('steps').querySelectorAll('.step').forEach(o => { if (o !== el && o._open){ o.classList.add('anim'); o.style.transform = ''; o._open = false; const w = o.parentNode; setTimeout(() => w.classList.remove('sw'), 250); } });
+  }, { passive: true });
+  row.addEventListener('touchmove', e => {
+    const t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0;
+    if (!mode){ if (Math.abs(mx) > 8 && Math.abs(mx) > Math.abs(my)) mode = 'x'; else if (Math.abs(my) > 8) mode = 'y'; }
+    if (mode !== 'x') return;
+    e.preventDefault(); wrap.classList.add('sw'); dx = Math.min(0, base + mx); el.style.transform = `translateX(${dx}px)`;
+  }, { passive: false });
+  row.addEventListener('touchend', () => {
+    if (mode !== 'x') return;
+    row._swiped = true; setTimeout(() => { row._swiped = false; }, 350);
+    if (dx < -el.offsetWidth * 0.55){ try { if (window.Aura && Aura.haptic) Aura.haptic('impact', { style: 'medium' }); } catch (e) {} gone(); }
+    else if (dx < -OPEN_X / 2){ el.classList.add('anim'); el.style.transform = `translateX(${-OPEN_X}px)`; el._open = true; }
+    else close();
+  });
+  row._close = () => { if (el._open){ close(); return true; } return false; };
 }
 async function playPreview(b = db.sel.b, g = db.sel.g){
   pvTyped = ''; pvPeek = ''; $('psMockScr').textContent = '';
