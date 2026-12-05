@@ -244,7 +244,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v30</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v31</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -412,7 +412,7 @@
       <p><b>Open app</b> presses ⌘Space, types the app name and presses Enter. Short names are faster: “calc” opens Calculator.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom · <span id="ver2">v30</span></div>
+    <div id="about">Atom · <span id="ver2">v31</span></div>
   </section>
 </div>
 
@@ -443,7 +443,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v30';
+const VERSION = 'v31';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -1551,6 +1551,12 @@ async function compile(code){
   return r.byteCode;
 }
 const bin = data => BT().write(atom.id, FFE0, FFE2, Array.from(data), { withoutResponse: false });
+// Like the Electricks editor: file commands go without a write answer (the Atom answers late while it writes its memory)
+const binQ = async data => { try { await BT().write(atom.id, FFE0, FFE2, Array.from(data), { withoutResponse: true }); } catch (e) { await bin(data); } };
+const isTimeout = e => /time(d)? ?out/i.test(String(e && e.message || e));
+async function tryStep(label, fn, wait = 0){            // a timeout here does not stop the save
+  try { return await fn(); } catch (e) { if (!isTimeout(e)) throw e; log(label + ': the Atom answered late, going on'); if (wait) await sleep(wait); return undefined; }
+}
 /* ---- progress bar: prog(0..1) shows it, prog(1) fills and hides it, prog(null) hides it ---- */
 let progT = 0, runBar = 0;
 function prog(f, mode = 'up', ms = 250){
@@ -1567,7 +1573,8 @@ async function sendBytecode(bc){
   const [p0, p1] = sendRange;
   await bin([0, 6, 6, 0, 100]);
   for (let off = 0; off < bc.length; off += 250){
-    await bin([1, off >> 8, off & 255, ...bc.slice(off, off + 250)]);
+    const pk = [1, off >> 8, off & 255, ...bc.slice(off, off + 250)];
+    try { await bin(pk); } catch (e) { if (!isTimeout(e)) throw e; await sleep(600); await bin(pk); }
     prog(p0 + (p1 - p0) * Math.min(1, (off + 250) / bc.length));
   }
   await bin([2]);
@@ -1615,7 +1622,7 @@ function ftpRun(type, data, ms = 6000){
   return new Promise(async res => {
     const p = { type, res, entries: [] }; ftpP = p;
     p.timer = setTimeout(() => { if (ftpP === p){ ftpP = null; res(null); } }, ms);
-    try { await bin(data); } catch (e) { clearTimeout(p.timer); if (ftpP === p) ftpP = null; res(null); }
+    try { await binQ(data); } catch (e) { clearTimeout(p.timer); if (ftpP === p) ftpP = null; res(null); }
   });
 }
 function ftpDone(v){ const p = ftpP; if (!p) return; clearTimeout(p.timer); ftpP = null; p.res(v); }
@@ -1693,8 +1700,8 @@ $('bClrL').onclick = async () => {
   try {
     for (let n = 0; n <= 10; n++){
       prog((n + 1) / 12, 'up', 150);
-      await atom.send('/A' + n + ':'); await sleep(120);      // short form (like /Aa:, which works on 2.5.9)
-      await atom.send('/LA' + n + ':'); await sleep(120);     // documented form
+      await tryStep('Slot ' + n, () => atom.send('/A' + n + ':'), 300); await sleep(150);   // short form (like /Aa:, which works on 2.5.9)
+      await tryStep('Slot ' + n, () => atom.send('/LA' + n + ':'), 300); await sleep(150);  // documented form
     }
     launcher = []; await atom.send('/?a'); await sleep(1500); prog(1);
     const left = launcher.filter(Boolean);
@@ -1731,7 +1738,8 @@ async function upload(test, persist){
       await sleep(800);
       const nameB = name.split('').map(c => c.charCodeAt(0));
       // Overwrite: the Atom does not replace a file with the same name, so delete the old file first
-      const before = await ftpList();
+      let before = await ftpList();
+      if (!before){ await sleep(1000); before = await ftpList(); }
       if (before){
         const old = ftpFind(before, name);
         if (old){
@@ -1740,12 +1748,13 @@ async function upload(test, persist){
           log(ok ? 'Old file ' + path + ' deleted (' + old.size + ' B)' : 'Could not delete ' + path);
           if (!ok) throw new Error('Could not delete the old ' + name + ' on the Atom');
         } else log('No old “' + name + '” file');
-      } else { try { await bin([7, ...nameB]); } catch (e) {} log('File list not available, sent the old delete command'); }
+      } else { try { await binQ([7, ...nameB]); } catch (e) {} log('File list not available, sent the old delete command'); }
       await sleep(500);
-      await bin([3, ...nameB]);                                  // persist = save to the Atom's storage
-      await sleep(1200);
+      await tryStep('Save', () => binQ([3, ...nameB]), 2000);   // persist = save to the Atom's storage
+      await sleep(2500);                                        // let the Atom finish writing its memory
       b.textContent = 'Checking…'; prog(0.75, 'up', 2000);
-      const after = await ftpList();
+      let after = await ftpList();
+      if (!after){ await sleep(1500); after = await ftpList(); }
       const nf = ftpFind(after, name);
       if (after) log(nf ? 'Saved file: ' + nf.name + ' (' + nf.size + ' B)' : 'The new file is not on the Atom');
       const files = after ? ftpFiles(after) : await dirList();
@@ -1754,14 +1763,14 @@ async function upload(test, persist){
       let boot = null;
       if (db.set.boot){
         prog(0.88, 'up', 1500);
-        await atom.send('/Aa:' + name);                          // "When Atom starts, launch …"
+        await tryStep('Start-up app', () => atom.send('/Aa:' + name), 1000);   // "When Atom starts, launch …"
         await sleep(700);
-        bootApp = null; await atom.send('/?a');
+        bootApp = null; await tryStep('Start-up check', () => atom.send('/?a'), 500);
         for (let i = 0; i < 20 && bootApp === null; i++) await sleep(100);
         boot = bootApp === null ? null : bootApp.replace(/^\//, '').replace(/\.ms$/, '') === name;
         log('Start-up app: ' + (bootApp === null ? 'no answer' : (bootApp || '(none)')));
       }
-      try { await bin([6, ...nameB]); } catch (e) {}           // run the saved copy now (not the uploaded one)
+      try { await binQ([6, ...nameB]); } catch (e) {}          // run the saved copy now (not the uploaded one)
       await waitRunning(3000);
       showStorage(files); prog(1);
       // Firmware 2.5.x answers the file list with only "5 0", so the start-up app (/?a) is the reliable check.
