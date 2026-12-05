@@ -244,7 +244,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v26</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v27</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -412,7 +412,7 @@
       <p><b>Open app</b> presses ⌘Space, types the app name and presses Enter. Short names are faster: “calc” opens Calculator.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom · <span id="ver2">v26</span></div>
+    <div id="about">Atom · <span id="ver2">v27</span></div>
   </section>
 </div>
 
@@ -443,7 +443,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v26';
+const VERSION = 'v27';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -1670,7 +1670,10 @@ async function upload(test, persist){
       b.textContent = 'Saving…'; prog(0.6, 'up', 2500);
       await waitRunning(3000);                                   // let the new mini-app start first
       await sleep(800);
-      await bin([3, ...name.split('').map(c => c.charCodeAt(0))]);   // persist = save to the Atom's storage
+      const nameB = name.split('').map(c => c.charCodeAt(0));
+      try { await bin([7, ...nameB]); log('Old “' + name + '” deleted'); } catch (e) { log('No old “' + name + '” to delete'); }   // overwrite: delete the old copy first
+      await sleep(600);
+      await bin([3, ...nameB]);                                  // persist = save to the Atom's storage
       await sleep(1200);
       b.textContent = 'Checking…'; prog(0.75, 'up', 2000);
       const files = await dirList();
@@ -1685,8 +1688,9 @@ async function upload(test, persist){
         for (let i = 0; i < 20 && bootApp === null; i++) await sleep(100);
         boot = bootApp === null ? null : bootApp.replace(/^\//, '').replace(/\.ms$/, '') === name;
         log('Start-up app: ' + (bootApp === null ? 'no answer' : (bootApp || '(none)')));
-        await bin([8]);                                          // start the mini-app again after the settings change
       }
+      try { await bin([6, ...nameB]); } catch (e) {}           // run the saved copy now (not the uploaded one)
+      await waitRunning(3000);
       showStorage(files); prog(1);
       // Firmware 2.5.x answers the file list with only "5 0", so the start-up app (/?a) is the reliable check.
       if (saved === false && files && files.length){ log('Save failed: “' + name + '” is not in the Atom files'); toast('Not saved. See the Atom log'); }
