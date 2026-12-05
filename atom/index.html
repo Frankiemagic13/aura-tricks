@@ -260,7 +260,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v39</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v40</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -430,7 +430,7 @@
       <p><b>Red flash on the Atom?</b> A step failed. The routine stops, but the next press works. The Atom log on the Remote tab shows which step.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom · <span id="ver2">v39</span></div>
+    <div id="about">Atom · <span id="ver2">v40</span></div>
   </section>
 </div>
 
@@ -461,7 +461,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v39';
+const VERSION = 'v40';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -1526,15 +1526,33 @@ document.addEventListener('keydown', e => {
 });
 $('clearKeys').onclick = () => { keyLog = []; $('keys').innerHTML = '<span class="note">When the Atom types as a keyboard, the keys show here.</span>'; };
 
-/* ---- battery ---- */
+/* ---- battery ----
+   Firmware 2.5.x answers /?b with the voltage in millivolts (ib3749 = 3.749 V); old firmware sent a percentage.
+   A typical 1-cell lithium battery curve turns the voltage into an estimated percentage. */
+const LIPO = [[4.20, 100], [4.15, 95], [4.11, 90], [4.08, 85], [4.02, 80], [3.98, 75], [3.95, 70], [3.91, 65], [3.87, 60], [3.85, 55],
+  [3.84, 50], [3.82, 45], [3.80, 40], [3.79, 35], [3.77, 30], [3.75, 25], [3.73, 20], [3.71, 15], [3.69, 10], [3.61, 5], [3.30, 0]];
+let battV = null;
+function battPct(raw){
+  const n = +raw; if (!Number.isFinite(n)) return null;
+  if (n <= 100){ battV = null; return n; }                       // already a percentage
+  const v = n > 1000 ? n / 1000 : n; battV = v;                  // millivolts → volts
+  if (v >= LIPO[0][0]) return 100;
+  for (let i = 1; i < LIPO.length; i++){
+    const [v1, p1] = LIPO[i - 1], [v2, p2] = LIPO[i];
+    if (v >= v2) return p2 + (p1 - p2) * (v - v2) / (v1 - v2);
+  }
+  return 0;
+}
 function showBatt(p, chg){
   const b = $('batt');
-  if (p == null || !Number.isFinite(+p)){ b.classList.remove('on'); $('infBat').textContent = '–'; return; }
-  p = Math.max(0, Math.min(100, Math.round(+p)));
+  p = battPct(p);
+  if (p == null){ b.classList.remove('on'); $('infBat').textContent = '–'; return; }
+  p = Math.max(0, Math.min(100, Math.round(p / 5) * 5));            // the estimate is not more exact than 5 %
   $('bat').textContent = p + '%'; $('battLvl').style.width = Math.max(4, p) + '%';
   b.classList.add('on'); b.classList.toggle('low', p <= 20); b.classList.toggle('mid', p > 20 && p <= 40);
   if (chg != null) b.classList.toggle('chg', !!chg);
-  $('infBat').textContent = p + '%' + (b.classList.contains('chg') ? ' · charging' : '');
+  $('infBat').textContent = (battV ? 'about ' : '') + p + '%' + (battV ? ' · ' + battV.toFixed(2) + ' V' : '') + (b.classList.contains('chg') ? ' · charging (reads high)' : '');
+  b.title = 'Atom battery' + (battV ? ': ' + battV.toFixed(2) + ' V, about ' + p + '%' : '');
 }
 async function readBatt(){
   if (!atom || !atom.connected) return;
@@ -1566,11 +1584,11 @@ function glyphShow(){
   [0, 1, 2].forEach(i => setTimeout(() => ld.setAttribute('opacity', i % 2 ? '.25' : '1'), 750 + i * 160));
   setTimeout(() => ld.setAttribute('opacity', '1'), 1250);
   if (atom && atom.connected) Promise.race([atom.battery(), sleep(1500).then(() => null)]).then(p => {
-    const g = gEl.querySelector('.gp'); if (!g || p == null || !Number.isFinite(+p)) return;
-    p = Math.max(0, Math.min(100, Math.round(+p)));
+    const g = gEl.querySelector('.gp'); const raw = p; p = battPct(p); if (!g || p == null) return;
+    p = Math.max(0, Math.min(100, Math.round(p / 5) * 5));
     g.textContent = p + '%'; g.style.opacity = 1;
     if (p <= 20){ g.style.color = '#ff453a'; g.classList.add('lowb'); ld.setAttribute('fill', '#ff453a'); ld.classList.add('lowb'); }
-    showBatt(p);
+    showBatt(raw);
   }).catch(() => {});
   glyT = setTimeout(glyHide, 2800);
 }
