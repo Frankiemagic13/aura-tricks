@@ -217,6 +217,16 @@
   #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translate(-50%,-6px);padding:10px 18px;border-radius:999px;
     background:#1a1b1f;border:1px solid var(--line2);font-size:14px;font-weight:600;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:70;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.5)}
   #toast.on{opacity:1;transform:translate(-50%,0)}
+  #toast.undo{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:6px 6px 6px 18px}
+  #toast .uBtn{background:var(--ac);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px}
+  /* swipe to delete (routine list) */
+  .rsw{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+  .rsw:last-child{border-bottom:0}
+  .rsw .rrow{position:relative;z-index:1;border-bottom:0;background:var(--card);touch-action:pan-y;will-change:transform}
+  .rsw .rrow.cur{background:linear-gradient(var(--acbg),var(--acbg)),var(--card)}
+  .rsw .rrow.anim{transition:transform .22s ease}
+  .rdel{position:absolute;inset:0 0 0 auto;width:100%;display:flex;align-items:center;justify-content:flex-end;padding-right:24px;
+    background:var(--bad);color:#fff;font-weight:700;font-size:15px;gap:8px;cursor:pointer}
 </style>
 </head>
 <body class="t-remote">
@@ -224,7 +234,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v21</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v23</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -391,7 +401,7 @@
       <p><b>Open app</b> presses ⌘Space, types the app name and presses Enter. Short names are faster: “calc” opens Calculator.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom · <span id="ver2">v21</span></div>
+    <div id="about">Atom · <span id="ver2">v23</span></div>
   </section>
 </div>
 
@@ -422,7 +432,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v21';
+const VERSION = 'v23';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -518,7 +528,14 @@ const stepsOf = (b, g) => R().map[keyOf(b, g)] || [];
 let openStep = -1;
 
 /* ================= toast + log ================= */
-function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1900); }
+function toastUndo(t, undo){
+  const el = $('toast'); el.innerHTML = ''; el.append(document.createTextNode(t));
+  const b = document.createElement('button'); b.className = 'uBtn'; b.textContent = 'Undo';
+  b.onclick = () => { el.classList.remove('on', 'undo'); undo(); };
+  el.append(b); el.classList.add('on', 'undo'); clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('on', 'undo'), 5000);
+}
+function toast(t){ const el = $('toast'); el.classList.remove('undo'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1900); }
 let logLines = [];
 function log(t){
   const d = new Date();
@@ -904,23 +921,13 @@ function stepCode(s, ind){
   }
   return L.filter(Boolean).map(l => ind + l).join('\n');
 }
-// wait() blocks the Atom script engine (no buttons, no timers), so a routine is cut at each wait
-// into stages that a setTimeout chain runs. The Atom stays free between stages.
+// wait() pauses this routine only (the compiler marks it as suspending), so other events still run.
+// The busy flag stops two routines typing at the same time; a safety timer clears it if a routine stops halfway.
 function routineFn(name, title, lines){
-  const segs = [{ code: [], ms: 0 }];
-  for (const l of lines){
-    const m = /^wait\((\d+)\);$/.exec(l.trim());
-    if (m){ const last = segs[segs.length - 1]; if (!last.code.length && segs.length > 1) segs[segs.length - 2].ms += +m[1]; else { last.ms += +m[1]; segs.push({ code: [], ms: 0 }); } }
-    else segs[segs.length - 1].code.push(l.trim());
-  }
-  while (segs.length > 1 && !segs[segs.length - 1].code.length){ segs.pop(); }
-  segs[segs.length - 1].ms = 0;
-  let out = `// ${title}\nfunction ${name}() {\n  if (busy) return;\n  busy = true;\n  busyId = setTimeout(() => { busy = false; }, ${Math.min(60000, segs.reduce((a, x) => a + x.ms, 0) + 5000)});\n  ${name}_s(0);\n}\nfunction ${name}_s(n) {\n`;
-  segs.forEach((g, i) => {
-    out += `  ${i ? 'else ' : ''}if (n == ${i}) {\n` + g.code.map(c => '    ' + c + '\n').join('') +
-      (i < segs.length - 1 ? `    setTimeout(() => { ${name}_s(${i + 1}); }, ${g.ms || 1});\n` : `    clearTimeout(busyId);\n    busy = false;\n`) + `  }\n`;
-  });
-  return out + '}';
+  lines = lines.map(l => l.trim()).filter(Boolean);
+  const total = lines.reduce((a, l) => { const m = /^wait\((\d+)\);$/.exec(l); return a + (m ? +m[1] : 0); }, 0);
+  return `// ${title}\nfunction ${name}() {\n  if (busy) return;\n  busy = true;\n  busyId = setTimeout(() => { busy = false; }, ${Math.min(60000, total + 5000)});\n` +
+    lines.map(l => '  ' + l + '\n').join('') + `  clearTimeout(busyId);\n  busy = false;\n}`;
 }
 function buildScript(r = R(), opts = {}){
   const st = db.set, map = r.map;
@@ -934,13 +941,14 @@ function buildScript(r = R(), opts = {}){
     fns.push(routineFn(`r${b}_${g}`, selName(b, g), ((st.buzz ? "atom.vibrate('.');\n" : '') + body).split('\n')));
   }
   const has = (b, g) => used[b + ':' + g];
-  let click = '', hold = '';
+  let click = '', hold = '', multi = '';
   for (let b = 1; b <= 12; b++){
     const v = String(b - 1);   // the Atom numbers its buttons 0–11
     if (has(b, 'double')){
       click += `    if (b == '${v}') {\n      if (pendBtn == '${v}') { clearTimeout(pendId); pendBtn = ''; r${b}_double(); }\n` +
                `      else { pendBtn = '${v}'; pendId = setTimeout(() => { pendBtn = ''; ${has(b, 'click') ? `r${b}_click();` : ''} }, ${st.dbl}); }\n    }\n`;
     } else if (has(b, 'click')) click += `    if (b == '${v}') { r${b}_click(); }\n`;
+    if (!has(b, 'double') && has(b, 'click')) multi += `    if (b == '${v}') { r${b}_click(); }\n`;
     if (has(b, 'hold')) hold += `    if (b == '${v}') { r${b}_hold(); }\n`;
   }
   let psPress = '';
@@ -968,6 +976,8 @@ ${psPress}    }
   if (e.source != 'atom:button') return;
   if (e.type == 'click') {
 ${click}  }
+  if (e.type == 'click2' || e.type == 'click3') {
+${multi}  }
   if (e.type == 'longpress') {
 ${hold}  }
 }
@@ -1056,16 +1066,61 @@ function renderList(){
     const cur = b == db.sel.b && g === db.sel.g;
     const badge = isPs(b) ? `<div class="rlB ps">PS ${({ p1: 'L', p2: 'R', p0: 'S' })[b]}</div>` : `<div class="rlB">${b}</div>`;
     const gname = (gestsFor(b).find(x => x[0] === g) || ['', g])[1];
-    return `<div class="rrow ${cur ? 'cur' : ''}" data-b="${b}" data-g="${g}">${badge}
+    return `<div class="rsw"><div class="rdel"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4"/></svg>Delete</div><div class="rrow ${cur ? 'cur' : ''}" data-b="${b}" data-g="${g}">${badge}
       <div class="rlT"><b>${esc(titleOf(b, g) || ((isPs(b) ? 'PeekSmith ' + PS_BTNS[b].toLowerCase() : 'Button ' + b) + ' · ' + gname))}<small>${(ms / 1000).toFixed(1)} s</small></b>
         ${titleOf(b, g) ? `<em class="rlK">${isPs(b) ? 'PeekSmith ' + PS_BTNS[b].toLowerCase() : 'Button ' + b} · ${gname}</em>` : ''}<span>${esc(describe(list))}</span></div>
-      <div class="rlP"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg></div></div>`;
+      <div class="rlP"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg></div></div></div>`;
   }).join('');
+  $('rList').querySelectorAll('.rrow[data-b]').forEach(swipeRow);
   $('rList').querySelectorAll('.rrow[data-b]').forEach(el => el.onclick = () => {
+    if (el._swiped){ el._swiped = false; return; }
+    if (el._open){ closeRow(el); return; }
     const b = isPs(el.dataset.b) ? el.dataset.b : +el.dataset.b, g = el.dataset.g;
     db.sel.b = b; db.sel.g = g; openStep = -1; save(); renderAll();
     $('prevStage').scrollIntoView({ behavior: 'smooth', block: 'start' });
     playPreview(b, g);
+  });
+}
+/* ---- swipe left to delete a routine ---- */
+const OPEN_X = 96;
+function closeRow(el){ el.classList.add('anim'); el.style.transform = ''; el._open = false; }
+function deleteRoutine(b, g){
+  const r = R(), k = keyOf(b, g), steps = r.map[k], title = (r.titles || {})[k];
+  delete r.map[k]; if (r.titles) delete r.titles[k];
+  save(); renderAll();
+  toastUndo('Routine deleted', () => { r.map[k] = steps; if (title){ r.titles = r.titles || {}; r.titles[k] = title; } save(); renderAll(); });
+}
+function swipeRow(el){
+  const del = el.parentNode.querySelector('.rdel');
+  const b = isPs(el.dataset.b) ? el.dataset.b : +el.dataset.b, g = el.dataset.g;
+  const gone = () => {
+    el.classList.add('anim'); el.style.transform = 'translateX(-110%)';
+    const w = el.parentNode; w.style.transition = 'height .2s ease'; w.style.height = w.offsetHeight + 'px';
+    setTimeout(() => { w.style.height = '0px'; }, 180);
+    setTimeout(() => deleteRoutine(b, g), 380);
+  };
+  del.onclick = e => { e.stopPropagation(); gone(); };
+  let x0 = 0, y0 = 0, dx = 0, base = 0, mode = '';
+  el.addEventListener('touchstart', e => {
+    const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; mode = ''; base = el._open ? -OPEN_X : 0;
+    el.classList.remove('anim');
+    $('rList').querySelectorAll('.rrow').forEach(o => { if (o !== el && o._open) closeRow(o); });
+  }, { passive: true });
+  el.addEventListener('touchmove', e => {
+    const t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0;
+    if (!mode){ if (Math.abs(mx) > 8 && Math.abs(mx) > Math.abs(my)) mode = 'x'; else if (Math.abs(my) > 8) mode = 'y'; }
+    if (mode !== 'x') return;
+    e.preventDefault();
+    dx = Math.min(0, base + mx);
+    el.style.transform = `translateX(${dx}px)`;
+  }, { passive: false });
+  el.addEventListener('touchend', () => {
+    if (mode !== 'x') return;
+    el._swiped = true; setTimeout(() => { el._swiped = false; }, 350);
+    const w = el.offsetWidth;
+    if (dx < -w * 0.55){ try { if (window.Aura && Aura.haptic) Aura.haptic('impact', { style: 'medium' }); } catch (e) {} gone(); }
+    else if (dx < -OPEN_X / 2){ el.classList.add('anim'); el.style.transform = `translateX(${-OPEN_X}px)`; el._open = true; }
+    else closeRow(el);
   });
 }
 async function playPreview(b = db.sel.b, g = db.sel.g){
