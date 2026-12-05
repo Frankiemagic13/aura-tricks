@@ -82,10 +82,32 @@
   .seg button.on{background:#2c2d33;color:var(--tx)}
   .seg button.has::after{content:"";position:absolute;right:6px;top:6px;width:5px;height:5px;border-radius:50%;background:var(--ac)}
   /* ===== remote tab ===== */
-  #lastCard{text-align:center;padding:26px 14px 22px;position:relative;overflow:hidden}
-  #lastBtn{font-size:76px;font-weight:800;line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums}
-  #lastEv{margin-top:8px;font-size:17px;font-weight:600;color:var(--ac);min-height:24px}
-  #lastRaw{margin-top:6px;font:12px ui-monospace,Menlo,monospace;color:var(--dim2);min-height:16px}
+  /* dashboard tiles (Remote tab) */
+  .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;min-height:128px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0}
+  .tile.wide{grid-column:span 2;min-height:0}
+  .tile h2{margin:0;font-size:11.5px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--dim)}
+  .tH{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:22px}
+  .tH .ghost{padding:2px 0;font-size:14px}
+  .tBig{font-size:22px;font-weight:800;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tBat .tBig{font-size:34px;letter-spacing:-1px;line-height:1}
+  #tAtom .tBig{font-size:18px;letter-spacing:-.2px}
+  .tSub{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tBar{height:6px;border-radius:3px;background:var(--card2);margin:8px 0 5px;overflow:hidden}
+  .tBar i{display:block;height:100%;width:0;background:var(--ok);border-radius:3px;transition:width .4s}
+  #tBat.low .tBar i{background:var(--bad)} #tBat.mid .tBar i{background:var(--warn)} #tBat.low .tBig{color:var(--bad)}
+  .lastRow{display:flex;align-items:center;gap:16px}
+  #lastBtn{font-size:64px;font-weight:800;line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums;min-width:54px;text-align:center}
+  #lastEv{font-size:17px;font-weight:700;color:var(--ac)}
+  #lastRun{margin-top:3px;white-space:normal}
+  #lastRaw{font:11px ui-monospace,Menlo,monospace;color:var(--dim2)}
+  #lastCard.hit{border-color:var(--ac)}
+  .tPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tPair span{font-size:12px;color:var(--dim);display:flex;flex-direction:column;gap:2px;min-width:0}
+  .tPair b{font-size:15px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips span{font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:999px;background:var(--card2)}
+  .chips span b{color:var(--ac);margin-right:4px}
   #remoteBig{display:flex;flex-direction:column;align-items:center;padding:18px 14px 14px}
   #rgrid{display:grid;grid-template-columns:repeat(3,1fr);column-gap:14px;width:100%;max-width:300px}
   .slot{display:flex;flex-direction:column;gap:7px;padding:7px;border-radius:14px;background:#000;border:1px solid var(--line)}
@@ -276,17 +298,32 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v41</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v42</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
 
   <!-- ================= REMOTE ================= -->
   <section class="tab on" id="tab-remote">
-    <div class="card" id="lastCard" style="margin-top:6px">
-      <div id="lastBtn">–</div>
-      <div id="lastEv">Press a button on the Atom</div>
-      <div id="lastRaw"></div>
+    <div class="dash" style="margin-top:6px">
+      <div class="tile" id="tAtom">
+        <div class="tH"><h2>Atom</h2><i class="dot" id="dDot"></i></div>
+        <div><div class="tBig" id="infName">–</div><div class="tSub"><span id="dState">Not connected</span> · fw <span id="infFw">–</span></div></div>
+      </div>
+      <div class="tile" id="tBat">
+        <div class="tH"><h2>Battery</h2><span class="tSub" id="dChg"></span></div>
+        <div><div class="tBig" id="dBatPct">–</div><div class="tBar"><i id="dBatBar"></i></div><div class="tSub" id="infBat">–</div></div>
+      </div>
+      <div class="tile wide" id="lastCard">
+        <div class="tH"><h2>Last press</h2><span class="tSub" id="lastRaw"></span></div>
+        <div class="lastRow"><div id="lastBtn">–</div><div style="min-width:0"><div id="lastEv">Press a button on the Atom</div><div class="tSub" id="lastRun"></div></div></div>
+      </div>
+      <div class="tile wide" id="tOn">
+        <div class="tH"><h2>On the Atom</h2><button class="ghost" id="bDir">Check</button></div>
+        <div class="tPair"><span>Running now<b id="infRun">–</b></span><span>Starts at power-on<b id="infBoot">–</b></span></div>
+        <div class="chips" id="dChips"></div>
+        <div class="tSub" id="infApps">Tap Check to read the Atom's files</div>
+      </div>
     </div>
 
     <div class="sec"><h2>Buttons</h2><button class="ghost" id="resetCounts">Reset counts</button></div>
@@ -296,20 +333,17 @@
       <div id="extra"></div>
     </div>
 
-    <div class="sec"><h2>Atom</h2></div>
+    <div class="sec"><h2>Atom controls</h2></div>
     <div class="list">
       <div class="r" style="flex-direction:column;align-items:stretch;gap:12px">
         <span style="display:flex;justify-content:space-between;align-items:center">LED<span class="seg" id="ledMode" style="width:190px"><button data-m="solid" class="on">Solid</button><button data-m="blink">Blink</button><button data-m="flash">Flash</button></span></span>
         <div class="leds" id="leds"></div>
       </div>
       <div class="r"><span>Vibrate</span><span style="display:flex;gap:6px"><button id="bBuzz1">Short</button><button id="bBuzz2">Pattern</button></span></div>
-      <div class="r"><span>Battery</span><span class="val" id="infBat">–</span></div>
-      <div class="r"><span>Firmware</span><span class="val" id="infFw">–</span></div>
-      <div class="r"><span>Name</span><span class="val" id="infName">–</span></div>
-      <div class="r"><span>Mini-apps on the Atom<small id="infApps">Tap Check</small></span><button id="bDir">Check</button></div>
-      <div class="r"><span>Built-in launcher apps<small>Removes starsign, atom_alias and the others from the launcher</small></span><button id="bClrL">Remove</button></div>
-      <div class="r"><span>Starts at power-on</span><span class="val" id="infBoot">–</span></div>
-      <div class="r"><span>Running now</span><span class="val" id="infRun">–</span></div>
+    </div>
+    <div class="sec"><h2>Launcher</h2></div>
+    <div class="list">
+      <div class="r"><span>Built-in launcher apps<small>Removes starsign, atom_alias and the others from the Atom's launcher</small></span><button id="bClrL">Remove</button></div>
     </div>
 
     <div class="sec"><h2>PeekSmith</h2><small>through the Atom</small></div>
@@ -450,7 +484,7 @@
       <p><b>Red flash on the Atom?</b> A step failed. The routine stops, but the next press works. The Atom log on the Remote tab shows which step.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom · <span id="ver2">v41</span></div>
+    <div id="about">Atom · <span id="ver2">v42</span></div>
   </section>
 </div>
 
@@ -481,7 +515,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v41';
+const VERSION = 'v42';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -853,7 +887,7 @@ function renderMeta(){
   $('stepsMeta').textContent = list.length ? list.length + (list.length === 1 ? ' step' : ' steps') + ' · about ' + (ms / 1000).toFixed(1) + ' s' : '';
   if ($('pCode').classList.contains('on')) $('code').textContent = buildScript();
 }
-function renderAll(){ renderRoutines(); renderGrid(); renderSel(); renderSteps(); if (typeof renderList === 'function') renderList(); if (typeof renderPrevList === 'function' && pv) { runId++; renderPrevList(stepsOf(db.sel.b, db.sel.g), -1); } if ($('pCode').classList.contains('on')) $('code').textContent = buildScript(); }
+function renderAll(){ try { renderDashChips(); } catch (e) {} renderRoutines(); renderGrid(); renderSel(); renderSteps(); if (typeof renderList === 'function') renderList(); if (typeof renderPrevList === 'function' && pv) { runId++; renderPrevList(stepsOf(db.sel.b, db.sel.g), -1); } if ($('pCode').classList.contains('on')) $('code').textContent = buildScript(); }
 
 /* ================= step editing ================= */
 function setList(list){
@@ -1520,7 +1554,20 @@ window.addEventListener('resize', () => { if (curTab === 'preview') fitPhone(); 
 
 /* ================= Atom connection ================= */
 let atom = null, busy = false, userOff = false, wasOn = false, showDots = true;
-function setStatus(t, cls){ $('status').textContent = t; $('dot').className = 'dot' + (cls ? ' ' + cls : ''); }
+function setStatus(t, cls){
+  $('status').textContent = t; $('dot').className = 'dot' + (cls ? ' ' + cls : '');
+  const on = !!(atom && atom.connected);
+  $('dDot').className = 'dot' + (on ? ' ok' : cls === 'bad' ? ' bad' : '');
+  $('dState').textContent = on ? 'Connected' : t === 'Connect' ? 'Not connected' : t;
+}
+// Routines of the active act as chips on the dashboard
+function renderDashChips(){
+  const box = $('dChips'); if (!box) return;
+  const g2 = { click: 'click', double: 'double', hold: 'hold', press: 'press' };
+  const items = ORDER_KEYS().filter(([b, g]) => stepsOf(b, g).length);
+  box.innerHTML = items.length ? items.map(([b, g]) => `<span><b>${isPs(b) ? 'PS ' + ({ p1: 'L', p2: 'R', p0: 'S' })[b] : b}</b>${g !== 'click' ? esc(g2[g] || g) + ' · ' : ''}${esc(titleOf(b, g) || describe(stepsOf(b, g)).slice(0, 28))}</span>`).join('')
+    : '<span style="color:var(--dim)">No routines in ' + esc(R().name) + ' yet</span>';
+}
 const rdot = $('rdot'), rdot2 = $('rdot2');
 const haptic = () => { try { if (window.Aura && Aura.haptic) Aura.haptic('impact', { style: 'medium' }); } catch (e) {} };
 function flashKey(n){
@@ -1552,6 +1599,9 @@ function remoteInput(d){
   if (d.event === 'release'){ el.classList.remove('down'); if (db.set.raw) log(`#${n} release`); return; }
   const name = evName(d.event, d.clicks);
   $('lastBtn').textContent = n; $('lastEv').textContent = name; $('lastRaw').textContent = d.raw;
+  const g = d.event === 'longpress' ? 'hold' : (d.clicks === 2 || d.event === 'click2') ? 'double' : 'click', rs = stepsOf(n, g);
+  $('lastRun').textContent = rs.length ? 'Runs “' + (titleOf(n, g) || describe(rs)) + '”' : 'No routine for this press in ' + R().name;
+  $('lastCard').classList.add('hit'); clearTimeout(remoteInput._t); remoteInput._t = setTimeout(() => $('lastCard').classList.remove('hit'), 600);
   bump(n); flashR(el, d.event === 'longpress' || d.event === 'repeatpress' ? 'long' : 'flash');
   rdot2.classList.add('on'); setTimeout(() => rdot2.classList.remove('on'), 180);
   log(`#${n} ${name}   (${d.raw})`);
@@ -1626,12 +1676,15 @@ function battPct(raw){
 function showBatt(p, chg){
   const b = $('batt');
   p = battPct(p);
-  if (p == null){ b.classList.remove('on'); $('infBat').textContent = '–'; return; }
+  if (p == null){ b.classList.remove('on'); $('infBat').textContent = '–'; $('dBatPct').textContent = '–'; $('dBatBar').style.width = '0'; return; }
   p = Math.max(0, Math.min(100, Math.round(p / 5) * 5));            // the estimate is not more exact than 5 %
   $('bat').textContent = p + '%'; $('battLvl').style.width = Math.max(4, p) + '%';
   b.classList.add('on'); b.classList.toggle('low', p <= 20); b.classList.toggle('mid', p > 20 && p <= 40);
   if (chg != null) b.classList.toggle('chg', !!chg);
-  $('infBat').textContent = (battV ? 'about ' : '') + p + '%' + (battV ? ' · ' + battV.toFixed(2) + ' V' : '') + (b.classList.contains('chg') ? ' · charging (reads high)' : '');
+  $('infBat').textContent = battV ? battV.toFixed(2) + ' V' + (battV ? ' · estimate' : '') : 'from the Atom';
+  $('dBatPct').textContent = (battV ? '~' : '') + p + '%'; $('dBatBar').style.width = p + '%';
+  $('dChg').textContent = b.classList.contains('chg') ? 'Charging · reads high' : '';
+  $('tBat').classList.toggle('low', p <= 20); $('tBat').classList.toggle('mid', p > 20 && p <= 40);
   b.title = 'Atom battery' + (battV ? ': ' + battV.toFixed(2) + ' V, about ' + p + '%' : '');
 }
 async function readBatt(){
