@@ -224,7 +224,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v15</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v16</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -254,6 +254,9 @@
       <div class="r"><span>Battery</span><span class="val" id="infBat">–</span></div>
       <div class="r"><span>Firmware</span><span class="val" id="infFw">–</span></div>
       <div class="r"><span>Name</span><span class="val" id="infName">–</span></div>
+      <div class="r"><span>Saved mini-apps<small id="infApps">Tap Check</small></span><button id="bDir">Check</button></div>
+      <div class="r"><span>Starts at power-on</span><span class="val" id="infBoot">–</span></div>
+      <div class="r"><span>Running now</span><span class="val" id="infRun">–</span></div>
     </div>
 
     <div class="sec"><h2>PeekSmith</h2><small>through the Atom</small></div>
@@ -388,7 +391,7 @@
       <p><b>Open app</b> presses ⌘Space, types the app name and presses Enter. Short names are faster: “calc” opens Calculator.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom Routines · <span id="ver2">v15</span></div>
+    <div id="about">Atom Routines · <span id="ver2">v16</span></div>
   </section>
 </div>
 
@@ -419,7 +422,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v15';
+const VERSION = 'v16';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -1350,7 +1353,7 @@ async function connect(quiet){
       if (db.set.autoUp) setTimeout(() => upload(false), 1400);
     });
     atom.on('disconnect', () => {
-      log('Disconnected'); setStatus('Connect', '');
+      log('Disconnected'); setStatus('Connect', ''); ffe2On = false;
       if (wasOn){ wasOn = false; glyphOff(); }
       showBatt(null); Object.values(rkeys).forEach(k => k.classList.remove('down'));
       showDots = true;
@@ -1366,7 +1369,12 @@ async function connect(quiet){
       if (n !== db.sel.b || g !== db.sel.g){ db.sel.b = n; db.sel.g = g; openStep = -1; save(); renderAll(); }
       if (db.set.prevAtom && curTab === 'preview') playPreview(n, g);
     });
-    atom.on('line', ({ line }) => { if (!/^isb\d+,/.test(line)) log('« ' + line); });
+    atom.on('line', ({ line }) => {
+      if (/^isb\d+,/.test(line)) return;
+      if (line.startsWith('iaa:')) bootApp = line.slice(4).trim();
+      else if (line.startsWith('isr')) runApp = line.slice(3).trim();
+      log('« ' + line);
+    });
     await atom.connect();
   } catch (e) {
     glySearch(false); showDots = false;
@@ -1415,6 +1423,55 @@ async function sendBytecode(bc){
   }
   await bin([2]);
 }
+/* ---- Atom storage: file list ([5] on FFE2), start-up app (/?a), running app (/?sr) ---- */
+let dirBuf = null, dirWait = null, bootApp = null, runApp = null, ffe2On = false;
+async function listenFFE2(){
+  if (ffe2On || !BT() || !atom || !atom.id) return;
+  ffe2On = true;
+  try {
+    if (!window.__ffe2Hook){ window.__ffe2Hook = true; Aura.on('bluetooth.notification', d => {
+      if (!atom || d.id !== atom.id || !/ffe2/i.test(String(d.characteristic))) return;
+      const v = d.value, m = v instanceof DataView ? Array.from(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)) : Array.from(v || []);
+      if (m[0] !== 5) return;
+      if (m[1] === 0 || !dirBuf) dirBuf = [];
+      if (m[1] === 1 || m[1] === 2) dirBuf.push({ type: m[1] === 1 ? 'built-in' : 'user', size: 256 * m[2] + m[3], filename: String.fromCharCode(...m.slice(4)) });
+      if (m[1] === 255 && dirWait){ const w = dirWait; dirWait = null; w(dirBuf); dirBuf = null; }
+    }); }
+    await BT().startNotifications(atom.id, FFE0, FFE2);
+  } catch (e) { ffe2On = false; log('File list not available: ' + e.message); }
+}
+async function dirList(){
+  await listenFFE2();
+  if (!ffe2On) return null;
+  dirBuf = null;
+  const p = new Promise(res => { dirWait = res; setTimeout(() => { if (dirWait === res){ dirWait = null; res(null); } }, 4000); });
+  try { await bin([5]); } catch (e) { return null; }
+  return p;
+}
+async function waitRunning(ms){
+  runApp = null;
+  try { await atom.send('/?sr'); } catch (e) {}
+  for (let t = 0; t < ms && runApp === null; t += 100) await sleep(100);
+  if (runApp !== null) log('Running: ' + (runApp || '(nothing)'));
+}
+function showStorage(files){
+  if (files){
+    const user = files.filter(f => f.type === 'user');
+    $('infApps').textContent = user.length ? user.map(f => f.filename + ' (' + f.size + ' B)').join(', ') : 'None';
+  }
+  if (bootApp !== null) $('infBoot').textContent = bootApp || 'None';
+  if (runApp !== null) $('infRun').textContent = runApp || 'Nothing';
+}
+$('bDir').onclick = async () => {
+  if (!(atom && atom.connected)){ toast('Connect the Atom first'); return; }
+  $('bDir').disabled = true; $('infApps').textContent = 'Asking the Atom…';
+  const files = await dirList();
+  bootApp = null; runApp = null;
+  try { await atom.send('/?a'); await sleep(300); await atom.send('/?sr'); } catch (e) {}
+  await sleep(900);
+  if (!files) $('infApps').textContent = 'No answer from the Atom';
+  showStorage(files); $('bDir').disabled = false;
+};
 async function upload(test, persist){
   if (!atom || !atom.connected){ toast('Connect the Atom first'); if (!busy) connect(false); return; }
   let extra = '';
@@ -1436,17 +1493,29 @@ async function upload(test, persist){
     log((test ? 'Test uploaded' : 'Uploaded') + ' · ' + R().name + ' · ' + bc.length + ' bytes');
     if (persist){
       const name = db.set.appName || 'routines';
-      await sleep(400);
-      await bin([3, ...name.split('').map(c => c.charCodeAt(0))]);
-      log('Saved on the Atom as “' + name + '”');
+      b.textContent = 'Saving…';
+      await waitRunning(3000);                                   // let the new mini-app start first
+      await sleep(800);
+      await bin([3, ...name.split('').map(c => c.charCodeAt(0))]);   // persist = save to the Atom's storage
+      await sleep(1200);
+      b.textContent = 'Checking…';
+      const files = await dirList();
+      const saved = files ? files.some(f => f.filename.replace(/^\//, '').replace(/\.ms$/, '') === name) : null;
+      if (files) log('Atom files: ' + (files.filter(f => f.type === 'user').map(f => f.filename).join(', ') || '(no saved mini-apps)'));
+      let boot = null;
       if (db.set.boot){
-        await sleep(300);
-        await atom.send('/Aa:' + name);     // "When Atom starts, launch …"
-        await sleep(400);
-        await bin([8]);                     // start the mini-app again after the settings change
-        log('Starts when the Atom turns on');
+        await atom.send('/Aa:' + name);                          // "When Atom starts, launch …"
+        await sleep(700);
+        bootApp = null; await atom.send('/?a');
+        for (let i = 0; i < 20 && bootApp === null; i++) await sleep(100);
+        boot = bootApp === null ? null : bootApp.replace(/^\//, '').replace(/\.ms$/, '') === name;
+        log('Start-up app: ' + (bootApp === null ? 'no answer' : (bootApp || '(none)')));
+        await bin([8]);                                          // start the mini-app again after the settings change
       }
-      toast('Saved to Atom');
+      showStorage(files);
+      if (saved === false){ log('Save failed: “' + name + '” is not in the Atom files'); toast('Not saved. See the Atom log'); }
+      else if (db.set.boot && boot === false){ toast('Saved, but the start-up app did not change'); }
+      else toast(saved ? '✓ Saved on the Atom' + (db.set.boot ? ' · starts at power-on' : '') : 'Saved (the Atom did not send its file list)');
     } else toast(test ? 'Test runs in 2 s' : 'Uploaded · runs until the Atom turns off');
   } catch (e) { log((persist ? 'Save' : 'Upload') + ' failed: ' + e.message); toast(e.message.slice(0, 60)); }
   finally { b.textContent = old; b.disabled = false; }
