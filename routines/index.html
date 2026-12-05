@@ -224,7 +224,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v17</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v18</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -391,7 +391,7 @@
       <p><b>Open app</b> presses ⌘Space, types the app name and presses Enter. Short names are faster: “calc” opens Calculator.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom Routines · <span id="ver2">v17</span></div>
+    <div id="about">Atom Routines · <span id="ver2">v18</span></div>
   </section>
 </div>
 
@@ -422,7 +422,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v17';
+const VERSION = 'v18';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -450,6 +450,7 @@ const APP_ACTS = {
   message:  { label: 'New message',     app: 'Messages',  key: 'cmd-n', field: 'Message', to: true, send: true },
   tab:      { label: 'Safari: open website', app: 'Safari', key: 'cmd-t', field: 'Website or search', enter: true },
   reminder: { label: 'New reminder',    app: 'Reminders', key: 'cmd-n', field: 'Reminder', enter: true },
+  link:     { label: 'Open a link',     app: 'Safari', key: 'cmd-t', link: true, field: 'Link' },
   ntfy:     { label: 'Send clipboard to ntfy', app: 'Safari', key: 'cmd-t', ntfy: true },
   shortcut: { label: 'Run a Shortcut',  shortcut: true, field: 'Shortcut name' }
 };
@@ -508,6 +509,7 @@ if (!db.routines.find(r => r.id === db.active)) db.active = db.routines[0].id;
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) {} };
 const R = () => db.routines.find(r => r.id === db.active);
 const keyOf = (b, g) => b + ':' + g;
+const cleanLink = t => String(t || '').trim().replace(/\s+/g, '%20');
 const ntTopic = s => String(s.topic || db.set.ntTopic || '').trim().replace(/[^A-Za-z0-9_-]/g, '');
 const ntServer = s => String(s.server || db.set.ntServer || 'ntfy.sh').trim().replace(/^https?:\/\//, '').replace(/\/+$/, '') || 'ntfy.sh';
 const titleOf = (b, g) => ((R().titles || {})[keyOf(b, g)] || '').trim();
@@ -534,6 +536,7 @@ function stepSummary(s){
       const A = APP_ACTS[s.a] || APP_ACTS.note;
       if (A.ntfy) return (s.copy ? 'Copy all, then ' : '') + 'clipboard → ' + ntServer(s) + '/' + (ntTopic(s) || 'set a topic') + (s.close !== false ? ', close tab' : '') + (s.home !== false ? ', home' : '');
       if (A.shortcut) return 'Shortcut “' + (s.text || '') + '”';
+      if (A.link) return 'Open ' + (s.text || 'a link') + ' in a new Safari tab';
       return A.label + (s.to ? ' → ' + s.to : '') + (s.text ? ' · “' + s.text + '”' : '');
     }
     case 'type': return '“' + (s.text || '') + '”' + (s.enter ? ' + Enter' : '');
@@ -552,7 +555,7 @@ function stepMs(s){
   const st = db.set;
   switch (s.t){
     case 'open': return st.spot + (s.app || '').length * 25 + st.after + (+st.launch || 700);
-    case 'app': { const A = APP_ACTS[s.a] || APP_ACTS.note; if (A.shortcut) return st.spot + (s.text || '').length * 25 + st.after + 100; if (A.ntfy) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + 60 * 25 + 400 + (s.copy ? 260 : 0) + (s.close !== false || s.home !== false ? 1200 : 0) + (s.close !== false ? 330 : 0) + (s.home !== false ? 30 : 0); return st.spot + A.app.length * 25 + st.after + (+st.launch || 700) + 300 + ((s.to || '').length + (s.text || '').length) * 25 + (s.to ? 500 : 0); }
+    case 'app': { const A = APP_ACTS[s.a] || APP_ACTS.note; if (A.shortcut) return st.spot + (s.text || '').length * 25 + st.after + 100; if (A.link) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + (s.text || '').length * 25 + 50; if (A.ntfy) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + 60 * 25 + 400 + (s.copy ? 260 : 0) + (s.close !== false || s.home !== false ? 1200 : 0) + (s.close !== false ? 330 : 0) + (s.home !== false ? 30 : 0); return st.spot + A.app.length * 25 + st.after + (+st.launch || 700) + 300 + ((s.to || '').length + (s.text || '').length) * 25 + (s.to ? 500 : 0); }
     case 'type': return (s.text || '').length * 25 + (s.enter ? 30 : 0);
     case 'key': return 30 * (s.times || 1);
     case 'wait': return +s.ms || 0;
@@ -623,6 +626,11 @@ function editorHtml(s, i){
         h += field('Close the tab', `<input type="checkbox" data-f="close" ${s.close !== false ? 'checked' : ''}>`);
         h += field('Go home after', `<input type="checkbox" data-f="home" ${s.home !== false ? 'checked' : ''}>`);
         h += `<div class="hint">${!ntTopic(s) ? '<b style="color:var(--bad)">Set a topic here or in Settings › ntfy.</b> ' : ''}${s.copy ? 'Selects all text in the open app and copies it. Then it' : 'It'} opens Safari, opens a new tab (⌘T, then ⌘L), types ${esc(ntServer(s) + '/' + (ntTopic(s) || 'topic'))}/publish?message=, pastes the clipboard and presses Enter${s.close !== false ? ', then closes the Safari tab with ⌘W' : ''}. Your ntfy app gets it as a notification. Empty Topic and Server use Settings › ntfy. Text with &amp;, # or ? can break the link: then use Run a Shortcut.</div>`;
+        break;
+      }
+      if (A.link){
+        h += field('Link', `<input data-f="text" value="${esc(s.text || '')}" placeholder="example.com/page" type="url" autocapitalize="off" autocorrect="off" spellcheck="false">`);
+        h += `<div class="hint">Opens Safari, opens a new tab (⌘T, then ⌘L), types the link and presses Enter. You can leave out https://. Text that is not a link becomes a Google search.</div>`;
         break;
       }
       if (A.shortcut){
@@ -762,7 +770,8 @@ $('addStep').onclick = () => {
   const btn = (t) => `<button data-add="${t}"><i style="background:${ACTIONS[t].color}"></i><span>${ACTIONS[t].name}<small>${ACTIONS[t].note}</small></span></button>`;
   openSheet(`<h2>Add a step</h2>
     <div class="lbl">Keyboard (types in any app)</div><div class="agrid">${['open', 'app', 'type', 'key', 'home', 'media', 'wait'].map(btn).join('')}</div>
-    <div class="lbl">Send</div><div class="agrid">
+    <div class="lbl">Send and open</div><div class="agrid">
+      <button data-link="1"><i style="background:#5fe0a0"></i><span>Open a link<small>New Safari tab</small></span></button>
       <button data-nt="0"><i style="background:#5fe0a0"></i><span>Clipboard → ntfy<small>Send what is copied</small></span></button>
       <button data-nt="1"><i style="background:#5fe0a0"></i><span>Copy all → ntfy<small>Copy the text, then send</small></span></button>
       <button data-sc="1"><i style="background:#5fe0a0"></i><span>Run a Shortcut<small>By name, with Spotlight</small></span></button></div>
@@ -776,6 +785,7 @@ $('addStep').onclick = () => {
   $('sheetBody').querySelectorAll('[data-peek]').forEach(b => b.onclick = () => addStep('peek', { op: b.dataset.peek, text: b.dataset.peek === 'show' ? '{typed}' : '', sep: 'space' }));
   $('sheetBody').querySelectorAll('[data-add]').forEach(b => b.onclick = () => addStep(b.dataset.add));
   $('sheetBody').querySelectorAll('[data-nt]').forEach(b => b.onclick = () => { addStep('app', { a: 'ntfy', copy: b.dataset.nt === '1', home: true, text: '', to: '' }); if (!db.set.ntTopic) toast('Set your ntfy topic in Settings'); });
+  $('sheetBody').querySelectorAll('[data-link]').forEach(b => b.onclick = () => addStep('app', { a: 'link', text: '' }));
   $('sheetBody').querySelectorAll('[data-sc]').forEach(b => b.onclick = () => addStep('app', { a: 'shortcut', text: '' }));
   $('sheetBody').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => addStep('edit', { op: b.dataset.edit }));
 };
@@ -832,6 +842,13 @@ function stepCode(s, ind){
       const A = APP_ACTS[s.a] || APP_ACTS.note;
       if (A.shortcut){
         if ((s.text || '').trim()) L.push(`keyboard.tap('cmd-space');`, `wait(${st.spot});`, `keyboard.type(${q(s.text.trim())});`, `wait(${st.after + 100});`, `keyboard.tap('return');`);
+        break;
+      }
+      if (A.link){
+        const u = cleanLink(s.text); if (!u) break;
+        L.push(`keyboard.tap('cmd-space');`, `wait(${st.spot});`, `keyboard.type('Safari');`, `wait(${st.after});`, `keyboard.tap('return');`,
+               `wait(${(+st.launch || 700) + 300});`, `keyboard.tap('cmd-t');`, `wait(600);`, `keyboard.tap('cmd-l');`, `wait(150);`,
+               `keyboard.type(${q(u)});`, `keyboard.tap('return');`);
         break;
       }
       if (A.ntfy){
@@ -978,6 +995,7 @@ function stepWords(s){
       if (s.a === 'reminder') return 'adds the reminder' + (t ? ' ' + qt(t) : '');
       if (s.a === 'ntfy') return (s.copy ? 'copies all text, then ' : '') + 'sends the clipboard to ntfy (' + (ntTopic(s) || 'no topic') + ')';
       if (s.a === 'shortcut') return 'runs the Shortcut ' + qt(t);
+      if (s.a === 'link') return 'opens ' + (t || 'a link') + ' in Safari';
       return '';
     }
     case 'type': return s.text ? 'types ' + qt(s.text) + (s.enter ? ' + Enter' : '') : (s.enter ? 'presses Enter' : '');
@@ -1055,6 +1073,15 @@ async function playPreview(b = db.sel.b, g = db.sel.g){
           await sim.key('cmd-space'); await sleep(st.spot * slow);
           await sim.type((s.text || '').trim(), 25 * slow, stop); await sleep((st.after + 100) * slow);
           sim.hud('Runs Shortcut “' + esc((s.text || '').trim()) + '”'); await sim.key('escape'); await sleep(500 * slow);
+          break;
+        }
+        if (A.link){
+          await sim.key('cmd-space'); await sleep(st.spot * slow);
+          await sim.type('Safari', 25 * slow, stop); await sleep(st.after * slow);
+          await sim.key('return'); await sleep(((+st.launch || 700) + 300) * slow);
+          await sim.key('cmd-t'); await sleep(600 * slow);
+          await sim.key('cmd-l'); await sleep(150 * slow);
+          await sim.type(cleanLink(s.text), 25 * slow, stop); await sim.key('return'); await sleep(400 * slow);
           break;
         }
         if (A.ntfy){

@@ -448,7 +448,7 @@
           const nt = /^(?:https?:\/\/)?([^\/]+)\/([^\/?]+)\/publish\?message=(.*)$/i.exec(s);
           st.view.querySelector('.pg').innerHTML = `<div style="height:3px;background:#0a84ff;width:0;transition:width .5s" class="ld"></div>` + (nt ?
             `<div style="margin-top:60px;text-align:center"><div style="font-size:44px">✓</div><div style="font-size:22px;font-weight:700;margin:8px 0 6px">Sent to ntfy</div><div style="color:#6c6c70;font-size:14px">${escH(nt[1])} · ${escH(nt[2])}</div><div style="margin-top:18px;padding:12px;border-radius:12px;background:#fff;font-size:15px;text-align:left;box-shadow:0 1px 4px rgba(0,0,0,.08)">${escH((() => { try { return decodeURIComponent(nt[3].replace(/\+/g, ' ')); } catch (e) { return nt[3]; } })())}</div></div>` :
-            `<div style="font-size:22px;font-weight:700;margin:30px 0 10px">${escH(s)}</div><div style="color:#6c6c70">Search results</div>`);
+            (/^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(s) ? `<div style="margin-top:40px;color:#6c6c70;font-size:13px">${escH(s.replace(/^https?:\/\//, '').split('/')[0])}</div><div style="font-size:24px;font-weight:700;margin:6px 0 14px">Website</div><div style="height:120px;border-radius:14px;background:#e5e5ea"></div><div style="height:12px;width:80%;border-radius:6px;background:#e5e5ea;margin-top:14px"></div><div style="height:12px;width:60%;border-radius:6px;background:#e5e5ea;margin-top:10px"></div>` : `<div style="font-size:22px;font-weight:700;margin:30px 0 10px">${escH(s)}</div><div style="color:#6c6c70">Search results</div>`));
           requestAnimationFrame(() => { const l = st.view.querySelector('.ld'); if (l) l.style.width = '100%'; });
           setText(''); return;
         }
