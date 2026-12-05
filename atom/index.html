@@ -335,7 +335,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v43</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v44</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -363,13 +363,16 @@
       <div class="r hasI"><span class="isq" style="background:#0a84ff"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></span><span>Files on the Atom<small id="infApps">Tap Check to read the Atom's files</small></span><button class="ghost" id="bDir">Check</button></div>
     </div>
     <div class="chips" id="dChips" style="display:none"></div>
-    <div class="sec"><h2>Buttons</h2><button class="ghost" id="resetCounts">Reset counts</button></div>
+    <!-- Buttons picture removed from the Remote tab; kept hidden because the press code updates it -->
+    <div hidden aria-hidden="true">
+    <div><button class="ghost" id="resetCounts">Reset counts</button></div>
     <div class="card" id="remoteBig">
       <div id="rgrid"></div>
       <div class="rdot" id="rdot2"></div>
       <div id="extra"></div>
     </div>
 
+    </div>
     <div class="sec"><h2>Controls</h2></div>
     <div class="list">
       <div class="r hasI" style="flex-direction:column;align-items:stretch;gap:12px">
@@ -544,7 +547,7 @@
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
     </div>
-    <div id="about">Atom · <span id="ver2">v43</span></div>
+    <div id="about">Atom · <span id="ver2">v44</span></div>
   </section>
 </div>
 
@@ -575,7 +578,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v43';
+const VERSION = 'v44';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
