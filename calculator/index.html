@@ -473,7 +473,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
     <div class="note">Enable the motion sensor here before the show. iOS shows a permission message one time.</div>
   </div>
   <div id="remBox"><div class="note">Remainder: the page calculates the last number that makes the force total. Settings are in the Remainder tab. Hold <b>×</b> for 1 second to turn it on or off.</div></div>
-  <div class="note" style="text-align:center;margin-top:14px">Calculator v77</div>
+  <div class="note" style="text-align:center;margin-top:14px">Calculator v78</div>
   <div class="lbl">Remainder force</div>
   <div class="grp">
     <div class="r">Remainder force on<label><input type="checkbox" id="remOn" style="width:auto;transform:scale(1.3)"></label></div>
@@ -661,10 +661,10 @@ function press(k){if(rd)rdEnd();rdTxtShow=null;vanHold=false;vanSer=false;vanCar
 let lastExpr='';const PS_TOPIC=Q.get('pk')||'fvt-c-k27x9m4q8w';let psT=null,psLast='';
 function psPost(t){if(!t||t===psLast)return;psLast=t;try{bleSend(t)}catch(e){}   // this phone's own typing always goes to the PeekSmith, in any role, mirror on or off
   if(S.peerRole==='mirror'){try{NotesAPI.push(t,{mirror:true,now:/=/.test(t)})}catch(e){}}
-  if(S.peerRole==='mirror')return;   // the Magician phone does not send its typing to the spectator or Peek Island
-  try{NotesAPI.push(t,{now:/=/.test(t)})}catch(e){}
-  try{peerSend(t)}catch(e){}if(!S.ps)return;
-  try{PeekRelay.send(PS_TOPIC,t,Q.get('nt')||'Peek')}catch(e){}}
+  else{try{NotesAPI.push(t,{now:/=/.test(t)})}catch(e){}
+    try{peerSend(t)}catch(e){}}   // the Magician phone does not send its typing to the spectator
+  if(!S.ps)return;
+  try{PeekRelay.send(PS_TOPIC,t,Q.get('nt')||'Peek')}catch(e){}}   // Peek Island gets this phone's typing in every role (Magician too)
 function psNow(t){clearTimeout(psT);psPost(t)}
 function psDeb(t){clearTimeout(psT);psT=setTimeout(()=>psPost(t),250)}
 function psExpr(t){return t.map(x=>x==='−'?' - ':x==='×'?' x ':x==='÷'?' / ':x==='+'?' + ':x).join('').trim()}
@@ -1367,7 +1367,8 @@ function peerHook(){
     if(S.peerRole==='mirror'){if(!d||typeof d!=='object')return;
       if(d.cmd){peerRemote(d);return}
       if(d.type==='disp'){mirrorD=d;if(rdTxtShow!==null&&d.m!==rdTxtShow)rdTxtShow=null;render()}
-      else if(d.type==='peek'&&d.m){try{bleSend(String(d.m))}catch(e){}}
+      else if(d.type==='peek'&&d.m){try{bleSend(String(d.m))}catch(e){}
+        if(S.ps)try{PeekRelay.send(PS_TOPIC,String(d.m),Q.get('nt')||'Peek')}catch(e){}}   // spectator's peek: also to Peek Island (it shows a peek only once if both phones send it)
       return}
     if(d&&(d.cmd==='mirr'||d.cmd==='swap')){peerRemote(d);return}
     peerCmd(d)})}

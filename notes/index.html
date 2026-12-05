@@ -581,7 +581,7 @@ body.home #home{display:block}
     <div class="r"><button class="sbtn" id="hmClear" style="width:auto;text-align:left;color:#FF453A">Delete all saved notes</button><span id="hmN" style="color:rgba(235,235,245,.6)"></span></div>
   </div>
   <div class="snote">The Back button (top left of a note) opens the main page. It shows all notes on this phone, like the iOS Notes app. Tap a note to open it. Hold a note to pin or delete it. The compose button makes a new note. Type in Search to find a note. Tap the <b>magnifying glass</b> to open these settings. A note with no text is not kept. Notes stay only on this phone. <b>Fill with random notes</b>: adds about 25 everyday notes (groceries, passwords, ideas, lists…) with random dates over the last year, and one pinned note. Each tap makes a new random set and replaces the last random set; your own notes stay. The random notes are normal notes: tap one to open and change it, hold it to pin or delete it. A random note you change stays when you tap Fill again.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v74</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v75</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -663,8 +663,8 @@ function post(v){
   if(!v||v===last)return;last=v;
   if(P.pkBuzz==='send'&&P.peerRole!=='mirror')try{qbuzz('light')}catch(e){}   // vibrate the phone that sends the peek
   try{peerPeek(v)}catch(e){}
-  if(!P.online||P.peerRole==='mirror')return;
-  try{PeekRelay.send(TOPIC,v,TITLE)}catch(e){}
+  if(!P.online)return;
+  try{PeekRelay.send(TOPIC,v,TITLE)}catch(e){}   // Peek Island gets this phone's typing in every role (Magician too)
 }
 function soon(){clearTimeout(t);t=setTimeout(()=>post(text()),800)}
 function now(){clearTimeout(t);post(text())}
