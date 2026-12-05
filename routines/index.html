@@ -224,7 +224,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v13</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v14</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -388,7 +388,7 @@
       <p><b>Open app</b> presses ⌘Space, types the app name and presses Enter. Short names are faster: “calc” opens Calculator.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom Routines · <span id="ver2">v13</span></div>
+    <div id="about">Atom Routines · <span id="ver2">v14</span></div>
   </section>
 </div>
 
@@ -419,7 +419,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v13';
+const VERSION = 'v14';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -529,7 +529,7 @@ function stepSummary(s){
     case 'open': return '⌘Space → “' + (s.app || '') + '” → Enter';
     case 'app': {
       const A = APP_ACTS[s.a] || APP_ACTS.note;
-      if (A.ntfy) return (s.copy ? 'Copy all, then ' : '') + 'clipboard → ' + ntServer(s) + '/' + (ntTopic(s) || 'set a topic') + (s.home !== false ? ', then home' : '');
+      if (A.ntfy) return (s.copy ? 'Copy all, then ' : '') + 'clipboard → ' + ntServer(s) + '/' + (ntTopic(s) || 'set a topic') + (s.close !== false ? ', close tab' : '') + (s.home !== false ? ', home' : '');
       if (A.shortcut) return 'Shortcut “' + (s.text || '') + '”';
       return A.label + (s.to ? ' → ' + s.to : '') + (s.text ? ' · “' + s.text + '”' : '');
     }
@@ -549,7 +549,7 @@ function stepMs(s){
   const st = db.set;
   switch (s.t){
     case 'open': return st.spot + (s.app || '').length * 25 + st.after + (+st.launch || 700);
-    case 'app': { const A = APP_ACTS[s.a] || APP_ACTS.note; if (A.shortcut) return st.spot + (s.text || '').length * 25 + st.after + 100; if (A.ntfy) return st.spot + 150 + st.after + (+st.launch || 700) + 300 + 60 * 25 + 400 + (s.copy ? 260 : 0) + (s.home !== false ? 1230 : 0); return st.spot + A.app.length * 25 + st.after + (+st.launch || 700) + 300 + ((s.to || '').length + (s.text || '').length) * 25 + (s.to ? 500 : 0); }
+    case 'app': { const A = APP_ACTS[s.a] || APP_ACTS.note; if (A.shortcut) return st.spot + (s.text || '').length * 25 + st.after + 100; if (A.ntfy) return st.spot + 150 + st.after + (+st.launch || 700) + 300 + 60 * 25 + 400 + (s.copy ? 260 : 0) + (s.close !== false || s.home !== false ? 1200 : 0) + (s.close !== false ? 330 : 0) + (s.home !== false ? 30 : 0); return st.spot + A.app.length * 25 + st.after + (+st.launch || 700) + 300 + ((s.to || '').length + (s.text || '').length) * 25 + (s.to ? 500 : 0); }
     case 'type': return (s.text || '').length * 25 + (s.enter ? 30 : 0);
     case 'key': return 30 * (s.times || 1);
     case 'wait': return +s.ms || 0;
@@ -617,8 +617,9 @@ function editorHtml(s, i){
         h += field('Topic', `<input data-f="topic" value="${esc(s.topic || '')}" placeholder="${esc(db.set.ntTopic || 'my-secret-topic')}" autocapitalize="off" autocorrect="off" spellcheck="false">`);
         h += field('Server', `<input data-f="server" value="${esc(s.server || '')}" placeholder="${esc(db.set.ntServer || 'ntfy.sh')}" autocapitalize="off" autocorrect="off" spellcheck="false">`);
         h += field('Copy all first', `<input type="checkbox" data-f="copy" ${s.copy ? 'checked' : ''}>`);
+        h += field('Close the tab', `<input type="checkbox" data-f="close" ${s.close !== false ? 'checked' : ''}>`);
         h += field('Go home after', `<input type="checkbox" data-f="home" ${s.home !== false ? 'checked' : ''}>`);
-        h += `<div class="hint">${!ntTopic(s) ? '<b style="color:var(--bad)">Set a topic here or in Settings › ntfy.</b> ' : ''}${s.copy ? 'Selects all text in the open app and copies it. Then it' : 'It'} opens Safari, types ${esc(ntServer(s) + '/' + (ntTopic(s) || 'topic'))}/publish?message=, pastes the clipboard and presses Enter. Your ntfy app gets it as a notification. Empty Topic and Server use Settings › ntfy. Text with &amp;, # or ? can break the link: then use Run a Shortcut.</div>`;
+        h += `<div class="hint">${!ntTopic(s) ? '<b style="color:var(--bad)">Set a topic here or in Settings › ntfy.</b> ' : ''}${s.copy ? 'Selects all text in the open app and copies it. Then it' : 'It'} opens Safari, types ${esc(ntServer(s) + '/' + (ntTopic(s) || 'topic'))}/publish?message=, pastes the clipboard and presses Enter${s.close !== false ? ', then closes the Safari tab with ⌘W' : ''}. Your ntfy app gets it as a notification. Empty Topic and Server use Settings › ntfy. Text with &amp;, # or ? can break the link: then use Run a Shortcut.</div>`;
         break;
       }
       if (A.shortcut){
@@ -837,7 +838,9 @@ function stepCode(s, ind){
         L.push(`keyboard.tap('cmd-space');`, `wait(${st.spot});`, `keyboard.type('Safari');`, `wait(${st.after});`, `keyboard.tap('return');`,
                `wait(${+st.launch || 700});`, `keyboard.tap('cmd-t');`, `wait(300);`, `keyboard.type(${q(server + '/' + topic + '/publish?message=')});`,
                `keyboard.tap('cmd-v');`, `wait(150);`, `keyboard.tap('return');`);
-        if (s.home !== false) L.push(`wait(1200);`, `keyboard.tap('cmd-h');`);
+        if (s.close !== false || s.home !== false) L.push(`wait(1200);`);
+        if (s.close !== false) L.push(`keyboard.tap('cmd-w');`, `wait(300);`);
+        if (s.home !== false) L.push(`keyboard.tap('cmd-h');`);
         break;
       }
       L.push(`keyboard.tap('cmd-space');`, `wait(${st.spot});`, `keyboard.type(${q(A.app)});`, `wait(${st.after});`, `keyboard.tap('return');`,
@@ -1060,7 +1063,9 @@ async function playPreview(b = db.sel.b, g = db.sel.g){
           await sim.key('cmd-t'); await sleep(300 * slow);
           await sim.type(server + '/' + topic + '/publish?message=', 15 * slow, stop);
           await sim.key('cmd-v'); await sleep(150 * slow); await sim.key('return'); await sleep(300 * slow);
-          if (s.home !== false){ await sleep(1200 * slow); await sim.key('cmd-h'); await sleep(300 * slow); }
+          if (s.close !== false || s.home !== false) await sleep(1200 * slow);
+          if (s.close !== false){ await sim.key('cmd-w'); await sleep(300 * slow); }
+          if (s.home !== false){ await sim.key('cmd-h'); await sleep(300 * slow); }
           break;
         }
         await sim.key('cmd-space'); await sleep(st.spot * slow);

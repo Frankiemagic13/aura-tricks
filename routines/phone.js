@@ -403,7 +403,14 @@
       }
       if (k === 'cmd-tab') { hud('App switcher'); return true; }
       if (k === 'cmd-f') { hud('Find in app'); return true; }
-      if (k === 'cmd-w') { hud('Close'); return true; }
+      if (k === 'cmd-w') {
+        if (st.app === 'Safari' && st.view) {
+          const pg = st.view.querySelector('.pg'); pg.style.transition = 'transform .25s, opacity .25s'; pg.style.transform = 'scale(.85)'; pg.style.opacity = '0';
+          setTimeout(() => { pg.innerHTML = '<div style="font-size:28px;font-weight:700;margin:40px 0 18px">Start Page</div><div style="color:#6c6c70">Favorites</div>'; pg.style.transform = ''; pg.style.opacity = '1'; }, 260);
+          setText(''); hud('Tab closed');
+        } else hud('Close');
+        return true;
+      }
       if (k === 'cmd-up' || k === 'cmd-down' || /^(alt|cmd|shift)-(left|right)$/.test(k) || /^(left|right|up|down)$/.test(k)) { setSel(false); return true; }
       return false;
     }
