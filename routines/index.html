@@ -224,7 +224,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v16</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v17</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -391,7 +391,7 @@
       <p><b>Open app</b> presses ⌘Space, types the app name and presses Enter. Short names are faster: “calc” opens Calculator.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom Routines · <span id="ver2">v16</span></div>
+    <div id="about">Atom Routines · <span id="ver2">v17</span></div>
   </section>
 </div>
 
@@ -422,7 +422,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v16';
+const VERSION = 'v17';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -1424,6 +1424,22 @@ async function sendBytecode(bc){
   await bin([2]);
 }
 /* ---- Atom storage: file list ([5] on FFE2), start-up app (/?a), running app (/?sr) ---- */
+// Aura can give notification data as DataView, ArrayBuffer, typed array, number array, hex text or {data}
+function toBytes(v){
+  if (v == null) return [];
+  if (v instanceof DataView) return Array.from(new Uint8Array(v.buffer, v.byteOffset, v.byteLength));
+  if (v instanceof ArrayBuffer) return Array.from(new Uint8Array(v));
+  if (ArrayBuffer.isView(v)) return Array.from(new Uint8Array(v.buffer, v.byteOffset, v.byteLength));
+  if (Array.isArray(v)) return v.map(Number);
+  if (typeof v === 'string'){
+    const h = v.replace(/^0x/i, '').replace(/[^0-9a-f]/gi, '');
+    if (h.length && h.length % 2 === 0) return (h.match(/../g) || []).map(x => parseInt(x, 16));
+    try { return Array.from(atob(v), c => c.charCodeAt(0)); } catch (e) { return []; }
+  }
+  if (typeof v === 'object' && 'data' in v) return toBytes(v.data);
+  return [];
+}
+let ffe2Seen = 0;
 let dirBuf = null, dirWait = null, bootApp = null, runApp = null, ffe2On = false;
 async function listenFFE2(){
   if (ffe2On || !BT() || !atom || !atom.id) return;
@@ -1431,7 +1447,8 @@ async function listenFFE2(){
   try {
     if (!window.__ffe2Hook){ window.__ffe2Hook = true; Aura.on('bluetooth.notification', d => {
       if (!atom || d.id !== atom.id || !/ffe2/i.test(String(d.characteristic))) return;
-      const v = d.value, m = v instanceof DataView ? Array.from(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)) : Array.from(v || []);
+      if (ffe2Seen++ < 2) log('FFE2 data (' + (d.value && d.value.constructor ? d.value.constructor.name : typeof d.value) + '): ' + String(Array.isArray(d.value) || typeof d.value === 'string' ? d.value : toBytes(d.value).join(' ')).slice(0, 60));
+      const m = toBytes(d.value);
       if (m[0] !== 5) return;
       if (m[1] === 0 || !dirBuf) dirBuf = [];
       if (m[1] === 1 || m[1] === 2) dirBuf.push({ type: m[1] === 1 ? 'built-in' : 'user', size: 256 * m[2] + m[3], filename: String.fromCharCode(...m.slice(4)) });
