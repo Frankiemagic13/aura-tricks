@@ -376,7 +376,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v47</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v48</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -591,7 +591,7 @@
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
     </div>
-    <div id="about">Atom · <span id="ver2">v47</span></div>
+    <div id="about">Atom · <span id="ver2">v48</span></div>
   </section>
 </div>
 
@@ -622,7 +622,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v47';
+const VERSION = 'v48';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -754,7 +754,7 @@ function explain(s){
     case 'open': return s.app ? `The Atom ${spot}, types ${q2(s.app)} and presses Enter. Then it waits ${ms(+st.launch || 700)} so the app can open.` : 'Type the name of the app to open, for example “Notes”.';
     case 'app': {
       const A = APP_ACTS[s.a] || APP_ACTS.note;
-      if (A.ntfy) return `${s.copy ? 'The Atom selects all text in the open app and copies it (⌘A, ⌘C). Then it' : 'The Atom'} ${spot}, opens Safari, opens a new tab (⌘T, ⌘L), types <b>${esc(ntServer(s) + '/' + (ntTopic(s) || 'topic'))}/publish?message=</b>, pastes the clipboard (⌘V) and presses Enter${s.close !== false ? ', then closes the tab (⌘W)' : ''}${s.home !== false ? ' and goes home' : ''}. Your ntfy app shows the text as a notification.${!ntTopic(s) ? ' <b style="color:var(--bad)">Set a topic first.</b>' : ''}`;
+      if (A.ntfy) return `${s.copy ? 'The Atom selects all text in the open app and copies it (⌘A, ⌘C). This works only where a text cursor blinks, for example in an open note. Then it' : 'The Atom'} ${spot}, opens Safari, opens a new tab (⌘T, ⌘L), types <b>${esc(ntServer(s) + '/' + (ntTopic(s) || 'topic'))}/publish?message=</b>, pastes the clipboard (⌘V) and presses Enter${s.close !== false ? ', then closes the tab (⌘W)' : ''}${s.home !== false ? ' and goes home' : ''}. Your ntfy app shows the text as a notification.${!ntTopic(s) ? ' <b style="color:var(--bad)">Set a topic first.</b>' : ''}`;
       if (A.link) return s.text ? `The Atom ${spot}, opens Safari, opens a new tab (⌘T, ⌘L), types ${q2(s.text)} and presses Enter.` : 'Type the link to open, for example “example.com”.';
       if (A.shortcut) return s.text ? `The Atom ${spot}, types ${q2(s.text)} and presses Enter. Spotlight runs the Shortcut with this name.` : 'Type the exact name of a Shortcut from the Shortcuts app.';
       const what = { note: 'a new note', message: 'a new message', tab: 'a new tab', reminder: 'a new reminder' }[s.a] || 'a new item';
@@ -1148,7 +1148,7 @@ function stepCode(s, ind){
       if (A.ntfy){
         const topic = ntTopic(s), server = ntServer(s);
         if (!topic) break;
-        if (s.copy) L.push(`keyboard.tap('cmd-a');`, `wait(60);`, `keyboard.tap('cmd-c');`, `wait(150);`);
+        if (s.copy) L.push(`keyboard.tap('cmd-a');`, `wait(250);`, `keyboard.tap('cmd-c');`, `wait(300);`);   // iOS needs time to select before it copies
         L.push(`keyboard.tap('cmd-space');`, `wait(${st.spot});`, `keyboard.type('Safari');`, `wait(${st.after});`, `keyboard.tap('return');`,
                `wait(${(+st.launch || 700) + 300});`, `keyboard.tap('cmd-t');`, `wait(600);`, `keyboard.tap('cmd-l');`, `wait(150);`, `keyboard.type(${q(server + '/' + topic + '/publish?message=')});`,
                `keyboard.tap('cmd-v');`, `wait(150);`, `keyboard.tap('return');`);
@@ -1187,7 +1187,7 @@ function stepCode(s, ind){
       break;
     }
     case 'wait': if (+s.ms > 0) L.push(`wait(${Math.round(+s.ms)});`); break;
-    case 'edit': (EDIT_OPS[s.op] || EDIT_OPS.copy).keys.forEach((k, i) => { if (i) L.push('wait(60);'); L.push(`keyboard.tap('${k}');`); }); break;
+    case 'edit': (EDIT_OPS[s.op] || EDIT_OPS.copy).keys.forEach((k, i) => { if (i) L.push('wait(150);'); L.push(`keyboard.tap('${k}');`); }); break;
     case 'home': L.push(`keyboard.tap('cmd-h');`); break;
     case 'media': if (MEDIA.some(m => m[0] === s.m)) L.push(`media.tap(${s.m});`); break;
     case 'buzz': { const p = String(s.p || '').replace(/[^.\-=!' ]/g, ''); if (p) L.push(`atom.vibrate(${q(p)});`); break; }
@@ -1520,7 +1520,7 @@ async function runSteps(S, list, o){
         }
         if (A.ntfy){
           const topic = ntTopic(s) || 'topic', server = ntServer(s);
-          if (s.copy){ await S.key('cmd-a'); await sleep(60 * slow); await S.key('cmd-c'); await sleep(150 * slow); }
+          if (s.copy){ await S.key('cmd-a'); await sleep(250 * slow); await S.key('cmd-c'); await sleep(300 * slow); }
           await S.key('cmd-space'); await sleep(st.spot * slow);
           await S.type('Safari', 25 * slow, stop); await sleep(st.after * slow);
           await S.key('return'); await sleep(((+st.launch || 700) + 300) * slow);
