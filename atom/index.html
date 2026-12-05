@@ -244,7 +244,7 @@
 <div id="cglyph" aria-hidden="true"></div>
 <div id="app">
   <header id="hdr">
-    <h1 id="title">Remote</h1><span id="ver" class="ver">v34</span>
+    <h1 id="title">Remote</h1><span id="ver" class="ver">v35</span>
     <div id="batt" title="Atom battery"><svg class="bolt" viewBox="0 0 9 12"><path d="M5.5 0L0 7h3.5L3 12l6-7.5H5.2z" fill="#ffd60a"/></svg><div class="shell"><div class="lvl" id="battLvl"></div></div><span class="pct" id="bat"></span></div>
     <button id="bConnect" aria-label="Connect"><span id="conn"><i id="dot" class="dot"></i><span id="status">Connect</span></span></button>
   </header>
@@ -412,7 +412,7 @@
       <p><b>Open app</b> presses ⌘Space, types the app name and presses Enter. Short names are faster: “calc” opens Calculator.</p>
       <p><b>On-screen keyboard gone?</b> Press the Atom power button one time.</p>
     </div>
-    <div id="about">Atom · <span id="ver2">v34</span></div>
+    <div id="about">Atom · <span id="ver2">v35</span></div>
   </section>
 </div>
 
@@ -443,7 +443,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v34';
+const VERSION = 'v35';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -1828,7 +1828,9 @@ async function upload(test, persist){
       const saved = after ? !!nf : (files ? files.some(f => f.filename.replace(/^\//, '').replace(/\.ms$/, '') === name) : null);
       if (files && files.length) log('Atom files: ' + (files.filter(f => f.type === 'user').map(f => f.filename).join(', ') || '(no saved mini-apps)'));
       let boot = null;
-      if (db.set.boot && bootApp !== null && bootApp.replace(/^\//, '').replace(/\.ms$/, '') === name){
+      const devName = $('infName').textContent;
+      const known = (db.set.bootKnown || {})[devName];
+      if (db.set.boot && ((bootApp !== null && bootApp.replace(/^\//, '').replace(/\.ms$/, '') === name) || known === name)){
         boot = true; log('Start-up app is already ' + name);
       } else if (db.set.boot){
         prog(0.88, 'up', 1500);
@@ -1846,6 +1848,7 @@ async function upload(test, persist){
       if (saved === false && (after || (files && files.length))){ log('Save failed: “' + name + '” is not in the Atom files'); toast('Not saved. See the Atom log'); }
       else if (db.set.boot && boot === false){ toast('Saved, but the start-up app did not change'); }
       else if (db.set.boot && boot) toast('✓ Saved on the Atom · starts at power-on');
+      if (db.set.boot && boot){ db.set.bootKnown = Object.assign({}, db.set.bootKnown, { [devName]: name }); save(); }   // next saves skip the slow step
       else toast(saved ? '✓ Saved on the Atom' : '✓ Saved on the Atom');
       log('Check after a restart: the log shows “loading mini-app: ' + name + '”');
     } else toast(test ? 'Test runs in 2 s' : 'Uploaded · runs until the Atom turns off');
