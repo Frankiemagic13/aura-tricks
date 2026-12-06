@@ -72,6 +72,7 @@
 
   <div class="card">
     <button class="pri" id="start">Start test</button>
+    <button id="pocket" style="width:100%;margin-top:8px">Pocket mode</button>
     <div class="row" style="margin-top:12px"><span class="dot" id="dMedia"></span><span class="grow">Tap (media keys)</span><span class="dim" id="sMedia">off</span></div>
     <div class="row"><span class="dot" id="dVol"></span><span class="grow">Swipe (volume)</span><span class="dim" id="sVol">off</span></div>
     <div class="row"><span class="dot" id="dVoice"></span><span class="grow">Code words (mic)</span><span class="dim" id="sVoice">off</span></div>
@@ -152,6 +153,7 @@
         <li>Swipe forward and back on the touchpad. If "Swipe fwd" or "Swipe back" goes up, the swipe works.</li>
         <li>Do the tap test again, then tap <b>Start voice</b> and say a code word. The mic can change the Bluetooth audio to call mode. After that, do the tap test again to see if the tap still works.</li>
         <li>Tap and hold on the touchpad opens Meta AI. Do not use it.</li>
+        <li>Pocket mode makes the screen black, and touches do nothing. To exit, hold the screen with 2 fingers for 2 seconds. Set Auto-Lock to Never first.</li>
         <li>Lines in blue in the log are system events (for example, iOS paused the audio). Send a screenshot of the log if something does not work.</li>
       </ol>
     </details>
@@ -162,7 +164,7 @@
 <script>
 (function () {
   'use strict';
-  const VERSION = 'v3';
+  const VERSION = 'v4';
   const $ = id => document.getElementById(id);
   $('ver').textContent = VERSION;
 
@@ -434,6 +436,21 @@
     acAnswer(r.code, r.num, 'practice');
   };
   if (S.acOn) log('acaan', 'on: tap Start voice to listen', 'sys');
+
+  /* ---------- pocket mode: black screen, touches do nothing, exit = hold with 2 fingers for 2 s ---------- */
+  const pk = document.createElement('div');
+  pk.style.cssText = 'position:fixed;inset:0;background:#000;z-index:2147483000;display:none;touch-action:none';
+  document.body.appendChild(pk);
+  let pkT = 0;
+  const pkStop = e => { e.preventDefault(); e.stopPropagation() };
+  pk.addEventListener('touchstart', e => {
+    pkStop(e); clearTimeout(pkT);
+    if (e.touches.length >= 2) pkT = setTimeout(() => { pk.style.display = 'none'; log('pocket', 'off', 'sys'); try { window.AuraKit && AuraKit.haptics.success() } catch (x) {} }, 2000);
+  }, { passive: false });
+  pk.addEventListener('touchend', e => { pkStop(e); if (e.touches.length < 2) clearTimeout(pkT) }, { passive: false });
+  pk.addEventListener('touchmove', pkStop, { passive: false });
+  pk.addEventListener('click', pkStop);
+  $('pocket').onclick = () => { pk.style.display = 'block'; log('pocket', 'on', 'sys') };
 
   /* ---------- start ---------- */
   $('start').onclick = async () => {
