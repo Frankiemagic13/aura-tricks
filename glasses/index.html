@@ -92,6 +92,10 @@
     <h2>Code words</h2>
     <input type="text" id="words" autocomplete="off" autocapitalize="off" spellcheck="false">
     <div class="dim" style="margin-top:6px">Separate the words with commas.</div>
+    <div class="row" style="margin-top:10px"><span class="grow">Speech engine</span>
+      <select id="engine" style="font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px">
+        <option value="vosk">Offline (Aura)</option><option value="ios">iOS (Safari)</option>
+      </select></div>
     <div class="row" style="margin-top:10px">
       <button id="voice" class="grow">Start voice</button>
     </div>
@@ -172,13 +176,13 @@
 <script>
 (function () {
   'use strict';
-  const VERSION = 'v9';
+  const VERSION = 'v10';
   const $ = id => document.getElementById(id);
   $('ver').textContent = VERSION;
 
   /* ---------- saved settings ---------- */
   const KEY = 'fvtglasses';
-  const S = Object.assign({ words: 'abracadabra, alakazam, presto', buzz: true, keep: true, rate: 1, speakIn: false, acOn: false, acTrig: 'alright so', acSay: 'bottom', acAfter: false, acWait: 900, acWays: { deal: true, next: true, date: true, spellnum: true, spellcard: true, bottom: true } },
+  const S = Object.assign({ words: 'abracadabra, alakazam, presto', buzz: true, keep: true, rate: 1, speakIn: false, engine: 'vosk', acOn: false, acTrig: 'alright so', acSay: 'bottom', acAfter: false, acWait: 900, acWays: { deal: true, next: true, date: true, spellnum: true, spellcard: true, bottom: true } },
     (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} } })());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} };
   $('words').value = S.words; $('optBuzz').checked = S.buzz; $('optKeep').checked = S.keep;
@@ -288,48 +292,152 @@
   }
   async function stopVol() { try { volW && volW.stop && await volW.stop() } catch (e) {} volW = null }
 
-  /* ---------- 3. code words (speech recognition) ---------- */
+  /* ---------- 3. code words + ACAAN voice ----------
+     Two speech engines:
+       vosk = offline engine in the page (works in Aura: Aura allows the mic, not iOS speech recognition).
+              Knows only the words we give it (trigger, cards, numbers, code words) = more accurate.
+       ios  = the browser's speech recognition (Safari; not allowed in Aura). */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const VOSK_JS = 'https://cdn.jsdelivr.net/npm/vosk-browser@0.0.8/dist/vosk.js';
+  const VOSK_MODEL = 'https://ccoreilly.github.io/vosk-browser/models/vosk-model-small-en-us-0.15.tar.gz';
   let rec = null, listening = false, seen = new Set();
-  const wordList = () => S.words.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+  const wordList = () => S.words.split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+  const engine = () => S.engine === 'ios' ? 'ios' : 'vosk';
 
+  // One place for all heard text (both engines). i = phrase number, fin = phrase finished.
+  function heard(i, text, fin) {
+    if (!text) return;
+    const txt = text.toLowerCase();
+    $('heard').textContent = '“' + text.trim() + '”';
+    if (S.acOn) acHear(i, text, fin);
+    for (const w of wordList()) {
+      if (txt.includes(w) && !seen.has(i + '|' + w)) { seen.add(i + '|' + w); hit('Word', 'word', w) }
+    }
+  }
+
+  /* ---- iOS engine ---- */
   function startRec() {
     rec = new SR();
     rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true;
     seen = new Set(); acDone = {};
     rec.onresult = ev => {
-      for (let i = ev.resultIndex; i < ev.results.length; i++) {
-        const txt = ev.results[i][0].transcript.toLowerCase();
-        $('heard').textContent = '“' + ev.results[i][0].transcript.trim() + '”';
-        if (S.acOn) acHear(i, ev.results[i][0].transcript, ev.results[i].isFinal);
-        for (const w of wordList()) {
-          if (txt.includes(w) && !seen.has(i + '|' + w)) { seen.add(i + '|' + w); hit('Word', 'word', w) }
-        }
-      }
+      for (let i = ev.resultIndex; i < ev.results.length; i++) heard(i, ev.results[i][0].transcript, ev.results[i].isFinal);
     };
     rec.onerror = ev => {
       log('voice', 'error: ' + ev.error, 'err');
-      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') stopVoice('bad', 'not allowed');
+      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+        stopVoice('bad', 'not allowed');
+        log('voice', 'iOS speech is blocked here. Set Speech engine to “Offline (Aura)”.', 'err');
+      }
     };
-    rec.onend = () => { if (listening) { try { startRec() } catch (e) {} } };   // keep listening
+    rec.onend = () => { if (listening && engine() === 'ios') { try { startRec() } catch (e) {} } };
     rec.start();
   }
+
+  /* ---- Vosk engine ---- */
+  let vModel = null, vModelP = null, vRec = null, vCtx = null, vSrc = null, vProc = null, vStream = null, vPhrase = 0;
+  function loadScript(src) {
+    return new Promise((ok, no) => {
+      if (window.Vosk) return ok();
+      const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = () => no(new Error('could not load the speech engine'));
+      document.head.appendChild(el);
+    });
+  }
+  function voskModel() {
+    if (vModel) return Promise.resolve(vModel);
+    if (!vModelP) vModelP = (async () => {
+      status('Voice', 'warn', 'loading…');
+      log('voice', 'loading the offline speech model (about 40 MB the first time)…', 'sys');
+      await loadScript(VOSK_JS);
+      const m = await Vosk.createModel(VOSK_MODEL);
+      try { m.setLogLevel(-1) } catch (e) {}
+      vModel = m; log('voice', 'speech model ready', 'sys');
+      return m;
+    })().catch(e => { vModelP = null; throw e });
+    return vModelP;
+  }
+  // Grammar phrases: Vosk learns which words follow which from these, so the phrases cover every
+  // "trigger card at number" step. Anything else becomes [unk].
+  function voskGrammar() {
+    const V = ['ace', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'jack', 'queen', 'king'];
+    const SU = ['clubs', 'hearts', 'spades', 'diamonds'];
+    const O = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+    const T = ['', '', 'twenty', 'thirty', 'forty', 'fifty'];
+    const nw = n => n < 20 ? O[n] : T[Math.floor(n / 10)] + (n % 10 ? ' ' + O[n % 10] : '');
+    const trig = (S.acTrig || '').toLowerCase().replace(/[^a-z' ]+/g, ' ').trim();
+    const trigs = new Set([trig, trig.replace(/^alright\b/, 'all right')].filter(Boolean));
+    const g = [];
+    for (const t of trigs) for (const v of V) for (const su of SU) { g.push(t + ' ' + v + ' of ' + su + ' at'); g.push(t + ' the ' + v + ' of ' + su + ' at') }
+    for (let n = 1; n <= 52; n++) { g.push('at ' + nw(n)); g.push('at number ' + nw(n)) }
+    for (const w of wordList()) g.push(w);
+    g.push('[unk]');
+    return g;
+  }
+  async function startVosk() {
+    const m = await voskModel();
+    if (!listening) return;
+    vStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
+    vCtx = new (window.AudioContext || window.webkitAudioContext)();
+    await vCtx.resume();
+    // Grammar: only our words (+ [unk] for anything else).
+    const grammar = JSON.stringify(voskGrammar());
+    try { vRec = new m.KaldiRecognizer(vCtx.sampleRate, grammar) } catch (e) { vRec = new m.KaldiRecognizer(vCtx.sampleRate) }
+    seen = new Set(); acDone = {}; vPhrase = 0;
+    vRec.on('partialresult', msg => { const t = msg.result && msg.result.partial; if (t) heard(vPhrase, t.replace(/\[unk\]/g, ''), false) });
+    vRec.on('result', msg => {
+      const t = msg.result && msg.result.text;
+      if (t && t.replace(/\[unk\]/g, '').trim()) { heard(vPhrase, t.replace(/\[unk\]/g, ''), true); vPhrase++ }
+    });
+    vSrc = vCtx.createMediaStreamSource(vStream);
+    vProc = vCtx.createScriptProcessor(4096, 1, 1);
+    vProc.onaudioprocess = e => { try { vRec.acceptWaveform(e.inputBuffer) } catch (x) {} };
+    vSrc.connect(vProc); vProc.connect(vCtx.destination);
+  }
+  function stopVosk() {
+    try { vProc && (vProc.onaudioprocess = null, vProc.disconnect()) } catch (e) {}
+    try { vSrc && vSrc.disconnect() } catch (e) {}
+    try { vStream && vStream.getTracks().forEach(t => t.stop()) } catch (e) {}
+    try { vRec && vRec.remove() } catch (e) {}
+    try { vCtx && vCtx.close() } catch (e) {}
+    vProc = vSrc = vStream = vRec = vCtx = null;
+  }
+
+  /* ---- start / stop ---- */
   function stopVoice(state, text) {
     listening = false;
     try { rec && rec.stop() } catch (e) {}
+    stopVosk();
     $('voice').textContent = 'Start voice'; $('voice').classList.remove('on');
     status('Voice', state || '', text || 'off');
   }
-  $('voice').onclick = () => {
-    if (!SR) { status('Voice', 'bad', 'not supported'); log('voice', 'speech recognition is not available', 'err'); return }
+  $('voice').onclick = async () => {
     if (listening) { stopVoice(); log('voice', 'stopped', 'sys'); return }
     listening = true;
-    try { startRec() } catch (e) { log('voice', e.message, 'err'); stopVoice('bad', 'error'); return }
     $('voice').textContent = 'Stop voice'; $('voice').classList.add('on');
-    status('Voice', 'ok', 'listening');
-    log('voice', 'listening for: ' + wordList().join(', '), 'sys');
-    log('voice', 'mic on: do the tap test again now', 'sys');
+    try {
+      if (engine() === 'ios') {
+        if (!SR) throw new Error('iOS speech recognition is not available here');
+        startRec();
+      } else {
+        await startVosk();
+      }
+      if (!listening) return;
+      status('Voice', 'ok', 'listening' + (engine() === 'vosk' ? ' (offline)' : ''));
+      log('voice', 'listening for: ' + wordList().join(', '), 'sys');
+      log('voice', 'mic on: do the tap test again now', 'sys');
+    } catch (e) {
+      log('voice', (e && e.message) || String(e), 'err');
+      stopVoice('bad', /denied|allowed|permission/i.test(e && (e.name + e.message)) ? 'not allowed' : 'error');
+    }
   };
+  // Restart listening when the engine, trigger or code words change (Vosk builds its word list at start).
+  function restartVoice() { if (listening) { stopVoice(); setTimeout(() => $('voice').click(), 150) } }
+  $('engine').value = engine();
+  $('engine').addEventListener('change', () => { S.engine = $('engine').value; save(); restartVoice() });
+  $('words').addEventListener('change', restartVoice);
+  $('acTrig').addEventListener('change', restartVoice);
+  // Load the model early in Aura, so the first Start voice is fast.
+  if (engine() === 'vosk' && (S.acOn)) voskModel().then(() => { if (!listening) status('Voice', '', 'ready') }).catch(e => log('voice', e.message, 'err'));
 
   /* ---------- audio out (to the glasses) ---------- */
   $('rate').value = S.rate; $('optSpeak').checked = S.speakIn;
