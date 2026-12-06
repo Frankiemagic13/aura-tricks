@@ -104,7 +104,7 @@
     <div class="row"><span class="grow">Trigger</span><input type="text" id="acTrig" style="width:55%" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
     <div class="row"><span class="grow">Say in the glasses</span>
       <select id="acSay" style="font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px">
-        <option value="bottom">Cut: bottom card</option><option value="top">Cut: top card</option><option value="cut">Cut: cards to cut</option>
+        <option value="bottom">Cut: bottom card + how many</option><option value="top">Cut: top card</option><option value="cut">Cut: cards to cut</option>
       </select></div>
     <div class="row"><span class="grow">Card comes after the number</span><input type="checkbox" id="acAfter"></div>
     <div class="dim" style="margin:14px 0 4px">Ways to check before a cut (in this order). The glasses say the phrase.</div>
@@ -172,7 +172,7 @@
 <script>
 (function () {
   'use strict';
-  const VERSION = 'v5';
+  const VERSION = 'v6';
   const $ = id => document.getElementById(id);
   $('ver').textContent = VERSION;
 
@@ -425,11 +425,11 @@
   }
   function acAnswer(code, num, from) {
     const r = acCalc(code, num), w = acWay(code, num);
-    const cut = S.acSay === 'top' ? 'top, ' + cardLong(r.top) : S.acSay === 'cut' ? 'cut ' + r.b : cardLong(r.bottom);
+    const cut = S.acSay === 'top' ? 'top, ' + cardLong(r.top) : S.acSay === 'cut' ? 'cut ' + r.b : cardLong(r.bottom) + ', cut ' + r.b;
     const say = w ? w.say : cut;
     acLast = { code, num, say };
     $('acIn').textContent = cardShort(code) + ' at ' + num + (S.acAfter ? ' (after)' : '');
-    $('acAns').textContent = w ? w.say : (S.acSay === 'cut' ? 'Cut ' + r.b : (S.acSay === 'top' ? 'Top ' + cardShort(r.top) : 'Bottom ' + cardShort(r.bottom)));
+    $('acAns').textContent = w ? w.say : (S.acSay === 'cut' ? 'Cut ' + r.b : (S.acSay === 'top' ? 'Top ' + cardShort(r.top) : 'Bottom ' + cardShort(r.bottom) + ' · cut ' + r.b));
     $('acDet').textContent = (w ? w.how + ' · ' : '') + 'Stack #' + r.p + ' · cut: bottom ' + cardShort(r.bottom) + ' · top ' + cardShort(r.top) + ' · ' + r.b;
     speak(say);
     log('acaan', cardShort(code) + ' at ' + num + ' → ' + say + (from ? ' (' + from + ')' : ''));
