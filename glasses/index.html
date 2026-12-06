@@ -28,6 +28,7 @@
   button.pri{background:var(--ac);color:#fff}
   button.on{background:var(--acbg);color:var(--ac)}
   input[type=text]{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;outline:none}
+  input[type=range]{accent-color:var(--ac)}
   input[type=text]:focus{border-color:var(--ac)}
   input[type=checkbox]{-webkit-appearance:none;appearance:none;width:46px;height:28px;border-radius:14px;background:#2c2d33;position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0}
   input[type=checkbox]::after{content:"";position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
@@ -97,6 +98,18 @@
   </div>
 
   <div class="card">
+    <h2>Audio to glasses</h2>
+    <input type="text" id="say" value="The card is the seven of hearts" autocomplete="off" spellcheck="false">
+    <div class="row" style="margin-top:10px">
+      <button id="speak" class="pri grow">Speak</button>
+      <button id="beep" class="grow">Beep</button>
+    </div>
+    <div class="row"><span class="grow">Voice speed</span><input type="range" id="rate" min="0.6" max="1.6" step="0.1" style="width:50%"></div>
+    <div class="row"><span class="grow">Speak each input</span><input type="checkbox" id="optSpeak"></div>
+    <div class="dim" style="margin-top:6px">The sound goes to the audio output (the glasses). Keep the volume low: people near you can hear open-ear speakers.</div>
+  </div>
+
+  <div class="card">
     <h2>Options</h2>
     <div class="row"><span class="grow">Buzz on each input</span><input type="checkbox" id="optBuzz"></div>
     <div class="row"><span class="grow">Keep volume (no volume change)</span><input type="checkbox" id="optKeep"></div>
@@ -127,13 +140,13 @@
 <script>
 (function () {
   'use strict';
-  const VERSION = 'v1';
+  const VERSION = 'v2';
   const $ = id => document.getElementById(id);
   $('ver').textContent = VERSION;
 
   /* ---------- saved settings ---------- */
   const KEY = 'fvtglasses';
-  const S = Object.assign({ words: 'abracadabra, alakazam, presto', buzz: true, keep: true },
+  const S = Object.assign({ words: 'abracadabra, alakazam, presto', buzz: true, keep: true, rate: 1, speakIn: false },
     (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} } })());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} };
   $('words').value = S.words; $('optBuzz').checked = S.buzz; $('optKeep').checked = S.keep;
@@ -159,6 +172,7 @@
     const t = $('t' + which); t.classList.add('flash'); setTimeout(() => t.classList.remove('flash'), 300);
     log(kind, text);
     if (S.buzz) { try { window.AuraKit && AuraKit.haptics.tap() } catch (e) {} }
+    if (S.speakIn) speak(which === 'Word' ? text : kind);
   }
   function status(name, state, text) { $('d' + name).className = 'dot ' + state; $('s' + name).textContent = text }
   $('clear').onclick = () => { $('log').innerHTML = ''; for (const k in count) { count[k] = 0; $('c' + k).textContent = '0' } };
@@ -283,6 +297,31 @@
     log('voice', 'listening for: ' + wordList().join(', '), 'sys');
     log('voice', 'mic on: do the tap test again now', 'sys');
   };
+
+  /* ---------- audio out (to the glasses) ---------- */
+  $('rate').value = S.rate; $('optSpeak').checked = S.speakIn;
+  $('rate').addEventListener('input', () => { S.rate = +$('rate').value; save() });
+  $('optSpeak').addEventListener('change', () => { S.speakIn = $('optSpeak').checked; save() });
+  function speak(text) {
+    if (!('speechSynthesis' in window)) { log('audio', 'speech is not available', 'err'); return }
+    const u = new SpeechSynthesisUtterance(String(text || ''));
+    u.lang = 'en-US'; u.rate = S.rate;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }
+  let actx = null;
+  function beep() {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = 880; g.gain.setValueAtTime(0.0001, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.3, actx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.25);
+      o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.3);
+    } catch (e) { log('audio', 'beep failed: ' + e.message, 'err') }
+  }
+  $('speak').onclick = () => { speak($('say').value); log('audio', 'speak: ' + $('say').value, 'sys') };
+  $('beep').onclick = () => { beep(); log('audio', 'beep', 'sys') };
 
   /* ---------- start ---------- */
   $('start').onclick = async () => {
