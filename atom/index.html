@@ -671,7 +671,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v62';
+const VERSION = 'v63';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -690,6 +690,7 @@ const ACTIONS = {
   home:  { ic: '⌂', name: 'Go home',      note: 'Goes to the home screen',               color: '#0a84ff', def: () => ({}) },
   media: { ic: '♪', name: 'Media key',    note: 'Play, pause, volume, next',     color: '#ff375f', def: () => ({ m: 'MEDIA_PLAY_PAUSE' }) },
   peek:  { ic: '◉', name: 'PeekSmith', note: 'Show text, buzz', color: '#32ade6', def: () => ({ op: 'show', text: '{typed}', p: '..' }) },
+  press: { ic: '⏸', name: 'Wait for press', note: 'Waits until you press any Atom button', color: '#ffd60a', def: () => ({ before: '.', after: '.', max: 0 }) },
   buzz:  { ic: '≋', name: 'Vibrate Atom', note: 'Buzzes the Atom (only you feel it)',    color: '#bf5af2', def: () => ({ p: '..' }) },
   led:   { ic: '●', name: 'Atom LED',     note: 'Lights the Atom LED',     color: '#ff9f0a', def: () => ({ c: 'p', mode: '=' }) }
 };
@@ -844,6 +845,7 @@ function explain(s){
       if (s.op === 'clear') return 'The PeekSmith screen goes blank.';
       if (s.op === 'vibrate') return `The PeekSmith vibrates: <b>${esc(s.p || '')}</b> (. short, - long, = extra long).`;
       return `The PeekSmith ${s.op === 'add' ? 'adds' : 'shows'} ${q2(s.text || '')}${s.op === 'add' ? ' after the text that is there now' : ''}. {typed} is the last text the Atom typed.`;
+    case 'press': return `The routine stops here and waits until you press <b>any Atom button</b>. ` + (s.before ? `The Atom vibrates <b>${esc(s.before)}</b> when it starts to wait. ` : '') + (s.after ? `It vibrates <b>${esc(s.after)}</b> when it gets your press. ` : '') + `That press does not run its own routine.` + (+s.max ? ` After ${+s.max} s with no press, the routine stops.` : '');
     case 'buzz': return `The Atom vibrates: <b>${esc(s.p || '')}</b>. . is short, - is long, = is extra long. Only you feel it.`;
     case 'led': return `The Atom LED shows <b>${esc((LEDC.find(c => c[0] === s.c) || ['', s.c])[1])}</b>, ${esc(((LEDM.find(m => m[0] === s.mode) || ['', s.mode])[1]).toLowerCase())}.`;
   }
@@ -873,6 +875,7 @@ function tokenLine(s){
     case 'home': return 'Go to the home screen';
     case 'media': return `Press ${T((MEDIA.find(m => m[0] === s.m) || ['', s.m])[1])}${/VOLUME/.test(s.m) && +s.n > 1 ? ' × ' + (+s.n) : ''}`;
     case 'peek': return s.op === 'clear' ? 'Clear the PeekSmith' : s.op === 'vibrate' ? `Vibrate the PeekSmith ${T(s.p)}` : `${s.op === 'add' ? 'Add' : 'Show'} ${T(s.text)} on the PeekSmith`;
+    case 'press': return `Wait for ${T('any button')}`;
     case 'buzz': return `Vibrate the Atom ${T(s.p)}`;
     case 'led': return `Atom LED ${T((LEDC.find(c => c[0] === s.c) || ['', s.c])[1])} ${esc(((LEDM.find(m => m[0] === s.mode) || ['', s.mode])[1]).toLowerCase())}`;
   }
@@ -896,6 +899,7 @@ function stepSummary(s){
     case 'edit': { const E = EDIT_OPS[s.op] || EDIT_OPS.copy; return E.label + ' · ' + E.keys.map(keyLabel).join(' '); }
     case 'home': return 'cmd-h';
     case 'media': return (MEDIA.find(m => m[0] === s.m) || ['', s.m])[1] + (/VOLUME/.test(s.m) && +s.n > 1 ? ' ×' + (+s.n) : '');
+    case 'press': return 'any Atom button';
     case 'buzz': return s.p;
     case 'led': return (LEDC.find(c => c[0] === s.c) || ['', s.c])[1] + ' · ' + (LEDM.find(m => m[0] === s.mode) || ['', s.mode])[1];
   }
@@ -1056,6 +1060,15 @@ function editorHtml(s, i){
         h += `<div class="hint">One press = one volume step. iPhone has 16 steps, so 16 times goes from silent to full (or full to silent).</div>`;
       }
       break;
+    case 'press': {
+      const VB = [['', 'None'], ['.', 'Short'], ['..', 'Two short'], ['-', 'Long'], ['.-', 'Short + long']];
+      const sel = f => `<select data-f="${f}">${VB.map(([v, l]) => `<option value="${v}" ${v === (s[f] || '') ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+      h += field('Vibrate before', sel('before'));
+      h += field('Vibrate after', sel('after'));
+      h += field('Give up after (s)', `<input type="number" data-f="max" min="0" max="600" value="${+s.max || 0}">`);
+      h += `<div class="hint">Any Atom button continues the routine. 0 = wait forever. “Before” tells you the Atom is waiting; “after” tells you it got your press.</div>`;
+      break;
+    }
     case 'buzz':
       h += field('Pattern', `<input data-f="p" value="${esc(s.p || '')}" placeholder=". - =" autocapitalize="off" autocorrect="off" spellcheck="false">`);
       h += `<div class="hint">. short · - long · = extra long. Example: “..” is two short buzzes.</div>`;
@@ -1248,7 +1261,7 @@ const STEP_KW = [
   [/shortcut/i, 'shortcuts automation'], [/buzz|vibrat/i, 'vibrate haptic feel'], [/led/i, 'light color colour lamp'],
   [/peek|show text|add text|clear screen/i, 'peeksmith screen peek'],
   [/wake/i, 'unlock screen on display lock sleep'], [/screenshot/i, 'screen shot picture capture image photo'],
-  [/last app|switcher/i, 'switch apps back previous multitask'], [/volume|mute/i, 'sound audio louder quieter']
+  [/last app|switcher/i, 'switch apps back previous multitask'], [/volume|mute/i, 'sound audio louder quieter'], [/wait for press/i, 'input button continue pause hold next trigger']
 ];
 function stepSearchInit(){
   const q = $('stepQ'); if (!q) return;
@@ -1316,7 +1329,7 @@ $('addStep').onclick = () => {
       <button data-peek="add"><i style="background:#0a84ff"></i><span>Add text<small>Adds to the peek</small></span></button>
       <button data-peek="clear"><i style="background:#0a84ff"></i><span>Clear screen<small>Blank PeekSmith</small></span></button>
       <button data-peek="vibrate"><i style="background:#0a84ff"></i><span>Vibrate<small>Pattern . - =</small></span></button></div>
-    <div class="lbl">Atom</div><div class="agrid">${['buzz', 'led'].map(btn).join('')}</div>`);
+    <div class="lbl">Atom</div><div class="agrid">${['press', 'buzz', 'led'].map(btn).join('')}</div>`);
   stepSearchInit();
   $('sheetBody').querySelectorAll('[data-peek]').forEach(b => b.onclick = () => addStep('peek', { op: b.dataset.peek, text: b.dataset.peek === 'show' ? '{typed}' : '', sep: 'space' }));
   $('sheetBody').querySelectorAll('[data-add]').forEach(b => b.onclick = () => addStep(b.dataset.add));
@@ -1451,6 +1464,7 @@ function stepCode(s, ind){
     case 'edit': (EDIT_OPS[s.op] || EDIT_OPS.copy).keys.forEach((k, i) => { if (i) L.push('wait(150);'); L.push(`keyboard.tap('${k}');`); }); break;
     case 'home': L.push(`keyboard.tap('cmd-h');`); break;
     case 'media': if (MEDIA.some(m => m[0] === s.m)){ const n = /VOLUME/.test(s.m) ? Math.max(1, Math.min(16, +s.n || 1)) : 1; for (let k = 0; k < n; k++){ if (k) L.push('wait(120);'); L.push(`media.tap(${s.m});`); } } break;
+    case 'press': { const vb = x => String(x || '').replace(/[^.\-=]/g, ''); L.push(`__press__(${q(vb(s.before))}, ${q(vb(s.after))}, ${Math.max(0, Math.min(600, +s.max || 0))});`); break; }
     case 'buzz': { const p = String(s.p || '').replace(/[^.\-=!' ]/g, ''); if (p) L.push(`atom.vibrate(${q(p)});`); break; }
     case 'led': {
       const c = LEDC.some(x => x[0] === s.c) ? s.c : 'p', m = LEDM.some(x => x[0] === s.mode) ? s.mode : '=';
@@ -1472,11 +1486,13 @@ function stepCode(s, ind){
 function routineFn(name, title, lines){
   const segs = [{ code: [], ms: 0 }];
   for (const l of lines.map(x => x.trim()).filter(Boolean)){
-    const m = /^wait\((\d+)\);$/.exec(l);
-    if (m){ const last = segs[segs.length - 1]; if (!last.code.length && segs.length > 1) segs[segs.length - 2].ms += +m[1]; else { last.ms += +m[1]; segs.push({ code: [], ms: 0 }); } }
+    const m = /^wait\((\d+)\);$/.exec(l), pm = /^__press__\('([^']*)', '([^']*)', (\d+)\);$/.exec(l);
+    if (pm){ const last = segs[segs.length - 1]; last.press = { b: pm[1], a: pm[2], max: +pm[3] }; segs.push({ code: [], ms: 0 }); }
+    else if (m){ const last = segs[segs.length - 1]; if (!last.code.length && segs.length > 1 && !segs[segs.length - 2].press) segs[segs.length - 2].ms += +m[1]; else { last.ms += +m[1]; segs.push({ code: [], ms: 0 }); } }
     else segs[segs.length - 1].code.push(l);
   }
-  while (segs.length > 1 && !segs[segs.length - 1].code.length) segs.pop();
+  while (segs.length > 1 && !segs[segs.length - 1].code.length && !segs[segs.length - 1].ms) segs.pop();
+  if (segs[segs.length - 1].press) delete segs[segs.length - 1].press;
   segs[segs.length - 1].ms = 0;
   const total = segs.reduce((a, x) => a + x.ms, 0);
   // MagiScript only knows a function after its definition (Atom error "Non-function is not callable"),
@@ -1485,7 +1501,11 @@ function routineFn(name, title, lines){
   for (let i = segs.length - 1; i >= 0; i--){
     const g = segs[i];
     out += `function ${name}_${i}() {\n  try {\n` + g.code.map(c => '    ' + c + '\n').join('') +
-      (i < segs.length - 1 ? `    setTimeout(() => { ${name}_${i + 1}(); }, ${g.ms || 1});\n` : `    clearTimeout(busyId);\n    busy = false;\n    console.log('end ${name}');\n`) +
+      (g.press && i < segs.length - 1 ? (g.press.b ? `    atom.vibrate('${g.press.b}');\n` : '') +
+        `    clearTimeout(busyId);\n    waitAfter = '${g.press.a}';\n    waitFn = () => { ${name}_${i + 1}(); };\n` +
+        (g.press.max ? `    waitId = setTimeout(() => { if (waitFn) { waitFn = null; busy = false; console.log('wait timeout ${name}'); } }, ${g.press.max * 1000});\n` : '') +
+        `    console.log('wait press ${name}');\n`
+      : i < segs.length - 1 ? `    setTimeout(() => { ${name}_${i + 1}(); }, ${g.ms || 1});\n` : `    clearTimeout(busyId);\n    busy = false;\n    console.log('end ${name}');\n`) +
       `  } catch (e) { stepFail('${name}', ${i}, e); }\n}\n`;
   }
   return out + `function ${name}() {\n  if (busy) { console.log('skip ${name} (busy)'); return; }\n  busy = true;\n  console.log('start ${name}');\n` +
@@ -1523,12 +1543,16 @@ let pendBtn = '';
 let pendId = 0;
 let busy = false;  // true while a routine runs (presses are ignored)
 let busyId = 0;
+let waitFn = null;  // set while a "Wait for press" step waits
+let waitAfter = '';
+let waitId = 0;
 let typed = '';   // last text the Atom typed (for {typed})
 let peek = '';    // text on the PeekSmith now (for Add text)
 
 // A step that fails frees the routine and keeps the mini-app running (red LED flash as a sign)
 function stepFail(name, n, e) {
   clearTimeout(busyId);
+  waitFn = null;
   busy = false;
   console.log('step failed ' + name + ' ' + n + ': ' + e);
   atom.led('r=');
@@ -1538,7 +1562,19 @@ ${fns.join('\n\n') || '// No steps yet'}
 
 function handle(e) {
   const b = e.value;
-  console.log('event ' + e.source + ' ' + e.type + ' ' + b);${psPress ? `
+  console.log('event ' + e.source + ' ' + e.type + ' ' + b);
+  if (waitFn) {
+    if (e.source == 'atom:button' && (e.type == 'click' || e.type == 'click2' || e.type == 'click3' || e.type == 'longpress')) {
+      let f = waitFn;
+      waitFn = null;
+      clearTimeout(waitId);
+      if (waitAfter) atom.vibrate(waitAfter);
+      busyId = setTimeout(() => { busy = false; }, 60000);
+      console.log('continue');
+      f();
+    }
+    return;
+  }${psPress ? `
   if (e.source == 'ps:button') {
     if (e.type == 'press') {
 ${psPress}    }
@@ -1617,6 +1653,7 @@ function stepWords(s){
     case 'edit': return ((EDIT_OPS[s.op] || EDIT_OPS.copy).label).toLowerCase();
     case 'home': return 'goes home';
     case 'media': return ((MEDIA.find(m => m[0] === s.m) || ['', 'media key'])[1]).toLowerCase();
+    case 'press': return 'waits for a press';
     case 'buzz': return 'Atom buzzes';
     case 'led': return 'Atom LED ' + ((LEDC.find(c => c[0] === s.c) || ['', ''])[1]).toLowerCase();
     case 'peek':
@@ -1832,6 +1869,7 @@ async function runSteps(S, list, o){
         break;
       case 'home': await S.key('cmd-h'); await sleep(200 * slow); break;
       case 'media': S.hud('♪ ' + esc(stepSummary(s))); await sleep(400 * slow); break;
+      case 'press': S.hud('Waiting for a press…'); if (o.side){ rdot.classList.add('on'); setTimeout(() => rdot.classList.remove('on'), 350); } await sleep(1200 * slow); break;
       case 'buzz': S.hud('Atom buzzes ' + esc(s.p || '')); if (o.side){ rdot.classList.add('on'); setTimeout(() => rdot.classList.remove('on'), 350); } await sleep(350 * slow); break;
       case 'led': {
         const col = { p: '#bf5af2', r: '#ff453a', g: '#30d158', b: '#0a84ff', y: '#ffd60a', o: '#ff9f0a', c: '#64d2ff', w: '#fff', x: '#3a2a44' }[s.c] || '#bf5af2';
