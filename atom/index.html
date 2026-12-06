@@ -671,7 +671,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v61';
+const VERSION = 'v62';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -731,7 +731,7 @@ const EDIT_OPS = {
   switcher:   { label: 'App switcher',  keys: ['cmd-tab'] },
   screenshot: { label: 'Screenshot',    keys: ['cmd-shift-3'] },
   spotlight:  { label: 'Spotlight',     keys: ['cmd-space'] },
-  wake:       { label: 'Wake screen',   keys: ['escape'] },
+  wake:       { label: 'Wake screen',   keys: ['space'] },
   shotedit:   { label: 'Screenshot + edit', keys: ['cmd-shift-4'] },
   prevapp:    { label: 'Last app',      keys: ['cmd-tab', 'return'] }
 };
@@ -832,7 +832,7 @@ function explain(s){
     case 'type': return s.text ? `The Atom types ${q2(s.text)}${s.slowT ? ` <b>one character at a time</b> (${Math.max(50, +s.gap || 400)} ms between)` : ''} where the cursor is now${s.enter ? ', then presses Enter' : ''}. Open an app or a text field first.` : 'Type the text for the Atom to type.';
     case 'key': return `The Atom presses <b>${esc(keyLabel(s.key || ''))}</b>${(+s.times || 1) > 1 ? ' ' + s.times + ' times' : ''}.`;
     case 'edit': { const E = EDIT_OPS[s.op] || EDIT_OPS.copy, K = `<b>${E.keys.map(keyLabel).join('</b>, then <b>')}</b>`;
-      const PH = { wake: 'It turns on the iPhone screen when it is dark. It does not unlock the phone. In an open app, Esc can close a menu or a sheet.',
+      const PH = { wake: 'It turns on the iPhone screen when it is dark. It does not unlock the phone. In an open app with a text field, it types a space.',
         shotedit: 'It takes a screenshot and opens the edit screen.', screenshot: 'It takes a screenshot and saves it to Photos.',
         prevapp: 'It goes back to the app you used before this one.', switcher: 'It shows the app switcher while ⌘ is down.', spotlight: 'It opens the Spotlight search.' };
       return PH[s.op] ? `The Atom presses ${K}. ${PH[s.op]}` : `The Atom presses ${K} (${E.label}). Copy, cut and paste use the iPhone clipboard.`; }
