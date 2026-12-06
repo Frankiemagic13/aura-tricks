@@ -345,6 +345,16 @@
   #stepQ::placeholder{color:#8e8e93}
   .spd{display:flex;align-items:center;gap:8px;flex:1}
   .spd small{color:var(--dim);font-size:12px}
+  .spdDemo{margin-top:10px;background:#000;border:1px solid #2c2c2e;border-radius:14px;padding:12px 14px 16px}
+  .spdLbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+  .spdBox{min-height:34px;display:flex;align-items:center;justify-content:center}
+  .spdDots{display:flex;gap:16px}
+  .spdDots i{width:13px;height:13px;border-radius:50%;border:1.6px solid #fff;box-sizing:border-box;transition:background .08s}
+  .spdDots i.on{background:#fff}
+  .spdDots.ok i{background:#30d158;border-color:#30d158;transition:background .2s}
+  .spdTxt{font-size:19px;color:#fff;white-space:pre;overflow:hidden;max-width:100%}
+  .spdTxt::after{content:'';display:inline-block;width:2px;height:22px;background:var(--ac);vertical-align:-4px;margin-left:1px;animation:spdBl 1s steps(1) infinite}
+  @keyframes spdBl{50%{opacity:0}}
   .spd input[type=range]{flex:1;accent-color:var(--ac);box-shadow:none;padding:0;background:none}
   #stepNone{display:none;text-align:center;color:var(--dim);padding:28px 0}
   .agrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 16px}
@@ -665,7 +675,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v59';
+const VERSION = 'v60';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -1016,6 +1026,7 @@ function editorHtml(s, i){
         h += field('Speed', `<span class="spd"><small>Fast</small><input type="range" data-f="gap" min="100" max="2000" step="50" value="${g}"><small>Slow</small></span>`);
         h += `<div class="hint spdV"><b>${(g / 1000).toFixed(2).replace(/0$/, '')} s</b> between characters</div>`;
         h += `<div class="presets">${[['Fast', 150], ['Normal', 400], ['Slow', 800], ['Very slow', 1500]].map(([l, v]) => `<button data-gap="${v}">${l}</button>`).join('')}</div>`;
+        h += `<div class="spdDemo" aria-hidden="true"><div class="spdLbl">How it looks</div><div class="spdBox"></div></div>`;
         h += `<div class="hint">The Atom types one character, waits, then types the next. Good for a passcode that “types itself”. Max 40 characters.</div>`;
       }
       break;
@@ -1066,6 +1077,29 @@ function editorHtml(s, i){
 }
 function renderTitle(){ const el = $('rTitle'); if (document.activeElement !== el) el.value = titleOf(db.sel.b, db.sel.g); }
 $('rTitle').addEventListener('input', () => { setTitle(db.sel.b, db.sel.g, $('rTitle').value); if (typeof renderList === 'function') renderList(); renderPrevList(stepsOf(db.sel.b, db.sel.g), -1); });
+let spdTok = 0;
+function spdDemo(el, s){
+  const box = el.querySelector('.spdBox'); if (!box) return;
+  const tok = ++spdTok, txt = [...String(s.text || '').slice(0, 40)], gap = () => Math.max(50, +s.gap || 400);
+  const dots = /^\d{4}$|^\d{6}$/.test(s.text || '');
+  const alive = () => tok === spdTok && box.isConnected;
+  const z = ms => new Promise(r => setTimeout(r, ms));
+  (async () => {
+    while (alive()){
+      if (!txt.length){ box.innerHTML = '<span class="hint">Type some text first</span>'; return; }
+      if (dots){
+        box.innerHTML = `<div class="spdDots">${txt.map(() => '<i></i>').join('')}</div>`;
+        const d = box.querySelectorAll('i'); await z(500);
+        for (let k = 0; k < d.length && alive(); k++){ if (k) await z(gap()); d[k].classList.add('on'); }
+        if (!alive()) return; await z(250); box.firstChild.classList.add('ok');
+      } else {
+        box.innerHTML = '<span class="spdTxt"></span>'; const t = box.firstChild; await z(500);
+        for (let k = 0; k < txt.length && alive(); k++){ if (k) await z(gap()); t.textContent += txt[k]; }
+      }
+      await z(1200);
+    }
+  })();
+}
 function renderSteps(){
   renderTitle();
   const n = db.sel.b, g = db.sel.g, list = stepsOf(n, g);
@@ -1090,6 +1124,7 @@ function renderSteps(){
         if (f === 'gap'){ const lb = el.querySelector('.spdV b'); if (lb) lb.textContent = (v / 1000).toFixed(2).replace(/0$/, '') + ' s'; }
         s[f] = v; save();
         if (inp.dataset.rerender){ renderSteps(); return; }
+        if (f === 'text' && s.t === 'type' && s.slowT) spdDemo(el, s);
         el.querySelector('.stepTxt span').innerHTML = tokenLine(s);
         el.querySelector('.what span').innerHTML = explain(s);
         renderMeta();
@@ -1112,6 +1147,7 @@ function renderSteps(){
     wrap.appendChild(el); box.appendChild(wrap);
     swipeStep(wrap, el, i);
     dragStep(wrap, el.querySelector('.grip'), i);
+    if (i === openStep && s.t === 'type' && s.slowT) spdDemo(el, s);
   });
 }
 // Drag a step by its grip (≡) to a new place in the list.
