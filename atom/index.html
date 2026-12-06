@@ -343,36 +343,6 @@
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");
     background-repeat:no-repeat;background-position:11px center;background-size:17px;-webkit-appearance:none;appearance:none}
   #stepQ::placeholder{color:#8e8e93}
-  .acTop{display:flex;align-items:center;gap:10px;margin:4px 2px 14px;flex-wrap:wrap}
-  .acStack{font-size:12px;font-weight:700;background:#1c1c1e;color:var(--ac);border-radius:99px;padding:6px 11px}
-  .acState{font-size:13px;color:var(--dim)}
-  .acIn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
-  .acBox{background:#1c1c1e;border-radius:14px;padding:10px 6px;text-align:center}
-  .acBox small{display:block;font-size:11px;color:var(--dim);letter-spacing:.05em;text-transform:uppercase}
-  .acBox b{display:block;font-size:30px;font-weight:700;margin-top:2px;min-height:38px}
-  .acBox.cur{box-shadow:inset 0 0 0 2px var(--ac)}
-  .acBox .red{color:#ff453a}
-  .acRes{background:#1c1c1e;border-radius:18px;padding:16px;display:flex;gap:14px;align-items:center}
-  .acRes small{font-size:12px;color:var(--dim);letter-spacing:.05em;text-transform:uppercase}
-  .acRes b{display:block;font-size:26px;font-weight:800;margin:2px 0}
-  .acRes em{font-style:normal;font-size:13px;color:var(--dim)}
-  .acCard{width:62px;height:88px;flex:none;border-radius:9px;background:#2c2c2e;color:#000;display:flex;flex-direction:column;justify-content:space-between;padding:6px 7px;box-sizing:border-box;font-weight:800;font-size:17px;line-height:1}
-  .acCard span{white-space:pre}
-  .acCard span:last-child{transform:rotate(180deg)}
-  .acCard.on{background:#fff}
-  .acCard.red{color:#d70015}
-  .acRes.flash{animation:acF .5s ease}
-  @keyframes acF{0%{transform:scale(.97)}60%{transform:scale(1.02)}100%{transform:none}}
-  .acNote{font-size:13px;color:var(--dim);text-align:center;margin:10px 0 14px;min-height:18px}
-  .acLbl{font-size:11px;font-weight:700;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;margin:0 4px 8px}
-  .acKeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  .acKeys button{background:#2c2c2e;border-radius:12px;padding:9px 4px;font-size:13px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:1px}
-  .acKeys button b{font-size:17px}
-  .acKeys button small{font-size:11px;color:var(--dim)}
-  .acKeys button.dim{opacity:.35}
-  .acKeys button.hit{background:var(--ac)}
-  .acRow{display:flex;gap:8px;margin-top:12px}
-  .acRow button{flex:1;background:#1c1c1e;border-radius:99px;padding:12px;color:var(--ac);font-weight:600;font-size:15px}
   .spd{display:flex;align-items:center;gap:8px;flex:1}
   .spd small{color:var(--dim);font-size:12px}
   .spdDemo{margin-top:10px;background:#000;border:1px solid #2c2c2e;border-radius:14px;padding:12px 14px 16px}
@@ -592,28 +562,6 @@
     <input type="file" id="lockFile" accept="image/*" style="display:none">
   </section>
 
-  <!-- ================= ACAAN ================= -->
-  <section class="tab ios" id="tab-acaan">
-    <div class="acTop"><span class="acStack">Mnemonica</span><span id="acState" class="acState">Not connected · tap the keys below to practise</span></div>
-    <div class="acIn">
-      <div class="acBox" id="acNumB"><small>1 · Number</small><b id="acNum">––</b></div>
-      <div class="acBox" id="acSuitB"><small>2 · Suit</small><b id="acSuit">–</b></div>
-      <div class="acBox" id="acValB"><small>3 · Value</small><b id="acVal">–</b></div>
-    </div>
-    <div class="acRes" id="acRes">
-      <div class="acCard" id="acCard"><span></span><span></span></div>
-      <div><small>Put on the bottom</small><b id="acBot">–</b><em id="acMeta">Enter a number, a suit and a value</em></div>
-    </div>
-    <div class="acNote" id="acNote"></div>
-    <div class="acLbl">Atom buttons on this tab (tap them here too)</div>
-    <div class="acKeys" id="acKeys"></div>
-    <div class="acRow">
-      <button id="acReset">Start over</button>
-      <button id="acMode">Count: at the number</button>
-    </div>
-    <div class="hint" style="margin:12px 4px 0">While this tab is open, the Atom runs the ACAAN app: your routines are paused. When you leave the tab, your routines start again.</div>
-  </section>
-
   <!-- ================= SETTINGS ================= -->
   <section class="tab ios" id="tab-settings">
     <div class="main" id="setMain">
@@ -706,7 +654,6 @@
   <button data-tab="remote" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M9.5 6h.01M12 6h.01M14.5 6h.01M9.5 8.5h.01M12 8.5h.01M14.5 8.5h.01M9.5 11h.01M12 11h.01M14.5 11h.01" stroke-width="2.4" stroke-linecap="round"/><circle cx="14.5" cy="18" r=".9" fill="currentColor" stroke="none"/></svg>Remote</button>
   <button data-tab="routines"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.4"/><circle cx="4.5" cy="12" r="1.4"/><circle cx="4.5" cy="18" r="1.4"/></svg>Routines</button>
   <button data-tab="preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor"/></svg>Preview</button>
-  <button data-tab="acaan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="3" width="12" height="17" rx="2"/><path d="M8 21h10a2 2 0 0 0 2-2V7"/><path d="M10 8.5c-1.2 1.4-2 2.3-2 3.2a1.3 1.3 0 0 0 2.4.7 1.3 1.3 0 0 0 2.4-.7c0-.9-.8-1.8-2-3.2-.3-.4-.5-.4-.8 0z" transform="translate(-.4 .6)"/></svg>ACAAN</button>
   <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Settings</button>
 </div></nav>
 
@@ -724,7 +671,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v64';
+const VERSION = 'v65';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -2039,226 +1986,9 @@ $('lockFile').onchange = () => {
 renderPrevList(stepsOf(db.sel.b, db.sel.g), -1);
 
 /* ================= tabs ================= */
-const TITLES = { remote: 'Remote', routines: 'Routines', preview: 'Preview', acaan: 'ACAAN', settings: 'Settings' };
+const TITLES = { remote: 'Remote', routines: 'Routines', preview: 'Preview', settings: 'Settings' };
 let curTab = 'remote';
-/* ---- ACAAN (Mnemonica): number, suit, value → the card to put on the bottom ---- */
-const MNEM = '4C 2H 7D 3C 4H 6D AS 5H 9S 2S QH 3D QC 8H 6S 5S 9H KC 2D JH 3S 8S 6H TC 5D KD 2C 3H 8D 5C KS JD 8C TS KH JC 7S TH AD 4S 7H 4D AC 9C JS QD 7C QS TD 6C AH 9D'.split(' ');
-const AC_S = ['', 'C', 'H', 'S', 'D'], AC_SYM = { C: '♣', H: '♥', S: '♠', D: '♦' }, AC_SN = { C: 'Clubs', H: 'Hearts', S: 'Spades', D: 'Diamonds' };
-const AC_V = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', 'T', 'J', 'Q', 'K'];
-const AC_VN = { A: 'Ace', T: '10', J: 'Jack', Q: 'Queen', K: 'King' };
-const acShort = c => (c[0] === 'T' ? '10' : c[0]) + AC_SYM[c[1]];
-const acLong = c => (AC_VN[c[0]] || c[0]) + ' of ' + AC_SN[c[1]];
-const ac = { step: 0, d1: 0, num: 0, suit: 0, val: 0, pendQ: 0, qId: 0, note: '' };
-let acOn = false, acBusy = false;
-function acCalc(num, suit, val){
-  const code = AC_V[val] + AC_S[suit], p = MNEM.indexOf(code) + 1;
-  let b = p - num - (db.set.acAfter ? 1 : 0); while (b <= 0) b += 52;
-  const t = b % 52 + 1;
-  return { code, p, b, t, bc: MNEM[b - 1], tc: MNEM[t - 1] };
-}
-function acReset(){ Object.assign(ac, { step: 0, d1: 0, num: 0, suit: 0, val: 0, pendQ: 0 }); clearTimeout(ac.qId); }
-// The same rules as the ACAAN app on the Atom (screen taps and practice without the Atom)
-function acPress(n){
-  if (ac.step === 4) acReset();
-  ac.note = '';
-  if (n === 11){ if (ac.step === 1){ ac.step = 0; } else if (ac.step === 2){ ac.step = 1; ac.num = 0; } else if (ac.step === 3){ ac.step = 2; ac.suit = 0; } acRender(); return; }
-  if (ac.step <= 1){
-    if (n === 12) return;
-    const d = n === 10 ? 0 : n;
-    if (ac.step === 0){ ac.d1 = d; ac.step = 1; acRender(); return; }
-    const num = ac.d1 * 10 + d;
-    if (num < 1 || num > 52){ acReset(); ac.note = 'Use a number from 01 to 52'; acRender(); return; }
-    ac.num = num; ac.step = 2; acRender(); return;
-  }
-  if (ac.step === 2){ if (n > 4) return; ac.suit = n; ac.step = 3; acRender(); return; }
-  if (ac.step === 3){
-    if (n === 12){
-      if (ac.pendQ){ clearTimeout(ac.qId); ac.pendQ = 0; acFinish(13); return; }
-      ac.pendQ = 1; ac.qId = setTimeout(() => { if (ac.pendQ){ ac.pendQ = 0; acFinish(12); } }, 380); return;
-    }
-    acFinish(n);
-  }
-}
-function acFinish(v){ ac.val = v; ac.step = 4; acRender(true); haptic(); }
-function acRender(flash){
-  if (!$('acNum')) return;
-  const nTxt = ac.step === 0 ? '––' : ac.step === 1 ? ac.d1 + '–' : String(ac.num).padStart(2, '0');
-  $('acNum').textContent = nTxt;
-  const sc = AC_S[ac.suit];
-  $('acSuit').innerHTML = sc ? `<span class="${sc === 'H' || sc === 'D' ? 'red' : ''}">${AC_SYM[sc]}</span>` : '–';
-  $('acVal').textContent = ac.step === 4 ? ((AC_V[ac.val] === 'T' ? '10' : AC_V[ac.val])) : '–';
-  ['acNumB', 'acSuitB', 'acValB'].forEach((id, k) => $(id).classList.toggle('cur', [k === 0 && ac.step <= 1, k === 1 && ac.step === 2, k === 2 && ac.step === 3][k]));
-  const card = $('acCard'), sp = card.querySelectorAll('span');
-  if (ac.step === 4){
-    const r = acCalc(ac.num, ac.suit, ac.val), red = /[HD]/.test(r.bc[1]);
-    card.className = 'acCard on' + (red ? ' red' : ''); sp[0].textContent = sp[1].textContent = (r.bc[0] === 'T' ? '10' : r.bc[0]) + '\n' + AC_SYM[r.bc[1]];
-    $('acBot').textContent = acLong(r.bc);
-    $('acMeta').textContent = `Stack #${r.b} · top card ${acShort(r.tc)}`;
-    $('acNote').textContent = `${acShort(r.code)} (stack #${r.p}) is then card ${db.set.acAfter ? ac.num + 1 + ' (the next card after ' + ac.num + ')' : ac.num} from the top`;
-    if (flash){ const el = $('acRes'); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
-  } else {
-    card.className = 'acCard'; sp[0].textContent = sp[1].textContent = '';
-    $('acBot').textContent = '–';
-    $('acMeta').textContent = ['Press the first digit', 'Press the second digit', 'Press the suit: 1 ♣ · 2 ♥ · 3 ♠ · 4 ♦', 'Press the value: 1–12, 12 twice = King'][ac.step];
-    $('acNote').textContent = ac.note || '';
-  }
-  $('acKeys').querySelectorAll('button').forEach(b => {
-    const n = +b.dataset.n, st = ac.step;
-    b.classList.toggle('dim', (st === 2 && n > 4 && n !== 11) || (st <= 1 && n === 12));
-    b.querySelector('small').textContent = st <= 1 ? (n === 10 ? '0' : n === 11 ? 'undo' : n === 12 ? '' : String(n))
-      : st === 2 ? (n <= 4 ? AC_SN[AC_S[n]] : n === 11 ? 'undo' : '')
-      : st === 3 ? (n === 1 ? 'Ace' : n === 11 ? 'Jack' : n === 12 ? 'Q · ×2 K' : String(n)) : 'new';
-  });
-  $('acMode').textContent = db.set.acAfter ? 'Count: after the number' : 'Count: at the number';
-}
-function acState(t){ if ($('acState')) $('acState').textContent = t; }
-function acHit(n){ const b = $('acKeys').querySelector(`[data-n="${n}"]`); if (!b) return; b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 160); }
-// A line from the ACAAN app on the Atom: "acaan s step d1 num suit", "acaan r num suit val", "acaan bad"
-function acLine(v){
-  const p = String(v).split(' ');
-  if (p[1] === 's'){ clearTimeout(ac.qId); Object.assign(ac, { step: +p[2], d1: +p[3], num: +p[4], suit: +p[5], pendQ: 0, note: '' }); acRender(); }
-  else if (p[1] === 'r'){ Object.assign(ac, { num: +p[2], suit: +p[3] }); acFinish(+p[4]); }
-  else if (p[1] === 'bad'){ acReset(); ac.note = 'Use a number from 01 to 52'; acRender(); }
-  else if (p[1] === 'ready'){ acState('Atom ready · use its buttons'); }
-}
-// The ACAAN mini-app for the Atom (no arrays: the stack is two if-chains made here)
-function acScript(){
-  const st = db.set, ps = !!st.ps, off = st.acAfter ? 1 : 0, L = [];
-  const btn = Array.from({ length: 12 }, (_, k) => `  if (b == '${k}') n = ${k + 1};`).join('\n');
-  L.push(`// ACAAN (Mnemonica) · made with aura-tricks/atom
-let step = 0;
-let d1 = 0;
-let num = 0;
-let suit = 0;
-let pendQ = 0;
-let qId = 0;
-function cardAt(p) {
-${MNEM.map((c, k) => `  if (p == ${k + 1}) return '${c.replace('T', '10')}';`).join('\n')}
-  return '';
-}
-function posOf(s, v) {
-${MNEM.map((c, k) => `  if (s == ${AC_S.indexOf(c[1])} && v == ${AC_V.indexOf(c[0])}) return ${k + 1};`).join('\n')}
-  return 0;
-}
-function say() {
-  console.log('acaan s ' + step + ' ' + d1 + ' ' + num + ' ' + suit);
-}
-function reset() {
-  step = 0;
-  d1 = 0;
-  num = 0;
-  suit = 0;
-  pendQ = 0;
-}
-function bad() {
-  reset();
-  atom.vibrate('=');
-  console.log('acaan bad');
-}
-function finish(v) {
-  let p = posOf(suit, v);
-  let b = p - num - ${off};
-  if (b <= 0) b = b + 52;
-  if (b <= 0) b = b + 52;
-  step = 4;
-  console.log('acaan r ' + num + ' ' + suit + ' ' + v);${ps ? `\n  ps.print(cardAt(b));` : ''}
-  atom.vibrate('..');
-}
-function press(n) {
-  if (step == 4) reset();
-  if (n == 11) {
-    if (step == 1) { step = 0; }
-    else if (step == 2) { step = 1; num = 0; }
-    else if (step == 3) { step = 2; suit = 0; }
-    atom.vibrate('.');
-    say();
-    return;
-  }
-  if (step <= 1) {
-    if (n == 12) return;
-    let d = n;
-    if (n == 10) d = 0;
-    if (step == 0) { d1 = d; step = 1; atom.vibrate('.'); say(); return; }
-    num = d1 * 10 + d;
-    if (num < 1 || num > 52) { bad(); return; }
-    step = 2;
-    atom.vibrate('.');
-    say();
-    return;
-  }
-  if (step == 2) {
-    if (n > 4) return;
-    suit = n;
-    step = 3;
-    atom.vibrate('.');
-    say();
-    return;
-  }
-  if (step == 3) {
-    if (n == 12) {
-      if (pendQ == 1) { clearTimeout(qId); pendQ = 0; finish(13); return; }
-      pendQ = 1;
-      qId = setTimeout(() => { if (pendQ == 1) { pendQ = 0; finish(12); } }, 380);
-      return;
-    }
-    finish(n);
-  }
-}
-function handle(e) {
-  if (e.source != 'atom:button') return;
-  if (e.type != 'press') return;
-  let b = e.value;
-  let n = 0;
-${btn}
-  if (n > 0) press(n);
-}
-function onEvent(e) {
-  try {
-    handle(e);
-  } catch (err) {
-    console.log('acaan error ' + err);
-  }
-}
-function main() {${ps ? `\n  ps.connect(${q(st.psName || '*')});` : ''}
-  atom.led('b=');
-  atom.vibrate('.');
-  console.log('acaan ready');
-  say();
-}`);
-  return L.join('\n');
-}
-async function acEnter(){
-  acRender();
-  if (acOn || acBusy) return;
-  if (!atom || !atom.connected){ acState('Not connected · tap the keys below to practise'); return; }
-  if (upBusy){ acState('Wait: the Atom is busy'); return; }
-  acBusy = true; upBusy = true; acState('Getting the Atom ready…');
-  try {
-    const bc = await compile(acScript());
-    sendRange = [0.05, 1]; await sendBytecode(bc);
-    acOn = true; acReset(); acRender();
-    log('ACAAN app is running on the Atom · routines paused');
-    acState('Atom ready · use its buttons');
-  } catch (e){ acState('Could not start ACAAN on the Atom: ' + e.message); log('ACAAN: ' + e.message); }
-  finally { upBusy = false; acBusy = false; }
-  if (curTab !== 'acaan') acLeave();
-}
-async function acLeave(){
-  if (!acOn) return; acOn = false;
-  if (!atom || !atom.connected) return;
-  const name = db.set.appName || 'routines';
-  try { await binQ([6, ...name.split('').map(c => c.charCodeAt(0))]); log('Routines started again (“' + name + '”)'); } catch (e){ log('Could not start the routines again: ' + e.message); toast('Save to Atom to start your routines again'); }
-}
-(function acInit(){
-  const box = $('acKeys'); if (!box) return;
-  box.innerHTML = Array.from({ length: 12 }, (_, k) => `<button data-n="${k + 1}"><b>${k + 1}</b><small></small></button>`).join('');
-  box.querySelectorAll('button').forEach(b => b.onclick = () => { acHit(+b.dataset.n); acPress(+b.dataset.n); });
-  $('acReset').onclick = () => { acReset(); ac.note = ''; acRender(); if (acOn) toast('Start over: the Atom keeps its own input until the next press'); };
-  $('acMode').onclick = () => { db.set.acAfter = !db.set.acAfter; save(); acRender(); if (acOn){ acOn = false; acEnter(); } };
-  acRender();
-})();
 function showTab(t){
-  const prevTab = curTab;
   curTab = t; db.tab = t; save();
   document.querySelectorAll('.tab').forEach(el => el.classList.toggle('on', el.id === 'tab-' + t));
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
@@ -2268,8 +1998,6 @@ function showTab(t){
   if (t === 'preview') setTimeout(() => buildFilm(), 60);
   window.scrollTo(0, 0);
   if (t === 'preview'){ fitPhone(); renderPrevList(stepsOf(db.sel.b, db.sel.g), -1); }
-  if (t === 'acaan' && prevTab !== 'acaan') acEnter();
-  if (prevTab === 'acaan' && t !== 'acaan') acLeave();
 }
 function fitPhone(){
   if ($('big').classList.contains('on')) return;
@@ -2504,18 +2232,16 @@ async function connect(quiet){
         await readBatt();
         try { fwVer = await atom.firmware(); $('infFw').textContent = fwVer; } catch (e) {}
       }, 600);
-      if (curTab === 'acaan') setTimeout(() => acEnter(), 1400);
-      else if (db.set.autoUp) setTimeout(() => upload(false), 1400);
+      if (db.set.autoUp) setTimeout(() => upload(false), 1400);
     });
     atom.on('disconnect', () => {
-      log('Disconnected'); setStatus('Connect', ''); ffe2On = false; acOn = false; if (curTab === 'acaan') acState('Not connected · tap the keys below to practise');
+      log('Disconnected'); setStatus('Connect', ''); ffe2On = false;
       if (wasOn){ wasOn = false; glyphOff(); }
       showBatt(null); Object.values(rkeys).forEach(k => k.classList.remove('down'));
       showDots = true;
       if (db.set.auto && !userOff) setTimeout(() => connect(true), 2500);
     });
     atom.on('button', d => {
-      if (curTab === 'acaan'){ if (d.event === 'press' || d.event === 'down') acHit(d.button + 1); return; }
       remoteInput(d);
       if (d.event !== 'click' && !/^click\d/.test(d.event) && d.event !== 'longpress') return;
       const n = d.button + 1;
@@ -2540,11 +2266,10 @@ async function connect(quiet){
       if (line.startsWith('<{')){
         try { const j = JSON.parse(line.slice(1)); let v = j.value; try { v = JSON.parse(v); } catch (e) {}
           if (j.source === 'atom:ms' && /^event atom:button (press|release)/.test(String(v))) return;   // too noisy
-          if (/^acaan /.test(String(v))){ acLine(String(v)); if (/^acaan (s|ready)/.test(String(v))) return; }
           log((j.type === 'error' ? '⚠ ' : '› ') + v);
           const failed = j.type === 'error' || /^step failed/.test(String(v));
           if (failed){ toast('⚠ Atom script error: ' + String(v).replace(/^step failed /, '').slice(0, 40)); prog(null); }
-          if (j.type === 'error' && !acOn) recoverApp();
+          if (j.type === 'error') recoverApp();
           return; } catch (e) {}
       }
       log('« ' + line);
