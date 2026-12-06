@@ -98,6 +98,28 @@
   </div>
 
   <div class="card">
+    <h2>ACAAN (Mnemonica)</h2>
+    <div class="row"><span class="grow">ACAAN on</span><input type="checkbox" id="acOn"></div>
+    <div class="row"><span class="grow">Trigger</span><input type="text" id="acTrig" style="width:55%" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="row"><span class="grow">Say in the glasses</span>
+      <select id="acSay" style="font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px">
+        <option value="bottom">Bottom card</option><option value="top">Top card</option><option value="cut">Cards to cut</option>
+      </select></div>
+    <div class="row"><span class="grow">Card comes after the number</span><input type="checkbox" id="acAfter"></div>
+    <div class="row"><span class="grow">Wait after speech</span><input type="range" id="acWait" min="300" max="2000" step="100" style="width:40%"><span class="dim" id="acWaitV" style="width:52px;text-align:right"></span></div>
+    <div id="acOut" style="margin-top:12px;background:var(--card2);border-radius:12px;padding:14px;text-align:center">
+      <div class="dim" id="acIn">Say: “alright so seven of hearts at 23”</div>
+      <div id="acAns" style="font-size:26px;font-weight:700;margin-top:4px">–</div>
+      <div class="dim" id="acDet"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <input type="text" id="acTest" placeholder="Practice: type the phrase" autocomplete="off" spellcheck="false">
+      <button id="acGo" style="flex:none">Test</button>
+    </div>
+    <div class="dim" style="margin-top:6px">A tap on the glasses says the last answer again.</div>
+  </div>
+
+  <div class="card">
     <h2>Audio to glasses</h2>
     <input type="text" id="say" value="The card is the seven of hearts" autocomplete="off" spellcheck="false">
     <div class="row" style="margin-top:10px">
@@ -140,13 +162,13 @@
 <script>
 (function () {
   'use strict';
-  const VERSION = 'v2';
+  const VERSION = 'v3';
   const $ = id => document.getElementById(id);
   $('ver').textContent = VERSION;
 
   /* ---------- saved settings ---------- */
   const KEY = 'fvtglasses';
-  const S = Object.assign({ words: 'abracadabra, alakazam, presto', buzz: true, keep: true, rate: 1, speakIn: false },
+  const S = Object.assign({ words: 'abracadabra, alakazam, presto', buzz: true, keep: true, rate: 1, speakIn: false, acOn: false, acTrig: 'alright so', acSay: 'bottom', acAfter: false, acWait: 900 },
     (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} } })());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} };
   $('words').value = S.words; $('optBuzz').checked = S.buzz; $('optKeep').checked = S.keep;
@@ -172,7 +194,7 @@
     const t = $('t' + which); t.classList.add('flash'); setTimeout(() => t.classList.remove('flash'), 300);
     log(kind, text);
     if (S.buzz) { try { window.AuraKit && AuraKit.haptics.tap() } catch (e) {} }
-    if (S.speakIn) speak(which === 'Word' ? text : kind);
+    if (S.speakIn && !(S.acOn && which === 'Tap')) speak(which === 'Word' ? text : kind);
   }
   function status(name, state, text) { $('d' + name).className = 'dot ' + state; $('s' + name).textContent = text }
   $('clear').onclick = () => { $('log').innerHTML = ''; for (const k in count) { count[k] = 0; $('c' + k).textContent = '0' } };
@@ -214,7 +236,7 @@
     };
     for (const a in acts) {
       try {
-        ms.setActionHandler(a, () => { hit('Tap', 'tap', acts[a] + ' command'); keepPlaying() });
+        ms.setActionHandler(a, () => { hit('Tap', 'tap', acts[a] + ' command'); keepPlaying(); if (S.acOn && acLast) speak(acLast.say) });
       } catch (e) { log('media', a + ': not supported', 'sys') }
     }
     ms.playbackState = 'playing';
@@ -264,11 +286,12 @@
   function startRec() {
     rec = new SR();
     rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true;
-    seen = new Set();
+    seen = new Set(); acDone = {};
     rec.onresult = ev => {
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
         const txt = ev.results[i][0].transcript.toLowerCase();
         $('heard').textContent = '“' + ev.results[i][0].transcript.trim() + '”';
+        if (S.acOn) acHear(i, ev.results[i][0].transcript, ev.results[i].isFinal);
         for (const w of wordList()) {
           if (txt.includes(w) && !seen.has(i + '|' + w)) { seen.add(i + '|' + w); hit('Word', 'word', w) }
         }
@@ -322,6 +345,95 @@
   }
   $('speak').onclick = () => { speak($('say').value); log('audio', 'speak: ' + $('say').value, 'sys') };
   $('beep').onclick = () => { beep(); log('audio', 'beep', 'sys') };
+
+  /* ---------- ACAAN (Mnemonica) by voice: "{trigger} {card} at {number}" ---------- */
+  const MNEM = '4C 2H 7D 3C 4H 6D AS 5H 9S 2S QH 3D QC 8H 6S 5S 9H KC 2D JH 3S 8S 6H TC 5D KD 2C 3H 8D 5C KS JD 8C TS KH JC 7S TH AD 4S 7H 4D AC 9C JS QD 7C QS TD 6C AH 9D'.split(' ');
+  const ONES = { zero:0, one:1, won:1, two:2, to:2, too:2, three:3, four:4, for:4, five:5, six:6, seven:7, eight:8, ate:8, nine:9, ten:10, eleven:11, twelve:12, thirteen:13, fourteen:14, fifteen:15, sixteen:16, seventeen:17, eighteen:18, nineteen:19 };
+  const TENS = { twenty:20, thirty:30, forty:40, fourty:40, fifty:50 };
+  const VAL = { ace:'A', aces:'A', jack:'J', jacks:'J', queen:'Q', queens:'Q', king:'K', kings:'K' };
+  const SUIT = { club:'C', clubs:'C', heart:'H', hearts:'H', spade:'S', spades:'S', diamond:'D', diamonds:'D' };
+  const VN = { A:'ace', T:'ten', J:'jack', Q:'queen', K:'king', 2:'two', 3:'three', 4:'four', 5:'five', 6:'six', 7:'seven', 8:'eight', 9:'nine' };
+  const SN = { C:'clubs', H:'hearts', S:'spades', D:'diamonds' }, SYM = { C:'♣', H:'♥', S:'♠', D:'♦' };
+  const cardLong = c => VN[c[0]] + ' of ' + SN[c[1]];
+  const cardShort = c => (c[0] === 'T' ? '10' : c[0]) + SYM[c[1]];
+  const norm = x => ' ' + x.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9@ ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  function valOf(w) {
+    if (VAL[w]) return VAL[w];
+    const n = /^\d+$/.test(w) ? +w : ONES[w];
+    if (n === 1) return 'A'; if (n >= 2 && n <= 9) return String(n); if (n === 10) return 'T';
+    return null;
+  }
+  function numOf(w) {
+    let i = 0; while (w[i] === 'number' || w[i] === 'position' || w[i] === 'the') i++;
+    const x = w[i]; if (!x) return null;
+    if (/^\d+$/.test(x)) return +x;
+    if (TENS[x] != null) { const o = ONES[w[i + 1]]; return TENS[x] + (o != null && o < 10 ? o : 0) }
+    return ONES[x] != null ? ONES[x] : null;
+  }
+  function acParse(text) {
+    const t = norm(text), tr = norm(S.acTrig).trim(); if (!tr) return null;
+    const alt = tr.replace(/^alright /, 'all right ');
+    let k = t.lastIndexOf(' ' + tr + ' '), L = tr.length;
+    const k2 = t.lastIndexOf(' ' + alt + ' '); if (k2 > k) { k = k2; L = alt.length }
+    if (k < 0) return null;
+    const w = t.slice(k + L + 2).trim().split(' ').filter(Boolean);
+    for (let i = 0; i < w.length; i++) {
+      const s = SUIT[w[i]]; if (!s) continue;
+      let j = i - 1; if (w[j] === 'of') j--;
+      const v = valOf(w[j] || ''); if (!v) return null;
+      let a = w.indexOf('at', i + 1);
+      if (a < 0) a = w.findIndex((x, n) => n > i && (x === '@' || x === 'add' || x === 'number'));
+      if (a < 0) return { code: v + s, num: null };
+      return { code: v + s, num: numOf(w.slice(w[a] === 'number' ? a : a + 1)) };
+    }
+    return null;
+  }
+  function acCalc(code, num) {
+    const p = MNEM.indexOf(code) + 1;
+    let b = p - num - (S.acAfter ? 1 : 0); while (b <= 0) b += 52;
+    return { p, b, bottom: MNEM[b - 1], top: MNEM[b % 52] };
+  }
+  let acLast = null, acTimer = 0, acPend = '', acDone = {};
+  function acAnswer(code, num, from) {
+    const r = acCalc(code, num);
+    const say = S.acSay === 'top' ? 'top, ' + cardLong(r.top)
+      : S.acSay === 'cut' ? 'cut ' + r.b : cardLong(r.bottom);
+    acLast = { code, num, say };
+    $('acIn').textContent = cardShort(code) + ' at ' + num + (S.acAfter ? ' (after)' : '');
+    $('acAns').textContent = S.acSay === 'cut' ? 'Cut ' + r.b : (S.acSay === 'top' ? 'Top ' + cardShort(r.top) : 'Bottom ' + cardShort(r.bottom));
+    $('acDet').textContent = 'Stack #' + r.p + ' · bottom ' + cardShort(r.bottom) + ' · top ' + cardShort(r.top) + ' · cut ' + r.b;
+    speak(say);
+    log('acaan', cardShort(code) + ' at ' + num + ' → ' + say + (from ? ' (' + from + ')' : ''));
+    if (S.buzz) { try { window.AuraKit && AuraKit.haptics.success() } catch (e) {} }
+  }
+  function acHear(i, text, fin) {
+    const r = acParse(text);
+    if (!r || !r.num || r.num < 1 || r.num > 52) return;
+    const key = r.code + '|' + r.num;
+    if (acDone[i] === key) return;                       // this answer was given for this phrase
+    clearTimeout(acTimer); acPend = key;
+    const go = () => { if (acPend !== key) return; acDone[i] = key; acAnswer(r.code, r.num, 'voice') };
+    if (fin) go(); else acTimer = setTimeout(go, S.acWait);   // wait so "twenty" can become "twenty three"
+  }
+  // settings
+  $('acOn').checked = S.acOn; $('acTrig').value = S.acTrig; $('acSay').value = S.acSay;
+  $('acAfter').checked = S.acAfter; $('acWait').value = S.acWait; $('acWaitV').textContent = (S.acWait / 1000).toFixed(1) + ' s';
+  $('acTrig').addEventListener('input', () => { S.acTrig = $('acTrig').value; save() });
+  $('acSay').addEventListener('change', () => { S.acSay = $('acSay').value; save() });
+  $('acAfter').addEventListener('change', () => { S.acAfter = $('acAfter').checked; save() });
+  $('acWait').addEventListener('input', () => { S.acWait = +$('acWait').value; $('acWaitV').textContent = (S.acWait / 1000).toFixed(1) + ' s'; save() });
+  $('acOn').addEventListener('change', () => {
+    S.acOn = $('acOn').checked; save();
+    if (S.acOn && !listening) $('voice').click();          // ACAAN needs the mic
+    log('acaan', S.acOn ? 'on, listening for “' + S.acTrig + ' {card} at {number}”' : 'off', 'sys');
+  });
+  $('acGo').onclick = () => {
+    const r = acParse($('acTest').value);
+    if (!r) { $('acAns').textContent = 'No card found'; $('acDet').textContent = 'Start with the trigger: “' + S.acTrig + '”'; return }
+    if (!r.num || r.num < 1 || r.num > 52) { $('acAns').textContent = 'No number (1–52)'; $('acDet').textContent = ''; return }
+    acAnswer(r.code, r.num, 'practice');
+  };
+  if (S.acOn) log('acaan', 'on: tap Start voice to listen', 'sys');
 
   /* ---------- start ---------- */
   $('start').onclick = async () => {
