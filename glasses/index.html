@@ -129,21 +129,6 @@
   </div>
 
   <div class="card">
-    <h2>Card info</h2>
-    <div class="row"><span class="grow">Card info on</span><input type="checkbox" id="ciOn"></div>
-    <div class="row"><span class="grow">Trigger</span><input type="text" id="ciTrig" style="width:55%" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-    <div class="dim" style="margin-top:6px">Say “okay so seven of hearts”. The glasses say its position and the numbers that work with no cut. Uses the ways that are on in ACAAN.</div>
-    <div id="ciOut" style="margin-top:12px;background:var(--card2);border-radius:12px;padding:14px">
-      <div class="row"><span id="ciCard" style="font-size:26px;font-weight:700" class="grow">–</span><span id="ciPos" style="font-size:26px;font-weight:700;color:var(--ac)"></span></div>
-      <div id="ciWays" style="margin-top:8px;font-size:15px"></div>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <input type="text" id="ciTest" placeholder="Practice: okay so seven of hearts" autocomplete="off" spellcheck="false">
-      <button id="ciGo" style="flex:none">Test</button>
-    </div>
-  </div>
-
-  <div class="card">
     <h2>Audio to glasses</h2>
     <input type="text" id="say" value="The card is the seven of hearts" autocomplete="off" spellcheck="false">
     <div class="row" style="margin-top:10px">
@@ -187,13 +172,13 @@
 <script>
 (function () {
   'use strict';
-  const VERSION = 'v8';
+  const VERSION = 'v9';
   const $ = id => document.getElementById(id);
   $('ver').textContent = VERSION;
 
   /* ---------- saved settings ---------- */
   const KEY = 'fvtglasses';
-  const S = Object.assign({ words: 'abracadabra, alakazam, presto', buzz: true, keep: true, rate: 1, speakIn: false, acOn: false, acTrig: 'alright so', acSay: 'bottom', acAfter: false, acWait: 900, ciOn: true, ciTrig: 'okay so', acWays: { deal: true, next: true, date: true, spellnum: true, spellcard: true, bottom: true } },
+  const S = Object.assign({ words: 'abracadabra, alakazam, presto', buzz: true, keep: true, rate: 1, speakIn: false, acOn: false, acTrig: 'alright so', acSay: 'bottom', acAfter: false, acWait: 900, acWays: { deal: true, next: true, date: true, spellnum: true, spellcard: true, bottom: true } },
     (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} } })());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} };
   $('words').value = S.words; $('optBuzz').checked = S.buzz; $('optKeep').checked = S.keep;
@@ -219,7 +204,7 @@
     const t = $('t' + which); t.classList.add('flash'); setTimeout(() => t.classList.remove('flash'), 300);
     log(kind, text);
     if (S.buzz) { try { window.AuraKit && AuraKit.haptics.tap() } catch (e) {} }
-    if (S.speakIn && !((S.acOn || S.ciOn) && which === 'Tap')) speak(which === 'Word' ? text : kind);
+    if (S.speakIn && !(S.acOn && which === 'Tap')) speak(which === 'Word' ? text : kind);
   }
   function status(name, state, text) { $('d' + name).className = 'dot ' + state; $('s' + name).textContent = text }
   $('clear').onclick = () => { $('log').innerHTML = ''; for (const k in count) { count[k] = 0; $('c' + k).textContent = '0' } };
@@ -261,7 +246,7 @@
     };
     for (const a in acts) {
       try {
-        ms.setActionHandler(a, () => { hit('Tap', 'tap', acts[a] + ' command'); keepPlaying(); const L = lastSaid(); if (L) speak(L) });
+        ms.setActionHandler(a, () => { hit('Tap', 'tap', acts[a] + ' command'); keepPlaying(); if (S.acOn && acLast) speak(acLast.say) });
       } catch (e) { log('media', a + ': not supported', 'sys') }
     }
     ms.playbackState = 'playing';
@@ -311,13 +296,12 @@
   function startRec() {
     rec = new SR();
     rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true;
-    seen = new Set(); acDone = {}; ciDone = {};
+    seen = new Set(); acDone = {};
     rec.onresult = ev => {
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
         const txt = ev.results[i][0].transcript.toLowerCase();
         $('heard').textContent = '“' + ev.results[i][0].transcript.trim() + '”';
         if (S.acOn) acHear(i, ev.results[i][0].transcript, ev.results[i].isFinal);
-        if (S.ciOn) ciHear(i, ev.results[i][0].transcript, ev.results[i].isFinal);
         for (const w of wordList()) {
           if (txt.includes(w) && !seen.has(i + '|' + w)) { seen.add(i + '|' + w); hit('Word', 'word', w) }
         }
@@ -396,12 +380,11 @@
     if (TENS[x] != null) { const o = ONES[w[i + 1]]; return TENS[x] + (o != null && o < 10 ? o : 0) }
     return ONES[x] != null ? ONES[x] : null;
   }
-  function acParse(text, trig) {
-    const t = norm(text), tr = norm(trig == null ? S.acTrig : trig).trim(); if (!tr) return null;
-    let k = -1, L = 0;
-    for (const v of new Set([tr, tr.replace(/^alright /, 'all right '), tr.replace(/\bokay\b/g, 'ok'), tr.replace(/\bok\b/g, 'okay')])) {
-      const kk = t.lastIndexOf(' ' + v + ' '); if (kk > k) { k = kk; L = v.length }
-    }
+  function acParse(text) {
+    const t = norm(text), tr = norm(S.acTrig).trim(); if (!tr) return null;
+    const alt = tr.replace(/^alright /, 'all right ');
+    let k = t.lastIndexOf(' ' + tr + ' '), L = tr.length;
+    const k2 = t.lastIndexOf(' ' + alt + ' '); if (k2 > k) { k = k2; L = alt.length }
     if (k < 0) return null;
     const w = t.slice(k + L + 2).trim().split(' ').filter(Boolean);
     for (let i = 0; i < w.length; i++) {
@@ -440,10 +423,7 @@
     for (const w of ways) if (W[w[0]] !== false && w[2]) return { say: w[1], how: w[3] };
     return null;
   }
-  let lastKind = '';
-  const lastSaid = () => lastKind === 'info' ? (ciLast && ciLast.say) : (S.acOn && acLast && acLast.say);
   function acAnswer(code, num, from) {
-    lastKind = 'acaan';
     const r = acCalc(code, num), w = acWay(code, num);
     const cut = S.acSay === 'top' ? 'top, ' + cardLong(r.top) : S.acSay === 'cut' ? 'cut ' + r.b : cardLong(r.bottom) + ', cut ' + r.b;
     const say = w ? w.say : cut;
@@ -488,55 +468,6 @@
     acAnswer(r.code, r.num, 'practice');
   };
   if (S.acOn) log('acaan', 'on: tap Start voice to listen', 'sys');
-
-  /* ---------- Card info: "{trigger} {card}" → position + the numbers that work with no cut ---------- */
-  function ciWays(code) {
-    const p = MNEM.indexOf(code) + 1, a = S.acAfter ? 1 : 0, W = S.acWays || {};
-    const d = new Date(), mon = d.getMonth() + 1, day = d.getDate(), L = letters(cardLong(code));
-    const ok = n => n >= 1 && n <= 52;
-    const out = [];
-    const add = (k, label, nums) => { nums = nums.filter(ok); if (W[k] !== false && nums.length) out.push({ k, label, nums }) };
-    add('deal', 'Deal', [p - a]);
-    add('next', 'Next', [p - 1 - a]);
-    add('date', 'Date', [p - mon - day - a]);
-    const sp = []; for (let n = 1; n <= 52; n++) if (letters(numWord(n)) + a === p) sp.push(n);
-    add('spellnum', 'Spell number', sp);
-    add('spellcard', 'Then spell', [p - L - a]);
-    add('bottom', 'Bottom', [53 - p - a]);
-    return { p, out };
-  }
-  let ciLast = null, ciTimer = 0, ciPend = '', ciDone = {};
-  function ciAnswer(code, from) {
-    lastKind = 'info';
-    const { p, out } = ciWays(code), i = p - 1;
-    const say = p + '. ' + out.map(w => w.label + ' ' + w.nums.slice(0, 3).join(', ')).join('. ');
-    ciLast = { code, say };
-    $('ciCard').textContent = cardShort(code); $('ciPos').textContent = '#' + p;
-    $('ciWays').innerHTML = out.length ? out.map(w => '<div><b>' + w.label + '</b> <span style="color:var(--ac)">' + w.nums.join(', ') + '</span></div>').join('') : '<span class="dim">Only a cut works</span>';
-    speak(say);
-    log('info', cardShort(code) + ' → ' + say + (from ? ' (' + from + ')' : ''));
-    if (S.buzz) { try { window.AuraKit && AuraKit.haptics.success() } catch (e) {} }
-  }
-  function ciHear(i, text, fin) {
-    const r = acParse(text, S.ciTrig);
-    if (!r) return;
-    if (ciDone[i] === r.code) return;
-    clearTimeout(ciTimer); ciPend = r.code;
-    const go = () => { if (ciPend !== r.code) return; ciDone[i] = r.code; ciAnswer(r.code, 'voice') };
-    if (fin) go(); else ciTimer = setTimeout(go, S.acWait);
-  }
-  $('ciOn').checked = S.ciOn; $('ciTrig').value = S.ciTrig;
-  $('ciTrig').addEventListener('input', () => { S.ciTrig = $('ciTrig').value; save() });
-  $('ciOn').addEventListener('change', () => {
-    S.ciOn = $('ciOn').checked; save();
-    if (S.ciOn && !listening) $('voice').click();
-    log('info', S.ciOn ? 'on, listening for “' + S.ciTrig + ' {card}”' : 'off', 'sys');
-  });
-  $('ciGo').onclick = () => {
-    const r = acParse($('ciTest').value, S.ciTrig);
-    if (!r) { $('ciCard').textContent = 'No card found'; $('ciPos').textContent = ''; $('ciWays').textContent = 'Start with the trigger: “' + S.ciTrig + '”'; return }
-    ciAnswer(r.code, 'practice');
-  };
 
   /* ---------- pocket mode: black screen, touches do nothing, exit = hold with 2 fingers for 2 s ---------- */
   const pk = document.createElement('div');
