@@ -104,9 +104,17 @@
     <div class="row"><span class="grow">Trigger</span><input type="text" id="acTrig" style="width:55%" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
     <div class="row"><span class="grow">Say in the glasses</span>
       <select id="acSay" style="font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px">
-        <option value="bottom">Bottom card</option><option value="top">Top card</option><option value="cut">Cards to cut</option>
+        <option value="bottom">Cut: bottom card</option><option value="top">Cut: top card</option><option value="cut">Cut: cards to cut</option>
       </select></div>
     <div class="row"><span class="grow">Card comes after the number</span><input type="checkbox" id="acAfter"></div>
+    <div class="dim" style="margin:14px 0 4px">Ways to check before a cut (in this order). The glasses say the phrase.</div>
+    <div class="row"><span class="grow">“Deal” <span class="dim">· card is at the number</span></span><input type="checkbox" data-way="deal"></div>
+    <div class="row"><span class="grow">“Next card” <span class="dim">· one after</span></span><input type="checkbox" data-way="next"></div>
+    <div class="row"><span class="grow">“Date” <span class="dim">· month, day, then number</span></span><input type="checkbox" data-way="date"></div>
+    <div class="row"><span class="grow">“Spell number” <span class="dim">· spell the number</span></span><input type="checkbox" data-way="spellnum"></div>
+    <div class="row"><span class="grow">“Deal, then spell” <span class="dim">· number, then card name</span></span><input type="checkbox" data-way="spellcard"></div>
+    <div class="row"><span class="grow">“From the bottom” <span class="dim">· face up, deal</span></span><input type="checkbox" data-way="bottom"></div>
+    <div class="dim" style="margin-top:4px">If no way fits, the glasses say the cut (setting above).</div>
     <div class="row"><span class="grow">Wait after speech</span><input type="range" id="acWait" min="300" max="2000" step="100" style="width:40%"><span class="dim" id="acWaitV" style="width:52px;text-align:right"></span></div>
     <div id="acOut" style="margin-top:12px;background:var(--card2);border-radius:12px;padding:14px;text-align:center">
       <div class="dim" id="acIn">Say: “alright so seven of hearts at 23”</div>
@@ -164,13 +172,13 @@
 <script>
 (function () {
   'use strict';
-  const VERSION = 'v4';
+  const VERSION = 'v5';
   const $ = id => document.getElementById(id);
   $('ver').textContent = VERSION;
 
   /* ---------- saved settings ---------- */
   const KEY = 'fvtglasses';
-  const S = Object.assign({ words: 'abracadabra, alakazam, presto', buzz: true, keep: true, rate: 1, speakIn: false, acOn: false, acTrig: 'alright so', acSay: 'bottom', acAfter: false, acWait: 900 },
+  const S = Object.assign({ words: 'abracadabra, alakazam, presto', buzz: true, keep: true, rate: 1, speakIn: false, acOn: false, acTrig: 'alright so', acSay: 'bottom', acAfter: false, acWait: 900, acWays: { deal: true, next: true, date: true, spellnum: true, spellcard: true, bottom: true } },
     (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} } })());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} };
   $('words').value = S.words; $('optBuzz').checked = S.buzz; $('optKeep').checked = S.keep;
@@ -396,14 +404,33 @@
     return { p, b, bottom: MNEM[b - 1], top: MNEM[b % 52] };
   }
   let acLast = null, acTimer = 0, acPend = '', acDone = {};
+  const NW1 = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  const NW10 = ['', '', 'twenty', 'thirty', 'forty', 'fifty'];
+  const numWord = n => n < 20 ? NW1[n] : NW10[Math.floor(n / 10)] + NW1[n % 10];
+  const letters = x => x.replace(/[^a-z]/g, '').length;
+  // The first way that puts the card at the number, without a cut. null = cut.
+  function acWay(code, num) {
+    const p = MNEM.indexOf(code) + 1, a = S.acAfter ? 1 : 0, T = num + a, W = S.acWays || {};
+    const d = new Date(), mon = d.getMonth() + 1, day = d.getDate();
+    const ways = [
+      ['deal', 'Deal', p === T, 'Deal to ' + num],
+      ['next', 'Next card', p === T + 1, 'Deal ' + num + ', the next card'],
+      ['date', 'Date', p === T + mon + day, 'Deal ' + mon + ' (month), ' + day + ' (day), then ' + num],
+      ['spellnum', 'Spell number', p === letters(numWord(num)) + a, 'Spell ' + numWord(num).toUpperCase() + ' (' + letters(numWord(num)) + ')'],
+      ['spellcard', 'Deal, then spell', p === T + letters(cardLong(code)), 'Deal ' + num + ', then spell ' + cardLong(code).toUpperCase() + ' (' + letters(cardLong(code)) + ')'],
+      ['bottom', 'From the bottom', 53 - p === T, 'Turn face up, deal ' + num + ' from the bottom']
+    ];
+    for (const w of ways) if (W[w[0]] !== false && w[2]) return { say: w[1], how: w[3] };
+    return null;
+  }
   function acAnswer(code, num, from) {
-    const r = acCalc(code, num);
-    const say = S.acSay === 'top' ? 'top, ' + cardLong(r.top)
-      : S.acSay === 'cut' ? 'cut ' + r.b : cardLong(r.bottom);
+    const r = acCalc(code, num), w = acWay(code, num);
+    const cut = S.acSay === 'top' ? 'top, ' + cardLong(r.top) : S.acSay === 'cut' ? 'cut ' + r.b : cardLong(r.bottom);
+    const say = w ? w.say : cut;
     acLast = { code, num, say };
     $('acIn').textContent = cardShort(code) + ' at ' + num + (S.acAfter ? ' (after)' : '');
-    $('acAns').textContent = S.acSay === 'cut' ? 'Cut ' + r.b : (S.acSay === 'top' ? 'Top ' + cardShort(r.top) : 'Bottom ' + cardShort(r.bottom));
-    $('acDet').textContent = 'Stack #' + r.p + ' · bottom ' + cardShort(r.bottom) + ' · top ' + cardShort(r.top) + ' · cut ' + r.b;
+    $('acAns').textContent = w ? w.say : (S.acSay === 'cut' ? 'Cut ' + r.b : (S.acSay === 'top' ? 'Top ' + cardShort(r.top) : 'Bottom ' + cardShort(r.bottom)));
+    $('acDet').textContent = (w ? w.how + ' · ' : '') + 'Stack #' + r.p + ' · cut: bottom ' + cardShort(r.bottom) + ' · top ' + cardShort(r.top) + ' · ' + r.b;
     speak(say);
     log('acaan', cardShort(code) + ' at ' + num + ' → ' + say + (from ? ' (' + from + ')' : ''));
     if (S.buzz) { try { window.AuraKit && AuraKit.haptics.success() } catch (e) {} }
@@ -428,6 +455,11 @@
     S.acOn = $('acOn').checked; save();
     if (S.acOn && !listening) $('voice').click();          // ACAAN needs the mic
     log('acaan', S.acOn ? 'on, listening for “' + S.acTrig + ' {card} at {number}”' : 'off', 'sys');
+  });
+  S.acWays = Object.assign({ deal: true, next: true, date: true, spellnum: true, spellcard: true, bottom: true }, S.acWays);
+  document.querySelectorAll('[data-way]').forEach(el => {
+    el.checked = S.acWays[el.dataset.way] !== false;
+    el.addEventListener('change', () => { S.acWays[el.dataset.way] = el.checked; save() });
   });
   $('acGo').onclick = () => {
     const r = acParse($('acTest').value);
