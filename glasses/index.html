@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>Glasses Test</title>
+<!-- Glasses input test (Ray-Ban Meta Gen 2) for the Atom routines page.
+     Tests 3 inputs that a web page in Aura can possibly get from the glasses:
+       1. Touchpad tap  -> play/pause media key  -> Media Session API (needs a silent audio loop)
+       2. Touchpad swipe -> volume up/down        -> AuraKit volume buttons
+       3. Code words    -> glasses mic           -> speech recognition
+     No perms.js on this page: a mic request at launch changes the Bluetooth audio to call mode,
+     and that can stop the media keys. The mic starts only with the Voice button. -->
+<style>
+  :root{
+    --bg:#000; --card:#0b0b0d; --card2:#16171a; --line:rgba(255,255,255,.08);
+    --tx:#f2f3f5; --dim:#8e939c; --dim2:#5d626b; --ac:#bf5af2; --ac2:#9b3fd0; --acbg:rgba(191,90,242,.14);
+    --ok:#30d158; --warn:#ffd60a; --bad:#ff453a; --kb:#64d2ff; --r:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);overflow-x:hidden;
+    font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  button{border:0;font:inherit;font-weight:600;color:var(--tx);background:var(--card2);border-radius:12px;padding:10px 14px;cursor:pointer;transition:background .15s,transform .1s}
+  button:active{transform:scale(.97)}
+  button.pri{background:var(--ac);color:#fff}
+  button.on{background:var(--acbg);color:var(--ac)}
+  input[type=text]{font:inherit;color:var(--tx);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;outline:none}
+  input[type=text]:focus{border-color:var(--ac)}
+  input[type=checkbox]{-webkit-appearance:none;appearance:none;width:46px;height:28px;border-radius:14px;background:#2c2d33;position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0}
+  input[type=checkbox]::after{content:"";position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+  input[type=checkbox]:checked{background:var(--ac)} input[type=checkbox]:checked::after{transform:translateX(18px)}
+  #app{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+  header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  header h1{font-size:22px;margin:0;flex:1}
+  .ver{color:var(--dim2);font-size:12px;font-weight:600}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+  .card h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:0 0 10px}
+  .row{display:flex;align-items:center;gap:10px}
+  .row + .row{margin-top:10px}
+  .grow{flex:1}
+  .dim{color:var(--dim);font-size:13px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--dim2);flex:none}
+  .dot.ok{background:var(--ok)} .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad)}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .tile{background:var(--card2);border-radius:12px;padding:12px 6px;text-align:center;transition:background .25s,box-shadow .25s}
+  .tile b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+  .tile span{font-size:11px;color:var(--dim)}
+  .tile.flash{background:var(--acbg);box-shadow:0 0 0 2px var(--ac) inset}
+  #start{width:100%;padding:14px;font-size:17px}
+  #log{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto;font:13px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace}
+  #log li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;gap:8px}
+  #log li .t{color:var(--dim2);flex:none}
+  #log li .k{color:var(--ac);flex:none;min-width:64px}
+  #log li.sys .k{color:var(--kb)} #log li.err .k{color:var(--bad)}
+  #heard{min-height:20px;font-size:13px;color:var(--dim);font-style:italic;margin-top:8px;word-break:break-word}
+  details summary{cursor:pointer;font-weight:600;list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  details ol{margin:10px 0 0;padding-left:20px;color:var(--dim);font-size:14px}
+  details li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Glasses Test</h1>
+    <span class="ver" id="ver"></span>
+  </header>
+
+  <div class="card">
+    <button class="pri" id="start">Start test</button>
+    <div class="row" style="margin-top:12px"><span class="dot" id="dMedia"></span><span class="grow">Tap (media keys)</span><span class="dim" id="sMedia">off</span></div>
+    <div class="row"><span class="dot" id="dVol"></span><span class="grow">Swipe (volume)</span><span class="dim" id="sVol">off</span></div>
+    <div class="row"><span class="dot" id="dVoice"></span><span class="grow">Code words (mic)</span><span class="dim" id="sVoice">off</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Inputs</h2>
+    <div class="grid">
+      <div class="tile" id="tTap"><b id="cTap">0</b><span>Tap</span></div>
+      <div class="tile" id="tUp"><b id="cUp">0</b><span>Swipe fwd</span></div>
+      <div class="tile" id="tDown"><b id="cDown">0</b><span>Swipe back</span></div>
+      <div class="tile" id="tWord"><b id="cWord">0</b><span>Word</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Code words</h2>
+    <input type="text" id="words" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="dim" style="margin-top:6px">Separate the words with commas.</div>
+    <div class="row" style="margin-top:10px">
+      <button id="voice" class="grow">Start voice</button>
+    </div>
+    <div id="heard"></div>
+  </div>
+
+  <div class="card">
+    <h2>Options</h2>
+    <div class="row"><span class="grow">Buzz on each input</span><input type="checkbox" id="optBuzz"></div>
+    <div class="row"><span class="grow">Keep volume (no volume change)</span><input type="checkbox" id="optKeep"></div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:8px"><h2 class="grow" style="margin:0">Log</h2><button id="clear" class="on" style="padding:6px 12px">Clear</button></div>
+    <ul id="log"></ul>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>Help</summary>
+      <ol>
+        <li>Connect the glasses to this iPhone. Open this page in Aura Browser.</li>
+        <li>Tap <b>Start test</b>. A silent audio loop starts, and the page listens for the volume buttons.</li>
+        <li>Tap the touchpad on the glasses. If "Tap" goes up, the tap works as an input.</li>
+        <li>Swipe forward and back on the touchpad. If "Swipe fwd" or "Swipe back" goes up, the swipe works.</li>
+        <li>Do the tap test again, then tap <b>Start voice</b> and say a code word. The mic can change the Bluetooth audio to call mode. After that, do the tap test again to see if the tap still works.</li>
+        <li>Tap and hold on the touchpad opens Meta AI. Do not use it.</li>
+        <li>Lines in blue in the log are system events (for example, iOS paused the audio). Send a screenshot of the log if something does not work.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<script src="../aurakit/aurakit.js"></script>
+<script>
+(function () {
+  'use strict';
+  const VERSION = 'v1';
+  const $ = id => document.getElementById(id);
+  $('ver').textContent = VERSION;
+
+  /* ---------- saved settings ---------- */
+  const KEY = 'fvtglasses';
+  const S = Object.assign({ words: 'abracadabra, alakazam, presto', buzz: true, keep: true },
+    (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) { return {} } })());
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} };
+  $('words').value = S.words; $('optBuzz').checked = S.buzz; $('optKeep').checked = S.keep;
+  $('words').addEventListener('input', () => { S.words = $('words').value; save() });
+  $('optBuzz').addEventListener('change', () => { S.buzz = $('optBuzz').checked; save() });
+  $('optKeep').addEventListener('change', async () => { S.keep = $('optKeep').checked; save(); if (volW) { await stopVol(); startVol() } });
+
+  /* ---------- log + counters ---------- */
+  const count = { Tap: 0, Up: 0, Down: 0, Word: 0 };
+  const t0 = performance.now();
+  function log(kind, text, cls) {
+    const li = document.createElement('li');
+    if (cls) li.className = cls;
+    const s = ((performance.now() - t0) / 1000).toFixed(1).padStart(6, ' ');
+    li.innerHTML = '<span class="t"></span><span class="k"></span><span class="m"></span>';
+    li.children[0].textContent = s + 's'; li.children[1].textContent = kind; li.children[2].textContent = text || '';
+    $('log').prepend(li);
+    while ($('log').children.length > 200) $('log').lastChild.remove();
+  }
+  function hit(which, kind, text) {
+    count[which]++;
+    $('c' + which).textContent = count[which];
+    const t = $('t' + which); t.classList.add('flash'); setTimeout(() => t.classList.remove('flash'), 300);
+    log(kind, text);
+    if (S.buzz) { try { window.AuraKit && AuraKit.haptics.tap() } catch (e) {} }
+  }
+  function status(name, state, text) { $('d' + name).className = 'dot ' + state; $('s' + name).textContent = text }
+  $('clear').onclick = () => { $('log').innerHTML = ''; for (const k in count) { count[k] = 0; $('c' + k).textContent = '0' } };
+
+  /* ---------- 1. tap = media keys (Media Session) ---------- */
+  // A near-silent WAV loop (tiny noise, not pure zeros, so iOS treats it as real playback).
+  function silentWav(sec) {
+    const rate = 8000, n = rate * sec, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)) };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    w(36, 'data'); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, (Math.random() * 3 | 0) - 1, true);
+    return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  }
+  const audio = new Audio();
+  audio.loop = true; audio.preload = 'auto'; audio.setAttribute('playsinline', '');
+  let mediaOn = false, resumeLock = false;
+
+  function keepPlaying() {
+    // After each tap, play again so the next tap is a new "pause" command.
+    if (resumeLock) return; resumeLock = true;
+    setTimeout(() => {
+      audio.play().then(() => {
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+      }).catch(e => log('audio', 'could not play again: ' + e.message, 'err')).finally(() => resumeLock = false);
+    }, 60);
+  }
+
+  function setupMediaSession() {
+    if (!('mediaSession' in navigator)) { status('Media', 'bad', 'no Media Session'); log('media', 'Media Session API is not available', 'err'); return }
+    const ms = navigator.mediaSession;
+    try { ms.metadata = new MediaMetadata({ title: 'Glasses Test', artist: 'Frankie Valle Tech' }) } catch (e) {}
+    const acts = {
+      play: 'play', pause: 'pause', stop: 'stop',
+      nexttrack: 'next track', previoustrack: 'previous track',
+      seekforward: 'seek forward', seekbackward: 'seek back'
+    };
+    for (const a in acts) {
+      try {
+        ms.setActionHandler(a, () => { hit('Tap', 'tap', acts[a] + ' command'); keepPlaying() });
+      } catch (e) { log('media', a + ': not supported', 'sys') }
+    }
+    ms.playbackState = 'playing';
+  }
+
+  // If iOS pauses the element without the handler, log it and play again.
+  audio.addEventListener('pause', () => { if (mediaOn) { log('system', 'audio paused (no handler call)', 'sys'); keepPlaying() } });
+  audio.addEventListener('playing', () => { if (mediaOn) status('Media', 'ok', 'listening') });
+
+  async function startMedia() {
+    audio.src = silentWav(2);
+    try {
+      await audio.play();
+      mediaOn = true;
+      setupMediaSession();
+      status('Media', 'ok', 'listening');
+      log('media', 'silent loop playing, waiting for taps', 'sys');
+    } catch (e) {
+      status('Media', 'bad', 'audio blocked');
+      log('media', 'audio did not start: ' + e.message, 'err');
+    }
+  }
+
+  /* ---------- 2. swipe = volume (AuraKit) ---------- */
+  let volW = null;
+  async function startVol() {
+    if (!window.AuraKit) { status('Vol', 'bad', 'no AuraKit'); return }
+    try {
+      volW = await AuraKit.volumeButtons.watch(({ button }) => {
+        if (button === 'up') hit('Up', 'swipe fwd', 'volume +');
+        else hit('Down', 'swipe back', 'volume −');
+      }, { keepVolume: S.keep });
+      status('Vol', 'ok', 'listening');
+      log('volume', 'watching volume' + (S.keep ? ' (keep volume)' : ''), 'sys');
+    } catch (e) {
+      status('Vol', 'bad', 'not in Aura');
+      log('volume', e.message || String(e), 'err');
+    }
+  }
+  async function stopVol() { try { volW && volW.stop && await volW.stop() } catch (e) {} volW = null }
+
+  /* ---------- 3. code words (speech recognition) ---------- */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, listening = false, seen = new Set();
+  const wordList = () => S.words.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+
+  function startRec() {
+    rec = new SR();
+    rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true;
+    seen = new Set();
+    rec.onresult = ev => {
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const txt = ev.results[i][0].transcript.toLowerCase();
+        $('heard').textContent = '“' + ev.results[i][0].transcript.trim() + '”';
+        for (const w of wordList()) {
+          if (txt.includes(w) && !seen.has(i + '|' + w)) { seen.add(i + '|' + w); hit('Word', 'word', w) }
+        }
+      }
+    };
+    rec.onerror = ev => {
+      log('voice', 'error: ' + ev.error, 'err');
+      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') stopVoice('bad', 'not allowed');
+    };
+    rec.onend = () => { if (listening) { try { startRec() } catch (e) {} } };   // keep listening
+    rec.start();
+  }
+  function stopVoice(state, text) {
+    listening = false;
+    try { rec && rec.stop() } catch (e) {}
+    $('voice').textContent = 'Start voice'; $('voice').classList.remove('on');
+    status('Voice', state || '', text || 'off');
+  }
+  $('voice').onclick = () => {
+    if (!SR) { status('Voice', 'bad', 'not supported'); log('voice', 'speech recognition is not available', 'err'); return }
+    if (listening) { stopVoice(); log('voice', 'stopped', 'sys'); return }
+    listening = true;
+    try { startRec() } catch (e) { log('voice', e.message, 'err'); stopVoice('bad', 'error'); return }
+    $('voice').textContent = 'Stop voice'; $('voice').classList.add('on');
+    status('Voice', 'ok', 'listening');
+    log('voice', 'listening for: ' + wordList().join(', '), 'sys');
+    log('voice', 'mic on: do the tap test again now', 'sys');
+  };
+
+  /* ---------- start ---------- */
+  $('start').onclick = async () => {
+    $('start').disabled = true; $('start').textContent = 'Running…';
+    await startMedia();
+    await startVol();
+  };
+
+  // iOS can stop audio when the page goes to the background. Play again when it comes back.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && mediaOn && audio.paused) keepPlaying();
+  });
+})();
+</script>
+</body>
+</html>
