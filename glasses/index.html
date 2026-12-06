@@ -136,7 +136,6 @@
     <div id="ciOut" style="margin-top:12px;background:var(--card2);border-radius:12px;padding:14px">
       <div class="row"><span id="ciCard" style="font-size:26px;font-weight:700" class="grow">–</span><span id="ciPos" style="font-size:26px;font-weight:700;color:var(--ac)"></span></div>
       <div id="ciWays" style="margin-top:8px;font-size:15px"></div>
-      <div id="ciMore" class="dim" style="margin-top:8px"></div>
     </div>
     <div class="row" style="margin-top:10px">
       <input type="text" id="ciTest" placeholder="Practice: okay so seven of hearts" autocomplete="off" spellcheck="false">
@@ -188,7 +187,7 @@
 <script>
 (function () {
   'use strict';
-  const VERSION = 'v7';
+  const VERSION = 'v8';
   const $ = id => document.getElementById(id);
   $('ver').textContent = VERSION;
 
@@ -514,8 +513,6 @@
     ciLast = { code, say };
     $('ciCard').textContent = cardShort(code); $('ciPos').textContent = '#' + p;
     $('ciWays').innerHTML = out.length ? out.map(w => '<div><b>' + w.label + '</b> <span style="color:var(--ac)">' + w.nums.join(', ') + '</span></div>').join('') : '<span class="dim">Only a cut works</span>';
-    const kind = MNEM.map((c, n) => c[0] === code[0] ? n + 1 : 0).filter(Boolean);
-    $('ciMore').textContent = 'Before ' + cardShort(MNEM[(i + 51) % 52]) + ' · after ' + cardShort(MNEM[(i + 1) % 52]) + ' · four of a kind ' + kind.join(', ') + ' · from bottom ' + (53 - p);
     speak(say);
     log('info', cardShort(code) + ' → ' + say + (from ? ' (' + from + ')' : ''));
     if (S.buzz) { try { window.AuraKit && AuraKit.haptics.success() } catch (e) {} }
@@ -537,7 +534,7 @@
   });
   $('ciGo').onclick = () => {
     const r = acParse($('ciTest').value, S.ciTrig);
-    if (!r) { $('ciCard').textContent = 'No card found'; $('ciPos').textContent = ''; $('ciWays').textContent = 'Start with the trigger: “' + S.ciTrig + '”'; $('ciMore').textContent = ''; return }
+    if (!r) { $('ciCard').textContent = 'No card found'; $('ciPos').textContent = ''; $('ciWays').textContent = 'Start with the trigger: “' + S.ciTrig + '”'; return }
     ciAnswer(r.code, 'practice');
   };
 
