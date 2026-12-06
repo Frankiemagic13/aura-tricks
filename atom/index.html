@@ -343,6 +343,9 @@
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");
     background-repeat:no-repeat;background-position:11px center;background-size:17px;-webkit-appearance:none;appearance:none}
   #stepQ::placeholder{color:#8e8e93}
+  .spd{display:flex;align-items:center;gap:8px;flex:1}
+  .spd small{color:var(--dim);font-size:12px}
+  .spd input[type=range]{flex:1;accent-color:var(--ac);box-shadow:none;padding:0;background:none}
   #stepNone{display:none;text-align:center;color:var(--dim);padding:28px 0}
   .agrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 16px}
   .agrid button{display:flex;align-items:center;gap:10px;padding:11px 10px;text-align:left;background:var(--card);border:1px solid var(--line)}
@@ -820,7 +823,7 @@ function explain(s){
       if (A.send && !s.send && s.text) t += ' The message is not sent: turn on “Send it” to send it.';
       return t;
     }
-    case 'type': return s.text ? `The Atom types ${q2(s.text)} where the cursor is now${s.enter ? ', then presses Enter' : ''}. Open an app or a text field first.` : 'Type the text for the Atom to type.';
+    case 'type': return s.text ? `The Atom types ${q2(s.text)}${s.slowT ? ` <b>one character at a time</b> (${Math.max(50, +s.gap || 400)} ms between)` : ''} where the cursor is now${s.enter ? ', then presses Enter' : ''}. Open an app or a text field first.` : 'Type the text for the Atom to type.';
     case 'key': return `The Atom presses <b>${esc(keyLabel(s.key || ''))}</b>${(+s.times || 1) > 1 ? ' ' + s.times + ' times' : ''}.`;
     case 'edit': { const E = EDIT_OPS[s.op] || EDIT_OPS.copy, K = `<b>${E.keys.map(keyLabel).join('</b>, then <b>')}</b>`;
       const PH = { wake: 'It turns on the iPhone screen when it is dark. It does not unlock the phone. In an open app, Esc can close a menu or a sheet.',
@@ -857,7 +860,7 @@ function tokenLine(s){
       if (s.a === 'reminder') return `New reminder ${T(s.text)}`;
       return `New note: ${T(s.text)}`;
     }
-    case 'type': return `Type ${T(s.text)}${s.enter ? ', then Enter' : ''}`;
+    case 'type': return `Type ${T(s.text)}${s.slowT ? ' slowly' : ''}${s.enter ? ', then Enter' : ''}`;
     case 'key': return `Press ${T(keyLabel(s.key || ''))}${(+s.times || 1) > 1 ? ' ' + s.times + ' times' : ''}`;
     case 'edit': { const E = EDIT_OPS[s.op] || EDIT_OPS.copy; return `${esc(E.label)} ${T(E.keys.map(keyLabel).join(' '))}`; }
     case 'wait': return `Wait ${T(((+s.ms || 0) / 1000).toFixed(1).replace(/\.0$/, '') + ' s')}`;
@@ -880,7 +883,7 @@ function stepSummary(s){
       if (A.link) return 'Open ' + (s.text || 'a link') + ' in a new Safari tab';
       return A.label + (s.to ? ' → ' + s.to : '') + (s.text ? ' · “' + s.text + '”' : '');
     }
-    case 'type': return '“' + (s.text || '') + '”' + (s.enter ? ' + Enter' : '');
+    case 'type': return '“' + (s.text || '') + '”' + (s.slowT ? ' · one by one' : '') + (s.enter ? ' + Enter' : '');
     case 'key': return s.key + (s.times > 1 ? ' × ' + s.times : '');
     case 'wait': return s.ms + ' ms';
     case 'peek': return s.op === 'clear' ? 'Clear the screen' : s.op === 'vibrate' ? 'Buzz ' + (s.p || '') : s.op === 'add' ? 'Add “' + (s.text || '') + '”' + (s.sep === 'none' ? '' : s.sep === 'dot' ? ' after ·' : ' after a space') : 'Show “' + (s.text || '') + '”';
@@ -897,7 +900,7 @@ function stepMs(s){
   switch (s.t){
     case 'open': return st.spot + (s.app || '').length * 25 + st.after + (+st.launch || 700);
     case 'app': { const A = APP_ACTS[s.a] || APP_ACTS.note; if (A.search) return 3200 + 40 * 25 + (s.home ? 330 : 0); if (A.shortcut) return st.spot + (s.text || '').length * 25 + st.after + 100; if (A.link) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + (s.text || '').length * 25 + 50; if (A.ntfy) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + 60 * 25 + 400 + (s.copy ? 260 : 0) + (s.close !== false || s.home !== false ? 1200 : 0) + (s.close !== false ? 330 : 0) + (s.home !== false ? 30 : 0); return st.spot + A.app.length * 25 + st.after + (+st.launch || 700) + 300 + ((s.to || '').length + (s.text || '').length) * 25 + (s.to ? 500 : 0); }
-    case 'type': return (s.text || '').length * 25 + (s.enter ? 30 : 0);
+    case 'type': return (s.text || '').length * (s.slowT ? Math.max(50, +s.gap || 400) : 25) + (s.enter ? 30 : 0);
     case 'key': return 30 * (s.times || 1);
     case 'wait': return +s.ms || 0;
     case 'peek': return 40;
@@ -1007,6 +1010,14 @@ function editorHtml(s, i){
     case 'type':
       h += field('Text', `<input data-f="text" value="${esc(s.text || '')}" placeholder="Text to type" autocorrect="off" spellcheck="false">`);
       h += field('Enter after', `<input type="checkbox" data-f="enter" ${s.enter ? 'checked' : ''} style="flex:none;width:22px;height:22px;accent-color:var(--ac);box-shadow:none">`);
+      h += field('One at a time', `<input type="checkbox" data-f="slowT" data-rerender="1" ${s.slowT ? 'checked' : ''} style="flex:none;width:22px;height:22px;accent-color:var(--ac);box-shadow:none">`);
+      if (s.slowT){
+        const g = +s.gap || 400;
+        h += field('Speed', `<span class="spd"><small>Fast</small><input type="range" data-f="gap" min="100" max="2000" step="50" value="${g}"><small>Slow</small></span>`);
+        h += `<div class="hint spdV"><b>${(g / 1000).toFixed(2).replace(/0$/, '')} s</b> between characters</div>`;
+        h += `<div class="presets">${[['Fast', 150], ['Normal', 400], ['Slow', 800], ['Very slow', 1500]].map(([l, v]) => `<button data-gap="${v}">${l}</button>`).join('')}</div>`;
+        h += `<div class="hint">The Atom types one character, waits, then types the next. Good for a passcode that “types itself”. Max 40 characters.</div>`;
+      }
       break;
     case 'key':
       h += field('Key', `<input data-f="key" value="${esc(s.key || '')}" placeholder="cmd-v" autocapitalize="off" autocorrect="off" spellcheck="false">`);
@@ -1075,7 +1086,8 @@ function renderSteps(){
       const f = inp.dataset.f;
       const upd = () => {
         let v = inp.type === 'checkbox' ? inp.checked : inp.value;
-        if (inp.type === 'number') v = Math.max(+inp.min || 0, Math.min(+inp.max || 1e9, Math.round(+v || 0)));
+        if (inp.type === 'number' || inp.type === 'range') v = Math.max(+inp.min || 0, Math.min(+inp.max || 1e9, Math.round(+v || 0)));
+        if (f === 'gap'){ const lb = el.querySelector('.spdV b'); if (lb) lb.textContent = (v / 1000).toFixed(2).replace(/0$/, '') + ' s'; }
         s[f] = v; save();
         if (inp.dataset.rerender){ renderSteps(); return; }
         el.querySelector('.stepTxt span').innerHTML = tokenLine(s);
@@ -1084,6 +1096,7 @@ function renderSteps(){
       };
       inp.oninput = upd; inp.onchange = upd;
     });
+    el.querySelectorAll('[data-gap]').forEach(b => b.onclick = () => { s.gap = +b.dataset.gap; save(); renderSteps(); });
     el.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
       s.key = b.dataset.preset; save();
       el.querySelector('[data-f="key"]').value = s.key;
@@ -1383,7 +1396,13 @@ function stepCode(s, ind){
       break;
     }
     case 'type':
-      if (s.text){ L.push(`typed = ${q(s.text)};`, `keyboard.type(typed);`); if (st.psEcho && st.ps) L.push(`peek = typed;`, `ps.print(peek);`); }
+      if (s.text && s.slowT){
+        const chars = [...String(s.text)].slice(0, 40), gap = Math.max(50, Math.min(5000, +s.gap || 400));
+        L.push(`typed = ${q(chars.join(''))};`);
+        chars.forEach((c, k) => { if (k) L.push(`wait(${gap});`); L.push(`keyboard.type(${q(c)});`); });
+        if (st.psEcho && st.ps) L.push(`peek = typed;`, `ps.print(peek);`);
+      }
+      else if (s.text){ L.push(`typed = ${q(s.text)};`, `keyboard.type(typed);`); if (st.psEcho && st.ps) L.push(`peek = typed;`, `ps.print(peek);`); }
       if (s.enter) L.push(`keyboard.tap('return');`);
       break;
     case 'peek':
@@ -1775,7 +1794,7 @@ async function runSteps(S, list, o){
       }
       case 'type':
         if (s.text) pvTyped = s.text;
-        await S.type(s.text || '', 25 * slow, stop);
+        await S.type(s.text || '', (s.slowT ? Math.max(50, +s.gap || 400) : 25) * slow, stop);
         if (o.side && s.text && st.psEcho && st.ps) psShow({ op: 'show', text: '{typed}' });
         if (s.enter){ await sleep(40 * slow); await S.key('return'); }
         break;
