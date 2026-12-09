@@ -287,6 +287,7 @@
   .edit .r{display:flex;align-items:center;gap:10px}
   .edit .r label{flex:none;width:96px;font-size:13px;color:var(--dim)}
   .edit .r input:not([type=checkbox]),.edit .r select{flex:1}
+  .edit .r input[type=checkbox]{margin-left:auto}
   .edit .tools{display:flex;gap:6px;margin-top:2px}
   .edit .tools button{flex:1;padding:8px 4px;font-size:12px}
   .edit .tools .del{color:var(--bad)}
@@ -673,7 +674,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v74';
+const VERSION = 'v75';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -1006,7 +1007,7 @@ function editorHtml(s, i){
       }
       if (A.search){
         h += `<div class="hint">${apiParts() ? '' : '<b style="color:var(--bad)">Paste the Notes API link in Settings › ntfy first.</b> '}Use it on a Google, Wikipedia or YouTube page in Safari. The Atom copies the page address, types your notes-api address and pastes the page address after it, so only the search words go to ntfy — then Safari returns to the page they were on.</div>`;
-        h += field('Buzz when back', `<input type="checkbox" data-f="buzzBack" ${s.buzzBack !== false ? 'checked' : ''} style="flex:none;width:22px;height:22px;accent-color:var(--ac);box-shadow:none">`);
+        h += field('Buzz when back', `<input type="checkbox" data-f="buzzBack" ${s.buzzBack !== false ? 'checked' : ''}>`);
         break;
       }
       if (A.book){
@@ -1026,13 +1027,13 @@ function editorHtml(s, i){
       }
       if (A.to) h += field('To', `<input data-f="to" value="${esc(s.to || '')}" placeholder="Contact name" autocorrect="off" spellcheck="false">`);
       h += field(A.field, `<input data-f="text" value="${esc(s.text || '')}" placeholder="${A.field}" autocorrect="off" spellcheck="false">`);
-      if (A.send) h += field('Send it', `<input type="checkbox" data-f="send" ${s.send ? 'checked' : ''} style="flex:none;width:22px;height:22px;accent-color:var(--ac);box-shadow:none">`);
+      if (A.send) h += field('Send it', `<input type="checkbox" data-f="send" ${s.send ? 'checked' : ''}>`);
 
       break;
     }
     case 'type':
       h += field('Text', `<input data-f="text" value="${esc(s.text || '')}" placeholder="Text to type" autocorrect="off" spellcheck="false">`);
-      h += field('Enter after', `<input type="checkbox" data-f="enter" ${s.enter ? 'checked' : ''} style="flex:none;width:22px;height:22px;accent-color:var(--ac);box-shadow:none">`);
+      h += field('Enter after', `<input type="checkbox" data-f="enter" ${s.enter ? 'checked' : ''}>`);
       { const g = s.slowT ? (+s.gap || 400) : 0;
         h += field('Speed', `<span class="spd"><small>Instant</small><input type="range" data-f="gap" min="0" max="2000" step="50" value="${g}"><small>Slow</small></span>`);
         h += `<div class="hint spdV"><b>${spdLabel(g)}</b></div>`;
