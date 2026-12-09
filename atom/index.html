@@ -671,7 +671,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v67';
+const VERSION = 'v68';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -703,7 +703,8 @@ const APP_ACTS = {
   link:     { label: 'Open a link',     app: 'Safari', key: 'cmd-t', link: true, field: 'Link' },
   ntfy:     { label: 'Send clipboard to ntfy', app: 'Safari', key: 'cmd-t', ntfy: true },
   shortcut: { label: 'Run a Shortcut',  shortcut: true, field: 'Shortcut name' },
-  search:   { label: 'Send Safari search to ntfy', search: true }
+  search:   { label: 'Send Safari search to ntfy', search: true },
+  book:     { label: 'Book test (Wikipedia)', book: true }
 };
 // Edit and system shortcuts (iOS hardware-keyboard shortcuts).
 const EDIT_OPS = {
@@ -821,6 +822,7 @@ function explain(s){
       const A = APP_ACTS[s.a] || APP_ACTS.note;
       if (A.ntfy) return `${s.copy ? 'The Atom selects all text in the open app and copies it (⌘A, ⌘C). This works only where a text cursor blinks, for example in an open note. Then it' : 'The Atom'} ${spot}, opens Safari, opens a new tab (⌘T, ⌘L), types <b>${esc(ntUrl(s))}</b>, pastes the clipboard (⌘V) and presses Enter${s.close !== false ? ', then closes the tab (⌘W)' : ''}${s.home !== false ? ' and goes home' : ''}. Your ntfy app shows the text as a notification.${!ntTopic(s) ? ' <b style="color:var(--bad)">Set a topic first.</b>' : ''}`;
       if (A.search) return `On a Safari page, the Atom opens the address bar (⌘L), copies the page address (⌘C), types your notes-api address (which replaces the selected address), then pastes the page address after it (⌘V) and presses Enter. The worker sends only the search words to ntfy, for example <b>“Foo Fighters”</b> with the header <b>Wikipedia</b>, and Safari returns to the page they were on.${apiParts() ? '' : ' <b style="color:var(--bad)">Paste the Notes API link in Settings › ntfy first.</b>'}`;
+      if (A.book) return `On a Wikipedia page, the Atom copies the address (⌘L, ⌘C), types your notes-api address and pastes the page address after it (⌘V), then Enter. Your worker loads that article and swaps every long word (7+ letters) for a random word from your list, leaving short words, numbers and everything else alone. Safari then shows the same article with your words in place.${apiParts() ? '' : ' <b style="color:var(--bad)">Paste the Notes API link in Settings › ntfy first.</b>'}`;
       if (A.link) return s.text ? `The Atom ${spot}, opens Safari, opens a new tab (⌘T, ⌘L), types ${q2(s.text)} and presses Enter.` : 'Type the link to open, for example “example.com”.';
       if (A.shortcut) return s.text ? `The Atom ${spot}, types ${q2(s.text)} and presses Enter. Spotlight runs the Shortcut with this name.` : 'Type the exact name of a Shortcut from the Shortcuts app.';
       const what = { note: 'a new note', message: 'a new message', tab: 'a new tab', reminder: 'a new reminder' }[s.a] || 'a new item';
@@ -861,6 +863,7 @@ function tokenLine(s){
       const A = APP_ACTS[s.a] || APP_ACTS.note;
       if (A.ntfy) return `${s.copy ? 'Copy all, then send' : 'Send'} the clipboard to ${T(ntTopic(s) || 'set a topic')}`;
       if (A.search) return `Send the Safari search to ${T('ntfy')}`;
+      if (A.book) return `Book test — swap long words on the ${T('Wikipedia')} page`;
       if (A.link) return `Open ${T(s.text)} in Safari`;
       if (A.shortcut) return `Run the Shortcut ${T(s.text)}`;
       if (s.a === 'message') return `New message to ${T(s.to)}: ${T(s.text)}${s.send ? ' and send' : ''}`;
@@ -889,6 +892,7 @@ function stepSummary(s){
       if (A.ntfy) return (s.copy ? 'Copy all, then ' : '') + 'clipboard → ' + ntServer(s) + '/' + (ntTopic(s) || 'set a topic') + (s.close !== false ? ', close tab' : '') + (s.home !== false ? ', home' : '');
       if (A.shortcut) return 'Shortcut “' + (s.text || '') + '”';
       if (A.search) return 'Safari search → ntfy';
+      if (A.book) return 'Book test (Wikipedia)';
       if (A.link) return 'Open ' + (s.text || 'a link') + ' in a new Safari tab';
       return A.label + (s.to ? ' → ' + s.to : '') + (s.text ? ' · “' + s.text + '”' : '');
     }
@@ -909,7 +913,7 @@ function stepMs(s){
   const st = db.set;
   switch (s.t){
     case 'open': return st.spot + (s.app || '').length * 25 + st.after + (+st.launch || 700);
-    case 'app': { const A = APP_ACTS[s.a] || APP_ACTS.note; if (A.search) return 1300 + (apiParts() ? (apiParts().base.length + apiParts().key.length + 6) : 40) * 25; if (A.shortcut) return st.spot + (s.text || '').length * 25 + st.after + 100; if (A.link) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + (s.text || '').length * 25 + 50; if (A.ntfy) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + 60 * 25 + 400 + (s.copy ? 260 : 0) + (s.close !== false || s.home !== false ? 1200 : 0) + (s.close !== false ? 330 : 0) + (s.home !== false ? 30 : 0); return st.spot + A.app.length * 25 + st.after + (+st.launch || 700) + 300 + ((s.to || '').length + (s.text || '').length) * 25 + (s.to ? 500 : 0); }
+    case 'app': { const A = APP_ACTS[s.a] || APP_ACTS.note; if (A.book) return 1300 + (apiParts() ? (apiParts().base.length + apiParts().key.length + 6) : 40) * 25; if (A.search) return 1300 + (apiParts() ? (apiParts().base.length + apiParts().key.length + 6) : 40) * 25; if (A.shortcut) return st.spot + (s.text || '').length * 25 + st.after + 100; if (A.link) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + (s.text || '').length * 25 + 50; if (A.ntfy) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + 60 * 25 + 400 + (s.copy ? 260 : 0) + (s.close !== false || s.home !== false ? 1200 : 0) + (s.close !== false ? 330 : 0) + (s.home !== false ? 30 : 0); return st.spot + A.app.length * 25 + st.after + (+st.launch || 700) + 300 + ((s.to || '').length + (s.text || '').length) * 25 + (s.to ? 500 : 0); }
     case 'type': return (s.text || '').length * (s.slowT ? Math.max(50, +s.gap || 400) : 25) + (s.enter ? 30 : 0);
     case 'key': return 30 * (s.times || 1);
     case 'wait': return +s.ms || 0;
@@ -997,6 +1001,10 @@ function editorHtml(s, i){
       }
       if (A.search){
         h += `<div class="hint">${apiParts() ? '' : '<b style="color:var(--bad)">Paste the Notes API link in Settings › ntfy first.</b> '}Use it on a Google, Wikipedia or YouTube page in Safari. The Atom copies the page address, types your notes-api address and pastes the page address after it, so only the search words go to ntfy — then Safari returns to the page they were on.</div>`;
+        break;
+      }
+      if (A.book){
+        h += `<div class="hint">${apiParts() ? '' : '<b style="color:var(--bad)">Paste the Notes API link in Settings › ntfy first.</b> '}Use it on a Wikipedia article in Safari. The page reloads with every long word (7+ letters) swapped for a random word from your list, so you know the small pool the spectator can land on. Short words and everything else stay the same.</div>`;
         break;
       }
       if (A.link){
@@ -1318,7 +1326,8 @@ $('addStep').onclick = () => {
       <button data-nt="0"><i style="background:#5fe0a0"></i><span>Clipboard → ntfy<small>Send what is copied</small></span></button>
       <button data-nt="1"><i style="background:#5fe0a0"></i><span>Copy all → ntfy<small>Copy the text, then send</small></span></button>
       <button data-sc="1"><i style="background:#5fe0a0"></i><span>Run a Shortcut<small>By name, with Spotlight</small></span></button>
-      <button data-srch="1"><i style="background:#30d158"></i><span>Safari search → ntfy<small>Only the searched words</small></span></button></div>
+      <button data-srch="1"><i style="background:#30d158"></i><span>Safari search → ntfy<small>Only the searched words</small></span></button>
+      <button data-book="1"><i style="background:#bf5af2"></i><span>Book test (Wikipedia)<small>Long words become your words</small></span></button></div>
     <div class="lbl">Edit and system</div><div class="agrid">${EDIT_SHEET.map(op => `<button data-edit="${op}"><i style="background:#ffcc66"></i><span>${EDIT_OPS[op].label}<small>${EDIT_OPS[op].keys.map(keyLabel).join(' then ')}</small></span></button>`).join('')}</div>
     <div class="lbl">Phone</div><div class="agrid">${PHONE_SHEET.map(op => `<button data-edit="${op}"><i style="background:#64d2ff"></i><span>${EDIT_OPS[op].label}<small>${EDIT_OPS[op].keys.map(keyLabel).join(' then ')}</small></span></button>`).join('')}
       <button data-add="home"><i style="background:#64d2ff"></i><span>Go home<small>⌘H</small></span></button>
@@ -1336,6 +1345,7 @@ $('addStep').onclick = () => {
   $('sheetBody').querySelectorAll('[data-nt]').forEach(b => b.onclick = () => { addStep('app', { a: 'ntfy', copy: b.dataset.nt === '1', home: true, text: '', to: '' }); if (!db.set.ntTopic) toast('Set your ntfy topic in Settings'); });
   $('sheetBody').querySelectorAll('[data-link]').forEach(b => b.onclick = () => addStep('app', { a: 'link', text: '' }));
   $('sheetBody').querySelectorAll('[data-srch]').forEach(b => b.onclick = () => { addStep('app', { a: 'search', home: false, text: '', to: '' }); if (!apiParts()) toast('Paste the Notes API link in Settings › ntfy'); });
+  $('sheetBody').querySelectorAll('[data-book]').forEach(b => b.onclick = () => { addStep('app', { a: 'book', text: '', to: '' }); if (!apiParts()) toast('Paste the Notes API link in Settings › ntfy'); });
   $('sheetBody').querySelectorAll('[data-sc]').forEach(b => b.onclick = () => addStep('app', { a: 'shortcut', text: '' }));
   $('sheetBody').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => addStep('edit', { op: b.dataset.edit }));
 };
@@ -1410,6 +1420,16 @@ function stepCode(s, ind){
                `keyboard.type(${q(api.base + '/s/' + api.key + '/')});`, `wait(150);`,  // type notes-api (replaces the selected address)
                `keyboard.tap('cmd-v');`, `wait(150);`,            // paste the page address after it
                `keyboard.tap('return');`);                       // the worker sends the search, then returns to their page
+        break;
+      }
+      if (A.book){
+        const api = apiParts();
+        if (!api){ L.push(`console.log('Book test: set the Notes API link in Settings');`); break; }
+        L.push(`keyboard.tap('cmd-l');`, `wait(300);`,            // open the address bar (whole address selected)
+               `keyboard.tap('cmd-c');`, `wait(250);`,            // copy the Wikipedia address
+               `keyboard.type(${q(api.base + '/b/' + api.key + '/')});`, `wait(150);`,  // type notes-api book route (replaces the selected address)
+               `keyboard.tap('cmd-v');`, `wait(150);`,            // paste the Wikipedia address after it
+               `keyboard.tap('return');`);                       // the worker serves the article with long words swapped (stays on it)
         break;
       }
       if (A.ntfy){
@@ -1644,6 +1664,7 @@ function stepWords(s){
       if (s.a === 'ntfy') return (s.copy ? 'copies all text, then ' : '') + 'sends the clipboard to ntfy (' + (ntTopic(s) || 'no topic') + ')';
       if (s.a === 'shortcut') return 'runs the Shortcut ' + qt(t);
       if (s.a === 'search') return 'sends the Safari search to ntfy';
+      if (s.a === 'book') return 'swaps the long words on the Wikipedia page';
       if (s.a === 'link') return 'opens ' + (t || 'a link') + ' in Safari';
       return '';
     }
@@ -1825,6 +1846,16 @@ async function runSteps(S, list, o){
           await S.key('cmd-v'); await sleep(150 * slow);
           await S.key('return'); await sleep(900 * slow);
           S.hud('Search sent — back to their page'); await sleep(700 * slow);
+          break;
+        }
+        if (A.book){
+          const api = apiParts();
+          await S.key('cmd-l'); await sleep(300 * slow);
+          await S.key('cmd-c'); await sleep(250 * slow);
+          await S.type((api ? api.base + '/b/' + api.key.slice(0, 4) + '…/' : 'notes-api/b/KEY/'), 15 * slow, stop);
+          await S.key('cmd-v'); await sleep(150 * slow);
+          await S.key('return'); await sleep(900 * slow);
+          S.hud('Book test — long words swapped'); await sleep(700 * slow);
           break;
         }
         if (A.ntfy){

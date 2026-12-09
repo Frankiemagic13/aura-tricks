@@ -15,6 +15,8 @@
 // Color Corner             -> POST /pic?ch=cc (PNG bytes) / GET /pic.png?ch=cc  newest picture for a Shortcut
 // Atom "Send Safari search" -> GET /s/KEY/<copied Safari address>  sends only the search words
 //                            (Google q=, Wikipedia article, YouTube search…) to ntfy, header = site name
+// Atom "Book test"          -> GET /b/KEY/<copied Wikipedia address>  serves the article with every
+//                            long word (7+ letters) swapped for a random word from BOOK_POOL
 
 export default {
   async fetch(req, env, ctx) {
@@ -46,6 +48,26 @@ export default {
       let r = "muted";
       if (env.NTFY_TOPIC && !(await env.STORE.get("mute"))) r = await notify(env, found.text, found.site, "mag");
       return page(r === "muted" ? "Muted" : "✓ " + found.text, 200, true);   // true = go back to their page
+    }
+
+    // ---------- Atom Book test: Wikipedia article with long words swapped (key in the path) ----------
+    if (p.startsWith("/b/")) {
+      const raw = req.url, rest = raw.slice(raw.indexOf("/b/") + 3);
+      const cut = rest.indexOf("/"), key = cut < 0 ? rest : rest.slice(0, cut);
+      let inner = cut < 0 ? "" : rest.slice(cut + 1);
+      const real = await getKey(env);
+      if (!real || key !== real) return page("Not found", 404);
+      inner = inner.replace(/^(https?):\/+/i, "$1://");
+      if (!/^https?:\/\//i.test(inner)) inner = "https://" + inner;
+      let u;
+      try { u = new URL(inner); } catch { return page("Bad address", 400); }
+      if (!/(^|\.)wikipedia\.org$/i.test(u.hostname)) return page("Wikipedia only", 400);
+      let res;
+      try { res = await fetch(u.toString(), { headers: { "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 AuraBook/1", "Accept": "text/html" } }); }
+      catch (e) { return page("Could not load the page", 502); }
+      if (!res.ok) return page("Could not load (" + res.status + ")", 502);
+      const html = transformBook(await res.text(), u, BOOK_POOL, 7);
+      return new Response(html, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
     }
     // Channel: one saved text per page (?ch=calc for the Calculator). Default = Notes.
     const ch = (url.searchParams.get("ch") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 20);
@@ -193,6 +215,22 @@ function searchFrom(inner) {
   return { site: h, text: q("q") || q("query") || q("search") || (h + u.pathname).slice(0, 300) };
 }
 
+// Book test: swap every long word (min+ letters) in the visible text for a random pool word, matching case.
+const BOOK_POOL = ["Numerous", "Occasions", "throughout", "effectively", "Constantly", "Advantages", "Recommended", "different", "suggested", "make"];
+function capLike(src, r) {
+  if (src.length > 1 && src === src.toUpperCase()) return r.toUpperCase();
+  if (src[0] === src[0].toUpperCase()) return r[0].toUpperCase() + r.slice(1).toLowerCase();
+  return r.toLowerCase();
+}
+function transformBook(html, u, pool, min) {
+  const stash = [];
+  html = html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, (m) => { stash.push(m); return "\u0000" + (stash.length - 1) + "\u0000"; });
+  if (/<head[^>]*>/i.test(html)) html = html.replace(/<head([^>]*)>/i, `<head$1><base href="${u.origin}/">`);
+  const re = new RegExp("[A-Za-z]{" + min + ",}", "g");
+  html = html.replace(/>([^<]+)</g, (m, t) => ">" + t.replace(re, (w) => capLike(w, pool[Math.floor(Math.random() * pool.length)])) + "<");
+  html = html.replace(/\u0000(\d+)\u0000/g, (m, i) => stash[+i]);
+  return html;
+}
 function page(msg, status, back) {
   // back=true: show the word briefly, then return to the page the spectator was on (history.back)
   const script = back ? `<script>setTimeout(function(){try{history.back()}catch(e){}},700)<\/script>` : "";
