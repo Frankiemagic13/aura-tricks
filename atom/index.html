@@ -673,7 +673,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v73';
+const VERSION = 'v74';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -826,7 +826,7 @@ function explain(s){
     case 'app': {
       const A = APP_ACTS[s.a] || APP_ACTS.note;
       if (A.ntfy) return `${s.copy ? 'The Atom selects all text in the open app and copies it (⌘A, ⌘C). This works only where a text cursor blinks, for example in an open note. Then it' : 'The Atom'} ${spot}, opens Safari, opens a new tab (⌘T, ⌘L), types <b>${esc(ntUrl(s))}</b>, pastes the clipboard (⌘V) and presses Enter${s.close !== false ? ', then closes the tab (⌘W)' : ''}${s.home !== false ? ' and goes home' : ''}. Your ntfy app shows the text as a notification.${!ntTopic(s) ? ' <b style="color:var(--bad)">Set a topic first.</b>' : ''}`;
-      if (A.search) return `On a Safari page, the Atom opens the address bar (⌘L), copies the page address (⌘C), types your notes-api address (which replaces the selected address), then pastes the page address after it (⌘V) and presses Enter. The worker sends only the search words to ntfy, for example <b>“Foo Fighters”</b> with the header <b>Wikipedia</b>, and Safari returns to the page they were on.${apiParts() ? '' : ' <b style="color:var(--bad)">Paste the Notes API link in Settings › ntfy first.</b>'}`;
+      if (A.search) return `On a Safari page, the Atom opens the address bar (⌘L), copies the page address (⌘C), types your notes-api address (which replaces the selected address), then pastes the page address after it (⌘V) and presses Enter. The worker sends only the search words to ntfy, for example <b>“Foo Fighters”</b> with the header <b>Wikipedia</b>, and Safari returns to the page they were on.${s.buzzBack !== false ? ' Then the Atom buzzes once, so you know it is done.' : ''}${apiParts() ? '' : ' <b style="color:var(--bad)">Paste the Notes API link in Settings › ntfy first.</b>'}`;
       if (A.book) return `On a Wikipedia page, the Atom copies the address (⌘L, ⌘C), types your notes-api address and pastes the page address after it (⌘V), then Enter. Your worker loads that article and swaps every long word (7+ letters) for a random word from your list, leaving short words, numbers and everything else alone. Safari then shows the same article with your words in place.${apiParts() ? '' : ' <b style="color:var(--bad)">Paste the Notes API link in Settings › ntfy first.</b>'}`;
       if (A.link) return s.text ? `The Atom ${spot}, opens Safari, opens a new tab (⌘T, ⌘L), types ${q2(s.text)} and presses Enter.` : 'Type the link to open, for example “example.com”.';
       if (A.shortcut) return s.text ? `The Atom ${spot}, types ${q2(s.text)} and presses Enter. Spotlight runs the Shortcut with this name.` : 'Type the exact name of a Shortcut from the Shortcuts app.';
@@ -918,7 +918,7 @@ function stepMs(s){
   const st = db.set;
   switch (s.t){
     case 'open': return st.spot + (s.app || '').length * 25 + st.after + (+st.launch || 700);
-    case 'app': { const A = APP_ACTS[s.a] || APP_ACTS.note; if (A.book) return 1300 + (apiParts() ? (apiParts().base.length + apiParts().key.length + 6) : 40) * 25; if (A.search) return 1300 + (apiParts() ? (apiParts().base.length + apiParts().key.length + 6) : 40) * 25; if (A.shortcut) return st.spot + (s.text || '').length * 25 + st.after + 100; if (A.link) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + (s.text || '').length * 25 + 50; if (A.ntfy) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + 60 * 25 + 400 + (s.copy ? 260 : 0) + (s.close !== false || s.home !== false ? 1200 : 0) + (s.close !== false ? 330 : 0) + (s.home !== false ? 30 : 0); return st.spot + A.app.length * 25 + st.after + (+st.launch || 700) + 300 + ((s.to || '').length + (s.text || '').length) * 25 + (s.to ? 500 : 0); }
+    case 'app': { const A = APP_ACTS[s.a] || APP_ACTS.note; if (A.book) return 1300 + (apiParts() ? (apiParts().base.length + apiParts().key.length + 6) : 40) * 25; if (A.search) return 1300 + (apiParts() ? (apiParts().base.length + apiParts().key.length + 6) : 40) * 25 + (s.buzzBack !== false ? 1500 : 0); if (A.shortcut) return st.spot + (s.text || '').length * 25 + st.after + 100; if (A.link) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + (s.text || '').length * 25 + 50; if (A.ntfy) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + 60 * 25 + 400 + (s.copy ? 260 : 0) + (s.close !== false || s.home !== false ? 1200 : 0) + (s.close !== false ? 330 : 0) + (s.home !== false ? 30 : 0); return st.spot + A.app.length * 25 + st.after + (+st.launch || 700) + 300 + ((s.to || '').length + (s.text || '').length) * 25 + (s.to ? 500 : 0); }
     case 'type': return (s.text || '').length * (s.slowT ? Math.max(50, +s.gap || 400) : 25) + (s.enter ? 30 : 0);
     case 'key': return 30 * (s.times || 1);
     case 'wait': return +s.ms || 0;
@@ -1006,6 +1006,7 @@ function editorHtml(s, i){
       }
       if (A.search){
         h += `<div class="hint">${apiParts() ? '' : '<b style="color:var(--bad)">Paste the Notes API link in Settings › ntfy first.</b> '}Use it on a Google, Wikipedia or YouTube page in Safari. The Atom copies the page address, types your notes-api address and pastes the page address after it, so only the search words go to ntfy — then Safari returns to the page they were on.</div>`;
+        h += field('Buzz when back', `<input type="checkbox" data-f="buzzBack" ${s.buzzBack !== false ? 'checked' : ''} style="flex:none;width:22px;height:22px;accent-color:var(--ac);box-shadow:none">`);
         break;
       }
       if (A.book){
@@ -1441,6 +1442,7 @@ function stepCode(s, ind){
                `keyboard.type(${q(apiTyped(api, 's'))});`, `wait(80);`,  // type notes-api (replaces the selected address)
                `keyboard.tap('cmd-v');`, `wait(100);`,            // paste the page address after it
                `keyboard.tap('return');`);                       // the worker sends the search, then returns to their page
+        if (s.buzzBack !== false) L.push(`wait(1500);`, `atom.vibrate('.');`);   // Safari is back on their page (worker page 0.7 s + load)
         break;
       }
       if (A.book){
