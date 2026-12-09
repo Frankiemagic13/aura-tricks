@@ -15,6 +15,7 @@
 // Color Corner             -> POST /pic?ch=cc (PNG bytes) / GET /pic.png?ch=cc  newest picture for a Shortcut
 // Atom "Send Safari search" -> GET /s/KEY/<copied Safari address>  sends only the search words
 //                            (Google q=, Wikipedia article, YouTube search…) to ntfy, header = site name
+// Atom "Clipboard to ntfy" -> GET /n/KEY[,Title]/<pasted text>  sends the text to ntfy; the page gets a random title + icon
 //                            KEY may be only the first 6 characters of the key (faster for the Atom to type)
 // Atom "Book test"          -> GET /b/KEY/<copied Wikipedia address>  serves the article with every
 //                            long word (7+ letters) swapped for a random word from BOOK_POOL
@@ -48,9 +49,10 @@ export default {
       if (!found.text) return page("Nothing to send", 200);
       let r = "muted";
       if (env.NTFY_TOPIC && !(await env.STORE.get("mute"))) r = await notify(env, found.text, found.site, "mag");
-      return page(r === "muted" ? "Muted" : "✓ " + found.text, 200, true);   // true = go back to their page
+      return page("", 200, true, searchHead(found));   // true = go back to their page; title + icon look like the real page
     }
 
+    if (p.startsWith("/n/")) { const raw = req.url, rest = raw.slice(raw.indexOf("/n/") + 3); const cut = rest.indexOf("/"), head = cut < 0 ? rest : rest.slice(0, cut); const parts = head.split(","); if (!keyOk(parts[0], await getKey(env))) return page("Not found", 404); const text = dec(cut < 0 ? "" : rest.slice(cut + 1)).trim(); if (text && env.NTFY_TOPIC && !(await env.STORE.get("mute"))) ctx.waitUntil(notify(env, text, parts[1] ? dec(parts[1]) : "Clipboard", "clipboard")); const f = FAKE_HEAD[Math.floor(Math.random() * FAKE_HEAD.length)]; return page("", 200, false, headTag(f[0], f[1])); }
     // ---------- Atom Book test: Wikipedia article with long words swapped (key in the path) ----------
     if (p.startsWith("/b/")) {
       const raw = req.url, rest = raw.slice(raw.indexOf("/b/") + 3);
@@ -232,13 +234,14 @@ function transformBook(html, u, pool, min) {
   html = html.replace(/\u0000(\d+)\u0000/g, (m, i) => stash[+i]);
   return html;
 }
-function page(msg, status, back) {
+function page(msg, status, back, head) {
   // back=true: return at once to the page the spectator was on (history.back)
   const script = back ? `<script>setTimeout(function(){try{history.back()}catch(e){}},0)<\/script>` : "";
-  return new Response(`<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:0;background:#000;color:#555;font:16px -apple-system;display:flex;align-items:center;justify-content:center;height:100vh">${msg}${script}</body>`,
+  return new Response(`<!doctype html><meta name="viewport" content="width=device-width">${head || ""}<body style="margin:0;background:#000;color:#555;font:16px -apple-system;display:flex;align-items:center;justify-content:center;height:100vh">${msg}${script}</body>`,
     { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
+const SITE_ICON = { Google: "https://www.google.com/favicon.ico", Bing: "https://www.bing.com/favicon.ico", DuckDuckGo: "https://duckduckgo.com/favicon.ico", Yahoo: "https://search.yahoo.com/favicon.ico", Brave: "https://search.brave.com/favicon.ico", Ecosia: "https://www.ecosia.org/favicon.ico", YouTube: "https://www.youtube.com/favicon.ico", Wikipedia: "https://en.wikipedia.org/static/favicon/wikipedia.ico" }; const FAKE_HEAD = [["Google", SITE_ICON.Google], ["Weather", "https://weather.com/favicon.ico"], ["Apple", "https://www.apple.com/favicon.ico"], ["YouTube", SITE_ICON.YouTube], ["Wikipedia", SITE_ICON.Wikipedia], ["Amazon.com", "https://www.amazon.com/favicon.ico"], ["Netflix", "https://www.netflix.com/favicon.ico"], ["ESPN", "https://www.espn.com/favicon.ico"], ["Reddit", "https://www.reddit.com/favicon.ico"], ["IMDb", "https://www.imdb.com/favicon.ico"], ["Target", "https://www.target.com/favicon.ico"], ["Google Maps", "https://maps.google.com/favicon.ico"]]; function dec(x) { try { return decodeURIComponent(x); } catch (e) { return x; } } function escH(x) { return String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); } function headTag(title, icon) { return `<title>${escH(title)}</title><link rel="icon" href="${icon}"><link rel="apple-touch-icon" href="${icon}">`; } function searchHead(found) { const site = String(found.site || "").split(" ")[0]; const t = site === "Google" ? found.text + " - Google Search" : site === "Wikipedia" ? found.text + " - Wikipedia" : site === "YouTube" ? found.text + " - YouTube" : found.text + " - " + found.site; return headTag(t, SITE_ICON[site] || SITE_ICON.Google); }
 async function getKey(env) {
   return env.STORE.get("api_key");
 }
