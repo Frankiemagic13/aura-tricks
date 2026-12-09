@@ -603,6 +603,7 @@
       <div class="r"><span>Topic<small>Used by Send clipboard to ntfy</small></span><input id="sNtTopic" placeholder="my-secret-topic" style="width:160px" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
       <div class="r"><span>Server</span><input id="sNtServer" placeholder="ntfy.sh" style="width:160px" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
       <div class="r"><span>Notes API link<small>For “Send Safari search”: Notes › Settings › API › Copy URL</small></span><input id="sApiUrl" placeholder="Paste" style="width:120px" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+      <div class="r"><span>Short key<small>Types only 6 characters of the key (faster). Needs the updated Worker</small></span><input type="checkbox" id="sShortKey"></div>
     </div>
     </div>
     <div class="sub" id="sub-timing">
@@ -671,7 +672,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v68';
+const VERSION = 'v69';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -758,7 +759,7 @@ function sample(){
 let db;
 try { db = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
 if (!db || !Array.isArray(db.routines) || !db.routines.length) db = { routines: [sample()], active: null, sel: { b: 1, g: 'click' } };
-db.set = Object.assign({ auto: true, autoUp: false, spot: 600, after: 200, dbl: 300, buzz: false, prevAtom: true, slow: false, launch: 700, lock: false, appName: 'routines', boot: true, clip: '', gly: true, echo: false, hap: true, raw: false, ps: true, psName: '', psEcho: false, ntTopic: '', ntServer: '' }, db.set || {});
+db.set = Object.assign({ auto: true, autoUp: false, spot: 600, after: 200, dbl: 300, buzz: false, prevAtom: true, slow: false, launch: 700, lock: false, appName: 'routines', boot: true, clip: '', gly: true, echo: false, hap: true, raw: false, ps: true, psName: '', psEcho: false, ntTopic: '', ntServer: '', shortKey: true }, db.set || {});
 if ((+db.set.spot || 0) < 600) db.set.spot = 600;   // the Atom always waits at least 600 ms (v36)
 db.sel = db.sel || { b: 1, g: 'click' };
 db.routines.forEach(r => Object.values(r.map).forEach(l => l.forEach(st => { if (st.t === 'led' && st.mode === 'x*') st.mode = '-x-*'; })));
@@ -774,9 +775,11 @@ const cleanLink = t => {
 };
 const ntTopic = s => String(s.topic || db.set.ntTopic || '').trim().replace(/[^A-Za-z0-9_-]/g, '');
 // Notes API link (Notes › Settings › API › Copy URL) → worker address + key, for "Send Safari search"
-const apiParts = () => { try { const u = new URL(String(db.set.apiUrl || '').trim()); const key = u.searchParams.get('key') || ''; return key ? { base: u.origin, key } : null; } catch (e) { return null; } };
+const apiParts = () => { try { const u = new URL(String(db.set.apiUrl || '').trim()); const key = u.searchParams.get('key') || ''; return key ? { base: u.origin, key, host: u.host, short: db.set.shortKey !== false ? key.slice(0, 6) : key } : null; } catch (e) { return null; } };
+// What the Atom types for the worker: no https:// (Safari adds it) and the 6-character short key = far fewer keystrokes
+const apiTyped = (api, r) => api.host + '/' + r + '/' + api.short + '/';
 // ntfy publish address up to message= (GET publish); the clipboard is pasted after it
-const ntUrl = s => 'https://' + ntServer(s) + '/' + (ntTopic(s) || 'topic') + '/publish?' + (s.prio !== false ? 'priority=high&' : '') +
+const ntUrl = s => ntServer(s) + '/' + (ntTopic(s) || 'topic') + '/publish?' + (s.prio !== false ? 'priority=high&' : '') +
   (String(s.title || '').trim() ? 'title=' + encodeURIComponent(String(s.title).trim()) + '&' : '') + 'message=';
 const ntServer = s => String(s.server || db.set.ntServer || 'ntfy.sh').trim().replace(/^https?:\/\//, '').replace(/\/+$/, '') || 'ntfy.sh';
 const titleOf = (b, g) => ((R().titles || {})[keyOf(b, g)] || '').trim();
@@ -1378,7 +1381,7 @@ function bindSet(id, key, num){
 bindSet('sAuto', 'auto'); bindSet('sAutoUp', 'autoUp'); bindSet('sSpot', 'spot'); bindSet('sAfter', 'after'); bindSet('sDbl', 'dbl');
 $('sNtTopic').value = db.set.ntTopic || ''; $('sNtTopic').onchange = () => { db.set.ntTopic = $('sNtTopic').value.trim().replace(/[^A-Za-z0-9_-]/g, ''); $('sNtTopic').value = db.set.ntTopic; save(); renderAll(); };
 $('sApiUrl').value = db.set.apiUrl || ''; $('sApiUrl').onchange = () => { db.set.apiUrl = $('sApiUrl').value.trim(); save(); renderAll(); toast(apiParts() ? '✓ Notes API link saved' : 'This is not a Notes API link'); };
-$('sNtServer').value = db.set.ntServer || ''; $('sNtServer').onchange = () => { db.set.ntServer = $('sNtServer').value.trim(); save(); renderAll(); }; bindSet('sPs', 'ps'); bindSet('sPsEcho', 'psEcho');
+$('sNtServer').value = db.set.ntServer || ''; $('sNtServer').onchange = () => { db.set.ntServer = $('sNtServer').value.trim(); save(); renderAll(); }; bindSet('sPs', 'ps'); bindSet('sShortKey', 'shortKey'); bindSet('sPsEcho', 'psEcho');
 $('sPsName').value = db.set.psName || ''; $('sPsName').onchange = () => { db.set.psName = $('sPsName').value.trim(); save(); renderMeta(); }; bindSet('sGly', 'gly'); bindSet('sEcho', 'echo'); bindSet('sHap', 'hap'); bindSet('sRaw', 'raw'); bindSet('sBoot', 'boot');
 $('sApp').value = db.set.appName; $('sApp').onchange = () => { const v = $('sApp').value.toLowerCase().replace(/[^a-z0-9_-]/g, '').replace(/^_+/, '').slice(0, 12) || 'routines'; db.set.appName = v; $('sApp').value = v; save(); }; bindSet('sLaunch', 'launch'); bindSet('sBuzz', 'buzz');
 async function showCode(){
@@ -1409,7 +1412,7 @@ function stepCode(s, ind){
         const u = cleanLink(s.text); if (!u) break;
         L.push(`keyboard.tap('cmd-space');`, `wait(${st.spot});`, `keyboard.type('Safari');`, `wait(${st.after});`, `keyboard.tap('return');`,
                `wait(${(+st.launch || 700) + 300});`, `keyboard.tap('cmd-t');`, `wait(600);`, `keyboard.tap('cmd-l');`, `wait(150);`,
-               `keyboard.type(${q(u)});`, `keyboard.tap('return');`);
+               `keyboard.type(${q(u.replace(/^https:\/\//i, ''))});`, `keyboard.tap('return');`);   // Safari adds https:// itself
         break;
       }
       if (A.search){
@@ -1417,8 +1420,8 @@ function stepCode(s, ind){
         if (!api){ L.push(`console.log('Send Safari search: set the Notes API link in Settings');`); break; }
         L.push(`keyboard.tap('cmd-l');`, `wait(300);`,            // open the address bar (whole address selected)
                `keyboard.tap('cmd-c');`, `wait(250);`,            // copy the page address
-               `keyboard.type(${q(api.base + '/s/' + api.key + '/')});`, `wait(150);`,  // type notes-api (replaces the selected address)
-               `keyboard.tap('cmd-v');`, `wait(150);`,            // paste the page address after it
+               `keyboard.type(${q(apiTyped(api, 's'))});`, `wait(80);`,  // type notes-api (replaces the selected address)
+               `keyboard.tap('cmd-v');`, `wait(100);`,            // paste the page address after it
                `keyboard.tap('return');`);                       // the worker sends the search, then returns to their page
         break;
       }
@@ -1427,8 +1430,8 @@ function stepCode(s, ind){
         if (!api){ L.push(`console.log('Book test: set the Notes API link in Settings');`); break; }
         L.push(`keyboard.tap('cmd-l');`, `wait(300);`,            // open the address bar (whole address selected)
                `keyboard.tap('cmd-c');`, `wait(250);`,            // copy the Wikipedia address
-               `keyboard.type(${q(api.base + '/b/' + api.key + '/')});`, `wait(150);`,  // type notes-api book route (replaces the selected address)
-               `keyboard.tap('cmd-v');`, `wait(150);`,            // paste the Wikipedia address after it
+               `keyboard.type(${q(apiTyped(api, 'b'))});`, `wait(80);`,  // type notes-api book route (replaces the selected address)
+               `keyboard.tap('cmd-v');`, `wait(100);`,            // paste the Wikipedia address after it
                `keyboard.tap('return');`);                       // the worker serves the article with long words swapped (stays on it)
         break;
       }
@@ -1842,7 +1845,7 @@ async function runSteps(S, list, o){
           const api = apiParts();
           await S.key('cmd-l'); await sleep(300 * slow);
           await S.key('cmd-c'); await sleep(250 * slow);
-          await S.type((api ? api.base + '/s/' + api.key.slice(0, 4) + '…/' : 'notes-api/s/KEY/'), 15 * slow, stop);
+          await S.type((api ? apiTyped(api, 's') : 'notes-api/s/KEY/'), 15 * slow, stop);
           await S.key('cmd-v'); await sleep(150 * slow);
           await S.key('return'); await sleep(900 * slow);
           S.hud('Search sent — back to their page'); await sleep(700 * slow);
@@ -1852,7 +1855,7 @@ async function runSteps(S, list, o){
           const api = apiParts();
           await S.key('cmd-l'); await sleep(300 * slow);
           await S.key('cmd-c'); await sleep(250 * slow);
-          await S.type((api ? api.base + '/b/' + api.key.slice(0, 4) + '…/' : 'notes-api/b/KEY/'), 15 * slow, stop);
+          await S.type((api ? apiTyped(api, 'b') : 'notes-api/b/KEY/'), 15 * slow, stop);
           await S.key('cmd-v'); await sleep(150 * slow);
           await S.key('return'); await sleep(900 * slow);
           S.hud('Book test — long words swapped'); await sleep(700 * slow);

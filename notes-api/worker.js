@@ -15,6 +15,7 @@
 // Color Corner             -> POST /pic?ch=cc (PNG bytes) / GET /pic.png?ch=cc  newest picture for a Shortcut
 // Atom "Send Safari search" -> GET /s/KEY/<copied Safari address>  sends only the search words
 //                            (Google q=, Wikipedia article, YouTube search…) to ntfy, header = site name
+//                            KEY may be only the first 6 characters of the key (faster for the Atom to type)
 // Atom "Book test"          -> GET /b/KEY/<copied Wikipedia address>  serves the article with every
 //                            long word (7+ letters) swapped for a random word from BOOK_POOL
 
@@ -42,7 +43,7 @@ export default {
       const raw = req.url, rest = raw.slice(raw.indexOf("/s/") + 3);   // raw: keeps the copied address' own ?query
       const cut = rest.indexOf("/"), key = cut < 0 ? rest : rest.slice(0, cut), inner = cut < 0 ? "" : rest.slice(cut + 1);
       const real = await getKey(env);
-      if (!real || key !== real) return page("Not found", 404);
+      if (!keyOk(key, real)) return page("Not found", 404);
       const found = searchFrom(inner);
       if (!found.text) return page("Nothing to send", 200);
       let r = "muted";
@@ -56,7 +57,7 @@ export default {
       const cut = rest.indexOf("/"), key = cut < 0 ? rest : rest.slice(0, cut);
       let inner = cut < 0 ? "" : rest.slice(cut + 1);
       const real = await getKey(env);
-      if (!real || key !== real) return page("Not found", 404);
+      if (!keyOk(key, real)) return page("Not found", 404);
       inner = inner.replace(/^(https?):\/+/i, "$1://");
       if (!/^https?:\/\//i.test(inner)) inner = "https://" + inner;
       let u;
@@ -240,6 +241,11 @@ function page(msg, status, back) {
 
 async function getKey(env) {
   return env.STORE.get("api_key");
+}
+
+// Atom routes accept the whole key or its first 6 characters (short key = less for the Atom to type)
+function keyOk(key, real) {
+  return !!real && !!key && (key === real || (key.length === 6 && real.startsWith(key)));
 }
 
 function newKey() {

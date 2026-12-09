@@ -55,4 +55,4 @@ No setting is needed: the Worker accepts pictures from colorcorner.pages.dev and
 Google, Bing, DuckDuckGo, Yahoo, Brave, Ecosia (`q=`), YouTube (`search_query=`), Wikipedia (article name or `search=`).
 Example: `/s/KEY/https://en.wikipedia.org/wiki/Foo_Fighters` → title "Wikipedia", text "Foo Fighters".
 The Atom page action **Send Safari search to ntfy** types this address and pastes the copied page address after it.
-A wrong key answers "Not found". The mute switch also stops these notifications.
+KEY can also be only the first 6 characters of the key (the Atom page types it this way: faster). A wrong key answers "Not found". The mute switch also stops these notifications.
