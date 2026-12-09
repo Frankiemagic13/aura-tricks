@@ -673,7 +673,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v71';
+const VERSION = 'v72';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -1263,6 +1263,20 @@ function addStep(t, extra){
 function openSheet(html){ $('sheetBody').innerHTML = html; $('shade').classList.add('on'); $('sheet').classList.add('on'); }
 function closeSheet(){ $('shade').classList.remove('on'); $('sheet').classList.remove('on'); }
 $('shade').onclick = closeSheet;
+// Keep the sheet above the iPhone keyboard: iOS puts the keyboard over fixed elements, so the sheet
+// sits on the top of the keyboard (visual viewport) and gets shorter while the keyboard is open
+(function(){
+  const vv = window.visualViewport; if (!vv) return;
+  const fit = () => {
+    const sh = $('sheet'), kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    if (kb > 60 && sh.classList.contains('on')){
+      sh.style.bottom = kb + 'px'; sh.style.maxHeight = Math.round(vv.height - 12) + 'px';
+      sh.style.paddingBottom = '10px'; sh.style.borderRadius = '22px';
+    } else { sh.style.bottom = ''; sh.style.maxHeight = ''; sh.style.paddingBottom = ''; sh.style.borderRadius = ''; }
+  };
+  vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
+  document.addEventListener('focusin', () => setTimeout(fit, 60)); document.addEventListener('focusout', () => setTimeout(fit, 120));
+})();
 // Extra words, so a search finds a step by what it does
 const STEP_KW = [
   [/ntfy/i, 'notification notify send push phone message'], [/open app/i, 'launch start spotlight'],
@@ -1282,7 +1296,9 @@ function stepSearchInit(){
     const lbl = b.parentNode.previousElementSibling, t = b.textContent + ' ' + (lbl ? lbl.textContent : '');
     b.dataset.k = (t + ' ' + STEP_KW.filter(([re]) => re.test(b.textContent)).map(x => x[1]).join(' ')).toLowerCase();
   });
+  q.onfocus = () => setTimeout(() => { const sh = $('sheet'); sh.scrollTop = q.parentNode.offsetTop - 4; }, 300);
   q.oninput = () => {
+    $('sheet').scrollTop = Math.min($('sheet').scrollTop, q.parentNode.offsetTop - 4);
     const words = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
     let any = 0;
     body.querySelectorAll('.agrid').forEach(g => {
