@@ -673,7 +673,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v72';
+const VERSION = 'v73';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -777,11 +777,11 @@ const cleanLink = t => {
 const ntTopic = s => String(s.topic || db.set.ntTopic || '').trim().replace(/[^A-Za-z0-9_-]/g, '');
 // Notes API link (Notes › Settings › API › Copy URL) → worker address + key, for "Send Safari search"
 const apiParts = () => { try { const u = new URL(String(db.set.apiUrl || '').trim()); const key = u.searchParams.get('key') || ''; return key ? { base: u.origin, key, host: u.host, short: db.set.shortKey !== false ? key.slice(0, 6) : key } : null; } catch (e) { return null; } };
-// What the Atom types for the worker: no https:// (Safari adds it) and the 6-character short key = far fewer keystrokes
-const apiTyped = (api, r) => api.host + '/' + r + '/' + api.short + '/';
+// What the Atom types for the worker: https:// + host + the 6-character short key (fewer keystrokes)
+const apiTyped = (api, r) => 'https://' + api.host + '/' + r + '/' + api.short + '/';
 // ntfy publish address up to message= (GET publish); the clipboard is pasted after it
 // short ntfy forms (fewer keys for the Atom to type): /send = /publish, p=4 = priority=high, m= message
-const ntUrl = s => ntServer(s) + '/' + (ntTopic(s) || 'topic') + '/send?' + (s.prio !== false ? 'p=4&' : '') +
+const ntUrl = s => 'https://' + ntServer(s) + '/' + (ntTopic(s) || 'topic') + '/send?' + (s.prio !== false ? 'p=4&' : '') +
   (String(s.title || '').trim() ? 'title=' + encodeURIComponent(String(s.title).trim()) + '&' : '') + 'm=';
 const ntServer = s => String(s.server || db.set.ntServer || 'ntfy.sh').trim().replace(/^https?:\/\//, '').replace(/\/+$/, '') || 'ntfy.sh';
 const titleOf = (b, g) => ((R().titles || {})[keyOf(b, g)] || '').trim();
@@ -1430,7 +1430,7 @@ function stepCode(s, ind){
         const u = cleanLink(s.text); if (!u) break;
         L.push(`keyboard.tap('cmd-space');`, `wait(${st.spot});`, `keyboard.type('Safari');`, `wait(${st.after});`, `keyboard.tap('return');`,
                `wait(${(+st.launch || 700) + 300});`, `keyboard.tap('cmd-t');`, `wait(600);`, `keyboard.tap('cmd-l');`, `wait(150);`,
-               `keyboard.type(${q(u.replace(/^https:\/\//i, ''))});`, `keyboard.tap('return');`);   // Safari adds https:// itself
+               `keyboard.type(${q(u)});`, `keyboard.tap('return');`);
         break;
       }
       if (A.search){
