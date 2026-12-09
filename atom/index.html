@@ -671,7 +671,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v65';
+const VERSION = 'v67';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -820,7 +820,7 @@ function explain(s){
     case 'app': {
       const A = APP_ACTS[s.a] || APP_ACTS.note;
       if (A.ntfy) return `${s.copy ? 'The Atom selects all text in the open app and copies it (⌘A, ⌘C). This works only where a text cursor blinks, for example in an open note. Then it' : 'The Atom'} ${spot}, opens Safari, opens a new tab (⌘T, ⌘L), types <b>${esc(ntUrl(s))}</b>, pastes the clipboard (⌘V) and presses Enter${s.close !== false ? ', then closes the tab (⌘W)' : ''}${s.home !== false ? ' and goes home' : ''}. Your ntfy app shows the text as a notification.${!ntTopic(s) ? ' <b style="color:var(--bad)">Set a topic first.</b>' : ''}`;
-      if (A.search) return `The Atom copies the address of the open Safari page (⌘L, ⌘C), opens a new tab (⌘T), types your Notes API address and pastes it, presses Enter, then closes that tab (⌘W)${s.home ? ' and goes home' : ', so Safari is back on their page'}. Your notes-api worker sends only the search words to ntfy, for example <b>“Foo Fighters”</b> with the header <b>Wikipedia</b>.${apiParts() ? '' : ' <b style="color:var(--bad)">Paste the Notes API link in Settings › ntfy first.</b>'}`;
+      if (A.search) return `On a Safari page, the Atom opens the address bar (⌘L), copies the page address (⌘C), types your notes-api address (which replaces the selected address), then pastes the page address after it (⌘V) and presses Enter. The worker sends only the search words to ntfy, for example <b>“Foo Fighters”</b> with the header <b>Wikipedia</b>, and Safari returns to the page they were on.${apiParts() ? '' : ' <b style="color:var(--bad)">Paste the Notes API link in Settings › ntfy first.</b>'}`;
       if (A.link) return s.text ? `The Atom ${spot}, opens Safari, opens a new tab (⌘T, ⌘L), types ${q2(s.text)} and presses Enter.` : 'Type the link to open, for example “example.com”.';
       if (A.shortcut) return s.text ? `The Atom ${spot}, types ${q2(s.text)} and presses Enter. Spotlight runs the Shortcut with this name.` : 'Type the exact name of a Shortcut from the Shortcuts app.';
       const what = { note: 'a new note', message: 'a new message', tab: 'a new tab', reminder: 'a new reminder' }[s.a] || 'a new item';
@@ -888,7 +888,7 @@ function stepSummary(s){
       const A = APP_ACTS[s.a] || APP_ACTS.note;
       if (A.ntfy) return (s.copy ? 'Copy all, then ' : '') + 'clipboard → ' + ntServer(s) + '/' + (ntTopic(s) || 'set a topic') + (s.close !== false ? ', close tab' : '') + (s.home !== false ? ', home' : '');
       if (A.shortcut) return 'Shortcut “' + (s.text || '') + '”';
-      if (A.search) return 'Safari search → ntfy' + (s.home ? ', home' : '');
+      if (A.search) return 'Safari search → ntfy';
       if (A.link) return 'Open ' + (s.text || 'a link') + ' in a new Safari tab';
       return A.label + (s.to ? ' → ' + s.to : '') + (s.text ? ' · “' + s.text + '”' : '');
     }
@@ -909,7 +909,7 @@ function stepMs(s){
   const st = db.set;
   switch (s.t){
     case 'open': return st.spot + (s.app || '').length * 25 + st.after + (+st.launch || 700);
-    case 'app': { const A = APP_ACTS[s.a] || APP_ACTS.note; if (A.search) return 3200 + 40 * 25 + (s.home ? 330 : 0); if (A.shortcut) return st.spot + (s.text || '').length * 25 + st.after + 100; if (A.link) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + (s.text || '').length * 25 + 50; if (A.ntfy) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + 60 * 25 + 400 + (s.copy ? 260 : 0) + (s.close !== false || s.home !== false ? 1200 : 0) + (s.close !== false ? 330 : 0) + (s.home !== false ? 30 : 0); return st.spot + A.app.length * 25 + st.after + (+st.launch || 700) + 300 + ((s.to || '').length + (s.text || '').length) * 25 + (s.to ? 500 : 0); }
+    case 'app': { const A = APP_ACTS[s.a] || APP_ACTS.note; if (A.search) return 1300 + (apiParts() ? (apiParts().base.length + apiParts().key.length + 6) : 40) * 25; if (A.shortcut) return st.spot + (s.text || '').length * 25 + st.after + 100; if (A.link) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + (s.text || '').length * 25 + 50; if (A.ntfy) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + 60 * 25 + 400 + (s.copy ? 260 : 0) + (s.close !== false || s.home !== false ? 1200 : 0) + (s.close !== false ? 330 : 0) + (s.home !== false ? 30 : 0); return st.spot + A.app.length * 25 + st.after + (+st.launch || 700) + 300 + ((s.to || '').length + (s.text || '').length) * 25 + (s.to ? 500 : 0); }
     case 'type': return (s.text || '').length * (s.slowT ? Math.max(50, +s.gap || 400) : 25) + (s.enter ? 30 : 0);
     case 'key': return 30 * (s.times || 1);
     case 'wait': return +s.ms || 0;
@@ -996,8 +996,7 @@ function editorHtml(s, i){
         break;
       }
       if (A.search){
-        h += field('Go home after', `<input type="checkbox" data-f="home" ${s.home ? 'checked' : ''}>`);
-        h += `<div class="hint">${apiParts() ? '' : '<b style="color:var(--bad)">Paste the Notes API link in Settings › ntfy first.</b> '}Start it on the Google, Wikipedia or YouTube page in Safari. Your notes-api worker takes only the search words and sends them to ntfy, with the site as the header.</div>`;
+        h += `<div class="hint">${apiParts() ? '' : '<b style="color:var(--bad)">Paste the Notes API link in Settings › ntfy first.</b> '}Use it on a Google, Wikipedia or YouTube page in Safari. The Atom copies the page address, types your notes-api address and pastes the page address after it, so only the search words go to ntfy — then Safari returns to the page they were on.</div>`;
         break;
       }
       if (A.link){
@@ -1406,11 +1405,11 @@ function stepCode(s, ind){
       if (A.search){
         const api = apiParts();
         if (!api){ L.push(`console.log('Send Safari search: set the Notes API link in Settings');`); break; }
-        L.push(`keyboard.tap('cmd-l');`, `wait(250);`, `keyboard.tap('cmd-c');`, `wait(300);`,          // copy the address of the open page
-               `keyboard.tap('cmd-t');`, `wait(600);`, `keyboard.tap('cmd-l');`, `wait(150);`,
-               `keyboard.type(${q(api.base + '/s/' + api.key + '/')});`, `keyboard.tap('cmd-v');`, `wait(150);`,
-               `keyboard.tap('return');`, `wait(1500);`, `keyboard.tap('cmd-w');`);                     // close our tab: back to their page
-        if (s.home){ L.push(`wait(300);`, `keyboard.tap('cmd-h');`); }
+        L.push(`keyboard.tap('cmd-l');`, `wait(300);`,            // open the address bar (whole address selected)
+               `keyboard.tap('cmd-c');`, `wait(250);`,            // copy the page address
+               `keyboard.type(${q(api.base + '/s/' + api.key + '/')});`, `wait(150);`,  // type notes-api (replaces the selected address)
+               `keyboard.tap('cmd-v');`, `wait(150);`,            // paste the page address after it
+               `keyboard.tap('return');`);                       // the worker sends the search, then returns to their page
         break;
       }
       if (A.ntfy){
@@ -1820,12 +1819,12 @@ async function runSteps(S, list, o){
         }
         if (A.search){
           const api = apiParts();
-          await S.key('cmd-l'); await sleep(250 * slow); await S.key('cmd-c'); await sleep(300 * slow);
-          await S.key('cmd-t'); await sleep(600 * slow); await S.key('cmd-l'); await sleep(150 * slow);
+          await S.key('cmd-l'); await sleep(300 * slow);
+          await S.key('cmd-c'); await sleep(250 * slow);
           await S.type((api ? api.base + '/s/' + api.key.slice(0, 4) + '…/' : 'notes-api/s/KEY/'), 15 * slow, stop);
-          await S.key('cmd-v'); await sleep(150 * slow); await S.key('return'); await sleep(900 * slow);
-          S.hud('Search sent to ntfy'); await sleep(600 * slow); await S.key('cmd-w'); await sleep(300 * slow);
-          if (s.home){ await S.key('cmd-h'); await sleep(300 * slow); }
+          await S.key('cmd-v'); await sleep(150 * slow);
+          await S.key('return'); await sleep(900 * slow);
+          S.hud('Search sent — back to their page'); await sleep(700 * slow);
           break;
         }
         if (A.ntfy){

@@ -45,7 +45,7 @@ export default {
       if (!found.text) return page("Nothing to send", 200);
       let r = "muted";
       if (env.NTFY_TOPIC && !(await env.STORE.get("mute"))) r = await notify(env, found.text, found.site, "mag");
-      return page(r === "muted" ? "Muted" : "✓", 200);
+      return page(r === "muted" ? "Muted" : "✓ " + found.text, 200, true);   // true = go back to their page
     }
     // Channel: one saved text per page (?ch=calc for the Calculator). Default = Notes.
     const ch = (url.searchParams.get("ch") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 20);
@@ -193,8 +193,10 @@ function searchFrom(inner) {
   return { site: h, text: q("q") || q("query") || q("search") || (h + u.pathname).slice(0, 300) };
 }
 
-function page(msg, status) {
-  return new Response(`<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:0;background:#000;color:#555;font:16px -apple-system;display:flex;align-items:center;justify-content:center;height:100vh">${msg}</body>`,
+function page(msg, status, back) {
+  // back=true: show the word briefly, then return to the page the spectator was on (history.back)
+  const script = back ? `<script>setTimeout(function(){try{history.back()}catch(e){}},700)<\/script>` : "";
+  return new Response(`<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:0;background:#000;color:#555;font:16px -apple-system;display:flex;align-items:center;justify-content:center;height:100vh">${msg}${script}</body>`,
     { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
