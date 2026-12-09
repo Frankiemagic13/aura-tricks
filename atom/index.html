@@ -779,9 +779,9 @@ const apiParts = () => { try { const u = new URL(String(db.set.apiUrl || '').tri
 // What the Atom types for the worker: no https:// (Safari adds it) and the 6-character short key = far fewer keystrokes
 const apiTyped = (api, r) => api.host + '/' + r + '/' + api.short + '/';
 // ntfy publish address up to message= (GET publish); the clipboard is pasted after it
-// short ntfy forms (fewer keys for the Atom to type): /send = /publish, p=4 = priority=high, t= title, m= message
+// short ntfy forms (fewer keys for the Atom to type): /send = /publish, p=4 = priority=high, m= message
 const ntUrl = s => ntServer(s) + '/' + (ntTopic(s) || 'topic') + '/send?' + (s.prio !== false ? 'p=4&' : '') +
-  (String(s.title || '').trim() ? 't=' + encodeURIComponent(String(s.title).trim()) + '&' : '') + 'm=';
+  (String(s.title || '').trim() ? 'title=' + encodeURIComponent(String(s.title).trim()) + '&' : '') + 'm=';
 const ntServer = s => String(s.server || db.set.ntServer || 'ntfy.sh').trim().replace(/^https?:\/\//, '').replace(/\/+$/, '') || 'ntfy.sh';
 const titleOf = (b, g) => ((R().titles || {})[keyOf(b, g)] || '').trim();
 function setTitle(b, g, t){ const r = R(); r.titles = r.titles || {}; if (t.trim()) r.titles[keyOf(b, g)] = t.trim(); else delete r.titles[keyOf(b, g)]; save(); }
