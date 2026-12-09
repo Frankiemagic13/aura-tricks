@@ -614,6 +614,7 @@
       <div class="r"><span>Wait after typing<small>ms after the app name, before Enter</small></span><input type="number" id="sAfter" min="0" max="3000" step="50"></div>
       <div class="r"><span>App load wait<small>ms for an app to open</small></span><input type="number" id="sLaunch" min="200" max="4000" step="50"></div>
       <div class="r"><span>Double-click time<small>ms between two clicks of a double</small></span><input type="number" id="sDbl" min="150" max="800" step="10"></div>
+      <div class="r"><span>Fast mode<small>Halves the built-in pauses around typing. Your Wait steps do not change. Turn off if keys get lost</small></span><input type="checkbox" id="sFast"></div>
     </div>
     </div>
     <div class="sub" id="sub-fb">
@@ -672,7 +673,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v70';
+const VERSION = 'v71';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -759,7 +760,7 @@ function sample(){
 let db;
 try { db = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
 if (!db || !Array.isArray(db.routines) || !db.routines.length) db = { routines: [sample()], active: null, sel: { b: 1, g: 'click' } };
-db.set = Object.assign({ auto: true, autoUp: false, spot: 600, after: 200, dbl: 300, buzz: false, prevAtom: true, slow: false, launch: 700, lock: false, appName: 'routines', boot: true, clip: '', gly: true, echo: false, hap: true, raw: false, ps: true, psName: '', psEcho: false, ntTopic: '', ntServer: '', shortKey: true }, db.set || {});
+db.set = Object.assign({ auto: true, autoUp: false, spot: 600, after: 200, dbl: 300, buzz: false, prevAtom: true, slow: false, launch: 700, lock: false, appName: 'routines', boot: true, clip: '', gly: true, echo: false, hap: true, raw: false, ps: true, psName: '', psEcho: false, ntTopic: '', ntServer: '', shortKey: true, fast: true }, db.set || {});
 if ((+db.set.spot || 0) < 600) db.set.spot = 600;   // the Atom always waits at least 600 ms (v36)
 db.sel = db.sel || { b: 1, g: 'click' };
 db.routines.forEach(r => Object.values(r.map).forEach(l => l.forEach(st => { if (st.t === 'led' && st.mode === 'x*') st.mode = '-x-*'; })));
@@ -1382,7 +1383,7 @@ function bindSet(id, key, num){
 bindSet('sAuto', 'auto'); bindSet('sAutoUp', 'autoUp'); bindSet('sSpot', 'spot'); bindSet('sAfter', 'after'); bindSet('sDbl', 'dbl');
 $('sNtTopic').value = db.set.ntTopic || ''; $('sNtTopic').onchange = () => { db.set.ntTopic = $('sNtTopic').value.trim().replace(/[^A-Za-z0-9_-]/g, ''); $('sNtTopic').value = db.set.ntTopic; save(); renderAll(); };
 $('sApiUrl').value = db.set.apiUrl || ''; $('sApiUrl').onchange = () => { db.set.apiUrl = $('sApiUrl').value.trim(); save(); renderAll(); toast(apiParts() ? '✓ Notes API link saved' : 'This is not a Notes API link'); };
-$('sNtServer').value = db.set.ntServer || ''; $('sNtServer').onchange = () => { db.set.ntServer = $('sNtServer').value.trim(); save(); renderAll(); }; bindSet('sPs', 'ps'); bindSet('sShortKey', 'shortKey'); bindSet('sPsEcho', 'psEcho');
+$('sNtServer').value = db.set.ntServer || ''; $('sNtServer').onchange = () => { db.set.ntServer = $('sNtServer').value.trim(); save(); renderAll(); }; bindSet('sPs', 'ps'); bindSet('sShortKey', 'shortKey'); bindSet('sFast', 'fast'); bindSet('sPsEcho', 'psEcho');
 $('sPsName').value = db.set.psName || ''; $('sPsName').onchange = () => { db.set.psName = $('sPsName').value.trim(); save(); renderMeta(); }; bindSet('sGly', 'gly'); bindSet('sEcho', 'echo'); bindSet('sHap', 'hap'); bindSet('sRaw', 'raw'); bindSet('sBoot', 'boot');
 $('sApp').value = db.set.appName; $('sApp').onchange = () => { const v = $('sApp').value.toLowerCase().replace(/[^a-z0-9_-]/g, '').replace(/^_+/, '').slice(0, 12) || 'routines'; db.set.appName = v; $('sApp').value = v; save(); }; bindSet('sLaunch', 'launch'); bindSet('sBuzz', 'buzz');
 async function showCode(){
@@ -1497,6 +1498,16 @@ function stepCode(s, ind){
   // Robust Spotlight: ⌘H first (wakes the Atom keyboard if iOS drops the first key, and closes an open
   // Spotlight or Siri, so ⌘Space always opens Spotlight), then wait long enough before typing
   const spotWait = `wait(${st.spot});`, out = [];
+  // Fast mode: the Atom types at its fixed speed, so only the built-in pauses can go. Halve them (80 ms or more).
+  // Not touched: your own Wait steps, the Spotlight wait, app load waits, the waits after select/copy.
+  const launchMs = +st.launch || 700;
+  if (st.fast && s.t !== 'wait') for (let i = 0; i < L.length; i++){
+    const m = /^wait\((\d+)\);$/.exec(L[i] || ''); if (!m || L[i] === spotWait) continue;
+    if (/cmd-(c|a)'/.test(L[i - 1] || '')) continue;   // iOS needs the full time to select and copy
+    const v = +m[1];
+    if (v === launchMs + 300) L[i] = `wait(${launchMs});`;
+    else if (v < launchMs) L[i] = `wait(${Math.max(80, Math.round(v / 2))});`;
+  }
   for (let i = 0; i < L.length; i++){
     if (L[i] === `keyboard.tap('cmd-space');` && L[i + 1] === spotWait){
       out.push(`keyboard.tap('cmd-h');`, `wait(450);`, `keyboard.tap('cmd-space');`, `wait(${Math.max(600, +st.spot || 0)});`); i++;
