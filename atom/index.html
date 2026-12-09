@@ -674,7 +674,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ================= data ================= */
-const VERSION = 'v75';
+const VERSION = 'v76';
 $('ver').textContent = VERSION; $('ver2').textContent = VERSION;
 const STORE = 'atomRoutines.v1';
 const GESTURES = [['click', 'Click'], ['double', 'Double'], ['hold', 'Hold']];
@@ -919,7 +919,7 @@ function stepMs(s){
   const st = db.set;
   switch (s.t){
     case 'open': return st.spot + (s.app || '').length * 25 + st.after + (+st.launch || 700);
-    case 'app': { const A = APP_ACTS[s.a] || APP_ACTS.note; if (A.book) return 1300 + (apiParts() ? (apiParts().base.length + apiParts().key.length + 6) : 40) * 25; if (A.search) return 1300 + (apiParts() ? (apiParts().base.length + apiParts().key.length + 6) : 40) * 25 + (s.buzzBack !== false ? 1500 : 0); if (A.shortcut) return st.spot + (s.text || '').length * 25 + st.after + 100; if (A.link) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + (s.text || '').length * 25 + 50; if (A.ntfy) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + 60 * 25 + 400 + (s.copy ? 260 : 0) + (s.close !== false || s.home !== false ? 1200 : 0) + (s.close !== false ? 330 : 0) + (s.home !== false ? 30 : 0); return st.spot + A.app.length * 25 + st.after + (+st.launch || 700) + 300 + ((s.to || '').length + (s.text || '').length) * 25 + (s.to ? 500 : 0); }
+    case 'app': { const A = APP_ACTS[s.a] || APP_ACTS.note; if (A.book) return 1300 + (apiParts() ? (apiParts().base.length + apiParts().key.length + 6) : 40) * 25; if (A.search) return 1300 + (apiParts() ? (apiParts().base.length + apiParts().key.length + 6) : 40) * 25 + (s.buzzBack !== false ? 900 : 0); if (A.shortcut) return st.spot + (s.text || '').length * 25 + st.after + 100; if (A.link) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + (s.text || '').length * 25 + 50; if (A.ntfy) return st.spot + 150 + st.after + (+st.launch || 700) + 1050 + 60 * 25 + 400 + (s.copy ? 260 : 0) + (s.close !== false || s.home !== false ? 1200 : 0) + (s.close !== false ? 330 : 0) + (s.home !== false ? 30 : 0); return st.spot + A.app.length * 25 + st.after + (+st.launch || 700) + 300 + ((s.to || '').length + (s.text || '').length) * 25 + (s.to ? 500 : 0); }
     case 'type': return (s.text || '').length * (s.slowT ? Math.max(50, +s.gap || 400) : 25) + (s.enter ? 30 : 0);
     case 'key': return 30 * (s.times || 1);
     case 'wait': return +s.ms || 0;
@@ -1443,7 +1443,7 @@ function stepCode(s, ind){
                `keyboard.type(${q(apiTyped(api, 's'))});`, `wait(80);`,  // type notes-api (replaces the selected address)
                `keyboard.tap('cmd-v');`, `wait(100);`,            // paste the page address after it
                `keyboard.tap('return');`);                       // the worker sends the search, then returns to their page
-        if (s.buzzBack !== false) L.push(`wait(1500);`, `atom.vibrate('.');`);   // Safari is back on their page (worker page 0.7 s + load)
+        if (s.buzzBack !== false) L.push(`wait(900);`, `atom.vibrate('.');`);   // Safari is back on their page (worker page goes back at once)
         break;
       }
       if (A.book){

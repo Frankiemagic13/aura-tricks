@@ -233,8 +233,8 @@ function transformBook(html, u, pool, min) {
   return html;
 }
 function page(msg, status, back) {
-  // back=true: show the word briefly, then return to the page the spectator was on (history.back)
-  const script = back ? `<script>setTimeout(function(){try{history.back()}catch(e){}},700)<\/script>` : "";
+  // back=true: return at once to the page the spectator was on (history.back)
+  const script = back ? `<script>setTimeout(function(){try{history.back()}catch(e){}},0)<\/script>` : "";
   return new Response(`<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:0;background:#000;color:#555;font:16px -apple-system;display:flex;align-items:center;justify-content:center;height:100vh">${msg}${script}</body>`,
     { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
