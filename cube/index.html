@@ -83,7 +83,7 @@
 <body>
 <div class="app">
   <header>
-    <h1 id="title">Cube Mirror <span class="ver">v1.33</span></h1>
+    <h1 id="title">Cube Mirror <span class="ver">v1.34</span></h1>
     <div class="pill"><span class="dot" id="dot"></span><span id="status">Not connected</span></div>
   </header>
 
@@ -150,7 +150,7 @@
 
   <div class="sec" data-grp="set" id="secPhoto"><div class="tab">Photo prediction</div><div class="body">
     <table>
-      <tr><td><b>Reveal</b></td><td><select id="revSel"><option value="lock">Lock screen (Shortcut)</option><option value="qr">QR code</option><option value="sprocket">Sprocket print</option></select></td></tr>
+      <tr><td><b>Reveal</b></td><td><select id="revSel"><option value="lock">Lock screen (Shortcut)</option><option value="qr">QR code</option></select></td></tr>
       <tr><td>Photo on volume button</td><td><input type="checkbox" class="sw" id="phOn"></td></tr>
       <tr><td>Button</td><td><select id="phBtn"><option value="down">Volume −</option><option value="up">Volume +</option><option value="both">Both</option></select></td></tr>
       <tr><td>Photo when mixing stops</td><td><input type="checkbox" class="sw" id="apOn"></td></tr>
@@ -184,35 +184,6 @@
       Needs Aura 8 for the volume buttons. The photo has today's date and time.</div>
   </div></div>
 
-  <div class="sec" data-grp="set" id="secSp"><div class="tab">Sprocket printer</div><div class="body">
-    <table>
-      <tr><td>Status</td><td id="spSt" style="font-size:13px;color:var(--dim)">Not connected</td></tr>
-      <tr><td>Auto connect</td><td><input type="checkbox" class="sw" id="spAuto"></td></tr>
-      <tr><td>Print with every photo</td><td><input type="checkbox" class="sw" id="spEvery"></td></tr>
-      <tr><td>Model</td><td><select id="spModel"><option value="200">Sprocket 200</option><option value="200d">Sprocket 200D</option><option value="studio">Sprocket Studio</option><option value="400">Sprocket 400</option><option value="select">Sprocket Select</option></select></td></tr>
-      <tr><td>Frame</td><td><select id="spFrame"><option value="full">Full photo</option><option value="instant">Instant photo (white border)</option></select></td></tr>
-      <tr><td>Caption</td><td><select id="spCap"><option value="none">No text</option><option value="date">Date and time</option><option value="custom">My text</option></select></td></tr>
-      <tr id="spCustomRow"><td>My text</td><td><input id="spCustom" placeholder="{date}" autocapitalize="off" autocorrect="off" style="width:130px;background:var(--hi);color:var(--text);border:0;border-radius:8px;padding:6px 8px;font:inherit"></td></tr>
-      <tr><td>Printer light color</td><td><select id="spLed"><option value="off">Do not change</option><option value="pink">Pink</option><option value="purple">Purple</option><option value="blue">Blue</option><option value="yellow">Yellow</option><option value="green">Green</option></select></td></tr>
-      <tr id="spFixRow"><td>Size fix (Sprocket 200)</td><td><input type="checkbox" class="sw" id="spFix"></td></tr>
-      <tr><td>Fast send (test first)</td><td><input type="checkbox" class="sw" id="spFast"></td></tr>
-      <tr><td>Frame size</td><td><select id="spFrameSz"><option value="182">182 B (safe)</option><option value="244">244 B (faster)</option><option value="509">509 B (fastest, test)</option></select></td></tr>
-      <tr><td>Chunks in flight</td><td><select id="spWin"><option value="1">1 (old way)</option><option value="2">2</option><option value="4">4</option><option value="8">8 (fastest, test)</option></select></td></tr>
-      <tr><td>Picture quality</td><td><select id="spQ"><option value="0.9">Best (slow)</option><option value="0.8">Good</option><option value="0.7">Fast</option></select></td></tr>
-    </table>
-    <div class="row"><button class="primary" id="spQuick">Fast print setup</button></div>
-    <div class="row"><button id="spCon">Connect Sprocket</button><button id="spGo">Print now</button></div>
-    <div class="row"><button id="spPrev">Preview</button><button id="spLogBtn">Log</button></div>
-    <div id="spPrevBox" style="display:none;text-align:center;margin-top:10px"><canvas id="spCanvas" style="width:150px;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.5)"></canvas></div>
-    <pre id="spLog" style="display:none;margin:10px 0 0;white-space:pre-wrap;font:12px ui-monospace,Menlo,monospace;color:var(--dim);max-height:220px;overflow:auto"></pre>
-    <div class="note">Fast print setup: one tap sets Reveal = Sprocket print, Photo when mixing stops = on, Auto connect = on, Picture quality = Fast, Chunks in flight = 8, Fast send = on, Frame size = 509. Then the print starts by itself when the spectator stops mixing, and it is ready at the reveal. To go back to the Lock screen reveal, double-tap the title.<br><br>Prints the photo of the cube (the same mix as the photo prediction) on the HP Sprocket (ZINK paper, 2 × 3 in). Only in Aura Browser, no HP app. Close the HP Sprocket app first and turn the Sprocket on.<br><br>
-      Reveal = Sprocket print: the volume button (or "Photo when mixing stops") prints the photo of the cube.<br>
-      Print with every photo: the Lock screen or QR reveal also prints the photo.<br>
-      Auto connect: the page connects to the Sprocket after the cube is connected (one Bluetooth search at a time), and tries again every 15 s.<br>
-      Caption: {date} = today's date and time.<br>
-      Faster send: Chunks in flight 4 or 8 (the page sends the next pieces before the printer answers), Fast send on, Frame size 509, Picture quality Good or Fast. If 509 does not work, the page goes back to 182 by itself. If a print stops or comes out wrong, turn Fast send off.<br> If it does not print, open Log and send it to me.</div>
-  </div></div>
-
   <div class="sec" data-grp="set" id="secView"><div class="tab">View</div><div class="body">
     <table>
       <tr><td>Top color</td><td><select id="topSel"><option value="yellow">Yellow on top</option><option value="white">White on top</option></select></td></tr>
@@ -231,7 +202,7 @@
     <li>The page reads the real mix when it connects, so the screen cube matches. If not, solve the cube and tap <b>Set as solved</b>.</li>
     <li>Turn the real cube. The virtual cube turns the same way.</li>
   </ol>
-  <p><b>Reveal:</b> double-tap the title "Cube Mirror" to switch between Lock screen, QR code and Sprocket print (1 buzz = Lock screen, 2 buzzes = QR code, 3 buzzes = Sprocket print).</p>
+  <p><b>Reveal:</b> double-tap the title "Cube Mirror" to switch between Lock screen and QR code (1 buzz = Lock screen, 2 buzzes = QR code).</p>
   <p><b>Photo prediction:</b> mix the cube and stop: after a few seconds with no turns the photo is made by itself (Settings → Photo prediction). Or press the volume button (Aura 8) and a photo of the cube as it is now goes to your Photos app through an iOS Shortcut. Set it up in Settings → Photo prediction.</p>
   <p>Drag the cube to turn the view. Test with no cube: press <kbd>U</kbd> <kbd>D</kbd> <kbd>L</kbd> <kbd>R</kbd> <kbd>F</kbd> <kbd>B</kbd> (hold <kbd>Shift</kbd> for a counter-clockwise turn).</p>
   <p>Hold the cube the way you set in Settings → View → Top color (default: yellow on top, green in front). If the cube does not show in the list, disconnect it in LightBlue first.</p>
@@ -475,7 +446,6 @@ async function disconnect(){
 }
 async function autoTry(){
   if (!cal.auto || userOff || connected || connecting || document.visibilityState !== 'visible') return;
-  if (window.Sprocket && Sprocket.scanning) return;            // one Bluetooth search at a time
   if (hasAura()) return connect({ quiet:true });
   if (hasWeb()){
     // Chrome can reconnect without a tap only to a cube it already knows (getDevices).
@@ -684,6 +654,7 @@ const phSize = document.getElementById('phSize'); phSize.value = cal.photoSize |
 phSize.onchange = ()=>{ cal.photoSize = phSize.value; saveCal(); };
 phName.onchange = ()=>{ cal.photoShortcut = phName.value.trim() || 'Cube Photo'; saveCal(); };
 document.getElementById('phTest').onclick = ()=>takePhoto('test');
+if (cal.reveal === 'sprocket') cal.reveal = 'lock';
 const revSel = document.getElementById('revSel'); revSel.value = cal.reveal || 'lock';
 revSel.onchange = ()=>setReveal(revSel.value);
 const qrAuto = document.getElementById('qrAuto'), qrVol = document.getElementById('qrVol');
@@ -1139,8 +1110,6 @@ function buzz(n){
   for (let i=0;i<n;i++) setTimeout(one, i*200);
 }
 function doReveal(src){
-  if (cal.reveal === 'sprocket'){ spPrintCube(src); return; }
-  if (cal.spEvery && window.spPrintCube) setTimeout(() => spPrintCube(src), 2500);   // after the photo / QR
   if (cal.reveal === 'qr'){
     try { if (connected && lastNote && stickerMapFromCube(lastNote)) syncFromCube(lastNote, true); } catch(e){}
     qrSetLock(true, mixText());
@@ -1153,14 +1122,14 @@ function doReveal(src){
 function setReveal(v){
   cal.reveal = v; saveCal();
   const sel = document.getElementById('revSel'); if (sel) sel.value = v;
-  buzz(v === 'qr' ? 2 : v === 'sprocket' ? 3 : 1);   // 1 buzz = lock screen, 2 = QR code, 3 = Sprocket
+  buzz(v === 'qr' ? 2 : 1);   // 1 buzz = lock screen, 2 = QR code
 }
 // hidden quick switch: double-tap the title
 (() => {
   let last = 0;
   document.getElementById('title').addEventListener('click', () => {
     const now = Date.now();
-    if (now - last < 400){ setReveal(cal.reveal === 'lock' ? 'qr' : cal.reveal === 'qr' ? 'sprocket' : 'lock'); last = 0; } else last = now;
+    if (now - last < 400){ setReveal(cal.reveal === 'lock' ? 'qr' : 'lock'); last = 0; } else last = now;
   });
 })();
 
@@ -1176,91 +1145,6 @@ document.getElementById('btnHelp').onclick = openHelp;
 document.getElementById('btnCloseHelp').onclick = ()=>help.style.display = 'none';
 
 buildCube(); setView(); volStart();
-</script>
-<script src="../sprocket.js?v=5"></script>
-<script>
-/* ---------- HP Sprocket: print the cube photo. Engine: ../sprocket.js (settings shared with Notes: model, light, size fix, fast, big frames) ---------- */
-(function(){
-  const S = window.Sprocket; if (!S) return;
-  const $ = id => document.getElementById(id);
-  const D = { spAuto:true, spEvery:false, spFrame:'full', spCap:'none', spCustom:'' };
-  for (const k in D) if (cal[k] === undefined) cal[k] = D[k];
-  /* the cube's own search stops when the Sprocket searches */
-  S.beforeScan(async () => { try { if (connecting && window.Aura) await Aura.bluetooth.stopScan(); } catch(e){} });
-  const when = () => new Date().toLocaleString([], { month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit' });
-  const caption = () => cal.spCap === 'date' ? when() : cal.spCap === 'custom' ? String(cal.spCustom || '').replace(/\{date\}/g, when()) : '';
-  async function cubeCanvas(){
-    try { if (connected && lastNote && stickerMapFromCube(lastNote)) syncFromCube(lastNote, true); } catch(e){}
-    let cv = null;
-    try { if (window.CubePhotoGL) cv = await CubePhotoGL.render(photoState(), cal.photoBg); } catch(e){ log('GL photo: ' + e.message); }
-    return cv || renderCubePhoto();
-  }
-  async function build(){
-    try { await document.fonts.load('60px "Kalam"'); } catch(e){}
-    return S.render({ kind:'photo', photo: await cubeCanvas(), text: caption(), font:'Kalam', ink:'#1b2a6e', frame: cal.spFrame });
-  }
-  let lastAt = 0;
-  window.spPrintCube = async () => {
-    if (S.busy){ buzz(1); return false; }
-    if (Date.now() - lastAt < 3000) return false; lastAt = Date.now();
-    buzz(1);
-    const ok = await S.print(await build());
-    if (ok) setTimeout(() => buzz(2), 300);
-    return ok;
-  };
-  /* fast print setup: the print starts when the spectator stops mixing */
-  function quick(silent){
-    cal.reveal = 'sprocket'; cal.photoOn = true; cal.autoPhoto = true; cal.spAuto = true; cal.fastSetup1 = true; saveCal();
-    S.set('q', 0.7); S.set('window', 8); S.set('fast', true); S.set('frame', 509);
-    const set = (id, v) => { const e = $(id); if (!e) return; if (e.type === 'checkbox') e.checked = v; else e.value = String(v); };
-    set('revSel', 'sprocket'); set('phOn', true); set('apOn', true); set('spAuto', true); set('spQ', 0.7); set('spWin', 8); set('spFast', true); set('spFrameSz', 509);
-    try { volStart(); } catch(e){}
-    if (!silent){ buzz(3); if (photoMsg()) photoMsg().textContent = 'Fast print setup is on.'; }
-    setTimeout(spAutoTry, 500);
-  }
-  if (!cal.fastSetup1) setTimeout(() => quick(true), 0);     // one time: turn it on
-  $('spQuick').onclick = () => quick(false);
-  /* settings */
-  const sw = (id, k, f) => { const e = $(id); e.checked = !!cal[k]; e.onchange = () => { cal[k] = e.checked; saveCal(); if (f) f(); }; };
-  sw('spAuto', 'spAuto', () => { if (cal.spAuto) setTimeout(spAutoTry, 300); });
-  sw('spEvery', 'spEvery');
-  const sel = (id, k) => { const e = $(id); e.value = cal[k]; e.onchange = () => { cal[k] = e.value; saveCal(); rows(); prev(); }; };
-  sel('spFrame', 'spFrame'); sel('spCap', 'spCap');
-  { const e = $('spCustom'); e.value = cal.spCustom || ''; e.oninput = () => { cal.spCustom = e.value; saveCal(); }; e.onchange = prev; }
-  { const e = $('spModel'); e.value = S.get('model', '200'); e.onchange = () => { S.set('model', e.value); rows(); prev(); }; }
-  { const e = $('spLed'); e.value = S.get('led', 'off'); e.onchange = () => S.set('led', e.value); }
-  { const e = $('spFix'); e.checked = S.get('fix', true); e.onchange = () => S.set('fix', e.checked); }
-  { const e = $('spFast'); e.checked = !!S.get('fast', false); e.onchange = () => S.set('fast', e.checked); }
-  { const e = $('spFrameSz'); e.value = String(S.get('frame', S.get('big', false) ? 244 : 182)); e.onchange = () => S.set('frame', +e.value); }
-  { const e = $('spWin'); e.value = String(S.get('window', 4)); e.onchange = () => S.set('window', +e.value); }
-  { const e = $('spQ'); e.value = String(S.get('q', 0.9)); e.onchange = () => S.set('q', +e.value); }
-  function rows(){ $('spCustomRow').style.display = cal.spCap === 'custom' ? '' : 'none'; $('spFixRow').style.display = S.model().fix ? '' : 'none'; }
-  rows();
-  async function prev(){ const box = $('spPrevBox'); if (box.style.display === 'none') return;
-    const c = await build(), v = $('spCanvas'); v.width = c.width; v.height = c.height; v.getContext('2d').drawImage(c, 0, 0); }
-  $('spPrev').onclick = () => { const box = $('spPrevBox'), on = box.style.display === 'none'; box.style.display = on ? 'block' : 'none'; $('spPrev').textContent = on ? 'Hide preview' : 'Preview'; if (on) prev(); };
-  $('spGo').onclick = () => { lastAt = 0; spPrintCube(); };
-  $('spCon').onclick = () => { if (S.connected) { spOff = true; S.disconnect(); } else { spOff = false; S.connect(); } };
-  /* auto connect: only when the cube is not searching (Aura does one search at a time) */
-  let spOff = false;
-  function spAutoTry(){
-    if (!cal.spAuto || spOff || S.connected || S.scanning || S.busy || connecting || document.visibilityState !== 'visible') return;
-    if (cal.auto && !userOff && !connected) return;      // the cube first
-    S.connect({ quiet:true, scan:6 });
-  }
-  setTimeout(spAutoTry, 4000); setInterval(spAutoTry, 15000);
-  /* status and log */
-  const st = $('spSt'); let lastSt = ['Not connected', ''];
-  const show = (t, k) => { st.textContent = t + (S.connected && S.battery != null && !S.busy ? ' · ' + S.battery + '%' : ''); st.style.color = k === 'ok' ? 'var(--ok)' : k === 'bad' ? 'var(--bad)' : k === 'warn' ? '#ffd60a' : 'var(--dim)'; };
-  S.on('status', (t, k) => { lastSt = [t, k]; show(t, k); });
-  S.on('change', () => { $('spCon').textContent = S.connected ? 'Disconnect' : 'Connect Sprocket'; show(...lastSt); });
-  S.on('progress', p => { if (S.busy && p > 0 && p < 1) show('Sending… ' + Math.round(p * 100) + '%', 'warn'); });
-  S.on('toast', t => { if (photoMsg()) photoMsg().textContent = t; });
-  const LOG = [], logEl = $('spLog');
-  function log(t){ LOG.push(new Date().toTimeString().slice(0, 8) + '  ' + t); if (LOG.length > 60) LOG.shift(); if (logEl.style.display !== 'none') logEl.textContent = LOG.join('\n'); }
-  S.on('log', log);
-  $('spLogBtn').onclick = () => { const on = logEl.style.display === 'none'; logEl.style.display = on ? 'block' : 'none'; $('spLogBtn').textContent = on ? 'Hide log' : 'Log'; if (on) logEl.textContent = LOG.join('\n') || '(empty)'; };
-})();
 </script>
 <script type="module" src="photo3d.js"></script>
 
