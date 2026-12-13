@@ -479,7 +479,7 @@ function buildSettings() {
     });
     p.appendChild(sp);
     slider(p, 'Exact speed (pass time)', 'pass', .2, 5, .05, v => v.toFixed(2) + ' s', 'Lower = faster. Time from the left edge to the right edge');
-    slider(p, 'Stop time (timer)', 'hold', 0, 15, .5, v => v ? v + ' s' : 'No stop', 'Stops in the middle, then goes on. Tap Flash again to send it away early');
+    slider(p, 'Stop time (timer)', 'hold', 0, 15, .5, v => v ? v + ' s' : 'No stop', 'Stops in the middle, then goes on. Tap the view again to send it away early');
     slider(p, 'Card size', 'size', 50, 160, 1, v => v + '%', 'Card height vs. the view height');
     slider(p, 'Card height', 'posY', 60, 130, 1, v => v + '%', '100% = card centre on the bottom edge, so half the card shows');
     slider(p, 'Tilt', 'tilt', -20, 20, 1, v => v + '°');
