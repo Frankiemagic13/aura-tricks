@@ -95,7 +95,7 @@ input[type=range]{flex:1;accent-color:var(--g);height:28px}
   </div>
   <div id="helpBox"><div class="in"><button class="x" id="hX">Done</button><h3>Help</h3>
     <h4>Make the video</h4><ol><li>Put 4 small dots on the card, one near each corner. Use a strong color (green, magenta or blue) that is not on the hands or the background.</li><li>Film the card. The card can move and tilt. Try to keep at least 3 dots in view at all times.</li></ol>
-    <h4>Record on the page</h4><ol><li>Tap the record button (red dot). Allow the camera and the microphone.</li><li>Tap one dot on the camera view to set the dot color. Magenta rings show the dots the page finds, so you can check them before you record.</li><li>Tap the big red button to start and again to stop. Use the arrows button to change between the back and front camera.</li><li>When you stop, the page saves the video and tracks it by itself.</li></ol>
+    <h4>Record on the page</h4><ol><li>Tap the record button (red dot). Allow the camera and the microphone.</li><li>Tap one dot on the camera view to set the dot color. Magenta rings show the dots the page finds, so you can check them before you record.</li><li>Tap the big red button to start and again to stop. Use the arrows button to change between the back and front camera.</li><li><b>Live</b> (top): on = you see the green tracking box and the test number on the card while you record. It shows only on the screen; the saved video is clean. Off = only the camera view (smoother on an older phone). Set it before you record.</li><li>When you stop, the page saves the video and tracks it by itself.</li></ol>
     <h4>Set up</h4><ol><li>Or tap the video button and load a video from your phone.</li><li>Tap the drop button, then tap one dot on the preview. The magenta rings show the dots the page finds. If it finds too many or too few, change <b>Dots</b> (tolerance).</li><li>Tap the tracking button. The page reads each frame one time and saves the result with the video.</li><li>Use Size, Font, Bold, X, Y, Rotate and Ink to put the test number where the writing must be. <b>Erase</b> paints over the dots.</li></ol>
     <h4>Perform</h4><ol><li>Tap Perform. The page shows a normal video player. Tap play.</li><li>While the video plays, tap the screen to type the number. The screen is an invisible keypad: 1 2 3 / 4 5 6 / 7 8 9 / delete 0 clear (the bottom strip with the time bar is not part of it). Each tap gives a small buzz. Taps also show the player controls, so they look normal.</li><li>Press <b>Volume +</b>: the number shows on the card. <b>Volume −</b>: the number goes away and the typed number clears.</li><li>Without Aura (no volume buttons): touch and hold the screen for 0.7 s to show the number.</li><li>Touch and hold the X at the top left for 1 s to go back to this editor.</li></ol>
     <p>If you type nothing, Volume + shows the test number from Text.</p>
@@ -109,6 +109,11 @@ input[type=range]{flex:1;accent-color:var(--g);height:28px}
 #cv.mir{transform:scaleX(-1)}
 #cov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #cov.mir{transform:scaleX(-1)}
+#cgl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;pointer-events:none}
+#cgl.on{display:block}#cgl.mir{transform:translate(-50%,-50%) scaleX(-1)}
+#cLive{height:36px;padding:0 14px;border-radius:18px;background:rgba(40,40,40,.7);font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
+#cLive i{width:8px;height:8px;border-radius:50%;background:#777}
+#cLive.on{background:var(--g);color:#002b14}#cLive.on i{background:#002b14}
 .ctop{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 16px;display:flex;align-items:center;gap:10px;z-index:2}
 .ctop .gb{width:44px;height:44px;border-radius:50%;background:rgba(40,40,40,.7);display:flex;align-items:center;justify-content:center}
 .ctop .gb svg{width:20px;height:20px}
@@ -121,9 +126,9 @@ input[type=range]{flex:1;accent-color:var(--g);height:28px}
 #cRec.on i{width:28px;height:28px;border-radius:7px}
 </style>
 <div id="cam" class="scr">
-  <video id="cv" playsinline muted autoplay></video><canvas id="cov"></canvas>
+  <video id="cv" playsinline muted autoplay></video><canvas id="cgl"></canvas><canvas id="cov"></canvas>
   <div class="ctop"><button class="gb" id="cX"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    <div id="cTime">0:00</div>
+    <button id="cLive"><i></i>Live</button><div id="cTime">0:00</div>
     <button class="gb" id="cFlip"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4"/></svg></button></div>
   <div class="cbot"><div id="cMsg">Tap one dot to set the dot color.</div><button id="cRec"><i></i></button></div>
 </div>
@@ -168,13 +173,13 @@ input[type=range]{flex:1;accent-color:var(--g);height:28px}
 
 <script>
 {
-const VERSION='v2';
+const VERSION='v3';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 const vid=$('vid');
 const FPS=30;
 const FONTS=[['marker','Permanent Marker','Marker'],['pen','Nanum Pen Script','Pen'],['caveat','Caveat','Caveat'],['kalam','Kalam','Kalam'],['salt','Rock Salt','Scrawl']];
-const DEF={size:.42,x:.5,y:.5,rot:0,font:'pen',bold:.3,ink:.9,reveal:'instant',erase:true,tol:.06,dot:[40,200,90],test:'27',showTrack:true};
+const DEF={size:.42,x:.5,y:.5,rot:0,font:'pen',bold:.3,ink:.9,reveal:'instant',erase:true,tol:.06,dot:[40,200,90],test:'27',showTrack:true,live:true};
 let S=Object.assign({},DEF);
 try{Object.assign(S,JSON.parse(localStorage.getItem('fvtvideo.s')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('fvtvideo.s',JSON.stringify(S))}catch(e){}};
@@ -229,17 +234,17 @@ function makeGL(cv){
   gl.uniform1i(U.V,0);gl.uniform1i(U.K,1);
   let inkVer=-1;
   return {cv,draw(o){
-    if(!vid.videoWidth)return;
+    const src=o.src||vid;if(!src.videoWidth)return;
     gl.viewport(0,0,cv.width,cv.height);
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tV);
-    try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,vid)}catch(e){}
+    try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src)}catch(e){}
     if(inkVer!==ink.ver){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tK);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,ink.cv);inkVer=ink.ver}
     const q=o.quad;
     gl.uniform1f(U.has,q?1:0);
     if(q){const H=sq2quad(q);gl.uniformMatrix3fv(U.H,false,colMajor(H));gl.uniformMatrix3fv(U.Hi,false,colMajor(inv3(H)))}
     gl.uniform3f(U.D,S.dot[0]/255,S.dot[1]/255,S.dot[2]/255);gl.uniform1f(U.tol,S.tol);gl.uniform1f(U.er,S.erase?1:0);
     gl.uniform1f(U.show,o.show);gl.uniform1f(U.ink,S.ink);
-    gl.uniform4f(U.R,ink.x0,ink.x1,o.prog,o.write?1:0);gl.uniform2f(U.px,2/vid.videoWidth,2/vid.videoHeight);
+    gl.uniform4f(U.R,ink.x0,ink.x1,o.prog,o.write?1:0);gl.uniform2f(U.px,2/src.videoWidth,2/src.videoHeight);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   }};
 }
@@ -309,7 +314,7 @@ function follow(prev,bl){
 let track=null; // {n,data:[...8 per sample]}
 function quadAt(t){if(!track)return null;const f=Math.min(track.n-1,Math.max(0,t*FPS)),i=Math.floor(f),k=f-i,j=Math.min(track.n-1,i+1),d=track.data;
   const q=[];for(let c=0;c<8;c++)q.push(d[i*8+c]*(1-k)+d[j*8+c]*k);return q}
-function measureAspect(q){const W=vid.videoWidth,H=vid.videoHeight,L=(a,b)=>Math.hypot((q[a*2]-q[b*2])*W,(q[a*2+1]-q[b*2+1])*H);
+function measureAspect(q,src){src=src||vid;const W=src.videoWidth,H=src.videoHeight,L=(a,b)=>Math.hypot((q[a*2]-q[b*2])*W,(q[a*2+1]-q[b*2+1])*H);
   const w=(L(0,1)+L(3,2))/2,h=(L(0,3)+L(1,2))/2;return h>1?w/h:1.4}
 const seek=t=>new Promise(res=>{let done=false;const f=()=>{if(done)return;done=true;vid.removeEventListener('seeked',f);res()};vid.addEventListener('seeked',f);setTimeout(f,3000);vid.currentTime=t});
 let busy=false;
@@ -482,6 +487,11 @@ function plLoop(){
 /* ---------- camera recorder ---------- */
 let stream=null,rec=null,chunks=[],facing='environment',recT0=0,recTick=0,camOn=false;
 const cv=$('cv'),cov=$('cov'),cctx=cov.getContext('2d');
+const C=makeGL($('cgl'));let liveQ=null,liveMiss=0,liveAsp=0;
+/* front camera: mirror the view like the iPhone camera. With Live on, no mirror, so the number reads the right way. */
+const mirOn=()=>facing==='user'&&!S.live;
+const liveBtn=()=>{$('cLive').classList.toggle('on',!!S.live);$('cgl').classList.toggle('on',!!S.live);const m=mirOn();cv.classList.toggle('mir',m);cov.classList.toggle('mir',m)};
+$('cLive').onclick=()=>{S.live=!S.live;save();liveQ=null;liveBtn()};
 const cmsg=t=>$('cMsg').textContent=t;
 async function camStart(){
   camStop();
@@ -489,25 +499,39 @@ async function camStart(){
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:true});
   }catch(e){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false})}catch(e2){cmsg('No camera: '+(e2.message||e2));return}}
   cv.srcObject=stream;cv.play().catch(()=>{});
-  const m=facing==='user';cv.classList.toggle('mir',m);cov.classList.toggle('mir',m);
+  liveQ=null;liveBtn();
 }
 function camStop(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}cv.srcObject=null}
 function openCam(){vid.pause();$('edit').classList.remove('on');$('cam').classList.add('on');camOn=true;cmsg('Tap one dot to set the dot color.');camStart()}
 function closeCam(){if(rec&&rec.state!=='inactive'){rec.onstop=null;rec.stop()}rec=null;$('cRec').classList.remove('on');$('cTime').classList.remove('on');clearInterval(recTick);
-  camStop();camOn=false;$('cam').classList.remove('on');$('edit').classList.add('on');layout()}
+  camStop();camOn=false;if(track){aspect=track.aspect||aspect;drawInk(S.test)}$('cam').classList.remove('on');$('edit').classList.add('on');layout()}
 $('bRec').onclick=openCam;$('bRec2').onclick=openCam;$('cX').onclick=closeCam;
 $('cFlip').onclick=()=>{if(rec)return;facing=facing==='user'?'environment':'user';camStart()};
 /* the box where the camera picture shows (object-fit: contain) */
 function camBox(){const W=cv.clientWidth,H=cv.clientHeight,vw=cv.videoWidth||16,vh=cv.videoHeight||9,sc=Math.min(W/vw,H/vh);return{x:(W-vw*sc)/2,y:(H-vh*sc)/2,w:vw*sc,h:vh*sc}}
 cv.addEventListener('click',e=>{if(!cv.videoWidth)return;const r=cv.getBoundingClientRect(),b=camBox();
-  const lx=facing==='user'?r.width-(e.clientX-r.left):e.clientX-r.left,x=(lx-b.x)/b.w,y=(e.clientY-r.top-b.y)/b.h;
-  pickAt(grab(cv),x,y);cmsg('Dot color set. Magenta rings = dots found. Tap the red button to record.')});
+  const lx=mirOn()?r.width-(e.clientX-r.left):e.clientX-r.left,x=(lx-b.x)/b.w,y=(e.clientY-r.top-b.y)/b.h;
+  pickAt(grab(cv),x,y);liveQ=null;cmsg('Dot color set. Magenta rings = dots found. Tap the red button to record.')});
 function camLoop(){
   if(camOn&&cv.videoWidth){
     const dpr=Math.min(2,devicePixelRatio||1),W=cov.clientWidth,H=cov.clientHeight;if(cov.width!==W*dpr){cov.width=W*dpr;cov.height=H*dpr}
     cctx.setTransform(dpr,0,0,dpr,0,0);cctx.clearRect(0,0,W,H);
-    if(fr++%3===0)live=blobs(grab(cv));
-    const b=camBox();cctx.strokeStyle='#ff2bd6';cctx.lineWidth=2;live.forEach(p=>{cctx.beginPath();cctx.arc(b.x+p.x*b.w,b.y+p.y*b.h,12,0,7);cctx.stroke()});
+    const b=camBox();
+    if(S.live){
+      /* live tracking: find the dots every frame and follow them */
+      live=blobs(grab(cv));
+      let q=null;
+      if(!liveQ){if(live.length>=4)q=order4(live)}else q=follow(liveQ,live);
+      if(live.length)liveMiss=0;else if(++liveMiss>15)q=null;
+      if(q&&liveQ)q=q.map((v,i)=>liveQ[i]+(v-liveQ[i])*.6);
+      liveQ=q;
+      if(q){const a=measureAspect(q,cv);if(!liveAsp||Math.abs(a-liveAsp)/liveAsp>.08){liveAsp=a;aspect=a;drawInk(S.test)}}
+      const g=$('cgl');g.style.width=b.w+'px';g.style.height=b.h+'px';const pw=Math.min(1280,Math.round(b.w*dpr));if(g.width!==pw){g.width=pw;g.height=Math.round(pw*b.h/b.w)}
+      C.draw({src:cv,quad:q,show:1,prog:1,write:false});
+      if(q){cctx.strokeStyle='#35d07f';cctx.lineWidth=2;cctx.beginPath();for(let i=0;i<4;i++)cctx[i?'lineTo':'moveTo'](b.x+q[i*2]*b.w,b.y+q[i*2+1]*b.h);cctx.closePath();cctx.stroke()}
+      else{cctx.fillStyle='rgba(0,0,0,.55)';cctx.fillRect(W/2-90,b.y+10,180,28);cctx.fillStyle='#fff';cctx.font='600 13px -apple-system';cctx.textAlign='center';cctx.fillText(live.length<4?`Need 4 dots (${live.length} found)`:'Looking for the card',W/2,b.y+29)}
+    }else if(fr++%3===0)live=blobs(grab(cv));
+    cctx.strokeStyle='#ff2bd6';cctx.lineWidth=2;live.forEach(p=>{cctx.beginPath();cctx.arc(b.x+p.x*b.w,b.y+p.y*b.h,12,0,7);cctx.stroke()});
   }
   requestAnimationFrame(camLoop);
 }
