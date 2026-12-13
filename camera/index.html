@@ -28,8 +28,6 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #clip{visibility:hidden}
 #stage.clipOn #clip{visibility:visible}
 #stage.clipOn #video{visibility:hidden}
-#card{position:absolute;left:0;top:0;width:250px;height:350px;transform-origin:0 0;border-radius:12px;overflow:hidden;display:none;will-change:transform,filter;backface-visibility:hidden}
-#card canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #blink{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 .zoomb{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:34px;height:34px;z-index:3}
 .zoomb svg{width:16px;height:16px}
@@ -104,15 +102,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 .seg button{flex:1;padding:9px 4px;border-radius:10px;font-size:13.5px;color:#9a9da6}
 .seg button.on{background:#23252b;box-shadow:3px 3px 6px #121316,-3px -3px 6px #2c2e35;color:#8fb8ff;font-weight:600}
 .lbl{font-size:13px;color:#8a8d96;margin:10px 0 4px}
-.grid{display:grid;gap:8px}
-.ranks{grid-template-columns:repeat(7,1fr)}
-.suits{grid-template-columns:repeat(4,1fr)}
-.chip{height:40px;border-radius:12px;background:#1d1e22;box-shadow:4px 4px 8px #121316,-4px -4px 8px #282a30;font-weight:700;font-size:16px;color:#c9ccd4}
-.chip.on{box-shadow:inset 3px 3px 6px #121316,inset -3px -3px 6px #282a30;color:#8fb8ff}
-.chip.red{color:#ff6b6b}.chip.red.on{color:#ff8f8f}
-.prevWrap{display:flex;gap:16px;align-items:center;margin-top:14px}
-#prev{width:96px;height:134px;border-radius:7px;box-shadow:5px 5px 10px #121316,-5px -5px 10px #282a30;background:#fff}
-.prevWrap .side{flex:1;display:flex;flex-direction:column;gap:10px}
 .help p{font-size:14px;line-height:1.5;margin:8px 0;color:#c3c6ce}
 .help b{color:#e8eaef}
 .ver{text-align:center;color:#5d6069;font-size:12px;margin-top:22px}
@@ -136,7 +125,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
     <div id="stage">
       <video id="video" playsinline muted autoplay></video>
       <video id="clip" playsinline muted preload="auto"></video>
-      <div id="card"><canvas id="cardCv" width="500" height="700"></canvas></div>
     </div>
     <div id="blink"></div>
     <button class="zoomb glass cbtn" id="zoomB" aria-label="Zoom">
@@ -185,139 +173,19 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 <script>
 (() => {
 'use strict';
-const VERSION = 'camera v2.0';
+const VERSION = 'camera v2.1';
 const $ = s => document.querySelector(s);
 const KEY = 'aura.camera.v2';
 
 /* ================= settings ================= */
 const DEF = {
-  mode: 'pass',                         // pass | clip
-  rank: 'A', suit: 'S', custom: null, useCustom: false,
-  dir: 'up', pass: 0.9, hold: 2, size: 75, posX: 50, posY: 50, tilt: -8,
-  wobble: 1, blur: 1.5, mblur: 1, bright: 0.85, autoDelay: 0,
+  autoDelay: 0,
   clipEnd: 'live', clipHold: 2,
   facing: 'user', mirror: true, sound: true
 };
 const S = Object.assign({}, DEF);
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-
-/* ================= card drawing ================= */
-const TW = 500, TH = 700, CW = 250, CH = 350;
-const RED = '#c8102e', BLK = '#111';
-function suitPath(c, s) {
-  c.beginPath();
-  if (s === 'D') {
-    c.moveTo(0, -.5); c.quadraticCurveTo(.2, -.22, .4, 0); c.quadraticCurveTo(.2, .22, 0, .5);
-    c.quadraticCurveTo(-.2, .22, -.4, 0); c.quadraticCurveTo(-.2, -.22, 0, -.5);
-  } else if (s === 'H') {
-    c.moveTo(0, .5);
-    c.bezierCurveTo(-.15, .32, -.5, .1, -.5, -.2); c.bezierCurveTo(-.5, -.42, -.35, -.5, -.25, -.5);
-    c.bezierCurveTo(-.1, -.5, 0, -.4, 0, -.28); c.bezierCurveTo(0, -.4, .1, -.5, .25, -.5);
-    c.bezierCurveTo(.35, -.5, .5, -.42, .5, -.2); c.bezierCurveTo(.5, .1, .15, .32, 0, .5);
-  } else if (s === 'S') {
-    c.moveTo(0, -.5);
-    c.bezierCurveTo(.15, -.3, .5, -.1, .5, .15); c.bezierCurveTo(.5, .33, .36, .42, .24, .42);
-    c.bezierCurveTo(.12, .42, .05, .36, .03, .3); c.bezierCurveTo(.05, .4, .1, .47, .18, .5);
-    c.lineTo(-.18, .5);
-    c.bezierCurveTo(-.1, .47, -.05, .4, -.03, .3); c.bezierCurveTo(-.05, .36, -.12, .42, -.24, .42);
-    c.bezierCurveTo(-.36, .42, -.5, .33, -.5, .15); c.bezierCurveTo(-.5, -.1, -.15, -.3, 0, -.5);
-  } else {
-    c.arc(0, -.24, .22, 0, Math.PI * 2);
-    c.moveTo(-.04, .1); c.arc(-.25, .1, .21, 0, Math.PI * 2);
-    c.moveTo(.46, .1); c.arc(.25, .1, .21, 0, Math.PI * 2);
-    c.moveTo(-.1, -.05); c.lineTo(.1, -.05); c.lineTo(.1, .15); c.lineTo(-.1, .15);
-    c.moveTo(-.03, .12); c.bezierCurveTo(-.03, .32, -.1, .45, -.18, .5); c.lineTo(.18, .5); c.bezierCurveTo(.1, .45, .03, .32, .03, .12);
-  }
-  c.closePath();
-}
-function pip(c, s, x, y, size, flip) {
-  c.save(); c.translate(x, y); if (flip) c.rotate(Math.PI); c.scale(size, size);
-  c.fillStyle = (s === 'H' || s === 'D') ? RED : BLK; suitPath(c, s); c.fill(); c.restore();
-}
-const LAYOUT = {
-  '2': [[.5,0],[.5,1]], '3': [[.5,0],[.5,.5],[.5,1]],
-  '4': [[0,0],[1,0],[0,1],[1,1]], '5': [[0,0],[1,0],[.5,.5],[0,1],[1,1]],
-  '6': [[0,0],[1,0],[0,.5],[1,.5],[0,1],[1,1]],
-  '7': [[0,0],[1,0],[.5,.25],[0,.5],[1,.5],[0,1],[1,1]],
-  '8': [[0,0],[1,0],[.5,.25],[0,.5],[1,.5],[.5,.75],[0,1],[1,1]],
-  '9': [[0,0],[1,0],[0,1/3],[1,1/3],[.5,.5],[0,2/3],[1,2/3],[0,1],[1,1]],
-  '10':[[0,0],[1,0],[.5,1/6],[0,1/3],[1,1/3],[0,2/3],[1,2/3],[.5,5/6],[0,1],[1,1]]
-};
-function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
-function courtHalf(c, rank, suit, fw, hh) {
-  const red = (suit === 'H' || suit === 'D');
-  const BLUE = '#1f4aa8', YEL = '#e9b324', RD = '#c8102e', SKIN = '#f7dcb4';
-  c.lineWidth = 2.2; c.strokeStyle = '#111'; c.lineJoin = 'round';
-  c.beginPath(); c.moveTo(fw*.1, hh); c.lineTo(fw*.9, hh); c.lineTo(fw*.78, hh*.56); c.lineTo(fw*.22, hh*.56); c.closePath();
-  c.fillStyle = red ? RD : BLUE; c.fill(); c.stroke();
-  c.fillStyle = YEL;
-  for (let i = 0; i < 3; i++) { const y = hh*(.64 + i*.12); c.beginPath(); c.rect(fw*(.2 - i*.03), y, fw*(.6 + i*.06), hh*.04); c.fill(); c.stroke(); }
-  c.beginPath(); c.moveTo(fw*.3, hh*.56); c.lineTo(fw*.5, hh*.72); c.lineTo(fw*.7, hh*.56); c.closePath(); c.fillStyle = red ? BLUE : RD; c.fill(); c.stroke();
-  c.beginPath(); c.ellipse(fw*.5, hh*.38, fw*.2, hh*.2, 0, 0, Math.PI*2); c.fillStyle = (rank === 'Q') ? YEL : '#6b3a1a'; c.fill(); c.stroke();
-  c.beginPath(); c.ellipse(fw*.5, hh*.38, fw*.13, hh*.15, 0, 0, Math.PI*2); c.fillStyle = SKIN; c.fill(); c.stroke();
-  c.beginPath(); c.moveTo(fw*.44, hh*.35); c.lineTo(fw*.47, hh*.35); c.moveTo(fw*.53, hh*.35); c.lineTo(fw*.56, hh*.35);
-  c.moveTo(fw*.5, hh*.37); c.lineTo(fw*.49, hh*.42); c.lineTo(fw*.51, hh*.42); c.moveTo(fw*.46, hh*.46); c.quadraticCurveTo(fw*.5, hh*.48, fw*.54, hh*.46); c.stroke();
-  if (rank === 'K') { c.beginPath(); c.moveTo(fw*.4, hh*.5); c.quadraticCurveTo(fw*.5, hh*.62, fw*.6, hh*.5); c.fillStyle = '#6b3a1a'; c.fill(); c.stroke(); }
-  c.beginPath();
-  if (rank === 'J') { c.moveTo(fw*.3, hh*.26); c.quadraticCurveTo(fw*.5, hh*.02, fw*.72, hh*.24); c.lineTo(fw*.3, hh*.26); c.fillStyle = RD; }
-  else { const y0 = hh*.24, y1 = hh*.06; c.moveTo(fw*.34, y0); c.lineTo(fw*.34, y1+hh*.04); c.lineTo(fw*.42, y0-hh*.07); c.lineTo(fw*.5, y1); c.lineTo(fw*.58, y0-hh*.07); c.lineTo(fw*.66, y1+hh*.04); c.lineTo(fw*.66, y0); c.closePath(); c.fillStyle = YEL; }
-  c.fill(); c.stroke();
-  if (rank === 'K') { c.beginPath(); c.rect(fw*.8, hh*.08, fw*.04, hh*.7); c.fillStyle = '#d9d9d9'; c.fill(); c.stroke(); c.beginPath(); c.rect(fw*.74, hh*.62, fw*.16, hh*.04); c.fillStyle = YEL; c.fill(); c.stroke(); }
-  else if (rank === 'Q') { c.beginPath(); c.arc(fw*.2, hh*.5, fw*.05, 0, Math.PI*2); c.fillStyle = RD; c.fill(); c.stroke(); c.beginPath(); c.moveTo(fw*.2, hh*.55); c.lineTo(fw*.24, hh*.8); c.stroke(); }
-  else { c.beginPath(); c.rect(fw*.17, hh*.1, fw*.03, hh*.75); c.fillStyle = '#8a5a2b'; c.fill(); c.stroke(); }
-  pip(c, suit, fw*.15, hh*.13, fw*.13, false);
-}
-function drawCard(c, rank, suit) {
-  c.clearRect(0, 0, TW, TH);
-  c.save(); rr(c, 0, 0, TW, TH, 24); c.clip();
-  c.fillStyle = '#fdfdfb'; c.fillRect(0, 0, TW, TH);
-  const col = (suit === 'H' || suit === 'D') ? RED : BLK;
-  const idx = flip => {
-    c.save(); if (flip) { c.translate(TW, TH); c.rotate(Math.PI); }
-    c.fillStyle = col; c.textAlign = 'center';
-    const ten = rank === '10';
-    c.font = `700 ${ten ? 58 : 66}px "Times New Roman",Georgia,serif`;
-    if (ten) { c.save(); c.translate(48, 82); c.scale(.78, 1); c.fillText('10', 0, 0); c.restore(); }
-    else c.fillText(rank, 48, 84);
-    pip(c, suit, 48, 122, 44, false);
-    c.restore();
-  };
-  idx(false); idx(true);
-  if (rank === 'A') pip(c, suit, TW/2, TH/2, suit === 'S' ? 210 : 120, false);
-  else if (LAYOUT[rank]) {
-    const cx = [TW*.31, TW*.5, TW*.69];
-    for (const [px, py] of LAYOUT[rank]) pip(c, suit, px === 0 ? cx[0] : px === 1 ? cx[2] : cx[1], TH*.2 + py*TH*.6, 92, py > .5);
-  } else {
-    const fx = TW*.19, fy = TH*.14, fw = TW*.62, fh = TH*.72;
-    c.save(); c.beginPath(); c.rect(fx, fy, fw, fh); c.clip();
-    c.fillStyle = '#fffdf6'; c.fillRect(fx, fy, fw, fh);
-    c.save(); c.translate(fx, fy); courtHalf(c, rank, suit, fw, fh/2); c.restore();
-    c.save(); c.translate(fx + fw, fy + fh); c.rotate(Math.PI); courtHalf(c, rank, suit, fw, fh/2); c.restore();
-    c.restore();
-    c.lineWidth = 3; c.strokeStyle = col; c.strokeRect(fx, fy, fw, fh);
-    c.beginPath(); c.moveTo(fx, fy + fh/2); c.lineTo(fx + fw, fy + fh/2); c.lineWidth = 2; c.strokeStyle = '#111'; c.stroke();
-  }
-  c.restore();
-}
-const cardCv = $('#cardCv');
-let customImg = null;
-function loadCustom() {
-  return new Promise(res => {
-    if (!S.custom) { customImg = null; return res(); }
-    const im = new Image(); im.onload = () => { customImg = im; res(); }; im.onerror = () => { customImg = null; res(); }; im.src = S.custom;
-  });
-}
-function renderTexture(target) {
-  const c = target.getContext('2d');
-  if (S.useCustom && customImg) {
-    c.clearRect(0, 0, TW, TH); c.save(); rr(c, 0, 0, TW, TH, 24); c.clip();
-    const s = Math.max(TW / customImg.width, TH / customImg.height);
-    c.drawImage(customImg, (TW - customImg.width*s)/2, (TH - customImg.height*s)/2, customImg.width*s, customImg.height*s);
-    c.restore();
-  } else drawCard(c, S.rank, S.suit);
-}
-function refreshCard() { renderTexture(cardCv); const p = $('#prev'); if (p) renderTexture(p); }
 
 /* ================= clip storage (IndexedDB) ================= */
 function idb() {
@@ -332,7 +200,7 @@ async function clipGet() { try { const db = await idb(); return await new Promis
 async function clipDel() { try { const db = await idb(); db.transaction('clips', 'readwrite').objectStore('clips').delete('main'); } catch (e) {} }
 
 /* ================= camera ================= */
-const video = $('#video'), clip = $('#clip'), stage = $('#stage'), vf = $('#vf'), card = $('#card');
+const video = $('#video'), clip = $('#clip'), stage = $('#stage'), vf = $('#vf');
 let stream = null, clipURL = null, hasClip = false;
 function applyMirror() { stage.classList.toggle('mirror', S.facing === 'user' && S.mirror); }
 async function startCam() {
@@ -353,65 +221,12 @@ async function loadClip() {
 let vfRect = vf.getBoundingClientRect();
 addEventListener('resize', () => { vfRect = vf.getBoundingClientRect(); centreModes(); });
 
-/* ================= card pass animation ================= */
-let anim = null;            // {t0, phase, exitT0}
-let cardState = null;       // last drawn {x,y,rot,sc,blur}
-const easeOut = t => 1 - Math.pow(1 - t, 3), easeIn = t => t*t*t, easeIO = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
-function pathPoints() {
-  const w = vfRect.width, h = vfRect.height;
-  const ch = h*S.size/100, cw = ch*CW/CH, off = Math.hypot(cw, ch)/2 + 10;
-  const cx = w*S.posX/100, cy = h*S.posY/100;
-  const v = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[S.dir];
-  // start / end outside the frame along the travel line through the centre
-  const reach = v[0] ? (v[0] > 0 ? [cx + off, w - cx + off] : [w - cx + off, cx + off]) : (v[1] > 0 ? [cy + off, h - cy + off] : [h - cy + off, cy + off]);
-  const start = [cx - v[0]*reach[0], cy - v[1]*reach[0]], end = [cx + v[0]*reach[1], cy + v[1]*reach[1]];
-  return { start, mid: [cx, cy], end, sc: ch/CH };
-}
-function startPass() {
-  if (S.mode === 'clip') return startClip();
-  if (anim && anim.phase === 'hold') { anim.phase = 'exit'; anim.exitT0 = performance.now(); return; }  // second tap: leave now
-  if (anim) return;
-  anim = { t0: performance.now(), phase: 'enter', prevPos: null };
-  card.style.display = 'block';
-}
+/* ================= recorded clip (live -> clip -> live) ================= */
 function stopAll() {
-  anim = null; cardState = null; card.style.display = 'none';
   clearTimeout(clipTimer); clip.pause(); stage.classList.remove('clipOn');
   if (hasClip) { try { clip.currentTime = 0; } catch (e) {} }
 }
-function frameAnim(now) {
-  if (!anim) return;
-  const P = pathPoints(), half = S.pass*500;     // ms for each half of the pass
-  let pos, e, done = false;
-  if (S.hold <= 0) {                               // straight pass, no stop
-    const t = Math.min(1, (now - anim.t0)/(half*2)); e = easeIO(t);
-    pos = e < .5 ? lerp2(P.start, P.mid, e*2) : lerp2(P.mid, P.end, (e - .5)*2);
-    if (t >= 1) done = true;
-  } else if (anim.phase === 'enter') {
-    const t = Math.min(1, (now - anim.t0)/half); pos = lerp2(P.start, P.mid, easeOut(t));
-    if (t >= 1) { anim.phase = 'hold'; anim.holdT0 = now; }
-  } else if (anim.phase === 'hold') {
-    pos = P.mid.slice();
-    if (now - anim.holdT0 >= S.hold*1000) { anim.phase = 'exit'; anim.exitT0 = now; }
-  } else {
-    const t = Math.min(1, (now - anim.exitT0)/half); pos = lerp2(P.mid, P.end, easeIn(t));
-    if (t >= 1) done = true;
-  }
-  if (done) { stopAll(); return; }
-  // hand shake
-  const ts = (now - anim.t0)/1000, A = S.wobble*vfRect.width*.006;
-  pos = [pos[0] + A*Math.sin(ts*2.3) + A*.5*Math.sin(ts*6.1), pos[1] + A*Math.cos(ts*1.9) + A*.4*Math.sin(ts*5.3)];
-  const rot = S.tilt + S.wobble*1.2*Math.sin(ts*1.7);
-  const speed = anim.prevPos ? Math.hypot(pos[0] - anim.prevPos[0], pos[1] - anim.prevPos[1]) : 0;
-  anim.prevPos = pos;
-  const blur = S.blur + Math.min(10, speed*.12*S.mblur);
-  cardState = { x: pos[0], y: pos[1], rot, sc: P.sc, blur };
-  card.style.transform = `translate(${pos[0]}px,${pos[1]}px) rotate(${rot}deg) scale(${P.sc}) translate(-50%,-50%)`;
-  card.style.filter = `blur(${(blur/P.sc).toFixed(2)}px) brightness(${S.bright})`;
-}
-const lerp2 = (a, b, t) => [a[0] + (b[0] - a[0])*t, a[1] + (b[1] - a[1])*t];
-
-/* ================= recorded clip (live -> clip -> live) ================= */
+const startPass = () => startClip();
 let clipTimer = null;
 function startClip() {
   if (!hasClip) return;
@@ -425,8 +240,6 @@ clip.addEventListener('ended', () => {
   else stopAll();
 });
 
-/* ================= main loop ================= */
-function loop(now) { requestAnimationFrame(loop); frameAnim(now); }
 
 /* ================= photo ================= */
 let lastPhoto = null;
@@ -455,13 +268,6 @@ function capture() {
   ctx.scale(k, k);
   const vw = src.videoWidth, vh = src.videoHeight, s = Math.max(r.width / vw, r.height / vh);
   ctx.drawImage(src, (r.width - vw*s)/2, (r.height - vh*s)/2, vw*s, vh*s);
-  if (anim && cardState) {
-    const tex = document.createElement('canvas'); tex.width = TW; tex.height = TH; renderTexture(tex);
-    ctx.save(); ctx.translate(cardState.x, cardState.y); ctx.rotate(cardState.rot*Math.PI/180);
-    ctx.filter = `blur(${cardState.blur*k}px) brightness(${S.bright})`;
-    const w = CW*cardState.sc, h = CH*cardState.sc; ctx.drawImage(tex, -w/2, -h/2, w, h);
-    ctx.restore();
-  }
   ctx.restore();
   lastPhoto = c.toDataURL('image/jpeg', .92);
   const im = new Image(); im.src = lastPhoto; im.style.transform = 'scale(1.3)';
@@ -539,7 +345,7 @@ $('#recPlay').onclick = () => {
   if (!recBlob) return; const v = $('#recVf'); v.srcObject = null; v.src = URL.createObjectURL(recBlob); v.play().catch(() => {});
   v.onended = () => { v.removeAttribute('src'); v.srcObject = stream; v.play().catch(() => {}); };
 };
-$('#recSave').onclick = async () => { if (recBlob) { await clipPut(recBlob); await loadClip(); S.mode = 'clip'; save(); } closeRecorder(); };
+$('#recSave').onclick = async () => { if (recBlob) { await clipPut(recBlob); await loadClip(); } closeRecorder(); };
 $('#recCancel').onclick = closeRecorder;
 
 /* ================= settings UI ================= */
@@ -572,65 +378,16 @@ function seg(p, label, key, opts, after) {
   opts.forEach(([v, t]) => { const b = el('button', { className: S[key] === v ? 'on' : '' }, t); b.onclick = () => { S[key] = v; s.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); save(); after && after(); }; s.appendChild(b); });
   p.appendChild(s);
 }
-function openSecByTitle(t) { const s = list.querySelector(`.sec[data-title="${t}"]`); if (s) s.classList.add('open'); refreshCard(); }
+function openSecByTitle(t) { const s = list.querySelector(`.sec[data-title="${t}"]`); if (s) s.classList.add('open'); }
 function rebuild(openTitle) { buildSettings(); openSecByTitle(openTitle); }
 function buildSettings() {
   list.innerHTML = '';
   section('Effect', '✨', p => {
-    seg(p, 'Mode', 'mode', [['pass', 'Card pass'], ['clip', 'Recorded clip']], () => rebuild('Effect'));
-    p.appendChild(el('span', { className: 'note' }, S.mode === 'pass'
-      ? 'An animated card goes by over the live camera.'
-      : (hasClip ? 'The screen cuts from live to your clip, then back to live.' : 'No clip yet. Record one in "Recorded clip".')));
+    p.appendChild(el('span', { className: 'note' }, hasClip ? 'The screen cuts from live to your clip, then back to live.' : 'No clip yet. Record one in "Recorded clip".'));
     slider(p, 'Auto start', 'autoDelay', 0, 30, 1, v => v ? v + ' s' : 'Off', 'Starts by itself after this time (after open or Live tap)');
     const b = el('div', { className: 'btns' }); const t = el('button', { className: 'nbtn' }, 'Test now');
     t.onclick = () => { $('#set').hidden = true; setTimeout(startPass, 400); };
     b.appendChild(t); p.appendChild(b);
-  });
-  section('Force card', '🂡', p => {
-    p.appendChild(el('div', { className: 'lbl' }, 'Value'));
-    const rg = el('div', { className: 'grid ranks' });
-    ['A','2','3','4','5','6','7','8','9','10','J','Q','K'].forEach(r => { const b = el('button', { className: 'chip' + (S.rank === r ? ' on' : '') }, r); b.onclick = () => { S.rank = r; S.useCustom = false; save(); rebuild('Force card'); }; rg.appendChild(b); });
-    p.appendChild(rg);
-    p.appendChild(el('div', { className: 'lbl' }, 'Suit'));
-    const sg = el('div', { className: 'grid suits' });
-    [['S','♠'],['H','♥'],['C','♣'],['D','♦']].forEach(([k, g]) => { const b = el('button', { className: 'chip' + ((k === 'H' || k === 'D') ? ' red' : '') + (S.suit === k ? ' on' : '') }, g); b.onclick = () => { S.suit = k; S.useCustom = false; save(); rebuild('Force card'); }; sg.appendChild(b); });
-    p.appendChild(sg);
-    const pw = el('div', { className: 'prevWrap' });
-    const pc = el('canvas', { id: 'prev', width: TW, height: TH });
-    const side = el('div', { className: 'side' });
-    const file = el('input', { type: 'file', accept: 'image/*', hidden: true });
-    const up = el('button', { className: 'nbtn' }, 'Use photo of a card');
-    up.onclick = () => file.click();
-    file.onchange = () => {
-      const f = file.files[0]; if (!f) return;
-      const im = new Image(); im.onload = () => {
-        const c = document.createElement('canvas'); c.width = 400; c.height = 560;
-        const s = Math.max(400 / im.width, 560 / im.height); c.getContext('2d').drawImage(im, (400 - im.width*s)/2, (560 - im.height*s)/2, im.width*s, im.height*s);
-        S.custom = c.toDataURL('image/jpeg', .85); S.useCustom = true; save(); URL.revokeObjectURL(im.src);
-        loadCustom().then(() => rebuild('Force card'));
-      }; im.src = URL.createObjectURL(f);
-    };
-    side.append(up, file);
-    if (S.custom) {
-      const tg = el('div'); toggle(tg, 'Use my photo', 'useCustom', 'Off = drawn card', refreshCard);
-      const clr = el('button', { className: 'nbtn red' }, 'Remove photo');
-      clr.onclick = () => { S.custom = null; S.useCustom = false; customImg = null; save(); rebuild('Force card'); };
-      side.append(tg, clr);
-    } else side.appendChild(el('span', { className: 'note' }, 'Crop the photo tight to the card edges, card upright.'));
-    pw.append(pc, side); p.appendChild(pw);
-  });
-  section('Card pass', '🃏', p => {
-    seg(p, 'Direction', 'dir', [['up', '↑ Up'], ['down', '↓ Down'], ['left', '← Left'], ['right', '→ Right']]);
-    slider(p, 'Pass speed', 'pass', .3, 3, .05, v => v.toFixed(2) + ' s', 'Time to come in + time to go out');
-    slider(p, 'Stop time (timer)', 'hold', 0, 15, .5, v => v ? v + ' s' : 'No stop', 'Card stops in view, then goes. Tap Flash again to send it away early');
-    slider(p, 'Card size', 'size', 30, 130, 1, v => v + '%', 'Height of the card vs. the view. Big = close to the lens');
-    slider(p, 'Stop position X', 'posX', 10, 90, 1, v => v + '%');
-    slider(p, 'Stop position Y', 'posY', 10, 90, 1, v => v + '%');
-    slider(p, 'Tilt', 'tilt', -30, 30, 1, v => v + '°');
-    slider(p, 'Hand shake', 'wobble', 0, 3, .1, v => v.toFixed(1));
-    slider(p, 'Focus blur', 'blur', 0, 8, .1, v => v.toFixed(1) + ' px', 'A card close to the front camera is a little soft');
-    slider(p, 'Motion blur', 'mblur', 0, 3, .1, v => v.toFixed(1));
-    slider(p, 'Brightness', 'bright', .4, 1.2, .01, v => Math.round(v*100) + '%', 'Match the card to the room light');
   });
   section('Recorded clip', '🎬', p => {
     p.appendChild(el('span', { className: 'note' }, 'Like Below: record the force card going over the camera in the show position. In the show, the screen cuts from live to this clip, then back to live. Keep the phone and light the same.'));
@@ -650,22 +407,19 @@ function buildSettings() {
     p.appendChild(el('div', { className: 'help' }, `
       <p><b>Open settings:</b> hold the small pill at the top centre for 1 second.</p>
       <p><b>Start the effect:</b> tap the Flash button. It looks like a normal flash toggle.</p>
-      <p><b>Card pass:</b> the force card comes into view, stops for the stop time, then goes out. Tap Flash again during the stop to send it away early. Set the stop time to "No stop" for a fast pass.</p>
       <p><b>Recorded clip:</b> record the force card over the camera in the show position. Tap Flash to cut from live to the clip. Tap Flash again to cut back to live early.</p>
       <p><b>Live button:</b> stops the effect at once and resets the auto start.</p>
-      <p><b>Shutter:</b> takes a photo. If the card is in view, the photo shows it. Tap the thumbnail to see the photo; hold it or tap Share to save it.</p>
-      <p><b>Tips:</b> phone flat on the table, front camera up, so people see the ceiling. Do the real card move at the same moment as the pass. Use "Use photo of a card" with your own deck for best realism.</p>`));
+      <p><b>Shutter:</b> takes a photo of what is on screen (live or clip). Tap the thumbnail to see the photo; hold it or tap Share to save it.</p>
+      <p><b>Tips:</b> phone flat on the table, front camera up, so people see the ceiling. Record the clip in the same place and light as the show, so the cut does not show.</p>`));
   });
 }
-function openSettings() { stopAll(); buildSettings(); refreshCard(); $('#set').hidden = false; }
-$('#setClose').onclick = () => { $('#set').hidden = true; refreshCard(); armAuto(); };
+function openSettings() { stopAll(); buildSettings(); $('#set').hidden = false; }
+$('#setClose').onclick = () => { $('#set').hidden = true; armAuto(); };
 $('#ver').textContent = VERSION;
 
 /* ================= start ================= */
-loadCustom().then(refreshCard);
 loadClip();
 startCam().then(armAuto);
-requestAnimationFrame(loop);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && (!stream || !stream.active)) startCam(); });
 })();
 </script>
