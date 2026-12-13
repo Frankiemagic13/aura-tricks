@@ -481,7 +481,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
     <div class="note">Enable the motion sensor here before the show. iOS shows a permission message one time.</div>
   </div>
   <div id="remBox"><div class="note">Remainder: the page calculates the last number that makes the force total. Settings are in the Remainder tab. Hold <b>×</b> for 1 second to turn it on or off.</div></div>
-  <div class="note" style="text-align:center;margin-top:14px">Calculator v83</div>
+  <div class="note" style="text-align:center;margin-top:14px">Calculator v84</div>
   <div class="lbl">Remainder force</div>
   <div class="grp">
     <div class="r">Remainder force on<label><input type="checkbox" id="remOn" style="width:auto;transform:scale(1.3)"></label></div>
@@ -527,6 +527,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
   <h4>Birthday scan</h4>
   <p>The spectator adds their birthday on their own calculator (10 + 29 + 1999) and taps =. With your display at 0, hold <b>1</b>. Point your back camera at the grey line at the top of their screen. One buzz: the days since birth go into your display. Two buzzes: no date found. You can also press <b>Volume +</b> two times to start the scan. Settings are in the Code tab.</p>
   <h4>PIN math</h4>
+  <p><b>Type the total:</b> with PIN on, type only the spectator's total (8003) and tap <b>=</b>. The display changes to their PIN (4820) and the PeekSmith shows both PINs.</p>
   <p><b>PIN scan:</b> hold <b>+/−</b> (PIN on, the time freezes). The spectator adds birth year + age + that time + their PIN on their own calculator. Press <b>Volume +</b> two times (or hold <b>1</b> at 0) and point your back camera at their screen. The PIN goes into your display and the PeekSmith shows "PIN 4820/4821".</p>
   <p>Hold <b>+/−</b> (bottom left) to turn it on or off ("PIN on" / "PIN off" shows at the top), or use <b>PIN peek on =</b> in the Code tab. It turns off by itself after one <b>=</b>. The spectator adds birth year + age + the time + their PIN and taps <b>=</b>. The PeekSmith shows "PIN 4820/4821": the first PIN is correct when the birthday has passed, the second when it has not.</p>
   <h4>Magic square (Cosmos)</h4>
@@ -697,7 +698,7 @@ function birthPeek(nums){
   return lastBirth=days.toLocaleString('en-US')+' days '+starSign(m,d)}
 let lastBirth='';
 /* PIN math: birth year + age + time + PIN = total, so PIN = total − year − time (+1 when the birthday has not passed) */
-let pmT=null,pmFz=null;   // pmFz = the time frozen when PIN math is turned on
+let pmT=null,pmFz=null,pmTotal=null;   // pmFz = the time frozen when PIN math is turned on
 function pmYearNow(){const y=parseInt(S.pmYear,10);return y>0?y:new Date().getFullYear()}
 function pmTimeNow(){const d=new Date(),h=d.getHours();return (S.pmH24?h:(h%12||12))*100+d.getMinutes()}
 function pmTimeUse(){return pmFz!==null?pmFz:pmT!==null?pmT:pmTimeNow()}
@@ -713,7 +714,7 @@ function pinVals(total){const p=total-pmYearNow()-pmTimeUse();return p>=0&&p<=99
 window.pinPeek=pinPeek;window.pinVals=pinVals;
 function psAfter(k){
   if(k==='='){if(result!==null&&cbOn&&S.cbPs){psNow('CB: '+eqNums.map(fmtNum).join(', ')+' = '+fmtNum(result));return}
-    if(result!==null){const wasOn=S.pmOn,pp=pinPeek(result);pmT=null;
+    if(result!==null){const wasOn=S.pmOn,pp=pinPeek(pmTotal!==null?pmTotal:result);pmT=null;pmTotal=null;
       const bp=pp?null:birthPeek(eqNums);psNow((pp||bp||lastExpr+' = '+fmtNum(result))+(wasOn?(pp?' off':' · PIN off'):''))
       if(wasOn)pmSet(false,true)}   // PIN math turns off after one =
     else pmT=null;return}
@@ -784,6 +785,10 @@ function press0(k){
     if(cur!=='')toks.push(cur);cur='';if(!toks.length)return render();
     if(isOp(toks.at(-1)))toks.pop();
     shownExpr=exprStr(toks);lastExpr=psExpr(toks);eqNums=toks.filter(t=>!isOp(t));result=evalToks(toks);toks=[];
+    /* PIN math, one number + = : you typed the spectator's total, so = shows their PIN */
+    pmTotal=null;
+    if(S.pmOn&&eqNums.length===1&&Number.isInteger(result)){const v=pinVals(result);
+      if(v){pmTotal=result;result=S.pmBday==='not'?v[1]:v[0];shownExpr=exprStr([String(result)]);lastExpr=String(pmTotal)}}
     if(cbOn){cbSeq=S.cbOrder==='fwd'?eqNums.slice():eqNums.slice().reverse();if(S.cbTotal&&isFinite(result))cbSeq.push(String(+result.toPrecision(12)));cbIdx=0;cbShow=false}
     try{histAdd(shownExpr,result)}catch(e){}
     render();try{injOnEq()}catch(e){}return}
@@ -1260,7 +1265,7 @@ function pxInit(){
       setInterval(()=>{for(const k of ['near','isNear','covered','isCovered','state']){
         try{if(k in P&&typeof P[k]!=='function'){const v=pxRead(P[k]);if(v!==null)pxChange(v)}}catch(e){}}},250)}
     let caps='';try{caps=pxShort(typeof A.capabilities==='function'?A.capabilities():A.capabilities)}catch(e){}
-    pxBase='Calculator v83. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
+    pxBase='Calculator v84. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
       (A.proximity?pxKeys(A.proximity).map(k=>{let t;try{t=typeof A.proximity[k]}catch(e){t='?'}return k+(t==='function'?'()':'='+pxShort(A.proximity[k]))}).join(', '):'—')+
       '. Capabilities: '+caps+'.';
     pxShowDbg();if(S.px)pxStart()}
