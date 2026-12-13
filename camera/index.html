@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>Camera</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:#000}
+
+/* ---------- iOS 27 camera chrome ---------- */
+.top{flex:none;padding:calc(env(safe-area-inset-top) + 6px) 14px 10px;display:flex;align-items:center;justify-content:space-between}
+.glass{background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border:.5px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 10px rgba(0,0,0,.25)}
+.cbtn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center}
+.cbtn svg{width:20px;height:20px;overflow:visible}
+.pill{height:30px;min-width:52px;padding:0 14px;border-radius:15px;display:grid;place-items:center}
+.pill svg{width:16px;height:16px}
+#vf{position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;background:#0b0b0b;flex:none}
+#stage{position:absolute;inset:0;transform-origin:50% 50%;transition:filter .25s}
+#stage.mirror{transform:scaleX(-1)}
+#stage.flip{filter:blur(18px) brightness(.6)}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cardWrap{position:absolute;left:0;top:0;width:0;height:0}
+#card{position:absolute;left:0;top:0;width:250px;height:350px;transform-origin:0 0;border-radius:12px;overflow:hidden;isolation:isolate;opacity:0;transition:opacity .08s linear;will-change:transform,opacity;backface-visibility:hidden}
+#card canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#tint{position:absolute;inset:0;mix-blend-mode:multiply;background:#fff}
+#dbg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#dbgTxt{position:absolute;left:8px;top:8px;font:11px/1.3 ui-monospace,Menlo,monospace;color:#ff0;text-shadow:0 0 3px #000;pointer-events:none;white-space:pre}
+#blink{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+.zoomb{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:34px;height:34px;z-index:3}
+.zoomb svg{width:16px;height:16px}
+
+.lower{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding-bottom:env(safe-area-inset-bottom)}
+.modes{height:34px;position:relative;overflow:hidden}
+.mtrack{position:absolute;top:0;height:34px;display:flex;align-items:center;gap:22px;white-space:nowrap;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.mtrack span{font-size:13px;font-weight:600;letter-spacing:.6px;color:rgba(255,255,255,.85)}
+.mtrack span.sel{color:#ffd60a}
+.controls{height:96px;display:flex;align-items:center;justify-content:space-between;padding:0 30px}
+#thumb{width:48px;height:48px;border-radius:10px;overflow:hidden;background:#1c1c1e;border:.5px solid rgba(255,255,255,.2)}
+#thumb img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1);transition:transform .25s}
+#shutter{width:76px;height:76px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center}
+#shutter i{display:block;width:62px;height:62px;border-radius:50%;background:#fff;transition:transform .12s}
+#shutter:active i{transform:scale(.88)}
+#flipB{width:48px;height:48px}
+#flipB svg{width:22px;height:22px}
+
+#perm{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#000;text-align:center;padding:30px}
+#perm p{color:#aaa;font-size:15px;max-width:280px}
+#perm button{padding:12px 26px;border-radius:24px;background:#fff;color:#000;font-weight:600}
+
+#viewer{position:fixed;inset:0;z-index:45;background:#000;display:flex;flex-direction:column}
+#viewer .vh{padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;display:flex;justify-content:space-between;align-items:center}
+#viewer .vh button{padding:7px 16px;border-radius:18px;font-weight:600;font-size:15px}
+#viewer .vb{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#viewer img{max-width:100%;max-height:100%;-webkit-touch-callout:default;-webkit-user-select:auto}
+#viewer .vt{font-size:13px;color:#aaa;text-align:center}
+[hidden]{display:none!important}
+
+/* ---------- Settings: soft dark (neumorphic) ---------- */
+#set{position:fixed;inset:0;z-index:60;background:#1d1e22;color:#d6d8de;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 10px) 18px calc(env(safe-area-inset-bottom) + 30px)}
+#set .sh{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 8px}
+#set .sh b{font-size:24px;font-weight:700;color:#eef0f4}
+.nbtn{padding:9px 18px;border-radius:14px;background:#1d1e22;box-shadow:5px 5px 10px #121316,-5px -5px 10px #282a30;color:#8fb8ff;font-weight:600;font-size:15px}
+.nbtn:active{box-shadow:inset 4px 4px 8px #121316,inset -4px -4px 8px #282a30}
+.sec{border-radius:18px;background:#1d1e22;box-shadow:7px 7px 14px #121316,-7px -7px 14px #282a30;margin:16px 0;overflow:hidden}
+.sec .hd{display:flex;align-items:center;gap:12px;padding:16px 18px;font-weight:600;font-size:16px;color:#e6e8ec;width:100%;text-align:left}
+.sec .hd .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;box-shadow:inset 3px 3px 6px #121316,inset -3px -3px 6px #282a30;font-size:16px}
+.sec .hd .ch{margin-left:auto;transition:transform .25s;opacity:.6}
+.sec.open .hd .ch{transform:rotate(90deg)}
+.sec .bd{display:none;padding:2px 18px 18px}
+.sec.open .bd{display:block}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+.row label{font-size:14.5px}
+.row small{display:block;font-size:12px;color:#8a8d96;margin-top:2px}
+.val{font-variant-numeric:tabular-nums;color:#8fb8ff;font-size:14px;min-width:54px;text-align:right}
+.rng{width:100%;padding:6px 0 4px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:5px;background:#1d1e22;box-shadow:inset 3px 3px 6px #121316,inset -3px -3px 6px #282a30;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#262830;box-shadow:3px 3px 6px #121316,-3px -3px 6px #30323a;border:2px solid #8fb8ff}
+.tg{flex:none;width:54px;height:30px;border-radius:15px;position:relative;box-shadow:inset 3px 3px 6px #121316,inset -3px -3px 6px #282a30;transition:background .2s}
+.tg i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#2a2c33;box-shadow:2px 2px 4px #121316,-1px -1px 3px #33353d;transition:left .2s,background .2s}
+.tg.on{background:rgba(110,168,255,.18)}
+.tg.on i{left:27px;background:#8fb8ff}
+.seg{display:flex;gap:6px;padding:5px;border-radius:14px;box-shadow:inset 3px 3px 6px #121316,inset -3px -3px 6px #282a30;margin:6px 0}
+.seg button{flex:1;padding:9px 4px;border-radius:10px;font-size:13.5px;color:#9a9da6}
+.seg button.on{background:#23252b;box-shadow:3px 3px 6px #121316,-3px -3px 6px #2c2e35;color:#8fb8ff;font-weight:600}
+.lbl{font-size:13px;color:#8a8d96;margin:10px 0 4px}
+.grid{display:grid;gap:8px}
+.ranks{grid-template-columns:repeat(7,1fr)}
+.suits{grid-template-columns:repeat(4,1fr)}
+.chip{height:40px;border-radius:12px;background:#1d1e22;box-shadow:4px 4px 8px #121316,-4px -4px 8px #282a30;font-weight:700;font-size:16px;color:#c9ccd4}
+.chip.on{box-shadow:inset 3px 3px 6px #121316,inset -3px -3px 6px #282a30;color:#8fb8ff}
+.chip.red{color:#ff6b6b}.chip.red.on{color:#ff8f8f}
+.prevWrap{display:flex;gap:16px;align-items:center;margin-top:14px}
+#prev{width:96px;height:134px;border-radius:7px;box-shadow:5px 5px 10px #121316,-5px -5px 10px #282a30;background:#fff}
+.prevWrap .side{flex:1;display:flex;flex-direction:column;gap:10px}
+.help p{font-size:14px;line-height:1.5;margin:8px 0;color:#c3c6ce}
+.help b{color:#e8eaef}
+.ver{text-align:center;color:#5d6069;font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top">
+    <button class="cbtn glass" id="flashB" aria-label="Flash">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M13 2.5 5 13.5h6.2l-1 8 8-11h-6.2l1-8z"/><path id="flashSlash" d="M3.5 3.5l17 17"/></svg>
+    </button>
+    <button class="pill glass" id="moreB" aria-label="Controls">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>
+    </button>
+    <button class="cbtn glass" id="liveB" aria-label="Live">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><circle cx="12" cy="12" r="2.6" fill="#fff" stroke="none"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="8.8" stroke-dasharray="1.2 2.2"/><path id="liveSlash" d="M3.5 3.5l17 17" stroke-width="1.7" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <div id="vf">
+    <div id="stage">
+      <video id="video" playsinline muted autoplay></video>
+      <div id="cardWrap"><div id="card"><canvas id="cardCv" width="500" height="700"></canvas><div id="tint"></div></div></div>
+      <svg id="dbg"></svg>
+    </div>
+    <div id="dbgTxt"></div>
+    <div id="blink"></div>
+    <button class="zoomb glass cbtn" id="zoomB" aria-label="Zoom">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg>
+    </button>
+  </div>
+
+  <div class="lower">
+    <div class="modes"><div class="mtrack" id="mtrack">
+      <span>SIRI</span><span>SLO-MO</span><span>CINEMATIC</span><span>VIDEO</span><span class="sel">PHOTO</span><span>PORTRAIT</span><span>PANO</span>
+    </div></div>
+    <div class="controls">
+      <button id="thumb" aria-label="Last photo"></button>
+      <button id="shutter" aria-label="Take photo"><i></i></button>
+      <button class="cbtn glass" id="flipB" aria-label="Switch camera">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11a7.5 7.5 0 0 1 13-4.6L19.5 8.5"/><path d="M19.5 3.8v4.7h-4.7"/><path d="M19.5 13a7.5 7.5 0 0 1-13 4.6L4.5 15.5"/><path d="M4.5 20.2v-4.7h4.7"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="perm" hidden>
+  <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.4"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.6-2h5.8l1.6 2h2A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="4"/></svg>
+  <p>Camera needs access to show the viewfinder.</p>
+  <button id="permB">Allow Camera</button>
+</div>
+
+<div id="viewer" hidden>
+  <div class="vh"><button id="vClose" class="glass">Done</button><span class="vt" id="vTime"></span><button id="vShare" class="glass">Share</button></div>
+  <div class="vb"><img id="vImg" alt=""></div>
+</div>
+
+<div id="set" hidden>
+  <div class="sh"><b>Settings</b><button class="nbtn" id="setClose">Done</button></div>
+  <div id="list"></div>
+  <div class="ver" id="ver"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const VERSION = 'camera v1.0';
+const $ = s => document.querySelector(s);
+const KEY = 'aura.camera.v1';
+
+/* ================= settings ================= */
+const DEF = {
+  rank: 'A', suit: 'S', custom: null, useCustom: false,
+  timer: 5, timerStart: 'detect', removeStyle: 'fade', fade: 600, autoRearm: true,
+  band: 55, confirm: 3, scale: 103, light: true, soft: 0.4, debug: false,
+  facing: 'user', mirror: true, sound: true
+};
+const S = Object.assign({}, DEF);
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+/* ================= card drawing ================= */
+const TW = 500, TH = 700;            // texture size
+const CW = 250, CH = 350;            // CSS size of #card
+const RED = '#c8102e', BLK = '#111';
+
+function suitPath(c, s) { // unit suit centered at 0,0, about 1 tall
+  c.beginPath();
+  if (s === 'D') {
+    c.moveTo(0, -.5); c.quadraticCurveTo(.2, -.22, .4, 0); c.quadraticCurveTo(.2, .22, 0, .5);
+    c.quadraticCurveTo(-.2, .22, -.4, 0); c.quadraticCurveTo(-.2, -.22, 0, -.5);
+  } else if (s === 'H') {
+    c.moveTo(0, .5);
+    c.bezierCurveTo(-.15, .32, -.5, .1, -.5, -.2);
+    c.bezierCurveTo(-.5, -.42, -.35, -.5, -.25, -.5);
+    c.bezierCurveTo(-.1, -.5, 0, -.4, 0, -.28);
+    c.bezierCurveTo(0, -.4, .1, -.5, .25, -.5);
+    c.bezierCurveTo(.35, -.5, .5, -.42, .5, -.2);
+    c.bezierCurveTo(.5, .1, .15, .32, 0, .5);
+  } else if (s === 'S') {
+    c.moveTo(0, -.5);
+    c.bezierCurveTo(.15, -.3, .5, -.1, .5, .15);
+    c.bezierCurveTo(.5, .33, .36, .42, .24, .42);
+    c.bezierCurveTo(.12, .42, .05, .36, .03, .3);
+    c.bezierCurveTo(.05, .4, .1, .47, .18, .5);
+    c.lineTo(-.18, .5);
+    c.bezierCurveTo(-.1, .47, -.05, .4, -.03, .3);
+    c.bezierCurveTo(-.05, .36, -.12, .42, -.24, .42);
+    c.bezierCurveTo(-.36, .42, -.5, .33, -.5, .15);
+    c.bezierCurveTo(-.5, -.1, -.15, -.3, 0, -.5);
+  } else { // club
+    c.arc(0, -.24, .22, 0, Math.PI * 2);
+    c.moveTo(-.04, .1); c.arc(-.25, .1, .21, 0, Math.PI * 2);
+    c.moveTo(.46, .1); c.arc(.25, .1, .21, 0, Math.PI * 2);
+    c.moveTo(-.1, -.05); c.lineTo(.1, -.05); c.lineTo(.1, .15); c.lineTo(-.1, .15);
+    c.moveTo(-.03, .12);
+    c.bezierCurveTo(-.03, .32, -.1, .45, -.18, .5); c.lineTo(.18, .5);
+    c.bezierCurveTo(.1, .45, .03, .32, .03, .12);
+  }
+  c.closePath();
+}
+function pip(c, s, x, y, size, flip) {
+  c.save(); c.translate(x, y); if (flip) c.rotate(Math.PI); c.scale(size, size);
+  c.fillStyle = (s === 'H' || s === 'D') ? RED : BLK; suitPath(c, s); c.fill('nonzero'); c.restore();
+}
+const LAYOUT = {
+  '2': [[.5,0],[.5,1]], '3': [[.5,0],[.5,.5],[.5,1]],
+  '4': [[0,0],[1,0],[0,1],[1,1]], '5': [[0,0],[1,0],[.5,.5],[0,1],[1,1]],
+  '6': [[0,0],[1,0],[0,.5],[1,.5],[0,1],[1,1]],
+  '7': [[0,0],[1,0],[.5,.25],[0,.5],[1,.5],[0,1],[1,1]],
+  '8': [[0,0],[1,0],[.5,.25],[0,.5],[1,.5],[.5,.75],[0,1],[1,1]],
+  '9': [[0,0],[1,0],[0,1/3],[1,1/3],[.5,.5],[0,2/3],[1,2/3],[0,1],[1,1]],
+  '10':[[0,0],[1,0],[.5,1/6],[0,1/3],[1,1/3],[0,2/3],[1,2/3],[.5,5/6],[0,1],[1,1]]
+};
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function courtHalf(c, rank, suit, fw, hh) {
+  const red = (suit === 'H' || suit === 'D');
+  const BLUE = '#1f4aa8', YEL = '#e9b324', RD = '#c8102e', SKIN = '#f7dcb4';
+  c.lineWidth = 2.2; c.strokeStyle = '#111'; c.lineJoin = 'round';
+  // robe
+  c.beginPath(); c.moveTo(fw*.1, hh); c.lineTo(fw*.9, hh); c.lineTo(fw*.78, hh*.56); c.lineTo(fw*.22, hh*.56); c.closePath();
+  c.fillStyle = red ? RD : BLUE; c.fill(); c.stroke();
+  // stripes
+  c.fillStyle = YEL;
+  for (let i = 0; i < 3; i++) { const y = hh*(.64 + i*.12); c.beginPath(); c.rect(fw*(.2 - i*.03), y, fw*(.6 + i*.06), hh*.04); c.fill(); c.stroke(); }
+  // collar
+  c.beginPath(); c.moveTo(fw*.3, hh*.56); c.lineTo(fw*.5, hh*.72); c.lineTo(fw*.7, hh*.56); c.closePath();
+  c.fillStyle = red ? BLUE : RD; c.fill(); c.stroke();
+  // hair
+  c.beginPath(); c.ellipse(fw*.5, hh*.38, fw*.2, hh*.2, 0, 0, Math.PI*2); c.fillStyle = (rank === 'Q') ? YEL : '#6b3a1a'; c.fill(); c.stroke();
+  // face
+  c.beginPath(); c.ellipse(fw*.5, hh*.38, fw*.13, hh*.15, 0, 0, Math.PI*2); c.fillStyle = SKIN; c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(fw*.44, hh*.35); c.lineTo(fw*.47, hh*.35); c.moveTo(fw*.53, hh*.35); c.lineTo(fw*.56, hh*.35);
+  c.moveTo(fw*.5, hh*.37); c.lineTo(fw*.49, hh*.42); c.lineTo(fw*.51, hh*.42); c.moveTo(fw*.46, hh*.46); c.quadraticCurveTo(fw*.5, hh*.48, fw*.54, hh*.46); c.stroke();
+  if (rank === 'K') { c.beginPath(); c.moveTo(fw*.4, hh*.5); c.quadraticCurveTo(fw*.5, hh*.62, fw*.6, hh*.5); c.fillStyle = '#6b3a1a'; c.fill(); c.stroke(); }
+  // headwear
+  c.beginPath();
+  if (rank === 'J') { c.moveTo(fw*.3, hh*.26); c.quadraticCurveTo(fw*.5, hh*.02, fw*.72, hh*.24); c.lineTo(fw*.3, hh*.26); c.fillStyle = RD; }
+  else { const y0 = hh*.24, y1 = hh*.06; c.moveTo(fw*.34, y0); c.lineTo(fw*.34, y1+hh*.04); c.lineTo(fw*.42, y0-hh*.07); c.lineTo(fw*.5, y1); c.lineTo(fw*.58, y0-hh*.07); c.lineTo(fw*.66, y1+hh*.04); c.lineTo(fw*.66, y0); c.closePath(); c.fillStyle = YEL; }
+  c.fill(); c.stroke();
+  // prop
+  c.save();
+  if (rank === 'K') { c.beginPath(); c.rect(fw*.8, hh*.08, fw*.04, hh*.7); c.fillStyle = '#d9d9d9'; c.fill(); c.stroke(); c.beginPath(); c.rect(fw*.74, hh*.62, fw*.16, hh*.04); c.fillStyle = YEL; c.fill(); c.stroke(); }
+  else if (rank === 'Q') { c.beginPath(); c.arc(fw*.2, hh*.5, fw*.05, 0, Math.PI*2); c.fillStyle = RD; c.fill(); c.stroke(); c.beginPath(); c.moveTo(fw*.2, hh*.55); c.lineTo(fw*.24, hh*.8); c.stroke(); }
+  else { c.beginPath(); c.rect(fw*.17, hh*.1, fw*.03, hh*.75); c.fillStyle = '#8a5a2b'; c.fill(); c.stroke(); }
+  c.restore();
+  pip(c, suit, fw*.15, hh*.13, fw*.13, false);
+}
+function drawCard(c, rank, suit) {
+  c.clearRect(0, 0, TW, TH);
+  c.save(); rr(c, 0, 0, TW, TH, 24); c.clip();
+  c.fillStyle = '#fdfdfb'; c.fillRect(0, 0, TW, TH);
+  const red = (suit === 'H' || suit === 'D'); const col = red ? RED : BLK;
+  // corner indices
+  const idx = (flip) => {
+    c.save(); if (flip) { c.translate(TW, TH); c.rotate(Math.PI); }
+    c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    const ten = rank === '10';
+    c.font = `700 ${ten ? 58 : 66}px "Times New Roman",Georgia,serif`;
+    if (ten) { c.save(); c.translate(48, 82); c.scale(.78, 1); c.fillText('10', 0, 0); c.restore(); }
+    else c.fillText(rank, 48, 84);
+    pip(c, suit, 48, 122, 44, false);
+    c.restore();
+  };
+  idx(false); idx(true);
+  if (rank === 'A') {
+    pip(c, suit, TW/2, TH/2, suit === 'S' ? 210 : 120, false);
+  } else if (LAYOUT[rank]) {
+    const cx = [TW*.31, TW*.5, TW*.69];
+    for (const [px, py] of LAYOUT[rank]) {
+      const x = px === 0 ? cx[0] : px === 1 ? cx[2] : cx[1];
+      const y = TH*.2 + py*TH*.6;
+      pip(c, suit, x, y, 92, py > .5);
+    }
+  } else { // J Q K
+    const fx = TW*.19, fy = TH*.14, fw = TW*.62, fh = TH*.72;
+    c.save(); c.beginPath(); c.rect(fx, fy, fw, fh); c.clip();
+    c.fillStyle = '#fffdf6'; c.fillRect(fx, fy, fw, fh);
+    c.save(); c.translate(fx, fy); courtHalf(c, rank, suit, fw, fh/2); c.restore();
+    c.save(); c.translate(fx + fw, fy + fh); c.rotate(Math.PI); courtHalf(c, rank, suit, fw, fh/2); c.restore();
+    c.restore();
+    c.lineWidth = 3; c.strokeStyle = col; c.strokeRect(fx, fy, fw, fh);
+    c.beginPath(); c.moveTo(fx, fy + fh/2); c.lineTo(fx + fw, fy + fh/2); c.lineWidth = 2; c.strokeStyle = '#111'; c.stroke();
+  }
+  c.restore();
+}
+
+const cardCv = $('#cardCv'), cardCtx = cardCv.getContext('2d');
+let customImg = null;
+function loadCustom() {
+  return new Promise(res => {
+    if (!S.custom) { customImg = null; return res(); }
+    const im = new Image(); im.onload = () => { customImg = im; res(); }; im.onerror = () => { customImg = null; res(); }; im.src = S.custom;
+  });
+}
+function renderTexture(target) {
+  const c = target.getContext('2d');
+  if (S.useCustom && customImg) {
+    c.clearRect(0, 0, TW, TH); c.save(); rr(c, 0, 0, TW, TH, 24); c.clip();
+    const s = Math.max(TW / customImg.width, TH / customImg.height);
+    c.drawImage(customImg, (TW - customImg.width*s)/2, (TH - customImg.height*s)/2, customImg.width*s, customImg.height*s);
+    c.restore();
+  } else drawCard(c, S.rank, S.suit);
+}
+function refreshCard() { renderTexture(cardCv); const p = $('#prev'); if (p) renderTexture(p); }
+
+/* ================= camera ================= */
+const video = $('#video'), stage = $('#stage'), vf = $('#vf');
+const card = $('#card'), cardWrap = $('#cardWrap'), tint = $('#tint'), dbg = $('#dbg'), dbgTxt = $('#dbgTxt');
+let stream = null;
+function applyMirror() { stage.classList.toggle('mirror', S.facing === 'user' && S.mirror); }
+async function startCam() {
+  try {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: S.facing, width: { ideal: 1280 }, height: { ideal: 960 } } });
+    video.srcObject = stream; await video.play().catch(() => {});
+    $('#perm').hidden = true; applyMirror();
+  } catch (e) { $('#perm').hidden = false; }
+}
+$('#permB').onclick = startCam;
+
+/* ================= card detection ================= */
+const AMAX = 200;
+const ac = document.createElement('canvas');
+const actx = ac.getContext('2d', { willReadFrequently: true });
+let W = 0, H = 0, N = 0, lab, mask, L, Sa, stk;
+function polyArea(p) { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0]*q[1] - q[0]*p[i][1]; } return a / 2; }
+function hull(pts) {
+  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (o, a, b) => (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0]);
+  const lo = [], up = [];
+  for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length-2], lo[lo.length-1], p) <= 0) lo.pop(); lo.push(p); }
+  for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (up.length >= 2 && cr(up[up.length-2], up[up.length-1], p) <= 0) up.pop(); up.push(p); }
+  up.pop(); lo.pop(); return lo.concat(up);
+}
+function toQuad(h) { // drop the least important hull vertex until 4 remain
+  const p = h.slice();
+  while (p.length > 4) {
+    let bi = 0, bv = Infinity;
+    for (let i = 0; i < p.length; i++) {
+      const a = p[(i - 1 + p.length) % p.length], b = p[i], c = p[(i + 1) % p.length];
+      const v = Math.abs((b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0]));
+      if (v < bv) { bv = v; bi = i; }
+    }
+    p.splice(bi, 1);
+  }
+  return p;
+}
+const dist = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
+function detect() {
+  const vw = video.videoWidth, vh = video.videoHeight; if (!vw || !vh) return null;
+  const k = AMAX / Math.max(vw, vh), w = Math.round(vw*k), h = Math.round(vh*k);
+  if (w !== W || h !== H) { W = ac.width = w; H = ac.height = h; N = W*H; lab = new Int32Array(N); mask = new Uint8Array(N); L = new Uint8Array(N); Sa = new Uint8Array(N); stk = new Int32Array(N); }
+  actx.drawImage(video, 0, 0, W, H);
+  const d = actx.getImageData(0, 0, W, H).data;
+  const hist = new Uint32Array(256); let sum = 0;
+  for (let i = 0, j = 0; i < N; i++, j += 4) {
+    const r = d[j], g = d[j+1], b = d[j+2]; const l = (r*77 + g*150 + b*29) >> 8;
+    L[i] = l; hist[l]++; sum += l; Sa[i] = Math.max(r, g, b) - Math.min(r, g, b);
+  }
+  const mean = sum / N; let acc = 0, p98 = 255;
+  for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc > N*.02) { p98 = v; break; } }
+  const thr = Math.max(mean + 15, p98 - S.band, 70), satMax = 40 + S.band*.4;
+  for (let i = 0; i < N; i++) mask[i] = (L[i] >= thr && Sa[i] <= satMax) ? 1 : 0;
+  lab.fill(0);
+  const comps = []; let nl = 0;
+  for (let i = 0; i < N; i++) {
+    if (!mask[i] || lab[i]) continue;
+    nl++; let sp = 0; stk[sp++] = i; lab[i] = nl;
+    let area = 0, minx = W, maxx = 0, miny = H, maxy = 0, rs = 0, gs = 0, bs = 0;
+    while (sp) {
+      const p = stk[--sp], x = p % W, y = (p / W) | 0; area++;
+      if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y;
+      const j = p*4; rs += d[j]; gs += d[j+1]; bs += d[j+2];
+      if (x > 0 && mask[p-1] && !lab[p-1]) { lab[p-1] = nl; stk[sp++] = p-1; }
+      if (x < W-1 && mask[p+1] && !lab[p+1]) { lab[p+1] = nl; stk[sp++] = p+1; }
+      if (y > 0 && mask[p-W] && !lab[p-W]) { lab[p-W] = nl; stk[sp++] = p-W; }
+      if (y < H-1 && mask[p+W] && !lab[p+W]) { lab[p+W] = nl; stk[sp++] = p+W; }
+    }
+    if (area > N*.004 && maxx - minx >= 10 && maxy - miny >= 10 && minx > 0 && miny > 0 && maxx < W-1 && maxy < H-1)
+      comps.push({ id: nl, area, minx, maxx, miny, maxy, rs, gs, bs });
+  }
+  comps.sort((a, b) => b.area - a.area);
+  let best = null;
+  for (const c of comps.slice(0, 4)) {
+    const pts = [];
+    for (let y = c.miny; y <= c.maxy; y++) {
+      let lo = -1, hi = -1; const o = y*W;
+      for (let x = c.minx; x <= c.maxx; x++) if (lab[o + x] === c.id) { if (lo < 0) lo = x; hi = x; }
+      if (lo >= 0) pts.push([lo, y], [hi + 1, y], [lo, y + 1], [hi + 1, y + 1]);
+    }
+    if (pts.length < 8) continue;
+    const hl = hull(pts); if (hl.length < 4) continue;
+    const ha = Math.abs(polyArea(hl));
+    if (ha < N*.01 || ha > N*.75 || c.area / ha < .3) continue;
+    const q = toQuad(hl); const qa = Math.abs(polyArea(q));
+    if (qa / ha < .9) continue;
+    const s = [0, 1, 2, 3].map(i => dist(q[i], q[(i+1) % 4]));
+    if (Math.min(...s) < 8) continue;
+    const a = (s[0] + s[2]) / 2, b = (s[1] + s[3]) / 2, r = Math.min(a, b) / Math.max(a, b);
+    if (r < .55 || r > .88) continue;
+    if (Math.min(s[0], s[2]) / Math.max(s[0], s[2]) < .6 || Math.min(s[1], s[3]) / Math.max(s[1], s[3]) < .6) continue;
+    if (!best || ha > best.ha) best = { q, ha, tint: [c.rs / c.area, c.gs / c.area, c.bs / c.area], thr };
+  }
+  if (best) best.thr = thr; return best || { none: true, thr };
+}
+
+/* ================= geometry / overlay ================= */
+let vfRect = vf.getBoundingClientRect();
+addEventListener('resize', () => { vfRect = vf.getBoundingClientRect(); });
+function toDisplay(q) {
+  const vw = video.videoWidth, vh = video.videoHeight, r = vfRect;
+  const s = Math.max(r.width / vw, r.height / vh), ox = (r.width - vw*s) / 2, oy = (r.height - vh*s) / 2, k = vw / W;
+  return q.map(([x, y]) => [x*k*s + ox, y*k*s + oy]);
+}
+function orderQuad(q, prev) {
+  if (polyArea(q) < 0) q = q.slice().reverse();               // clockwise on screen (y down)
+  const sl = i => dist(q[i], q[(i + 1) % 4]);
+  const st = (sl(0) + sl(2) > sl(1) + sl(3)) ? 1 : 0;          // first edge = short (top) edge
+  const cands = [st, st + 2].map(o => [0, 1, 2, 3].map(i => q[(o + i) % 4]));
+  if (prev) {
+    const cost = c => c.reduce((t, p, i) => t + dist(p, prev[i]), 0);
+    return cost(cands[0]) <= cost(cands[1]) ? cands[0] : cands[1];
+  }
+  const top = c => c[0][1] + c[1][1];
+  return top(cands[0]) <= top(cands[1]) ? cands[0] : cands[1];
+}
+function grow(q, f) {
+  const cx = q.reduce((t, p) => t + p[0], 0) / 4, cy = q.reduce((t, p) => t + p[1], 0) / 4;
+  return q.map(([x, y]) => [cx + (x - cx)*f, cy + (y - cy)*f]);
+}
+function homog(P) { // unit square -> quad P [TL,TR,BR,BL]
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = P;
+  const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
+  const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+  let g = 0, h = 0;
+  if (Math.abs(dx3) > 1e-9 || Math.abs(dy3) > 1e-9) {
+    const den = dx1*dy2 - dx2*dy1;
+    g = (dx3*dy2 - dx2*dy3) / den; h = (dx1*dy3 - dx3*dy1) / den;
+  }
+  return { a: x1 - x0 + g*x1, b: x3 - x0 + h*x3, c: x0, d: y1 - y0 + g*y1, e: y3 - y0 + h*y3, f: y0, g, h };
+}
+function mapH(m, u, v) { const z = m.g*u + m.h*v + 1; return [(m.a*u + m.b*v + m.c) / z, (m.d*u + m.e*v + m.f) / z]; }
+function setCardTransform(P) {
+  const m = homog(P);
+  card.style.transform = `matrix3d(${m.a/CW},${m.d/CW},0,${m.g/CW},${m.b/CH},${m.e/CH},0,${m.h/CH},0,0,1,0,${m.c},${m.f},0,1)`;
+}
+let tintC = [255, 255, 255];
+function setTint(t) {
+  if (!S.light) { tint.style.background = '#fff'; tintC = [255, 255, 255]; return; }
+  tintC = tintC.map((v, i) => v + (Math.min(255, t[i]*1.04) - v)*.25);
+  tint.style.background = `rgb(${tintC.map(Math.round).join(',')})`;
+}
+function applyLook() { card.style.filter = S.soft > 0 ? `blur(${S.soft}px)` : 'none'; }
+
+/* ================= trick state ================= */
+let state = 'armed';      // armed -> active -> removing -> spent
+let confirmN = 0, lostN = 0, sm = null, seenAt = 0, timerId = null, shown = false, flickerIds = [];
+function showCard(on) { if (on !== shown) { shown = on; card.style.opacity = on ? 1 : 0; } }
+function wrapOpacity(v, ms) { cardWrap.style.transition = ms ? `opacity ${ms}ms ease` : 'none'; cardWrap.style.opacity = v; }
+function activate() { state = 'active'; wrapOpacity(1, 0); if (S.timerStart === 'detect') startTimer(); }
+function startTimer() { if (S.timer > 0 && !timerId) timerId = setTimeout(removeOverlay, S.timer*1000); }
+function clearTimers() { clearTimeout(timerId); timerId = null; flickerIds.forEach(clearTimeout); flickerIds = []; }
+function removeOverlay() {
+  clearTimers(); if (state !== 'active') return;
+  state = 'removing';
+  if (S.removeStyle === 'instant') { wrapOpacity(0, 0); state = 'spent'; }
+  else if (S.removeStyle === 'flicker') {
+    const seq = [70, 50, 110, 40, 90, 60, 140]; let t = 0, v = 0;
+    seq.forEach(d => { t += d; const vv = v; flickerIds.push(setTimeout(() => wrapOpacity(vv, 0), t)); v = 1 - v; });
+    flickerIds.push(setTimeout(() => { wrapOpacity(0, 0); state = 'spent'; }, t + 60));
+  } else { wrapOpacity(0, S.fade); flickerIds.push(setTimeout(() => { state = 'spent'; }, S.fade)); }
+}
+function rearm() { clearTimers(); state = 'armed'; confirmN = 0; wrapOpacity(1, 0); showCard(false); }
+
+let lastT = 0;
+function loop(t) {
+  requestAnimationFrame(loop);
+  if (t - lastT < 30 || !video.videoWidth || !$('#set').hidden) return;
+  lastT = t;
+  const det = detect(); if (!det) return;
+  if (!det.none) {
+    seenAt = t; lostN = 0; confirmN++;
+    let q = orderQuad(toDisplay(det.q), sm);
+    if (sm) {
+      const jump = q.reduce((a, p, i) => a + dist(p, sm[i]), 0) / 4;
+      sm = jump > vfRect.width*.25 ? q : sm.map((p, i) => [p[0] + (q[i][0] - p[0])*.55, p[1] + (q[i][1] - p[1])*.55]);
+    } else sm = q;
+    if (state === 'armed' && confirmN >= S.confirm) activate();
+    if (state === 'active' || state === 'removing') {
+      setCardTransform(grow(sm, S.scale / 100)); setTint(det.tint);
+      if (confirmN >= Math.min(2, S.confirm)) showCard(true);
+    }
+  } else {
+    confirmN = 0; lostN++;
+    if (lostN > 6) { showCard(false); sm = null; }
+    if (state === 'spent' && S.autoRearm && t - seenAt > 2000) rearm();
+  }
+  if (S.debug) {
+    dbg.innerHTML = sm ? `<polygon points="${grow(sm, S.scale/100).map(p => p.join(',')).join(' ')}" fill="none" stroke="#ff0" stroke-width="2"/><circle cx="${sm[0][0]}" cy="${sm[0][1]}" r="5" fill="#f0f"/>` : '';
+    dbgTxt.textContent = `${state}${timerId ? ' (timer)' : ''}\nthr ${Math.round(det.thr)}  ${det.none ? 'no card' : 'card'}`;
+  } else if (dbg.innerHTML) { dbg.innerHTML = ''; dbgTxt.textContent = ''; }
+}
+
+/* ================= photo ================= */
+let lastPhoto = null;
+function solve3(s, dv) { // affine coeffs so that a*x + b*y + c = dv for 3 source points
+  const [[x0, y0], [x1, y1], [x2, y2]] = s;
+  const det = x0*(y1 - y2) - y0*(x1 - x2) + (x1*y2 - x2*y1);
+  const a = (dv[0]*(y1 - y2) - y0*(dv[1] - dv[2]) + (dv[1]*y2 - dv[2]*y1)) / det;
+  const b = (x0*(dv[1] - dv[2]) - dv[0]*(x1 - x2) + (x1*dv[2] - x2*dv[1])) / det;
+  const c = (x0*(y1*dv[2] - y2*dv[1]) - y0*(x1*dv[2] - x2*dv[1]) + dv[0]*(x1*y2 - x2*y1)) / det;
+  return [a, b, c];
+}
+function tri(ctx, img, s, d) {
+  const cx = (d[0][0] + d[1][0] + d[2][0]) / 3, cy = (d[0][1] + d[1][1] + d[2][1]) / 3;
+  ctx.save(); ctx.beginPath();
+  d.forEach((p, i) => { const x = p[0] + (p[0] - cx)*.06, y = p[1] + (p[1] - cy)*.06; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+  ctx.closePath(); ctx.clip();
+  const X = solve3(s, d.map(p => p[0])), Y = solve3(s, d.map(p => p[1]));
+  ctx.transform(X[0], Y[0], X[1], Y[1], X[2], Y[2]);
+  ctx.drawImage(img, 0, 0); ctx.restore();
+}
+function drawWarp(ctx, img, P, alpha) {
+  const m = homog(P), n = 12, iw = img.width, ih = img.height;
+  ctx.save(); ctx.globalAlpha = alpha;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const u0 = i/n, u1 = (i+1)/n, v0 = j/n, v1 = (j+1)/n;
+    const s00 = [u0*iw, v0*ih], s10 = [u1*iw, v0*ih], s11 = [u1*iw, v1*ih], s01 = [u0*iw, v1*ih];
+    const d00 = mapH(m, u0, v0), d10 = mapH(m, u1, v0), d11 = mapH(m, u1, v1), d01 = mapH(m, u0, v1);
+    tri(ctx, img, [s00, s10, s11], [d00, d10, d11]);
+    tri(ctx, img, [s00, s11, s01], [d00, d11, d01]);
+  }
+  ctx.restore();
+}
+function shutterSound() {
+  if (!S.sound) return;
+  try {
+    const A = shutterSound.ac || (shutterSound.ac = new (window.AudioContext || window.webkitAudioContext)());
+    [0, .07].forEach((t0, k) => {
+      const len = Math.floor(A.sampleRate*.045), buf = A.createBuffer(1, len, A.sampleRate), ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = (Math.random()*2 - 1)*Math.pow(1 - i/len, 3);
+      const src = A.createBufferSource(); src.buffer = buf;
+      const f = A.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = k ? 2600 : 3400; f.Q.value = .9;
+      const g = A.createGain(); g.gain.value = k ? .5 : .8;
+      src.connect(f).connect(g).connect(A.destination); src.start(A.currentTime + t0);
+    });
+  } catch (e) {}
+}
+function capture() {
+  if (!video.videoWidth) return;
+  const r = vfRect, outW = Math.min(1440, Math.round(r.width*(devicePixelRatio || 2))), k = outW / r.width;
+  const c = document.createElement('canvas'); c.width = outW; c.height = Math.round(r.height*k);
+  const ctx = c.getContext('2d');
+  ctx.save();
+  if (stage.classList.contains('mirror')) { ctx.translate(c.width, 0); ctx.scale(-1, 1); }
+  ctx.scale(k, k);
+  const vw = video.videoWidth, vh = video.videoHeight, s = Math.max(r.width / vw, r.height / vh);
+  ctx.drawImage(video, (r.width - vw*s) / 2, (r.height - vh*s) / 2, vw*s, vh*s);
+  const op = shown ? parseFloat(getComputedStyle(cardWrap).opacity) : 0;
+  if (op > .01 && sm) {
+    const tex = document.createElement('canvas'); tex.width = TW; tex.height = TH; renderTexture(tex);
+    if (S.light) { const t = tex.getContext('2d'); t.globalCompositeOperation = 'multiply'; t.fillStyle = `rgb(${tintC.map(Math.round).join(',')})`; t.fillRect(0, 0, TW, TH); t.globalCompositeOperation = 'destination-in'; const m = document.createElement('canvas'); m.width = TW; m.height = TH; renderTexture(m); t.drawImage(m, 0, 0); }
+    if (S.soft > 0) ctx.filter = `blur(${S.soft}px)`;
+    drawWarp(ctx, tex, grow(sm, S.scale / 100), op);
+    ctx.filter = 'none';
+  }
+  ctx.restore();
+  lastPhoto = c.toDataURL('image/jpeg', .92);
+  const im = new Image(); im.src = lastPhoto; im.style.transform = 'scale(1.3)';
+  const th = $('#thumb'); th.innerHTML = ''; th.appendChild(im); requestAnimationFrame(() => requestAnimationFrame(() => { im.style.transform = 'scale(1)'; }));
+  const b = $('#blink'); b.style.transition = 'none'; b.style.opacity = 1;
+  requestAnimationFrame(() => { b.style.transition = 'opacity .18s'; b.style.opacity = 0; });
+  shutterSound();
+}
+$('#shutter').onclick = () => { capture(); if (state === 'active' && S.timerStart === 'photo') startTimer(); };
+$('#thumb').onclick = () => {
+  if (!lastPhoto) return;
+  $('#vImg').src = lastPhoto;
+  $('#vTime').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  $('#viewer').hidden = false;
+};
+$('#vClose').onclick = () => { $('#viewer').hidden = true; };
+$('#vShare').onclick = async () => {
+  try { const blob = await (await fetch(lastPhoto)).blob(); const f = new File([blob], 'IMG_' + Date.now() + '.jpg', { type: 'image/jpeg' }); await navigator.share({ files: [f] }); } catch (e) {}
+};
+
+/* ================= camera buttons (secret controls) ================= */
+let flashOn = false, liveOn = true;
+$('#flashSlash').style.display = 'block';
+$('#liveSlash').style.display = 'none';
+$('#flashB').onclick = () => { // looks like flash toggle; removes overlay now
+  flashOn = !flashOn; $('#flashSlash').style.display = flashOn ? 'none' : 'block';
+  $('#flashB svg').setAttribute('stroke', flashOn ? '#ffd60a' : '#fff');
+  if (state === 'active') removeOverlay();
+};
+$('#liveB').onclick = () => { // looks like Live toggle; re-arms the trick
+  liveOn = !liveOn; $('#liveSlash').style.display = liveOn ? 'none' : 'block';
+  rearm();
+};
+$('#flipB').onclick = async () => {
+  stage.classList.add('flip'); S.facing = S.facing === 'user' ? 'environment' : 'user'; save();
+  sm = null; showCard(false); await startCam(); setTimeout(() => stage.classList.remove('flip'), 250);
+};
+$('#zoomB').onclick = () => {};
+// mode strip: centre PHOTO
+function centreModes() { const tr = $('#mtrack'), sel = tr.querySelector('.sel'); tr.style.transform = `translateX(${innerWidth/2 - sel.offsetLeft - sel.offsetWidth/2}px)`; }
+centreModes(); addEventListener('resize', centreModes);
+
+// hold the top centre pill for 1 s -> settings
+let holdT = null;
+const mb = $('#moreB');
+mb.addEventListener('pointerdown', () => { holdT = setTimeout(() => { holdT = null; openSettings(); }, 1000); });
+['pointerup', 'pointerleave', 'pointercancel'].forEach(e => mb.addEventListener(e, () => { clearTimeout(holdT); holdT = null; }));
+mb.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ================= settings UI ================= */
+const list = $('#list');
+function el(tag, attrs = {}, html = '') { const e = document.createElement(tag); Object.assign(e, attrs); if (html) e.innerHTML = html; return e; }
+function section(title, icon, build) {
+  const sec = el('div', { className: 'sec' });
+  const hd = el('button', { className: 'hd' }, `<span class="ic">${icon}</span>${title}<span class="ch">›</span>`);
+  const bd = el('div', { className: 'bd' });
+  hd.onclick = () => { const o = sec.classList.contains('open'); list.querySelectorAll('.sec').forEach(s => s.classList.remove('open')); if (!o) sec.classList.add('open'); };
+  build(bd); sec.append(hd, bd); list.appendChild(sec); return sec;
+}
+function slider(p, label, key, min, max, step, fmt, hint) {
+  const row = el('div', { className: 'row' }, `<label>${label}${hint ? `<small>${hint}</small>` : ''}</label>`);
+  const v = el('span', { className: 'val' }); row.appendChild(v);
+  const wrap = el('div', { className: 'rng' }); const r = el('input', { type: 'range', min, max, step, value: S[key] });
+  const upd = () => { v.textContent = fmt(S[key]); };
+  r.oninput = () => { S[key] = parseFloat(r.value); upd(); save(); applyLook(); };
+  wrap.appendChild(r); upd(); p.append(row, wrap);
+}
+function toggle(p, label, key, hint, after) {
+  const row = el('div', { className: 'row' }, `<label>${label}${hint ? `<small>${hint}</small>` : ''}</label>`);
+  const t = el('button', { className: 'tg' + (S[key] ? ' on' : '') }, '<i></i>');
+  t.onclick = () => { S[key] = !S[key]; t.classList.toggle('on', S[key]); save(); after && after(); };
+  row.appendChild(t); p.appendChild(row);
+}
+function seg(p, label, key, opts, after) {
+  if (label) p.appendChild(el('div', { className: 'lbl' }, label));
+  const s = el('div', { className: 'seg' });
+  opts.forEach(([v, t]) => { const b = el('button', { className: S[key] === v ? 'on' : '' }, t); b.onclick = () => { S[key] = v; s.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); save(); after && after(); }; s.appendChild(b); });
+  p.appendChild(s);
+}
+function buildSettings() {
+  list.innerHTML = '';
+  section('Force card', '🂡', p => {
+    p.appendChild(el('div', { className: 'lbl' }, 'Value'));
+    const rg = el('div', { className: 'grid ranks' });
+    ['A','2','3','4','5','6','7','8','9','10','J','Q','K'].forEach(r => { const b = el('button', { className: 'chip' + (S.rank === r ? ' on' : '') }, r); b.onclick = () => { S.rank = r; S.useCustom = false; save(); buildSettings(); openSec(0); refreshCard(); }; rg.appendChild(b); });
+    p.appendChild(rg);
+    p.appendChild(el('div', { className: 'lbl' }, 'Suit'));
+    const sg = el('div', { className: 'grid suits' });
+    [['S','♠'],['H','♥'],['C','♣'],['D','♦']].forEach(([k, g]) => { const b = el('button', { className: 'chip' + ((k === 'H' || k === 'D') ? ' red' : '') + (S.suit === k ? ' on' : '') }, g); b.onclick = () => { S.suit = k; S.useCustom = false; save(); buildSettings(); openSec(0); refreshCard(); }; sg.appendChild(b); });
+    p.appendChild(sg);
+    const pw = el('div', { className: 'prevWrap' });
+    const pc = el('canvas', { id: 'prev', width: TW, height: TH });
+    const side = el('div', { className: 'side' });
+    const file = el('input', { type: 'file', accept: 'image/*', hidden: true });
+    const up = el('button', { className: 'nbtn' }, 'Use photo of a card');
+    up.onclick = () => file.click();
+    file.onchange = () => {
+      const f = file.files[0]; if (!f) return;
+      const im = new Image(); im.onload = () => {
+        const c = document.createElement('canvas'); c.width = 400; c.height = 560;
+        const s = Math.max(400 / im.width, 560 / im.height); c.getContext('2d').drawImage(im, (400 - im.width*s)/2, (560 - im.height*s)/2, im.width*s, im.height*s);
+        S.custom = c.toDataURL('image/jpeg', .85); S.useCustom = true; save(); loadCustom().then(() => { buildSettings(); openSec(0); refreshCard(); });
+        URL.revokeObjectURL(im.src);
+      }; im.src = URL.createObjectURL(f);
+    };
+    side.append(up, file);
+    if (S.custom) {
+      const tg = el('div');
+      toggle(tg, 'Use my photo', 'useCustom', 'Off = drawn card above', () => refreshCard());
+      const clr = el('button', { className: 'nbtn' }, 'Remove photo');
+      clr.onclick = () => { S.custom = null; S.useCustom = false; customImg = null; save(); buildSettings(); openSec(0); refreshCard(); };
+      side.append(tg, clr);
+    } else side.appendChild(el('small', { style: 'color:#8a8d96;font-size:12px' }, 'Crop the photo tight to the card edges, card upright.'));
+    pw.append(pc, side); p.appendChild(pw);
+  });
+  section('Timer', '⏱', p => {
+    slider(p, 'Remove overlay after', 'timer', 0, 30, 1, v => v ? v + ' s' : 'Never', '0 = never (use Flash button)');
+    seg(p, 'Start the timer', 'timerStart', [['detect', 'On card found'], ['photo', 'After photo']]);
+    seg(p, 'Remove style', 'removeStyle', [['fade', 'Fade'], ['instant', 'Instant'], ['flicker', 'Flicker']]);
+    slider(p, 'Fade time', 'fade', 100, 3000, 50, v => (v / 1000).toFixed(2) + ' s');
+    toggle(p, 'Auto re-arm', 'autoRearm', 'Arms again when the card is gone for 2 s');
+  });
+  section('Detection', '🎯', p => {
+    slider(p, 'Sensitivity', 'band', 20, 100, 1, v => Math.round(v), 'Higher = finds the card in darker light');
+    slider(p, 'Frames to confirm', 'confirm', 1, 8, 1, v => v, 'Higher = fewer false hits');
+    slider(p, 'Overlay size', 'scale', 95, 112, .5, v => v.toFixed(1) + '%', 'Grow it to hide the real card edges');
+    slider(p, 'Edge softness', 'soft', 0, 1.5, .1, v => v.toFixed(1) + ' px');
+    toggle(p, 'Match lighting', 'light', 'Tints the card like the real card');
+    toggle(p, 'Show outline (test)', 'debug', 'Yellow outline + state text');
+  });
+  section('Camera', '📷', p => {
+    toggle(p, 'Mirror front camera', 'mirror', 'Like iOS: preview is mirrored', applyMirror);
+    toggle(p, 'Shutter sound', 'sound');
+    seg(p, 'Start with', 'facing', [['user', 'Front'], ['environment', 'Back']], startCam);
+  });
+  section('Help', '❓', p => {
+    p.appendChild(el('div', { className: 'help' }, `
+      <p><b>Open settings:</b> hold the small pill at the top centre for 1 second.</p>
+      <p><b>The effect:</b> the spectator holds a card up to the camera. When the page finds the card, it shows your force card on top of it. The card moves with the real card.</p>
+      <p><b>Timer:</b> after the set time, the overlay goes away and the real card shows again. Start it when the card is found, or after a photo.</p>
+      <p><b>Flash button:</b> removes the overlay now.</p>
+      <p><b>Live button:</b> arms the trick again (also arms itself when the card is gone for 2 s, if Auto re-arm is on).</p>
+      <p><b>Shutter:</b> takes a photo with the overlay in it. Tap the thumbnail to see it. Hold the photo or tap Share to save it.</p>
+      <p><b>Best results:</b> plain, darker background. Hold the card by its edges; fingers on the face show under the overlay. A white sheet of paper can look like a card.</p>
+      <p><b>Realism:</b> use "Use photo of a card" with a photo of a real card from your deck.</p>`));
+  });
+}
+function openSec(i) { const s = list.querySelectorAll('.sec')[i]; s && s.classList.add('open'); refreshCard(); }
+function openSettings() { buildSettings(); refreshCard(); $('#set').hidden = false; }
+$('#setClose').onclick = () => { $('#set').hidden = true; refreshCard(); applyLook(); };
+$('#ver').textContent = VERSION;
+
+/* ================= start ================= */
+loadCustom().then(refreshCard);
+applyLook();
+startCam();
+requestAnimationFrame(loop);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && (!stream || !stream.active)) startCam(); });
+})();
+</script>
+</body>
+</html>
