@@ -185,7 +185,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 <script>
 (() => {
 'use strict';
-const VERSION = 'camera v2.2';
+const VERSION = 'camera v2.3';
 const $ = s => document.querySelector(s);
 const KEY = 'aura.camera.v22';
 
@@ -618,7 +618,15 @@ function buildSettings() {
     pw.append(pc, side); p.appendChild(pw);
   });
   section('Half card pass', '🃏', p => {
-    slider(p, 'Pass time', 'pass', .3, 4, .05, v => v.toFixed(2) + ' s', 'Time from left edge to right edge');
+    p.appendChild(el('div', { className: 'lbl' }, 'Speed'));
+    const sp = el('div', { className: 'seg' });
+    [['Slow', 2.5], ['Normal', 1.2], ['Fast', .6], ['Snap', .3]].forEach(([t, v]) => {
+      const b = el('button', { className: Math.abs(S.pass - v) < .001 ? 'on' : '' }, t);
+      b.onclick = () => { S.pass = v; save(); rebuild('Half card pass'); };
+      sp.appendChild(b);
+    });
+    p.appendChild(sp);
+    slider(p, 'Exact speed (pass time)', 'pass', .2, 5, .05, v => v.toFixed(2) + ' s', 'Lower = faster. Time from the left edge to the right edge');
     slider(p, 'Stop time (timer)', 'hold', 0, 15, .5, v => v ? v + ' s' : 'No stop', 'Stops in the middle, then goes on. Tap Flash again to send it away early');
     slider(p, 'Card size', 'size', 50, 160, 1, v => v + '%', 'Card height vs. the view height');
     slider(p, 'Card height', 'posY', 60, 130, 1, v => v + '%', '100% = card centre on the bottom edge, so half the card shows');
