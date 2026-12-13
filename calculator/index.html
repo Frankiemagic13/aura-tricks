@@ -208,7 +208,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
   <div id="hList"></div>
 </div>
 <div id="sheetBg"></div>
-<div id="sheet" data-hui='{"title":"Calculator","v":"list","roll":"unroll","tabs":[{"n":"Force","i":"calc","s":["force","date","method"]},{"n":"Remainder","i":"routine","s":["remainder"]},{"n":"Audience","i":"people","s":["audience"]},{"n":"Peeks","i":"peek","s":["peeksmith","online","aura peer"]},{"n":"Inject","i":"inject","s":["send to inject","proximity"]},{"n":"Screen","i":"phone","s":["status bar","when the phone"]},{"n":"Code","i":"magic","s":["codebreaker","pin math","birthday scan"]},{"n":"Vanish","i":"vanish","s":["vanish","ragdoll"]},{"n":"Print","i":"print","s":["cosmos"]},{"n":"API","i":"link","s":["calculator api"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"],"x":true}]}'>
+<div id="sheet" data-hui='{"title":"Calculator","v":"list","roll":"unroll","tabs":[{"n":"Force","i":"calc","s":["force","date","method"]},{"n":"Remainder","i":"routine","s":["remainder"]},{"n":"Audience","i":"people","s":["audience"]},{"n":"Peeks","i":"peek","s":["peeksmith","online","aura peer"]},{"n":"Inject","i":"inject","s":["send to inject","proximity"]},{"n":"Screen","i":"phone","s":["status bar","when the phone"]},{"n":"Code","i":"magic","s":["codebreaker","pin math","birthday scan","nines"]},{"n":"Vanish","i":"vanish","s":["vanish","ragdoll"]},{"n":"Print","i":"print","s":["cosmos"]},{"n":"API","i":"link","s":["calculator api"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"],"x":true}]}'>
   <div class="grab"></div>
   <div class="shead"><span></span><b>Settings</b><button class="done" id="done">Done</button></div>
   <div class="seg" id="mode"><button data-v="date">Date &amp; Time</button><button data-v="custom">Custom</button><button data-v="off">Off</button></div>
@@ -251,6 +251,14 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
     <div class="r">Now<span id="pmMath" style="color:rgba(235,235,245,.6)">—</span></div>
   </div>
   <div class="note">Hold <b>+/−</b> (bottom left) for 1 second to turn PIN math on or off. "PIN on" or "PIN off" shows at the top. When you turn PIN math on, the time freezes (the PeekSmith shows it, for example "PIN on · time 1157"). Tell the spectator to use that time. With PIN math on, the scan (Volume + two times, or hold 1 at 0) reads the spectator's total on their own calculator: the PIN goes into your display and the PeekSmith shows both PINs. Then PIN math turns off. PIN math turns off by itself after the spectator taps <b>=</b> (the PeekSmith shows "PIN 4820/4821 off"), so hold +/− again for the next spectator. With Aura peer, PIN math is on or off on both phones: "PIN on" / "PIN off" shows on the PeekSmith and on your phone (My phone), not on the spectator's phone. The spectator adds birth year + age + the time + their PIN and taps <b>=</b>. The total shows as normal, and the PeekSmith shows "PIN 4820/4821" (PIN = total − year − time). The first PIN is correct when the birthday has passed this year, the second when it has not. The time is the time when the spectator typed the first number. If the total does not give a PIN, the normal peek goes to the PeekSmith.</div>
+  <div class="lbl">Nines (missing digit)</div>
+  <div class="grp">
+    <div class="r">Flash time<select id="nnTime"><option value="250">0.25 s</option><option value="500">0.5 s</option><option value="1000">1 s</option></select></div>
+    <div class="r">After the flash<select id="nnAfter"><option value="zero">Show 0</option><option value="typed">Show the typed digits</option></select></div>
+    <div class="r">Digit sum is 9, 18…<select id="nnZero"><option value="9">Flash 9</option><option value="09">Flash 0/9</option></select></div>
+    <div class="r">Send to PeekSmith<label><input type="checkbox" id="nnPs" style="width:auto;transform:scale(1.3)"></label></div>
+  </div>
+  <div class="note">For the multiple-of-9 trick (for example: any number × 27 × any number). The spectator circles one digit of the result and tells you the other digits.<br>1. Hold <b>9</b> for 1 second. "Nines" shows at the top. Hold 9 again to cancel ("Nines off").<br>2. Type the digits that the spectator tells you, in any sequence. You can also use + between them.<br>3. Tap <b>=</b>. The missing digit flashes on the display, and your phone buzzes. Then the display shows 0 (or the typed digits, see "After the flash"). The PeekSmith shows "Missing 6".<br>Nines turns off by itself after one <b>=</b>.<br><b>Zero:</b> if the digits add up to 9, 18, 27…, the missing digit is 0 or 9. Tell the spectator to "circle a digit that is not 0", then the answer is always 9.</div>
   <div class="lbl">Birthday scan</div>
   <div class="grp">
     <div class="r">Hold 1 to scan<label><input type="checkbox" id="bsOn" style="width:auto;transform:scale(1.3)"></label></div>
@@ -481,7 +489,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
     <div class="note">Enable the motion sensor here before the show. iOS shows a permission message one time.</div>
   </div>
   <div id="remBox"><div class="note">Remainder: the page calculates the last number that makes the force total. Settings are in the Remainder tab. Hold <b>×</b> for 1 second to turn it on or off.</div></div>
-  <div class="note" style="text-align:center;margin-top:14px">Calculator v84</div>
+  <div class="note" style="text-align:center;margin-top:14px">Calculator v85</div>
   <div class="lbl">Remainder force</div>
   <div class="grp">
     <div class="r">Remainder force on<label><input type="checkbox" id="remOn" style="width:auto;transform:scale(1.3)"></label></div>
@@ -524,6 +532,8 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
   <li>Say those numbers as "random" numbers (or get two people to say them). Everyone adds them and taps <b>=</b>: everyone has the force.</li></ol>
   <h4>Codebreaker</h4>
   <p>Hold <b>=</b> to turn it on or off. After an equation, tap C / AC, then each <b>=</b> shows the numbers of that equation one by one (default: last number first). Settings and steps are in the Codebreaker tab.</p>
+  <h4>Nines (missing digit)</h4>
+  <p>The spectator gets a multiple of 9 (for example any number × 27 × any number), circles one digit and tells you the other digits. Hold <b>9</b> ("Nines" shows), type those digits and tap <b>=</b>. The missing digit flashes on the display and goes to the PeekSmith ("Missing 6"). Settings are in the Code tab.</p>
   <h4>Birthday scan</h4>
   <p>The spectator adds their birthday on their own calculator (10 + 29 + 1999) and taps =. With your display at 0, hold <b>1</b>. Point your back camera at the grey line at the top of their screen. One buzz: the days since birth go into your display. Two buzzes: no date found. You can also press <b>Volume +</b> two times to start the scan. Settings are in the Code tab.</p>
   <h4>PIN math</h4>
@@ -578,6 +588,8 @@ try{Object.assign(S,JSON.parse(localStorage.getItem('cset')||'{}'))}catch(e){}
 /* Codebreaker settings (defaults for settings saved before) */
 S.cbOrder=S.cbOrder||'rev';S.cbEnd=S.cbEnd||'zero';S.cbHold=+S.cbHold||700;S.cbBuzz=S.cbBuzz||'medium';
 S.cbKeep=!!S.cbKeep;S.pmOn=!!S.pmOn;S.pmH24=!!S.pmH24;if(S.pmYear==null)S.pmYear='';if(!S.pmBday)S.pmBday='both';S.cbTotal=!!S.cbTotal;S.cbPs=!!S.cbPs;
+/* Nines (missing digit) settings */
+S.nnTime=+S.nnTime||500;S.nnAfter=S.nnAfter||'zero';S.nnZero=S.nnZero||'9';if(S.nnPs==null)S.nnPs=true;
 if(!S.injOnV){S.inj=Q.get('inj')!=='0';S.injOnV=1;saveS()}   // Inject on by default (also for settings saved before)
 if(!S.injWhatV){S.injWhat=Q.get('iw')||'last';S.injWhatV=1;saveS()}   // Inject: last number typed by default (also for settings saved before)
 if(Q.get('inj')==='0')S.inj=false;
@@ -615,6 +627,7 @@ function unit(){return parseFloat(getComputedStyle(document.getElementById('keys
 const BACK='<svg class="bk" viewBox="0 0 34 27" fill="none" stroke="#fff" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M11.5 2.5h17.5a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H11.5L2 13.5z"/><path d="m15.8 8.8 9.4 9.4M25.2 8.8l-9.4 9.4"/></svg>';
 function fit(el,max,min){let s=max;el.style.fontSize=s+'px';while(el.scrollWidth>el.clientWidth&&s>min){s-=1;el.style.fontSize=s+'px'}}
 function render(){
+  if(nnShow!==null){const u=unit();$e.textContent='';$mt.textContent=nnShow;$m.style.fontSize=(67*u)+'px';$m.classList.remove('fade');$ac.textContent='C';return}   // Nines: the missing digit flashes
   if(rdTxtShow!==null){const u=unit();$e.textContent='';$mt.textContent=rdTxtShow;   // ragdoll text: stays until a key tap
     let fs=67*u;const min=24*u;$m.style.fontSize=fs+'px';
     while($mt.offsetWidth>$m.clientWidth&&fs>min){fs-=1;$m.style.fontSize=fs+'px'}
@@ -660,6 +673,21 @@ function cbNext(){   // one tap of = on an empty display
     if(S.cbEnd==='loop'&&cbSeq.length)cbIdx=0;
     else{cur='';cbShow=false;cbSeq=[];cbIdx=0;if(S.cbEnd==='off'){cbOn=false;S.cbOn=false;saveS()}return}}
   cur=cbSeq[cbIdx++];cbShow=true}
+/* Nines (missing digit): hold 9 = on / off. Type the digits that the spectator tells you, tap =:
+   the missing digit of their multiple of 9 flashes on the display and goes to the PeekSmith. */
+let nnOn=false,nnShow=null,nnT=null;
+function nnSet(on){nnOn=on;buzz('medium');toast(on?'Nines':'Nines off');try{bleShow(on?'Nines on':'Nines off')}catch(e){}}
+function nnEq(){
+  const ds=toks.concat(cur!==''?[cur]:[]).filter(t=>!isOp(t)).join('').replace(/\D/g,'');
+  if(!ds)return false;
+  const sum=[...ds].reduce((a,c)=>a+ +c,0),m=(9-sum%9)%9;
+  const out=m?String(m):S.nnZero==='09'?'0/9':'9';
+  nnOn=false;buzz('heavy');
+  if(S.nnPs){try{psNow('Missing '+out+' ('+ds.split('').join(' ')+')')}catch(e){}}
+  const typed=toks.slice(),tc=cur;
+  clearTimeout(nnT);nnShow=out;render();
+  nnT=setTimeout(()=>{nnShow=null;reset();if(S.nnAfter==='typed'){toks=typed;cur=tc}render()},S.nnTime||500);
+  return true}
 function reset(){try{remReset()}catch(e){}toks=[];cur='';result=null;shownExpr='';armed=true;force=null;fi=0;flipReady=false;flipOn=false;eqNums=[];forceTarget=null;peek(0);try{injSent=''}catch(e){}}
 /* peek on the clock button: hand right = add, hand down = subtract */
 function peek(v){const el=document.getElementById('hand');if(el)el.setAttribute('d',v>0?'M13 6.8V13H17.4':v<0?'M13 6.8V19.2':'M13 6.8V13H8.6')}
@@ -745,6 +773,8 @@ function drawSB(){const sb=document.getElementById('sb');sb.classList.toggle('hi
   else{wf.classList.add('hide');net.style.display='';net.innerHTML=S.net==='5GUC'?'5G<small><b>U</b><b>C</b></small>':S.net}}
 setInterval(tick,1000);
 function press0(k){
+  if(nnShow!==null){clearTimeout(nnT);nnShow=null;reset()}   // a key during the flash: end the flash
+  if(k==='='&&nnOn&&result===null){if(nnEq())return;return render()}
   if(cbShow&&k!=='='){cbShow=false;cur=''}   // any other key after a Codebreaker number: start from an empty display
   if(k==='='&&cbOn&&result===null&&toks.length===0&&(cbShow||cur==='')&&cbSeq.length){cbNext();return render()}
   if(k==='clr'){reset();return render()}
@@ -881,6 +911,11 @@ function down(b){
       unsnap(z);                                   // take back the held digit
       if(saveForce(z)){reset();}
       render()},700)}
+  /* hold 9 = Nines (missing digit) on / off; the held 9 is taken back */
+  if(k==='9'&&force===null){
+    const z=snap();
+    clearTimeout(digT);digT=setTimeout(()=>{digT=null;b.classList.remove('down');
+      unsnap(z);if(!nnOn)reset();nnSet(!nnOn);render()},700)}
   /* hold 8 = the typed number (1–100) becomes the battery % of the fake status bar */
   if(k==='8'&&force===null){
     const z=snap();
@@ -991,7 +1026,8 @@ function syncSheet(){
   $('addBox').classList.toggle('hide',S.method!=='add');$('flipBox').classList.toggle('hide',S.method!=='flip');$('remBox').classList.toggle('hide',S.method!=='rem');try{remSync()}catch(e){}
   $('autoEq').checked=!!S.autoEq;$('psOn').checked=!!S.ps;$('sbOn').checked=!!S.sb;$('batV').textContent=S.bat;$('barsV').textContent=S.bars;$('netSel').value=S.net;$('fdNow').textContent=faceDown?'Yes':'No';injSync();try{peerSync()}catch(e){}cbSync();try{pmSync()}catch(e){}try{vanSync()}catch(e){}try{rdSync()}catch(e){}}
 function cbSync(){$('cbOn').checked=cbOn;$('cbKeep').checked=S.cbKeep;$('cbOrder').value=S.cbOrder;$('cbEnd').value=S.cbEnd;
-  $('cbTotal').checked=S.cbTotal;$('cbHold').value=String(S.cbHold);$('cbBuzz').value=S.cbBuzz;$('cbPs').checked=S.cbPs}
+  $('cbTotal').checked=S.cbTotal;$('cbHold').value=String(S.cbHold);$('cbBuzz').value=S.cbBuzz;$('cbPs').checked=S.cbPs;
+  $('nnTime').value=String(S.nnTime);$('nnAfter').value=S.nnAfter;$('nnZero').value=S.nnZero;$('nnPs').checked=!!S.nnPs}
 $('cbOn').onchange=()=>cbSet($('cbOn').checked,true);
 $('cbKeep').onchange=()=>{S.cbKeep=$('cbKeep').checked;saveS()};
 $('cbOrder').onchange=()=>{S.cbOrder=$('cbOrder').value;saveS()};
@@ -1000,6 +1036,10 @@ $('cbTotal').onchange=()=>{S.cbTotal=$('cbTotal').checked;saveS()};
 $('cbHold').onchange=()=>{S.cbHold=+$('cbHold').value;saveS()};
 $('cbBuzz').onchange=()=>{S.cbBuzz=$('cbBuzz').value;saveS();if(S.cbBuzz!=='off')buzz(S.cbBuzz)};
 $('cbPs').onchange=()=>{S.cbPs=$('cbPs').checked;saveS()};
+$('nnTime').onchange=()=>{S.nnTime=+$('nnTime').value;saveS()};
+$('nnAfter').onchange=()=>{S.nnAfter=$('nnAfter').value;saveS()};
+$('nnZero').onchange=()=>{S.nnZero=$('nnZero').value;saveS()};
+$('nnPs').onchange=()=>{S.nnPs=$('nnPs').checked;saveS()};
 function pmSync(){$('pmOn').checked=S.pmOn;$('pmYear').value=S.pmYear;$('pmYear').placeholder='Auto ('+new Date().getFullYear()+')';$('pmH24').value=S.pmH24?'1':'0';$('pmBday').value=S.pmBday;pmMathDraw()}
 /* PIN math on / off: the same state on both phones (Aura peer). "PIN on" / "PIN off" shows on the PeekSmith
    and on the Magician phone (mirror). The spectator's phone shows nothing when it is linked to the Magician phone.
@@ -1265,7 +1305,7 @@ function pxInit(){
       setInterval(()=>{for(const k of ['near','isNear','covered','isCovered','state']){
         try{if(k in P&&typeof P[k]!=='function'){const v=pxRead(P[k]);if(v!==null)pxChange(v)}}catch(e){}}},250)}
     let caps='';try{caps=pxShort(typeof A.capabilities==='function'?A.capabilities():A.capabilities)}catch(e){}
-    pxBase='Calculator v84. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
+    pxBase='Calculator v85. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
       (A.proximity?pxKeys(A.proximity).map(k=>{let t;try{t=typeof A.proximity[k]}catch(e){t='?'}return k+(t==='function'?'()':'='+pxShort(A.proximity[k]))}).join(', '):'—')+
       '. Capabilities: '+caps+'.';
     pxShowDbg();if(S.px)pxStart()}
