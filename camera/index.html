@@ -28,6 +28,21 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #card{position:absolute;left:0;top:0;width:250px;height:350px;transform-origin:0 0;border-radius:12px;overflow:hidden;display:none;will-change:transform,filter;backface-visibility:hidden}
 #card canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #blink{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+.ae{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;pointer-events:none;opacity:0;z-index:2}
+.ae .bx{position:absolute;inset:0;border:1.2px solid #ffd60a}
+.ae .bx i{position:absolute;background:#ffd60a}
+.ae .bx i:nth-child(1){left:50%;top:0;width:1.2px;height:7px}
+.ae .bx i:nth-child(2){left:50%;bottom:0;width:1.2px;height:7px}
+.ae .bx i:nth-child(3){top:50%;left:0;height:1.2px;width:7px}
+.ae .bx i:nth-child(4){top:50%;right:0;height:1.2px;width:7px}
+.ae .sl{position:absolute;left:calc(100% + 10px);top:-14px;bottom:-14px;width:22px}
+.ae .sl b{position:absolute;left:10px;width:1.2px;background:#ffd60a}
+.ae .sl b.t{top:0;height:calc(50% - 13px)}.ae .sl b.u{bottom:0;height:calc(50% - 13px)}
+.ae .sl svg{position:absolute;left:0;top:calc(50% - 11px);width:22px;height:22px}
+.ae.left .sl{left:auto;right:calc(100% + 10px)}
+.ae.go{animation:aeIn .3s ease-out forwards}
+.ae.dim{transition:opacity .6s;opacity:.45}
+@keyframes aeIn{0%{opacity:1;transform:scale(1.45)}60%{opacity:1;transform:scale(.97)}100%{opacity:1;transform:scale(1)}}
 .zoomb{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:34px;height:34px;z-index:3}
 .zoomb svg{width:16px;height:16px}
 
@@ -124,6 +139,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
       <div id="card"><canvas id="cardCv" width="500" height="700"></canvas></div>
     </div>
     <div id="blink"></div>
+    <div class="ae" id="ae"><div class="bx"><i></i><i></i><i></i><i></i></div><div class="sl"><b class="t"></b><svg viewBox="0 0 24 24" fill="none" stroke="#ffd60a" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><b class="u"></b></div></div>
     <button class="zoomb glass cbtn" id="zoomB" aria-label="Zoom">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg>
     </button>
@@ -163,7 +179,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 <script>
 (() => {
 'use strict';
-const VERSION = 'camera v3.0';
+const VERSION = 'camera v3.1';
 const $ = s => document.querySelector(s);
 const KEY = 'aura.camera.v3';
 
@@ -172,7 +188,7 @@ const DEF = {
   card: 'AS', custom: null, useCustom: false,
   pass: 1.2, hold: 0, size: 100, posY: 100, tilt: -3,
   wobble: .6, blur: 1.2, mblur: 1, bright: .85, autoDelay: 0,
-  facing: 'user', mirror: true, sound: true
+  facing: 'user', mirror: true, sound: true, tapTrigger: true, flashTrigger: true
 };
 const S = Object.assign({}, DEF);
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
@@ -334,12 +350,31 @@ $('#liveSlash').style.display = 'none';
 $('#flashB').onclick = () => {        // looks like the flash toggle; starts the pass
   flashOn = !flashOn; $('#flashSlash').style.display = flashOn ? 'none' : 'block';
   $('#flashB svg').setAttribute('stroke', flashOn ? '#ffd60a' : '#fff');
-  startPass();
+  if (S.flashTrigger) startPass();
 };
 $('#liveB').onclick = () => {         // looks like the Live toggle; stops / resets
   liveOn = !liveOn; $('#liveSlash').style.display = liveOn ? 'none' : 'block';
   stopAll(); armAuto();
 };
+/* tap the view: iOS focus / exposure box = trigger */
+const ae = $('#ae'); let aeT1 = null, aeT2 = null;
+function showAE(x, y) {
+  clearTimeout(aeT1); clearTimeout(aeT2);
+  const r = vfRect;
+  x = Math.max(40, Math.min(r.width - 40, x)); y = Math.max(54, Math.min(r.height - 54, y));
+  ae.classList.toggle('left', x > r.width - 80);
+  ae.style.left = x + 'px'; ae.style.top = y + 'px';
+  ae.classList.remove('go', 'dim'); ae.style.transition = 'none'; ae.style.opacity = 1; void ae.offsetWidth;
+  ae.classList.add('go');
+  aeT1 = setTimeout(() => { ae.classList.add('dim'); }, 1800);
+  aeT2 = setTimeout(() => { ae.style.transition = 'opacity .4s'; ae.classList.remove('go', 'dim'); ae.style.opacity = 0; }, 4200);
+}
+vf.addEventListener('pointerdown', e => {
+  if (e.target.closest('#zoomB')) return;
+  vfRect = vf.getBoundingClientRect();
+  showAE(e.clientX - vfRect.left, e.clientY - vfRect.top);
+  if (S.tapTrigger) startPass();
+});
 function armAuto() { clearTimeout(autoT); if (S.autoDelay > 0) autoT = setTimeout(startPass, S.autoDelay*1000); }
 $('#flipB').onclick = async () => {
   stopAll(); stage.classList.add('flip'); S.facing = S.facing === 'user' ? 'environment' : 'user'; save();
@@ -391,7 +426,9 @@ function setCard(c) { S.card = c; S.useCustom = false; save(); rebuild('Force ca
 function buildSettings() {
   list.innerHTML = '';
   section('Effect', '✨', p => {
-    p.appendChild(el('span', { className: 'note' }, 'Half of the force card goes left to right across the bottom half of the view. Tap Flash to start it.'));
+    p.appendChild(el('span', { className: 'note' }, 'Half of the force card goes left to right across the bottom half of the view.'));
+    toggle(p, 'Tap the view to start', 'tapTrigger', 'Shows the yellow focus / exposure box, like iOS');
+    toggle(p, 'Flash button starts it too', 'flashTrigger');
     slider(p, 'Auto start', 'autoDelay', 0, 30, 1, v => v ? v + ' s' : 'Off', 'Starts by itself after this time (after open or Live tap)');
     const b = el('div', { className: 'btns' }); const t = el('button', { className: 'nbtn' }, 'Test now');
     t.onclick = () => { $('#set').hidden = true; setTimeout(startPass, 400); };
@@ -461,8 +498,8 @@ function buildSettings() {
   section('Help', '❓', p => {
     p.appendChild(el('div', { className: 'help' }, `
       <p><b>Open settings:</b> hold the small pill at the top centre for 1 second.</p>
-      <p><b>Start the effect:</b> tap the Flash button. It looks like a normal flash toggle. Half of the force card goes left to right across the bottom half of the view.</p>
-      <p><b>Stop time:</b> set a stop time to make the card stop in the middle. Tap Flash again to send it away early.</p>
+      <p><b>Start the effect:</b> tap anywhere on the camera view. The yellow focus / exposure box shows, like iOS, and the card pass starts. The Flash button also starts it (you can turn this off). Half of the force card goes left to right across the bottom half of the view.</p>
+      <p><b>Stop time:</b> set a stop time to make the card stop in the middle. Tap the view (or Flash) again to send it away early.</p>
       <p><b>Live button:</b> stops the card at once and resets the auto start.</p>
       <p><b>Shutter:</b> takes a photo. If the card is in view, the photo shows it. Tap the thumbnail to see the photo; hold it or tap Share to save it.</p>
       <p><b>Tips:</b> phone flat on the table, front camera up. Move the real card the same way at the same moment.</p>`));
