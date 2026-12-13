@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Video</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Nanum+Pen+Script&family=Caveat:wght@500&family=Kalam:wght@400&family=Rock+Salt&display=swap" rel="stylesheet">
+<script src="../aurakit/aurakit.js"></script>
+<style>
+:root{--g:#35d07f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:#000;color:#fff;font:15px/1.4 -apple-system,system-ui,sans-serif;overflow:hidden;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+#vid{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+.scr{position:fixed;inset:0;display:none}.scr.on{display:block}
+#stage{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center}
+#gl{display:block;background:#000}
+#ov{position:absolute;pointer-events:none}
+</style>
+</head>
+<body>
+<video id="vid" playsinline webkit-playsinline preload="auto"></video>
+<input type="file" id="file" accept="video/*" hidden>
+
+<!-- ================= EDITOR ================= -->
+<style>
+#edit{background:#000}
+#edit #stage{top:calc(env(safe-area-inset-top) + 52px);bottom:calc(env(safe-area-inset-bottom) + 232px)}
+.top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;display:flex;align-items:center;gap:10px}
+.top h1{font-size:17px;margin:0;flex:1}.top h1 small{color:#777;font-weight:500;font-size:12px;margin-left:6px}
+.perf{background:var(--g);color:#002b14;font-weight:700;border-radius:20px;padding:8px 16px}
+.help{width:34px;height:34px;border-radius:50%;background:#1c1c1e;font-weight:700}
+.side{position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 64px);display:flex;flex-direction:column;gap:12px;background:rgba(28,28,30,.9);border-radius:26px;padding:10px 6px;z-index:3}
+.side button{width:40px;height:40px;border-radius:50%;background:#2c2c2e;display:flex;align-items:center;justify-content:center}
+.side button.on{background:var(--g);color:#002b14}
+.side svg,.tool svg{width:20px;height:20px}
+.dock{position:absolute;left:0;right:0;bottom:0;padding:0 0 calc(env(safe-area-inset-bottom) + 10px)}
+.tl{display:flex;align-items:center;gap:10px;padding:6px 14px}
+.tl span{font-size:12px;color:#999;font-variant-numeric:tabular-nums;min-width:36px}
+input[type=range]{flex:1;accent-color:var(--g);height:28px}
+.pills{display:flex;gap:8px;padding:4px 14px 8px;align-items:center}
+.pills .grp{display:flex;gap:6px;background:rgba(28,28,30,.95);border-radius:22px;padding:5px}
+.pill{width:52px;height:44px;border-radius:16px;border:1.5px solid #555;font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.pill svg{width:16px;height:16px}
+.pill.on{border-color:transparent}
+#pTrack.on{background:#3a3a3c;border-color:#bbb}#pErase.on{background:#ff5a36}#pText.on{background:#7a3cff}
+#stat{flex:1;font-size:12px;color:#aaa;text-align:right}
+.tools{display:flex;gap:10px;overflow-x:auto;padding:4px 14px 2px;scrollbar-width:none}.tools::-webkit-scrollbar{display:none}
+.tool{flex:none;width:60px;height:60px;border-radius:17px;border:2px solid var(--c);color:var(--c);background:#0d0d0f;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:700;gap:2px}
+.tool b{font-size:19px;line-height:1}
+.tool.on{background:var(--c);color:#000}
+#panel{margin:0 14px 8px;background:rgba(28,28,30,.96);border-radius:18px;padding:10px 14px;display:none;align-items:center;gap:12px;min-height:52px}
+#panel.on{display:flex}
+#panel .nm{font-weight:700;font-size:13px;min-width:56px}
+#panel .val{font-size:12px;color:#aaa;min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.seg{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.seg button{padding:7px 11px;border-radius:12px;background:#2c2c2e;font-size:13px}
+.seg button.on{background:#fff;color:#000}
+#panel input[type=text]{flex:1;font-size:16px;padding:9px 12px;border-radius:12px;border:0;background:#2c2c2e;color:#fff;-webkit-user-select:text;user-select:text}
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#888;padding:40px}
+.empty button{display:block;margin:14px auto 0;background:var(--g);color:#002b14;font-weight:700;border-radius:20px;padding:10px 20px}
+#helpBox{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-end;z-index:20}
+#helpBox.on{display:flex}
+#helpBox .in{background:#1c1c1e;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:80%;overflow:auto;width:100%}
+#helpBox h3{margin:0 0 8px}#helpBox h4{color:#ff9f0a;font-size:12px;text-transform:uppercase;margin:14px 0 4px}
+#helpBox p,#helpBox li{color:#ccc;font-size:14px;margin:4px 0}#helpBox ol{padding-left:20px;margin:4px 0}
+#helpBox .x{float:right;background:#2c2c2e;border-radius:14px;padding:6px 12px}
+</style>
+<div id="edit" class="scr on">
+  <div class="top"><h1>Video<small id="ver"></small></h1><button class="help" id="bHelp">?</button><button class="perf" id="bPerf">Perform</button></div>
+  <div id="stage"><canvas id="gl"></canvas><canvas id="ov"></canvas>
+    <div class="empty" id="empty">Load your prerecorded video.<br>Put 4 colored dots near the corners of the card.<button id="bLoad2">Load video</button></div>
+  </div>
+  <div class="side">
+    <button id="bLoad" title="Load video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></button>
+    <button id="bPick" title="Pick dot color"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></button>
+    <button id="bTrack" title="Track the dots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+    <button id="bPlay" title="Play preview"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg></button>
+  </div>
+  <div class="dock">
+    <div class="tl"><span id="tNow">0:00</span><input type="range" id="scrub" min="0" max="1000" value="0"><span id="tDur">0:00</span></div>
+    <div class="pills">
+      <div class="grp">
+        <button class="pill on" id="pTrack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/></svg>Tracking</button>
+        <button class="pill" id="pErase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m5 19 14-14M8 5l11 11"/></svg>Erase</button>
+        <button class="pill" id="pText"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6h14M12 6v13"/></svg>Text</button>
+      </div>
+      <div id="stat"></div>
+    </div>
+    <div id="panel"></div>
+    <div class="tools" id="tools"></div>
+  </div>
+  <div id="helpBox"><div class="in"><button class="x" id="hX">Done</button><h3>Help</h3>
+    <h4>Make the video</h4><ol><li>Put 4 small dots on the card, one near each corner. Use a strong color (green, magenta or blue) that is not on the hands or the background.</li><li>Film the card. The card can move and tilt. Try to keep at least 3 dots in view at all times.</li></ol>
+    <h4>Set up</h4><ol><li>Tap the video button and load the video.</li><li>Tap the drop button, then tap one dot on the preview. The magenta rings show the dots the page finds. If it finds too many or too few, change <b>Dots</b> (tolerance).</li><li>Tap the tracking button. The page reads each frame one time and saves the result with the video.</li><li>Use Size, Font, Bold, X, Y, Rotate and Ink to put the test number where the writing must be. <b>Erase</b> paints over the dots.</li></ol>
+    <h4>Perform</h4><ol><li>Tap Perform. The page shows a normal video player. Tap play.</li><li>While the video plays, tap the screen to type the number. The screen is an invisible keypad: 1 2 3 / 4 5 6 / 7 8 9 / delete 0 clear (the bottom strip with the time bar is not part of it). Each tap gives a small buzz. Taps also show the player controls, so they look normal.</li><li>Press <b>Volume +</b>: the number shows on the card. <b>Volume −</b>: the number goes away and the typed number clears.</li><li>Without Aura (no volume buttons): touch and hold the screen for 0.7 s to show the number.</li><li>Touch and hold the X at the top left for 1 s to go back to this editor.</li></ol>
+    <p>If you type nothing, Volume + shows the test number from Text.</p>
+  </div></div>
+</div>
+
+<!-- ================= FAKE PLAYER ================= -->
+<style>
+#play{background:#000}
+#play #stage{inset:0}
+.pc{position:absolute;inset:0;transition:opacity .25s;pointer-events:none}
+.pc.hide{opacity:0}
+.pc .tp{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 16px 30px;display:flex;gap:10px;background:linear-gradient(#0008,#0000)}
+.pc .gbtn,.pc .gbtn *{pointer-events:none!important}
+#play.playing .pp{pointer-events:none}
+.gbtn{width:44px;height:44px;border-radius:50%;background:rgba(60,60,60,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);display:flex;align-items:center;justify-content:center;pointer-events:auto}
+.gbtn svg{width:18px;height:18px}
+.mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:46px;align-items:center}
+.mid .s{width:38px;height:38px;opacity:.95}
+.mid .pp{width:62px;height:62px;pointer-events:auto;display:flex;align-items:center;justify-content:center}
+.mid svg{width:100%;height:100%}
+.bt{position:absolute;left:0;right:0;bottom:0;padding:40px 18px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(#0000,#0009)}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff}
+.times{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.75);margin-top:6px;font-variant-numeric:tabular-nums}
+#keys{position:absolute;left:0;right:0;top:0;bottom:calc(env(safe-area-inset-bottom) + 90px)}
+</style>
+<div id="play" class="scr">
+  <div id="stage"><canvas id="gl2"></canvas></div>
+  <div id="keys"></div>
+  <div class="pc" id="pc">
+    <div class="tp"><button class="gbtn" id="pX"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="gbtn"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1" fill="#fff"/></svg></button>
+      <div style="flex:1"></div>
+      <button class="gbtn"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7"/></svg></button></div>
+    <div class="mid">
+      <svg class="s" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/><text x="12" y="15.5" font-size="7" fill="#fff" stroke="none" text-anchor="middle" font-family="-apple-system" font-weight="700">10</text></svg>
+      <button class="pp" id="pp"><svg viewBox="0 0 24 24" fill="#fff" id="ppI"><path d="M7 4.5v15l12-7.5z"/></svg></button>
+      <svg class="s" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4"/><text x="12" y="15.5" font-size="7" fill="#fff" stroke="none" text-anchor="middle" font-family="-apple-system" font-weight="700">10</text></svg>
+    </div>
+    <div class="bt"><div class="bar"><i id="pBar"></i></div><div class="times"><span id="pNow">0:00</span><span id="pLeft">-0:00</span></div></div>
+  </div>
+</div>
+
+<script>
+{
+const VERSION='v1';
+const $=id=>document.getElementById(id);
+$('ver').textContent=VERSION;
+const vid=$('vid');
+const FPS=30;
+const FONTS=[['marker','Permanent Marker','Marker'],['pen','Nanum Pen Script','Pen'],['caveat','Caveat','Caveat'],['kalam','Kalam','Kalam'],['salt','Rock Salt','Scrawl']];
+const DEF={size:.42,x:.5,y:.5,rot:0,font:'pen',bold:.3,ink:.9,reveal:'instant',erase:true,tol:.06,dot:[40,200,90],test:'27',showTrack:true};
+let S=Object.assign({},DEF);
+try{Object.assign(S,JSON.parse(localStorage.getItem('fvtvideo.s')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('fvtvideo.s',JSON.stringify(S))}catch(e){}};
+const AK=()=>window.AuraKit;
+const buzz=s=>{try{AK()&&AK().haptics.impact(s||'light')}catch(e){}};
+
+/* ---------- IndexedDB: the video and the track ---------- */
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('fvt-video',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function dbPut(k,v){try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){console.warn(e)}}
+async function dbGet(k){try{const d=await idb();return await new Promise(res=>{const r=d.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)})}catch(e){return null}}
+
+/* ---------- math ---------- */
+function sq2quad(q){ // q: [x0,y0,x1,y1,x2,y2,x3,y3] TL,TR,BR,BL -> row-major 3x3
+  const [x0,y0,x1,y1,x2,y2,x3,y3]=q;
+  const dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3;
+  let g=0,h=0;
+  if(Math.abs(dx3)>1e-9||Math.abs(dy3)>1e-9){const den=dx1*dy2-dx2*dy1||1e-9;g=(dx3*dy2-dx2*dy3)/den;h=(dx1*dy3-dx3*dy1)/den}
+  return [x1-x0+g*x1,x3-x0+h*x3,x0,y1-y0+g*y1,y3-y0+h*y3,y0,g,h,1];
+}
+function inv3(m){const[a,b,c,d,e,f,g,h,i]=m;const A=e*i-f*h,B=-(d*i-f*g),C=d*h-e*g;const det=a*A+b*B+c*C||1e-12;
+  return [A/det,-(b*i-c*h)/det,(b*f-c*e)/det,B/det,(a*i-c*g)/det,-(a*f-c*d)/det,C/det,-(a*h-b*g)/det,(a*e-b*d)/det]}
+const colMajor=m=>[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]];
+
+/* ---------- WebGL renderer (video + ink, multiply) ---------- */
+const VS='attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0,1);}';
+const FS=`precision highp float;varying vec2 v;uniform sampler2D V,K;uniform mat3 Hi,H;uniform vec3 D;uniform float tol,er,show,ink,has;uniform vec4 R;uniform vec2 px;
+float mk(vec3 c){vec3 n=c/(c.r+c.g+c.b+.003);vec3 dn=D/(D.r+D.g+D.b+.003);float d=distance(n,dn);
+ float sat=max(max(c.r,c.g),c.b)-min(min(c.r,c.g),c.b);return (1.-smoothstep(tol*.9,tol*2.2,d))*smoothstep(.03,.1,sat);}
+void main(){vec3 c=texture2D(V,v).rgb;
+ if(has>.5){vec3 p=Hi*vec3(v,1.);vec2 u=p.xy/p.z;
+  if(er>.5&&u.x>-.18&&u.x<1.18&&u.y>-.18&&u.y<1.18){
+   float m=max(mk(c),max(max(mk(texture2D(V,v+vec2(px.x,0.)).rgb),mk(texture2D(V,v-vec2(px.x,0.)).rgb)),max(mk(texture2D(V,v+vec2(0.,px.y)).rgb),mk(texture2D(V,v-vec2(0.,px.y)).rgb))));
+   vec2 pu=clamp(mix(u,vec2(.5),.22),.08,.92);vec3 q=H*vec3(pu,1.);vec3 pap=texture2D(V,q.xy/q.z).rgb;
+   c=mix(c,pap,m);}
+  if(show>0.&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){
+   float a=texture2D(K,u).a*ink;
+   if(R.w>.5){float e=mix(R.x-.02,R.y+.02,R.z);a*=1.-smoothstep(e-.03,e,u.x);}else a*=R.z;
+   c=mix(c,c*vec3(.07,.07,.09),a*show);}
+ }
+ gl_FragColor=vec4(c,1.);}`;
+function makeGL(cv){
+  const gl=cv.getContext('webgl',{alpha:false,antialias:false,premultipliedAlpha:false});
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(o));return o};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  const tex=u=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t);
+    [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE));
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return t};
+  const tV=tex(0),tK=tex(1);
+  const U={};['V','K','Hi','H','D','tol','er','show','ink','has','R','px'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+  gl.uniform1i(U.V,0);gl.uniform1i(U.K,1);
+  let inkVer=-1;
+  return {cv,draw(o){
+    if(!vid.videoWidth)return;
+    gl.viewport(0,0,cv.width,cv.height);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tV);
+    try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,vid)}catch(e){}
+    if(inkVer!==ink.ver){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tK);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,ink.cv);inkVer=ink.ver}
+    const q=o.quad;
+    gl.uniform1f(U.has,q?1:0);
+    if(q){const H=sq2quad(q);gl.uniformMatrix3fv(U.H,false,colMajor(H));gl.uniformMatrix3fv(U.Hi,false,colMajor(inv3(H)))}
+    gl.uniform3f(U.D,S.dot[0]/255,S.dot[1]/255,S.dot[2]/255);gl.uniform1f(U.tol,S.tol);gl.uniform1f(U.er,S.erase?1:0);
+    gl.uniform1f(U.show,o.show);gl.uniform1f(U.ink,S.ink);
+    gl.uniform4f(U.R,ink.x0,ink.x1,o.prog,o.write?1:0);gl.uniform2f(U.px,2/vid.videoWidth,2/vid.videoHeight);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  }};
+}
+
+/* ---------- ink (the handwritten number) ---------- */
+const ink={cv:document.createElement('canvas'),ver:0,x0:0,x1:1,text:''};
+let aspect=1.4;
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const fam=()=>(FONTS.find(f=>f[0]===S.font)||FONTS[1])[1];
+function drawInk(text){
+  ink.text=text;
+  const W=768,H=Math.max(64,Math.round(W/aspect)),cv=ink.cv;cv.width=W;cv.height=H;
+  const c=cv.getContext('2d');c.clearRect(0,0,W,H);
+  let h=7;for(const ch of text)h=(h*31+ch.charCodeAt(0))>>>0;const r=rng(h);
+  const fs=S.size*H;c.font=`${fs}px "${fam()}"`;c.textBaseline='middle';
+  const chars=[...text],sizes=chars.map(()=>fs*(.95+r()*.1)),ws=chars.map((ch,i)=>{c.font=`${sizes[i]}px "${fam()}"`;return c.measureText(ch).width*(1+(r()-.5)*.04)});
+  const tw=ws.reduce((a,b)=>a+b,0);
+  c.save();c.translate(S.x*W,S.y*H);c.rotate(S.rot*Math.PI/180);
+  c.fillStyle=c.strokeStyle='#000';c.lineJoin=c.lineCap='round';c.lineWidth=S.bold*fs*.07;
+  c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=fs*.012;
+  let x=-tw/2;
+  chars.forEach((ch,i)=>{c.save();c.translate(x+ws[i]/2,(r()-.5)*fs*.05);c.rotate((r()-.5)*.07);c.font=`${sizes[i]}px "${fam()}"`;c.textAlign='center';
+    c.fillText(ch,0,0);if(S.bold>0)c.strokeText(ch,0,0);c.restore();x+=ws[i]});
+  /* marker texture: tiny dry spots */
+  c.shadowBlur=0;c.globalCompositeOperation='destination-out';
+  for(let i=0;i<260;i++){c.globalAlpha=.15+r()*.35;c.beginPath();c.arc((r()-.5)*tw*1.1,(r()-.5)*fs*.9,.6+r()*1.6,0,7);c.fill()}
+  c.restore();
+  ink.x0=Math.max(0,(S.x*W-tw/2)/W);ink.x1=Math.min(1,(S.x*W+tw/2)/W);ink.ver++;
+}
+async function fontsReady(){try{await document.fonts.load(`40px "${fam()}"`,'0123456789')}catch(e){}}
+
+/* ---------- dot detection ---------- */
+const dc=document.createElement('canvas'),dctx=dc.getContext('2d',{willReadFrequently:true});
+let DW=480,DH=270;
+function grab(){DW=480;DH=Math.round(DW*vid.videoHeight/vid.videoWidth)||200;dc.width=DW;dc.height=DH;dctx.drawImage(vid,0,0,DW,DH);return dctx.getImageData(0,0,DW,DH).data}
+function blobs(px){
+  const n=DW*DH,mask=new Uint8Array(n),[tr,tg,tb]=S.dot,ts=tr+tg+tb+1,nr=tr/ts,ng=tg/ts,nb=tb/ts,T=S.tol*1.3;
+  for(let i=0,j=0;i<n;i++,j+=4){const r=px[j],g=px[j+1],b=px[j+2],s=r+g+b+1,mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+    if(mx-mn<22)continue;const d=Math.hypot(r/s-nr,g/s-ng,b/s-nb);if(d<T)mask[i]=1}
+  const lab=new Int32Array(n),st=new Int32Array(n),out=[];let L=0;
+  for(let i=0;i<n;i++){if(!mask[i]||lab[i])continue;L++;let sp=0,a=0,sx=0,sy=0;st[sp++]=i;lab[i]=L;
+    while(sp){const k=st[--sp],x=k%DW,y=(k/DW)|0;a++;sx+=x;sy+=y;
+      if(x>0&&mask[k-1]&&!lab[k-1]){lab[k-1]=L;st[sp++]=k-1}if(x<DW-1&&mask[k+1]&&!lab[k+1]){lab[k+1]=L;st[sp++]=k+1}
+      if(y>0&&mask[k-DW]&&!lab[k-DW]){lab[k-DW]=L;st[sp++]=k-DW}if(y<DH-1&&mask[k+DW]&&!lab[k+DW]){lab[k+DW]=L;st[sp++]=k+DW}}
+    if(a>=3&&a<n*.02)out.push({x:(sx/a+.5)/DW,y:(sy/a+.5)/DH,a})}
+  return out.sort((p,q)=>q.a-p.a).slice(0,14);
+}
+function order4(b){const c=b.slice(0,4),cx=c.reduce((s,p)=>s+p.x,0)/4,cy=c.reduce((s,p)=>s+p.y,0)/4;
+  c.sort((p,q)=>Math.atan2((p.y-cy)*DH,(p.x-cx)*DW)-Math.atan2((q.y-cy)*DH,(q.x-cx)*DW));return c.flatMap(p=>[p.x,p.y])}
+function affine3(P,Q){ // P,Q: 3 points [[x,y]] -> f(x,y)
+  const [a,b,c]=P,det=a[0]*(b[1]-c[1])-a[1]*(b[0]-c[0])+(b[0]*c[1]-c[0]*b[1]);if(Math.abs(det)<1e-9)return null;
+  const solve=k=>{const[u,v,w]=Q.map(q=>q[k]);return[(u*(b[1]-c[1])-a[1]*(v-w)+(v*c[1]-w*b[1]))/det,(a[0]*(v-w)-u*(b[0]-c[0])+(b[0]*w-c[0]*v))/det,(a[0]*(b[1]*w-c[1]*v)-a[1]*(b[0]*w-c[0]*v)+u*(b[0]*c[1]-c[0]*b[1]))/det]};
+  const X=solve(0),Y=solve(1);return(x,y)=>[X[0]*x+X[1]*y+X[2],Y[0]*x+Y[1]*y+Y[2]]}
+function follow(prev,bl){
+  const maxD=.09,pts=[0,1,2,3].map(i=>[prev[i*2],prev[i*2+1]]),pairs=[];
+  pts.forEach((p,i)=>bl.forEach((b,j)=>{const d=Math.hypot((p[0]-b.x)*DW/DH,p[1]-b.y);if(d<maxD)pairs.push([d,i,j])}));
+  pairs.sort((a,b)=>a[0]-b[0]);const got=[null,null,null,null],used=new Set();
+  for(const[,i,j]of pairs){if(got[i]||used.has(j))continue;got[i]=[bl[j].x,bl[j].y];used.add(j)}
+  const ok=[0,1,2,3].filter(i=>got[i]);
+  if(ok.length===4)return got.flat();
+  if(ok.length===3){const f=affine3(ok.map(i=>pts[i]),ok.map(i=>got[i]));const m=[0,1,2,3].find(i=>!got[i]);if(f)got[m]=f(...pts[m]);else got[m]=pts[m];return got.flat()}
+  if(ok.length){const dx=ok.reduce((s,i)=>s+got[i][0]-pts[i][0],0)/ok.length,dy=ok.reduce((s,i)=>s+got[i][1]-pts[i][1],0)/ok.length;return pts.flatMap(p=>[p[0]+dx,p[1]+dy])}
+  return prev.slice();
+}
+
+/* ---------- track ---------- */
+let track=null; // {n,data:[...8 per sample]}
+function quadAt(t){if(!track)return null;const f=Math.min(track.n-1,Math.max(0,t*FPS)),i=Math.floor(f),k=f-i,j=Math.min(track.n-1,i+1),d=track.data;
+  const q=[];for(let c=0;c<8;c++)q.push(d[i*8+c]*(1-k)+d[j*8+c]*k);return q}
+function measureAspect(q){const W=vid.videoWidth,H=vid.videoHeight,L=(a,b)=>Math.hypot((q[a*2]-q[b*2])*W,(q[a*2+1]-q[b*2+1])*H);
+  const w=(L(0,1)+L(3,2))/2,h=(L(0,3)+L(1,2))/2;return h>1?w/h:1.4}
+const seek=t=>new Promise(res=>{let done=false;const f=()=>{if(done)return;done=true;vid.removeEventListener('seeked',f);res()};vid.addEventListener('seeked',f);setTimeout(f,3000);vid.currentTime=t});
+let busy=false;
+async function runTrack(){
+  if(busy||!vid.duration)return;busy=true;vid.pause();setPlayIcon();
+  const n=Math.floor(vid.duration*FPS)+1,data=new Array(n*8);let prev=null,miss=0;
+  for(let i=0;i<n;i++){
+    await seek(Math.min(vid.duration-.001,i/FPS));
+    const bl=blobs(grab());
+    let q;
+    if(!prev){if(bl.length>=4)q=order4(bl);else{q=null;miss++}}
+    else q=follow(prev,bl);
+    if(q){for(let c=0;c<8;c++)data[i*8+c]=q[c];prev=q}
+    if(i%5===0){stat(`Tracking ${Math.round(i/n*100)} %`);await new Promise(r=>setTimeout(r,0))}
+  }
+  /* frames before the first full find get the first good quad */
+  const first=data.findIndex(v=>v!=null);
+  if(first<0){stat('No dots found. Pick the dot color again or change Dots.');busy=false;return}
+  for(let i=0;i<first/8;i++)for(let c=0;c<8;c++)data[i*8+c]=data[first+c];
+  /* smooth (centered, no lag) */
+  const sm=data.slice(),W=[1,2,3,2,1];
+  for(let i=0;i<n;i++)for(let c=0;c<8;c++){let s=0,w=0;for(let k=-2;k<=2;k++){const j=i+k;if(j<0||j>=n)continue;s+=data[j*8+c]*W[k+2];w+=W[k+2]}sm[i*8+c]=s/w}
+  track={n,data:sm};
+  const asp=[];for(let i=0;i<n;i+=Math.max(1,n/20|0))asp.push(measureAspect(sm.slice(i*8,i*8+8)));asp.sort((a,b)=>a-b);aspect=asp[asp.length>>1];
+  track.aspect=aspect;await dbPut('track',track);
+  drawInk(S.test);await seek(0);busy=false;stat(miss?`Done. ${miss} frames at the start had no 4 dots.`:'Done. Tracked.');
+}
+
+/* ---------- editor ---------- */
+const E=makeGL($('gl')),P=makeGL($('gl2'));
+const ov=$('ov'),octx=ov.getContext('2d');
+const stat=t=>$('stat').textContent=t||'';
+const fmt=s=>{s=Math.max(0,s||0);return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')};
+let pick=false,live=[];
+function fit(cv,box){const vw=vid.videoWidth||16,vh=vid.videoHeight||9,bw=box.clientWidth,bh=box.clientHeight,sc=Math.min(bw/vw,bh/vh);
+  const w=Math.round(vw*sc),h=Math.round(vh*sc),dpr=Math.min(2,devicePixelRatio||1);
+  cv.style.width=w+'px';cv.style.height=h+'px';const pw=Math.min(Math.round(w*dpr),1600),ph=Math.round(pw*h/w);if(cv.width!==pw){cv.width=pw;cv.height=ph}return[w,h,dpr]}
+function layout(){
+  const st=$('edit').querySelector('#stage');const[w,h,dpr]=fit(E.cv,st);
+  ov.style.width=w+'px';ov.style.height=h+'px';ov.width=w*dpr;ov.height=h*dpr;octx.setTransform(dpr,0,0,dpr,0,0);
+  fit(P.cv,$('play').querySelector('#stage'));
+}
+addEventListener('resize',()=>setTimeout(layout,60));
+function drawOv(q){
+  const w=ov.width/(Math.min(2,devicePixelRatio||1)),h=ov.height/(Math.min(2,devicePixelRatio||1));octx.clearRect(0,0,w,h);
+  if(!S.showTrack)return;
+  if(q){octx.strokeStyle='#35d07f';octx.lineWidth=2;octx.beginPath();for(let i=0;i<4;i++)octx[i?'lineTo':'moveTo'](q[i*2]*w,q[i*2+1]*h);octx.closePath();octx.stroke();
+    octx.fillStyle='#35d07f';for(let i=0;i<4;i++){octx.beginPath();octx.arc(q[i*2]*w,q[i*2+1]*h,4,0,7);octx.fill()}}
+  octx.strokeStyle='#ff2bd6';octx.lineWidth=1.5;live.forEach(b=>{octx.beginPath();octx.arc(b.x*w,b.y*h,9,0,7);octx.stroke()});
+}
+let fr=0;
+function edLoop(){
+  if($('edit').classList.contains('on')&&vid.videoWidth&&!busy){
+    const t=vid.currentTime,q=quadAt(t);
+    if(fr++%4===0&&S.showTrack)live=blobs(grab());
+    E.draw({quad:q,show:1,prog:1,write:false});drawOv(q);
+    $('tNow').textContent=fmt(t);if(!scrubbing)$('scrub').value=vid.duration?t/vid.duration*1000:0;
+  }else if(busy&&vid.videoWidth){E.draw({quad:null,show:0,prog:1});live=blobs(grab());drawOv(null)}
+  requestAnimationFrame(edLoop);
+}
+let scrubbing=false;
+$('scrub').oninput=e=>{scrubbing=true;if(vid.duration)vid.currentTime=e.target.value/1000*vid.duration};
+$('scrub').onchange=()=>scrubbing=false;
+function setPlayIcon(){$('bPlay').innerHTML=vid.paused?'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'}
+$('bPlay').onclick=()=>{if(busy)return;vid.muted=true;vid.paused?vid.play().catch(()=>{}):vid.pause();setPlayIcon()};
+vid.onpause=vid.onplay=()=>{setPlayIcon();ppIcon()};
+const openFile=()=>$('file').click();$('bLoad').onclick=openFile;$('bLoad2').onclick=openFile;
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;track=null;await dbPut('track',null);await dbPut('video',f);loadBlob(f);stat('Loaded. Tap the drop, then tap a dot.')};
+function loadBlob(b){vid.src=URL.createObjectURL(b);vid.muted=true;vid.load();
+  vid.onloadeddata=async()=>{$('empty').style.display='none';$('tDur').textContent=fmt(vid.duration);layout();await seek(0.001);}}
+$('bPick').onclick=()=>{pick=!pick;$('bPick').classList.toggle('on',pick);stat(pick?'Tap one dot on the video.':'')};
+$('ov').style.pointerEvents='auto';
+$('ov').addEventListener('click',e=>{if(!pick)return;const r=ov.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  const px=grab(),ox=Math.round(x*DW),oy=Math.round(y*DH);let cx=ox,cy=oy,best=-1;
+  /* a finger is not exact: use the most colorful pixel near the tap */
+  for(let dy=-16;dy<=16;dy++)for(let dx=-16;dx<=16;dx++){const X=ox+dx,Y=oy+dy;if(X<0||Y<0||X>=DW||Y>=DH||dx*dx+dy*dy>256)continue;const j=(Y*DW+X)*4,sat=Math.max(px[j],px[j+1],px[j+2])-Math.min(px[j],px[j+1],px[j+2]);if(sat>best){best=sat;cx=X;cy=Y}}
+  let s=[0,0,0],k=0;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=cx+dx,Y=cy+dy;if(X<0||Y<0||X>=DW||Y>=DH)continue;const j=(Y*DW+X)*4,sat=Math.max(px[j],px[j+1],px[j+2])-Math.min(px[j],px[j+1],px[j+2]);if(sat<best*.85)continue;s[0]+=px[j];s[1]+=px[j+1];s[2]+=px[j+2];k++}
+  S.dot=s.map(v=>Math.round(v/k));save();pick=false;$('bPick').classList.remove('on');
+  live=blobs(px);stat(`Color set. ${live.length} dot${live.length===1?'':'s'} found here. Then tap tracking.`)});
+$('bTrack').onclick=()=>{if(!vid.duration){stat('Load a video first.');return}$('bTrack').classList.add('on');runTrack().finally(()=>$('bTrack').classList.remove('on'))};
+$('bHelp').onclick=()=>$('helpBox').classList.add('on');$('hX').onclick=()=>$('helpBox').classList.remove('on');
+
+/* pills */
+const pills=()=>{$('pTrack').classList.toggle('on',S.showTrack);$('pErase').classList.toggle('on',S.erase)};
+$('pTrack').onclick=()=>{S.showTrack=!S.showTrack;save();pills()};
+$('pErase').onclick=()=>{S.erase=!S.erase;save();pills()};
+$('pText').onclick=()=>openTool('text');
+
+/* tools */
+const TOOLS=[
+ {id:'size',n:'Size',c:'#5ad8ff',g:'AA',min:.1,max:1,st:.01},
+ {id:'font',n:'Font',c:'#ff5a6a',g:'Aa'},
+ {id:'bold',n:'Bold',c:'#ffd23f',g:'B',min:0,max:1,st:.01},
+ {id:'x',n:'X',c:'#35e0b0',g:'↔',min:0,max:1,st:.005},
+ {id:'y',n:'Y',c:'#5b8cff',g:'↕',min:0,max:1,st:.005},
+ {id:'rot',n:'Rotate',c:'#c56bff',g:'⟲',min:-45,max:45,st:.5,u:'°'},
+ {id:'ink',n:'Ink',c:'#ff9f0a',g:'●',min:.3,max:1,st:.01},
+ {id:'tol',n:'Dots',c:'#ff2bd6',g:'◎',min:.02,max:.2,st:.005},
+ {id:'reveal',n:'Reveal',c:'#9be15d',g:'✦'}];
+let curTool=null;
+$('tools').innerHTML=TOOLS.map(t=>`<button class="tool" style="--c:${t.c}" data-t="${t.id}"><b>${t.g}</b>${t.n}</button>`).join('');
+$('tools').onclick=e=>{const b=e.target.closest('.tool');if(b)openTool(b.dataset.t)};
+const redraw=()=>{fontsReady().then(()=>drawInk(S.test))};
+function openTool(id){
+  if(curTool===id){curTool=null;$('panel').classList.remove('on');sync();return}
+  curTool=id;const p=$('panel'),t=TOOLS.find(x=>x.id===id);p.classList.add('on');
+  if(id==='text'){p.innerHTML='<span class="nm">Text</span><input type="text" id="tIn" inputmode="numeric" placeholder="Test number">';const i=$('tIn');i.value=S.test;i.oninput=()=>{S.test=i.value;save();drawInk(S.test)};i.focus()}
+  else if(id==='font'){p.innerHTML='<span class="nm">Font</span><div class="seg">'+FONTS.map(f=>`<button data-f="${f[0]}" style="font-family:'${f[1]}';font-size:16px" class="${S.font===f[0]?'on':''}">${f[2]} 27</button>`).join('')+'</div>';
+    p.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.font=b.dataset.f;save();redraw();p.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b))}}
+  else if(id==='reveal'){const R=[['instant','Instant'],['fade','Fade in'],['write','Write on']];
+    p.innerHTML='<span class="nm">Reveal</span><div class="seg">'+R.map(r=>`<button data-r="${r[0]}" class="${S.reveal===r[0]?'on':''}">${r[1]}</button>`).join('')+'</div>';
+    p.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.reveal=b.dataset.r;save();p.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b))}}
+  else{p.innerHTML=`<span class="nm">${t.n}</span><input type="range" id="tR" min="${t.min}" max="${t.max}" step="${t.st}"><span class="val" id="tV"></span>`;
+    const r=$('tR'),v=$('tV'),show=()=>v.textContent=t.u?(+S[id]).toFixed(0)+t.u:(+S[id]).toFixed(2);r.value=S[id];show();
+    r.oninput=()=>{S[id]=+r.value;show();save();if(id!=='ink'&&id!=='tol')drawInk(S.test);if(id==='tol')live=blobs(grab())}}
+  sync();
+}
+function sync(){document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('on',b.dataset.t===curTool));$('pText').classList.toggle('on',curTool==='text')}
+
+/* ---------- perform: fake player ---------- */
+let num='',shown=0,prog=1,revT=0,ctlT=0,playing=false;
+function showCtl(){$('pc').classList.remove('hide');clearTimeout(ctlT);if(!vid.paused)ctlT=setTimeout(()=>$('pc').classList.add('hide'),2600)}
+function ppIcon(){$('play').classList.toggle('playing',!vid.paused);$('ppI').innerHTML=vid.paused?'<path d="M7 4.5v15l12-7.5z"/>':'<rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/>'}
+async function perform(){
+  if(!vid.duration){stat('Load a video first.');return}
+  if(!track)stat('No track yet: the number will not show.');
+  curTool=null;$('panel').classList.remove('on');sync();
+  vid.pause();await seek(0.001);num='';shown=0;
+  $('edit').classList.remove('on');$('play').classList.add('on');layout();ppIcon();$('pc').classList.remove('hide');
+  try{AK()&&AK().statusBar.hide()}catch(e){}
+  await fontsReady();
+}
+$('bPerf').onclick=perform;
+function exitPerf(){vid.pause();vid.muted=true;$('play').classList.remove('on');$('edit').classList.add('on');layout();drawInk(S.test);try{AK()&&AK().statusBar.show()}catch(e){}}
+$('pp').addEventListener('click',e=>{e.stopPropagation();if(vid.paused){if(vid.ended||vid.currentTime>=vid.duration-.05)vid.currentTime=0;vid.muted=false;vid.play().catch(()=>{vid.muted=true;vid.play()})}else vid.pause();ppIcon();showCtl()});
+vid.addEventListener('ended',()=>{ppIcon();$('pc').classList.remove('hide')});
+/* hold X 1 s = back to the editor */
+/* invisible keypad: 1 2 3 / 4 5 6 / 7 8 9 / del 0 clear. Hold 0.7 s = reveal (no-Aura fallback) */
+const KEYS=['1','2','3','4','5','6','7','8','9','del','0','clr'];
+let kd=0,kHold=0,kHeld=false;
+const kp=$('keys');
+function kdown(x,y){kd=Date.now();kHeld=false;clearTimeout(kHold);const xr=$('pX').getBoundingClientRect(),onX=x<xr.right+16&&y<xr.bottom+16;
+  kHold=setTimeout(()=>{kHeld=true;onX?exitPerf():reveal()},onX?1000:700)}
+function kup(x,y){clearTimeout(kHold);if(kHeld)return;const r=kp.getBoundingClientRect();
+  const c=Math.min(2,Math.floor((x-r.left)/r.width*3)),w=Math.min(3,Math.floor((y-r.top)/r.height*4)),k=KEYS[w*3+c];
+  if(vid.paused&&vid.currentTime<.05){showCtl();return}
+  if(k==='del'){num=num.slice(0,-1);buzz('medium')}else if(k==='clr'){num='';buzz('heavy')}else if(num.length<8){num+=k;buzz('light')}
+  showCtl();
+}
+kp.addEventListener('touchstart',e=>{const t=e.touches[0];kdown(t.clientX,t.clientY)},{passive:true});
+kp.addEventListener('touchend',e=>{e.preventDefault();const t=e.changedTouches[0];kup(t.clientX,t.clientY)},{passive:false});
+kp.addEventListener('mousedown',e=>kdown(e.clientX,e.clientY));kp.addEventListener('mouseup',e=>kup(e.clientX,e.clientY));
+function reveal(){drawInk(num||S.test);shown=1;revT=performance.now();prog=S.reveal==='instant'?1:0;buzz('medium')}
+function hide(){shown=0;num='';buzz('light')}
+function plLoop(){
+  if($('play').classList.contains('on')&&vid.videoWidth){
+    if(shown&&prog<1)prog=Math.min(1,(performance.now()-revT)/(S.reveal==='write'?900:600));
+    P.draw({quad:quadAt(vid.currentTime),show:shown,prog,write:S.reveal==='write'});
+    const d=vid.duration||0,t=vid.currentTime;$('pBar').style.width=(d?t/d*100:0)+'%';$('pNow').textContent=fmt(t);$('pLeft').textContent='-'+fmt(d-t);
+  }
+  requestAnimationFrame(plLoop);
+}
+
+/* ---------- volume buttons (Aura 8) ---------- */
+(async()=>{try{const a=AK();if(!a)return;await a.volumeButtons.watch(({button})=>{if(!$('play').classList.contains('on'))return;button==='up'?reveal():hide()},{keepVolume:true})}catch(e){console.warn('[vol]',e)}})();
+
+/* ---------- start ---------- */
+pills();
+(async()=>{
+  await fontsReady();
+  const v=await dbGet('video');const tr=await dbGet('track');
+  if(tr&&tr.data){track=tr;aspect=tr.aspect||1.4}
+  drawInk(S.test);
+  if(v){loadBlob(v);stat(track?'Ready. Tap Perform.':'Pick the dot color, then track.')}
+  edLoop();plLoop();
+})();
+}
+</script>
+</body>
+</html>
