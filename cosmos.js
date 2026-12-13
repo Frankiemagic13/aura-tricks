@@ -138,7 +138,19 @@ const PAGE_TAGS = ['notes'];   /* placeholders of other pages: on a page without
 C.addTag = (id, name, fn) => { C.tags[id] = { name, get: fn }; };
 let printing = false;
 C.injWord = '';   /* the Inject word for {inject}: read at print time (C.print), shown as a sample in the live view */
+/* PREVIEW_TAGS: in the live view (not printing) the template shows its tags as written, e.g. {prediction}.
+   Only {lotto} keeps its numbers, because the ticket preview is for placing the number row. */
+const KEEP_IN_PREVIEW = ['lotto'];
 C.fill = (t, word) => {
+  if (!printing) {
+    let s = String(t.text || '');
+    for (const id of KEEP_IN_PREVIEW) {
+      const g = C.tags[id]; if (!g || !s.includes('{' + id + '}')) continue;
+      let v = ''; try { v = String(g.get() ?? '').trim(); } catch(e){}
+      if (v) s = s.split('{' + id + '}').join(v);
+    }
+    return s;
+  }
   let s = String(t.text || '').split('{prediction}').join(C.applyCase(word, t.caseT));
   s = s.split('{inject}').join(printing ? C.applyCase(C.injWord, t.caseT) : (C.injWord || 'Inject word'));
   for (const [id, g] of Object.entries(C.tags)) {
