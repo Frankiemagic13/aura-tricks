@@ -71,9 +71,10 @@ input[type=range]{flex:1;accent-color:var(--g);height:28px}
 <div id="edit" class="scr on">
   <div class="top"><h1>Video<small id="ver"></small></h1><button class="help" id="bHelp">?</button><button class="perf" id="bPerf">Perform</button></div>
   <div id="stage"><canvas id="gl"></canvas><canvas id="ov"></canvas>
-    <div class="empty" id="empty">Load your prerecorded video.<br>Put 4 colored dots near the corners of the card.<button id="bLoad2">Load video</button></div>
+    <div class="empty" id="empty">Record or load your video.<br>Put 4 colored dots near the corners of the card.<button id="bRec2">Record video</button><button id="bLoad2" style="background:#2c2c2e;color:#fff">Load video</button></div>
   </div>
   <div class="side">
+    <button id="bRec" title="Record video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4" fill="#ff453a" stroke="none"/></svg></button>
     <button id="bLoad" title="Load video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></button>
     <button id="bPick" title="Pick dot color"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></button>
     <button id="bTrack" title="Track the dots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="2.5"/></svg></button>
@@ -94,10 +95,37 @@ input[type=range]{flex:1;accent-color:var(--g);height:28px}
   </div>
   <div id="helpBox"><div class="in"><button class="x" id="hX">Done</button><h3>Help</h3>
     <h4>Make the video</h4><ol><li>Put 4 small dots on the card, one near each corner. Use a strong color (green, magenta or blue) that is not on the hands or the background.</li><li>Film the card. The card can move and tilt. Try to keep at least 3 dots in view at all times.</li></ol>
-    <h4>Set up</h4><ol><li>Tap the video button and load the video.</li><li>Tap the drop button, then tap one dot on the preview. The magenta rings show the dots the page finds. If it finds too many or too few, change <b>Dots</b> (tolerance).</li><li>Tap the tracking button. The page reads each frame one time and saves the result with the video.</li><li>Use Size, Font, Bold, X, Y, Rotate and Ink to put the test number where the writing must be. <b>Erase</b> paints over the dots.</li></ol>
+    <h4>Record on the page</h4><ol><li>Tap the record button (red dot). Allow the camera and the microphone.</li><li>Tap one dot on the camera view to set the dot color. Magenta rings show the dots the page finds, so you can check them before you record.</li><li>Tap the big red button to start and again to stop. Use the arrows button to change between the back and front camera.</li><li>When you stop, the page saves the video and tracks it by itself.</li></ol>
+    <h4>Set up</h4><ol><li>Or tap the video button and load a video from your phone.</li><li>Tap the drop button, then tap one dot on the preview. The magenta rings show the dots the page finds. If it finds too many or too few, change <b>Dots</b> (tolerance).</li><li>Tap the tracking button. The page reads each frame one time and saves the result with the video.</li><li>Use Size, Font, Bold, X, Y, Rotate and Ink to put the test number where the writing must be. <b>Erase</b> paints over the dots.</li></ol>
     <h4>Perform</h4><ol><li>Tap Perform. The page shows a normal video player. Tap play.</li><li>While the video plays, tap the screen to type the number. The screen is an invisible keypad: 1 2 3 / 4 5 6 / 7 8 9 / delete 0 clear (the bottom strip with the time bar is not part of it). Each tap gives a small buzz. Taps also show the player controls, so they look normal.</li><li>Press <b>Volume +</b>: the number shows on the card. <b>Volume −</b>: the number goes away and the typed number clears.</li><li>Without Aura (no volume buttons): touch and hold the screen for 0.7 s to show the number.</li><li>Touch and hold the X at the top left for 1 s to go back to this editor.</li></ol>
     <p>If you type nothing, Volume + shows the test number from Text.</p>
   </div></div>
+</div>
+
+<!-- ================= CAMERA ================= -->
+<style>
+#cam{background:#000}
+#cv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#cv.mir{transform:scaleX(-1)}
+#cov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cov.mir{transform:scaleX(-1)}
+.ctop{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 16px;display:flex;align-items:center;gap:10px;z-index:2}
+.ctop .gb{width:44px;height:44px;border-radius:50%;background:rgba(40,40,40,.7);display:flex;align-items:center;justify-content:center}
+.ctop .gb svg{width:20px;height:20px}
+#cTime{flex:1;text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+#cTime.on{color:#fff}#cTime.on::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff453a;margin-right:7px;vertical-align:1px}
+.cbot{position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(env(safe-area-inset-bottom) + 22px);display:flex;flex-direction:column;align-items:center;gap:12px;z-index:2;background:linear-gradient(#0000,#000a)}
+#cMsg{font-size:13px;color:#ddd;text-align:center;min-height:18px}
+#cRec{width:74px;height:74px;border-radius:50%;border:4px solid #fff;display:flex;align-items:center;justify-content:center}
+#cRec i{width:58px;height:58px;border-radius:50%;background:#ff453a;transition:all .2s}
+#cRec.on i{width:28px;height:28px;border-radius:7px}
+</style>
+<div id="cam" class="scr">
+  <video id="cv" playsinline muted autoplay></video><canvas id="cov"></canvas>
+  <div class="ctop"><button class="gb" id="cX"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div id="cTime">0:00</div>
+    <button class="gb" id="cFlip"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4"/></svg></button></div>
+  <div class="cbot"><div id="cMsg">Tap one dot to set the dot color.</div><button id="cRec"><i></i></button></div>
 </div>
 
 <!-- ================= FAKE PLAYER ================= -->
@@ -140,7 +168,7 @@ input[type=range]{flex:1;accent-color:var(--g);height:28px}
 
 <script>
 {
-const VERSION='v1';
+const VERSION='v2';
 const $=id=>document.getElementById(id);
 $('ver').textContent=VERSION;
 const vid=$('vid');
@@ -246,7 +274,7 @@ async function fontsReady(){try{await document.fonts.load(`40px "${fam()}"`,'012
 /* ---------- dot detection ---------- */
 const dc=document.createElement('canvas'),dctx=dc.getContext('2d',{willReadFrequently:true});
 let DW=480,DH=270;
-function grab(){DW=480;DH=Math.round(DW*vid.videoHeight/vid.videoWidth)||200;dc.width=DW;dc.height=DH;dctx.drawImage(vid,0,0,DW,DH);return dctx.getImageData(0,0,DW,DH).data}
+function grab(src){src=src||vid;DW=480;DH=Math.round(DW*src.videoHeight/src.videoWidth)||200;dc.width=DW;dc.height=DH;dctx.drawImage(src,0,0,DW,DH);return dctx.getImageData(0,0,DW,DH).data}
 function blobs(px){
   const n=DW*DH,mask=new Uint8Array(n),[tr,tg,tb]=S.dot,ts=tr+tg+tb+1,nr=tr/ts,ng=tg/ts,nb=tb/ts,T=S.tol*1.3;
   for(let i=0,j=0;i<n;i++,j+=4){const r=px[j],g=px[j+1],b=px[j+2],s=r+g+b+1,mx=Math.max(r,g,b),mn=Math.min(r,g,b);
@@ -350,18 +378,20 @@ $('bPlay').onclick=()=>{if(busy)return;vid.muted=true;vid.paused?vid.play().catc
 vid.onpause=vid.onplay=()=>{setPlayIcon();ppIcon()};
 const openFile=()=>$('file').click();$('bLoad').onclick=openFile;$('bLoad2').onclick=openFile;
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;track=null;await dbPut('track',null);await dbPut('video',f);loadBlob(f);stat('Loaded. Tap the drop, then tap a dot.')};
-function loadBlob(b){vid.src=URL.createObjectURL(b);vid.muted=true;vid.load();
-  vid.onloadeddata=async()=>{$('empty').style.display='none';$('tDur').textContent=fmt(vid.duration);layout();await seek(0.001);}}
+function loadBlob(b,then){vid.src=URL.createObjectURL(b);vid.muted=true;vid.load();
+  vid.onloadeddata=async()=>{vid.onloadeddata=null;await durFix();$('empty').style.display='none';$('tDur').textContent=fmt(vid.duration);layout();await seek(0.001);if(then)then()}}
+/* a recorded file can report an unknown length (Infinity) at first: seek far to get the real one */
+async function durFix(){if(isFinite(vid.duration)&&vid.duration>0)return;await new Promise(res=>{const f=()=>{if(isFinite(vid.duration)){vid.removeEventListener('durationchange',f);res()}};vid.addEventListener('durationchange',f);vid.currentTime=1e6;setTimeout(res,4000)})}
 $('bPick').onclick=()=>{pick=!pick;$('bPick').classList.toggle('on',pick);stat(pick?'Tap one dot on the video.':'')};
 $('ov').style.pointerEvents='auto';
 $('ov').addEventListener('click',e=>{if(!pick)return;const r=ov.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-  const px=grab(),ox=Math.round(x*DW),oy=Math.round(y*DH);let cx=ox,cy=oy,best=-1;
+  pickAt(grab(),x,y);pick=false;$('bPick').classList.remove('on');stat(`Color set. ${live.length} dot${live.length===1?'':'s'} found here. Then tap tracking.`)});
+function pickAt(px,x,y){const ox=Math.round(x*DW),oy=Math.round(y*DH);let cx=ox,cy=oy,best=-1;
   /* a finger is not exact: use the most colorful pixel near the tap */
   for(let dy=-16;dy<=16;dy++)for(let dx=-16;dx<=16;dx++){const X=ox+dx,Y=oy+dy;if(X<0||Y<0||X>=DW||Y>=DH||dx*dx+dy*dy>256)continue;const j=(Y*DW+X)*4,sat=Math.max(px[j],px[j+1],px[j+2])-Math.min(px[j],px[j+1],px[j+2]);if(sat>best){best=sat;cx=X;cy=Y}}
   let s=[0,0,0],k=0;
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=cx+dx,Y=cy+dy;if(X<0||Y<0||X>=DW||Y>=DH)continue;const j=(Y*DW+X)*4,sat=Math.max(px[j],px[j+1],px[j+2])-Math.min(px[j],px[j+1],px[j+2]);if(sat<best*.85)continue;s[0]+=px[j];s[1]+=px[j+1];s[2]+=px[j+2];k++}
-  S.dot=s.map(v=>Math.round(v/k));save();pick=false;$('bPick').classList.remove('on');
-  live=blobs(px);stat(`Color set. ${live.length} dot${live.length===1?'':'s'} found here. Then tap tracking.`)});
+  if(k)S.dot=s.map(v=>Math.round(v/k));save();live=blobs(px)}
 $('bTrack').onclick=()=>{if(!vid.duration){stat('Load a video first.');return}$('bTrack').classList.add('on');runTrack().finally(()=>$('bTrack').classList.remove('on'))};
 $('bHelp').onclick=()=>$('helpBox').classList.add('on');$('hX').onclick=()=>$('helpBox').classList.remove('on');
 
@@ -449,6 +479,57 @@ function plLoop(){
 /* ---------- volume buttons (Aura 8) ---------- */
 (async()=>{try{const a=AK();if(!a)return;await a.volumeButtons.watch(({button})=>{if(!$('play').classList.contains('on'))return;button==='up'?reveal():hide()},{keepVolume:true})}catch(e){console.warn('[vol]',e)}})();
 
+/* ---------- camera recorder ---------- */
+let stream=null,rec=null,chunks=[],facing='environment',recT0=0,recTick=0,camOn=false;
+const cv=$('cv'),cov=$('cov'),cctx=cov.getContext('2d');
+const cmsg=t=>$('cMsg').textContent=t;
+async function camStart(){
+  camStop();
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:true});
+  }catch(e){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false})}catch(e2){cmsg('No camera: '+(e2.message||e2));return}}
+  cv.srcObject=stream;cv.play().catch(()=>{});
+  const m=facing==='user';cv.classList.toggle('mir',m);cov.classList.toggle('mir',m);
+}
+function camStop(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}cv.srcObject=null}
+function openCam(){vid.pause();$('edit').classList.remove('on');$('cam').classList.add('on');camOn=true;cmsg('Tap one dot to set the dot color.');camStart()}
+function closeCam(){if(rec&&rec.state!=='inactive'){rec.onstop=null;rec.stop()}rec=null;$('cRec').classList.remove('on');$('cTime').classList.remove('on');clearInterval(recTick);
+  camStop();camOn=false;$('cam').classList.remove('on');$('edit').classList.add('on');layout()}
+$('bRec').onclick=openCam;$('bRec2').onclick=openCam;$('cX').onclick=closeCam;
+$('cFlip').onclick=()=>{if(rec)return;facing=facing==='user'?'environment':'user';camStart()};
+/* the box where the camera picture shows (object-fit: contain) */
+function camBox(){const W=cv.clientWidth,H=cv.clientHeight,vw=cv.videoWidth||16,vh=cv.videoHeight||9,sc=Math.min(W/vw,H/vh);return{x:(W-vw*sc)/2,y:(H-vh*sc)/2,w:vw*sc,h:vh*sc}}
+cv.addEventListener('click',e=>{if(!cv.videoWidth)return;const r=cv.getBoundingClientRect(),b=camBox();
+  const lx=facing==='user'?r.width-(e.clientX-r.left):e.clientX-r.left,x=(lx-b.x)/b.w,y=(e.clientY-r.top-b.y)/b.h;
+  pickAt(grab(cv),x,y);cmsg('Dot color set. Magenta rings = dots found. Tap the red button to record.')});
+function camLoop(){
+  if(camOn&&cv.videoWidth){
+    const dpr=Math.min(2,devicePixelRatio||1),W=cov.clientWidth,H=cov.clientHeight;if(cov.width!==W*dpr){cov.width=W*dpr;cov.height=H*dpr}
+    cctx.setTransform(dpr,0,0,dpr,0,0);cctx.clearRect(0,0,W,H);
+    if(fr++%3===0)live=blobs(grab(cv));
+    const b=camBox();cctx.strokeStyle='#ff2bd6';cctx.lineWidth=2;live.forEach(p=>{cctx.beginPath();cctx.arc(b.x+p.x*b.w,b.y+p.y*b.h,12,0,7);cctx.stroke()});
+  }
+  requestAnimationFrame(camLoop);
+}
+function mime(){const L=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'];try{for(const m of L)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m}catch(e){}return ''}
+$('cRec').onclick=()=>{
+  if(!stream){camStart();return}
+  if(rec&&rec.state==='recording'){rec.stop();return}
+  if(!window.MediaRecorder){cmsg('This browser cannot record. Load a video instead.');return}
+  chunks=[];const m=mime();
+  try{rec=new MediaRecorder(stream,m?{mimeType:m,videoBitsPerSecond:8e6}:{})}catch(e){rec=new MediaRecorder(stream)}
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=async()=>{
+    clearInterval(recTick);$('cTime').classList.remove('on');$('cRec').classList.remove('on');
+    const blob=new Blob(chunks,{type:rec.mimeType||m||'video/mp4'});rec=null;
+    cmsg('Saving…');track=null;await dbPut('track',null);await dbPut('video',blob);
+    closeCam();stat('Recorded. Tracking…');
+    loadBlob(blob,()=>{$('bTrack').classList.add('on');runTrack().finally(()=>$('bTrack').classList.remove('on'))});
+  };
+  rec.start(500);recT0=Date.now();$('cRec').classList.add('on');$('cTime').classList.add('on');cmsg('Recording. Tap again to stop.');
+  recTick=setInterval(()=>$('cTime').textContent=fmt((Date.now()-recT0)/1000),250);
+};
+
 /* ---------- start ---------- */
 pills();
 (async()=>{
@@ -457,7 +538,7 @@ pills();
   if(tr&&tr.data){track=tr;aspect=tr.aspect||1.4}
   drawInk(S.test);
   if(v){loadBlob(v);stat(track?'Ready. Tap Perform.':'Pick the dot color, then track.')}
-  edLoop();plLoop();
+  edLoop();plLoop();camLoop();
 })();
 }
 </script>
