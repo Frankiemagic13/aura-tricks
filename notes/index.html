@@ -317,6 +317,7 @@ body.home #home{display:block}
     <div class="r">{prediction} from<select id="czSrc"></select></div>
     <div class="r">Print on new Inject word<label><input type="checkbox" id="czInjAuto" style="width:auto;transform:scale(1.3)"></label></div>
     <div class="r">Wait for a new Inject word<label><input type="checkbox" id="czNew" style="width:auto;transform:scale(1.3)"></label></div>
+    <div class="r">Numbered notes: one entry =<select id="czNSplit"><option value="line">One line</option><option value="word">One word</option></select></div>
     <div class="r czEd">Name<input id="czName" autocapitalize="off" autocorrect="off" placeholder="My template" enterkeyhint="done"></div>
     <div class="r czEd" style="display:block;padding:8px 18px"><textarea id="czText" rows="3" style="width:100%;box-sizing:border-box;background:#121318;color:#e9eaee;border:0;border-radius:12px;padding:10px;font:16px -apple-system,system-ui;resize:none"></textarea></div>
     <div class="r czEd"><button class="sbtn" id="czIns" style="width:auto;text-align:left">{ } Prediction</button><button class="sbtn" data-czins="inject" style="width:auto">{ } Inject</button><button class="sbtn" data-czins="notes" style="width:auto">{ } Notes</button></div>
@@ -330,7 +331,7 @@ body.home #home{display:block}
     <div class="r czEd" id="czSaveRow"><button class="sbtn" id="czSave" style="width:auto;text-align:left">Save template</button><button class="sbtn" id="czDel" style="width:auto;color:#ff453a!important">Delete</button></div>
     <div class="r" id="czLockRow"><span style="color:#8d919c;font-size:14px">This one is built in: you can print it, not change it. To make your own, choose "+ New template".</span></div>
   </div>
-  <div class="note">Choose a template to print it or change it. Choose <b>+ New template</b> to make one. Change the text, font, size, paper or position, then tap <b>Save</b>. All your templates work on the Cosmos, Notes and Calculator pages (★ = made on the Cosmos page). A change or delete changes it on all pages. {notes} prints only from the Notes page. For more control (drag the text, messiness, pen thickness), use the Cosmos page.</div>
+  <div class="note">Choose a template to print it or change it. Choose <b>+ New template</b> to make one. Change the text, font, size, paper or position, then tap <b>Save</b>. All your templates work on the Cosmos, Notes and Calculator pages (★ = made on the Cosmos page). A change or delete changes it on all pages. {notes} prints only from the Notes page. Tap { } Notes again for {notes 2}, {notes 3}…: with 2 or more, Print waits until the note has that many entries, then {notes} = entry 1, {notes 2} = entry 2… (the last entries written). An entry ends with a new line (One line) or a space (One word); the last one counts after 2.5 s with no typing. The PeekSmith shows "Notes 1/3". Tap Print again while it waits to cancel. With only {notes}, it prints the full note. For more control (drag the text, messiness, pen thickness), use the Cosmos page.</div>
   <div class="lbl">Cosmos auto print</div>
   <div class="grp"><div class="r">Print the acrostic when it is done<label><input type="checkbox" id="czAcro" style="width:auto;transform:scale(1.3)"></label></div></div>
   <div class="note">When the acrostic is complete, the Cosmos prints it (template "Acrostic"). You can also choose the template "Acrostic" above and tap Print now, or use the PeekSmith action "Cosmos print acrostic". If no acrostic is on screen, it prints an acrostic of the last word.</div>
@@ -581,7 +582,7 @@ body.home #home{display:block}
     <div class="r"><button class="sbtn" id="hmClear" style="width:auto;text-align:left;color:#FF453A">Delete all saved notes</button><span id="hmN" style="color:rgba(235,235,245,.6)"></span></div>
   </div>
   <div class="snote">The Back button (top left of a note) opens the main page. It shows all notes on this phone, like the iOS Notes app. Tap a note to open it. Hold a note to pin or delete it. The compose button makes a new note. Type in Search to find a note. Tap the <b>magnifying glass</b> to open these settings. A note with no text is not kept. Notes stay only on this phone. <b>Fill with random notes</b>: adds about 25 everyday notes (groceries, passwords, ideas, lists…) with random dates over the last year, and one pinned note. Each tap makes a new random set and replaces the last random set; your own notes stay. The random notes are normal notes: tap one to open and change it, hold it to pin or delete it. A random note you change stays when you tap Fill again.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v76</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v77</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -626,7 +627,7 @@ body.home #home{display:block}
 </div>
 </div>
 <script src="https://magicsplitter.fr/aura_peeksmith/aura-peeksmith.js"></script>
-<script src="../cosmos.js?v=2026121301"></script>
+<script src="../cosmos.js?v=2026121302"></script>
 <script src="../sprocket.js?v=5"></script>
 <script src="../relay.js"></script>
 <script src="../notes-api.js?v=6"></script>
@@ -1700,6 +1701,14 @@ document.querySelectorAll('.hui-help [data-g]').forEach(g=>{const src=document.q
   Cosmos.addSource('noteLine','Notes: last line',()=>{const l=lines();return l.length?l[l.length-1]:''});
   Cosmos.addSource('noteFull','Notes: full note',()=>lines().join('\n'));   /* line breaks kept, like on the note */
   /* {notes} in a template = what is written on the note now (line breaks kept) */
+  /* numbered notes ({notes 2}…): the finished entries + the one being typed; idle = ms since the note last changed */
+  let noteAt=Date.now();const bump=()=>{noteAt=Date.now()};note.addEventListener('input',bump);
+  try{new MutationObserver(bump).observe(note,{childList:true,subtree:true,characterData:true})}catch(e){}
+  const nClean=x=>x.replace(/^\s*(?:[-•◦▪*]|\d+[.)])\s+/,'').trim();
+  if(Cosmos.setNotesSource)Cosmos.setNotesSource(()=>{const raw=note.innerText.replace(/\u00a0/g,' '),idle=Date.now()-noteAt;
+    if(P.czNSplit==='word'){const tk=raw.split(/\s+/).filter(Boolean),pend=/\s$/.test(raw)?'':(tk.pop()||'');return{entries:tk,pending:pend,idle}}
+    const ls=raw.split('\n'),last=ls.pop();return{entries:ls.map(nClean).filter(Boolean),pending:nClean(last||''),idle}});
+  {const ns=document.getElementById('czNSplit');if(ns){ns.value=P.czNSplit==='word'?'word':'line';ns.onchange=()=>{P.czNSplit=ns.value;saveP()}}}
   if(Cosmos.addTag)Cosmos.addTag('notes','Notes',()=>note.innerText.replace(/\u00a0/g,' ').split('\n').map(s=>s.trimEnd()).join('\n').replace(/\n{3,}/g,'\n\n').trim());
   /* acrostic: the acrostic on screen; if none yet, an acrostic of the last word */
   /* the acrostic printed as a list: one word on each line, words only */

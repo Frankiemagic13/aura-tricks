@@ -136,6 +136,35 @@ C.applyCase = (w, c) => { w = String(w ?? ''); if (c === 'upper') return w.toUpp
 C.tags = {};
 const PAGE_TAGS = ['notes'];   /* placeholders of other pages: on a page without them they print nothing */
 C.addTag = (id, name, fn) => { C.tags[id] = { name, get: fn }; };
+/* Numbered notes: {notes}, {notes 2}, {notes 3}… When a template has {notes 2} or more, a print waits until the
+   Notes page has that many entries (lines or words, the Notes page setting), then {notes} = entry 1, {notes 2} = entry 2…
+   With only {notes} (no number), {notes} is the full note, as before. */
+const NOTES_RE = /\{notes(?:\s+(\d+))?\}/gi;
+C.notesTagN = text => { let n = 0, num = false; String(text || '').replace(NOTES_RE, (m, d) => { const k = d ? +d : 1; if (d && k >= 2) num = true; n = Math.max(n, k); return m; }); return num ? n : 0; };
+C.nextNotesTag = text => { const t = String(text || ''); let n = 0; t.replace(NOTES_RE, (m, d) => { n = Math.max(n, d ? +d : 1); return m; }); return n ? '{notes ' + (n + 1) + '}' : '{notes}'; };
+C.notesSource = null;          /* the Notes page sets it: () => ({ entries:[finished], pending:'typing now', idle: ms since the last change }) */
+C.setNotesSource = fn => { C.notesSource = fn; };
+C.notesIdleMs = 2500;          /* the entry that is being typed counts after this time with no typing */
+C.waiting = false;
+let notesVals = null, waitTok = 0;
+C.cancelNotesWait = () => { waitTok++; C.waiting = false; emit('status', 'Ready', 'ok'); };
+async function waitNotes(N){
+  if (!C.notesSource) return Array(N).fill('');   /* not on the Notes page: the notes tags print nothing */
+  const tok = ++waitTok, t0 = Date.now(); let shown = -1; C.waiting = true;
+  try {
+    for (;;) {
+      if (tok !== waitTok) return null;
+      if (!C.connected) { emit('toast', 'Cosmos disconnected: notes wait stopped'); return null; }   /* only while the Cosmos is connected */
+      let st = null; try { st = C.notesSource(); } catch(e){}
+      st = st || { entries: [], pending: '', idle: 0 };
+      const done = (st.entries || []).slice(); if (st.pending && st.idle >= C.notesIdleMs) done.push(st.pending);
+      if (done.length >= N) return done.slice(-N);
+      if (done.length !== shown) { shown = done.length; emit('status', `Waiting for notes ${done.length}/${N}`, 'warn'); emit('notesWait', done.length, N); }
+      if (Date.now() - t0 > 10 * 60000) { emit('toast', 'Notes wait stopped (10 min)'); return null; }
+      await sleep(300);
+    }
+  } finally { if (tok === waitTok) C.waiting = false; }
+}
 let printing = false;
 C.injWord = '';   /* the Inject word for {inject}: read at print time (C.print), shown as a sample in the live view */
 /* PREVIEW_TAGS: in the live view (not printing) the template shows its tags as written, e.g. {prediction}.
@@ -153,6 +182,7 @@ C.fill = (t, word) => {
   }
   let s = String(t.text || '').split('{prediction}').join(C.applyCase(word, t.caseT));
   s = s.split('{inject}').join(printing ? C.applyCase(C.injWord, t.caseT) : (C.injWord || 'Inject word'));
+  if (notesVals) s = s.replace(NOTES_RE, (m, d) => notesVals[(d ? +d : 1) - 1] ?? '');
   for (const [id, g] of Object.entries(C.tags)) {
     if (!s.includes('{' + id + '}')) continue;
     let v = ''; try { v = String(g.get() ?? '').trim(); } catch(e){}
@@ -160,7 +190,7 @@ C.fill = (t, word) => {
   }
   /* placeholders of other pages (here {notes} on the Cosmos page): the live view shows a sample */
   if (!printing) for (const id of PAGE_TAGS) if (!C.tags[id]) s = s.split('{' + id + '}').join(id === 'notes' ? 'Your note' : id);
-  if (printing) for (const id of PAGE_TAGS) if (!C.tags[id]) s = s.split('{' + id + '}').join('');
+  if (printing) for (const id of PAGE_TAGS) if (!C.tags[id]) s = s.split('{' + id + '}').join('').replace(NOTES_RE, '');
   return s;
 };
 
@@ -488,11 +518,14 @@ async function runJob(dens, body){
 C.print = async (t, word) => {
   t = C.tpl(t);
   if (!C.connected) { emit('toast', 'Connect the Cosmos first'); return false; }
+  if (C.waiting) { C.cancelNotesWait(); emit('toast', 'Notes wait canceled'); return false; }   /* a 2nd print while waiting = cancel */
+  const nN = C.notesTagN(t.text); let vals = null;
+  if (nN) { vals = await waitNotes(nN); if (vals === null) return false; if (!C.connected) return false; }
   await C.fontsReady(t);
   if (String(t.text || '').includes('{inject}')) {   /* {inject}: always the latest Inject word, whatever {prediction} uses */
     try { C.injWord = (await C.injectRead()).value; } catch(e){ log('inject: ' + e.message); emit('toast', 'Inject failed'); C.injWord = ''; }
   }
-  const pr = C.prof(); printing = true; let r; try { r = C.render(t, word == null ? t.sample : word, pr.dpm / 8); } finally { printing = false; }
+  const pr = C.prof(); printing = true; notesVals = vals; let r; try { r = C.render(t, word == null ? t.sample : word, pr.dpm / 8); } finally { printing = false; notesVals = null; }
   let rows = r.rows, h = r.h, feed = feedDots(t.feed);
   if (+t.feed === -1) {
     /* rest of the slip (Auto length: slip = the Fixed length setting) + the extra to push it out */
@@ -769,7 +802,8 @@ C.panel = function(opts){
   $('czName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('czName').blur(); } });
   const ins = tag => () => { const ta = $('czText'), a = ta.selectionStart ?? ta.value.length, b = ta.selectionEnd ?? a; ta.value = ta.value.slice(0, a) + tag + ta.value.slice(b); edChange(); };
   $('czIns').onclick = ins('{prediction}');
-  document.querySelectorAll('[data-czins]').forEach(b => { b.onclick = ins('{' + b.dataset.czins + '}'); });
+  document.querySelectorAll('[data-czins]').forEach(b => { b.onclick = b.dataset.czins === 'notes' ? () => ins(C.nextNotesTag($('czText').value))() : ins('{' + b.dataset.czins + '}'); });
+  C.on('notesWait', (k, n) => psShow('Notes ' + k + '/' + n));
   $('czSave').onclick = () => {
     if (!draft) return; const o = S.tpl !== NEW && C.templates.get(S.tpl), t = edTpl();
     if (o) { const n = (draft.name || '').trim() || o.name; C.templates.update(o.id, { name: n, tpl: t }); emit('toast', 'Saved ' + n); psShow('Saved ' + n); }
