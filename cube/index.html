@@ -83,7 +83,7 @@
 <body>
 <div class="app">
   <header>
-    <h1 id="title">Cube Mirror <span class="ver">v1.33</span></h1>
+    <h1 id="title">Cube Mirror <span class="ver">v1.34</span></h1>
     <div class="pill"><span class="dot" id="dot"></span><span id="status">Not connected</span></div>
   </header>
 
@@ -151,6 +151,7 @@
   <div class="sec" data-grp="set" id="secPhoto"><div class="tab">Photo prediction</div><div class="body">
     <table>
       <tr><td><b>Reveal</b></td><td><select id="revSel"><option value="lock">Lock screen (Shortcut)</option><option value="qr">QR code</option><option value="sprocket">Sprocket print</option></select></td></tr>
+      <tr><td>Black screen button</td><td><select id="bkBtn"><option value="off">Off</option><option value="down">Volume −</option><option value="up">Volume +</option></select></td></tr>
       <tr><td>Photo on volume button</td><td><input type="checkbox" class="sw" id="phOn"></td></tr>
       <tr><td>Button</td><td><select id="phBtn"><option value="down">Volume −</option><option value="up">Volume +</option><option value="both">Both</option></select></td></tr>
       <tr><td>Photo when mixing stops</td><td><input type="checkbox" class="sw" id="apOn"></td></tr>
@@ -173,6 +174,7 @@
     <div class="row"><button id="qrPrint">Show printed QR</button><button id="qrClear">Clear printed QR</button></div>
     <div class="note">Spectators keep their photo: the first time a phone shows a mix from the card, it keeps it. Later scans on that phone show the same photo, also after the next show. To reset your own phone after a test, open the card link with ?reset=1 at the end.</div>
     <div class="note">The spectator scans the QR code and sees the photo of the mix on their phone (press and hold to save it). Lock freezes the QR on the mix of that moment. Volume + works when Button is set to Volume −.</div>
+    <div class="note">Black screen button: one press makes the screen black (like a locked phone). Press it again, or tap the screen, to come back. That button then does only the black screen; the photo and the QR use the other button.</div>
     <div class="note" id="photoMsg">Press the button: the page makes a photo of the cube as it is now and the Shortcut saves it in Photos.</div>
     <img id="photoPrev" style="display:block;width:100%;border-radius:12px;margin-top:10px" alt="">
     <div class="note"><b>Make the Shortcut one time</b> (Shortcuts app → +):<br>
@@ -572,7 +574,7 @@ async function setSolved(){
 const DEFAULT_MAP = {1:'B',2:'D',3:'L',4:'U',5:'R',6:'F'};
 const FACE_NAMES = {U:'White (top)',D:'Yellow (bottom)',F:'Green (front)',B:'Blue (back)',R:'Red (right)',L:'Orange (left)'};
 const STORE = 'cubeMirror.cal.v1';
-let cal = { map:{...DEFAULT_MAP}, inv:{}, speed:1, auto:true, photoOn:true, photoBtn:'down', photoShortcut:'Cube Photo', photoBg:'wood', photoSize:'large', top:'yellow', photoBlack:true, qrAutoLock:true, qrOnline:true, qrKeep:true, reveal:'lock', qrVolUp:false, autoPhoto:true, autoWait:3, autoMin:10, syncOnConnect:true, autoFix:false };
+let cal = { map:{...DEFAULT_MAP}, inv:{}, speed:1, auto:true, photoOn:true, photoBtn:'down', photoShortcut:'Cube Photo', photoBg:'wood', photoSize:'large', top:'yellow', photoBlack:true, qrAutoLock:true, qrOnline:true, qrKeep:true, reveal:'lock', qrVolUp:false, blackBtn:'down', autoPhoto:true, autoWait:3, autoMin:10, syncOnConnect:true, autoFix:false };
 try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.map) cal = Object.assign(cal, s); } catch(e){}
 function saveCal(){ try { localStorage.setItem(STORE, JSON.stringify(cal)); } catch(e){} }
 
@@ -661,6 +663,11 @@ function wizInput(code, rawTurns){
 wizStartBtn.onclick = wizStart;
 wizSkipBtn.onclick = ()=>{ if (wiz.back) wiz.mixed = true; wizMsgSet(wiz.back ? 'Skipped. Turn that face back by hand.' : 'Skipped. This face keeps its old setting.'); wizNext(); };
 wizCancelBtn.onclick = ()=>wizStop('Cancelled. Nothing changed.');
+
+// black screen button (one press = black, press again or tap = back)
+if (!cal.bkMig){ cal.bkMig = true; if (cal.blackBtn === undefined) cal.blackBtn = 'down'; if (cal.blackBtn === 'down' && cal.photoBtn === 'down') cal.photoBtn = 'up'; saveCal(); }
+const bkBtn = document.getElementById('bkBtn'); bkBtn.value = cal.blackBtn || 'off';
+bkBtn.onchange = ()=>{ cal.blackBtn = bkBtn.value; if (cal.blackBtn !== 'off' && cal.photoBtn === cal.blackBtn){ cal.photoBtn = cal.blackBtn === 'down' ? 'up' : 'down'; phBtn.value = cal.photoBtn; } saveCal(); volStart(); };
 
 // connection settings
 const autoSw = document.getElementById('autoSw');
@@ -929,14 +936,15 @@ let volOn = false;
 async function volStart(){
   if (!(window.Aura && Aura.volumeButtons)) return;
   try { if (volOn) { await Aura.volumeButtons.stop(); volOn = false; } } catch(e){}
-  if (!cal.photoOn) return;
+  if (!cal.photoOn && (cal.blackBtn || 'off') === 'off') return;
   try { await Aura.volumeButtons.start({ keepVolume:true }); volOn = true; } catch(e){ volOn = false; }
 }
 if (window.Aura && Aura.on){
   Aura.on('volumeButton', ({ button }) => {
-    if (!cal.photoOn) return;
     if (document.getElementById('cal').style.display === 'block') return;   // off while settings are open
     const b = button === 'up' ? 'up' : 'down';
+    if (cal.blackBtn === b){ if (blackEl && blackEl.style.display === 'block') blackOff(); else blackOn(); return; }
+    if (!cal.photoOn) return;
     if (b === 'up' && cal.qrVolUp && cal.photoBtn === 'down'){ showQR(); return; }
     if (cal.photoBtn === 'both' || cal.photoBtn === b) doReveal('volume');
   });
