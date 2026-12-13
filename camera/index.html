@@ -21,16 +21,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .pill{height:30px;min-width:52px;padding:0 14px;border-radius:15px;display:grid;place-items:center}
 .pill svg{width:16px;height:16px}
 #vf{position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;background:#0b0b0b;flex:none}
-#stage{position:absolute;inset:0;transform-origin:50% 50%;transition:filter .25s}
+#stage{position:absolute;inset:0;transform-origin:50% 50%;transition:filter .25s;overflow:hidden}
 #stage.mirror{transform:scaleX(-1)}
 #stage.flip{filter:blur(18px) brightness(.6)}
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#cardWrap{position:absolute;left:0;top:0;width:0;height:0}
-#card{position:absolute;left:0;top:0;width:250px;height:350px;transform-origin:0 0;border-radius:12px;overflow:hidden;isolation:isolate;opacity:0;transition:opacity .08s linear;will-change:transform,opacity;backface-visibility:hidden}
+#clip{visibility:hidden}
+#stage.clipOn #clip{visibility:visible}
+#stage.clipOn #video{visibility:hidden}
+#card{position:absolute;left:0;top:0;width:250px;height:350px;transform-origin:0 0;border-radius:12px;overflow:hidden;display:none;will-change:transform,filter;backface-visibility:hidden}
 #card canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#tint{position:absolute;inset:0;mix-blend-mode:multiply;background:#fff}
-#dbg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-#dbgTxt{position:absolute;left:8px;top:8px;font:11px/1.3 ui-monospace,Menlo,monospace;color:#ff0;text-shadow:0 0 3px #000;pointer-events:none;white-space:pre}
 #blink{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 .zoomb{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:34px;height:34px;z-index:3}
 .zoomb svg{width:16px;height:16px}
@@ -42,7 +41,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mtrack span.sel{color:#ffd60a}
 .controls{height:96px;display:flex;align-items:center;justify-content:space-between;padding:0 30px}
 #thumb{width:48px;height:48px;border-radius:10px;overflow:hidden;background:#1c1c1e;border:.5px solid rgba(255,255,255,.2)}
-#thumb img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1);transition:transform .25s}
+#thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
 #shutter{width:76px;height:76px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center}
 #shutter i{display:block;width:62px;height:62px;border-radius:50%;background:#fff;transition:transform .12s}
 #shutter:active i{transform:scale(.88)}
@@ -61,12 +60,28 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #viewer .vt{font-size:13px;color:#aaa;text-align:center}
 [hidden]{display:none!important}
 
+/* ---------- clip recorder ---------- */
+#rec{position:fixed;inset:0;z-index:70;background:#000;display:flex;flex-direction:column}
+#rec .rh{padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;justify-content:space-between;align-items:center}
+#rec .rh span{font-variant-numeric:tabular-nums;font-size:15px;padding:4px 10px;border-radius:6px}
+#rec .rh span.on{background:#ff3b30}
+#rec .rh button{color:#ffd60a;font-size:16px}
+#recVfWrap{position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;background:#111}
+#recVf{transform:scaleX(-1)}
+#recNote{color:#999;font-size:13px;text-align:center;padding:12px 24px}
+#rec .rb{flex:1;display:flex;align-items:center;justify-content:center;gap:40px}
+#recBtn{width:76px;height:76px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center}
+#recBtn i{display:block;width:60px;height:60px;border-radius:50%;background:#ff3b30;transition:all .2s}
+#recBtn.on i{width:30px;height:30px;border-radius:7px}
+
 /* ---------- Settings: soft dark (neumorphic) ---------- */
 #set{position:fixed;inset:0;z-index:60;background:#1d1e22;color:#d6d8de;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 10px) 18px calc(env(safe-area-inset-bottom) + 30px)}
 #set .sh{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 8px}
 #set .sh b{font-size:24px;font-weight:700;color:#eef0f4}
 .nbtn{padding:9px 18px;border-radius:14px;background:#1d1e22;box-shadow:5px 5px 10px #121316,-5px -5px 10px #282a30;color:#8fb8ff;font-weight:600;font-size:15px}
 .nbtn:active{box-shadow:inset 4px 4px 8px #121316,inset -4px -4px 8px #282a30}
+.nbtn.red{color:#ff8f8f}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
 .sec{border-radius:18px;background:#1d1e22;box-shadow:7px 7px 14px #121316,-7px -7px 14px #282a30;margin:16px 0;overflow:hidden}
 .sec .hd{display:flex;align-items:center;gap:12px;padding:16px 18px;font-weight:600;font-size:16px;color:#e6e8ec;width:100%;text-align:left}
 .sec .hd .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;box-shadow:inset 3px 3px 6px #121316,inset -3px -3px 6px #282a30;font-size:16px}
@@ -76,7 +91,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .sec.open .bd{display:block}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
 .row label{font-size:14.5px}
-.row small{display:block;font-size:12px;color:#8a8d96;margin-top:2px}
+.row small,.note{display:block;font-size:12px;color:#8a8d96;margin-top:2px}
 .val{font-variant-numeric:tabular-nums;color:#8fb8ff;font-size:14px;min-width:54px;text-align:right}
 .rng{width:100%;padding:6px 0 4px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:5px;background:#1d1e22;box-shadow:inset 3px 3px 6px #121316,inset -3px -3px 6px #282a30;outline:none}
@@ -120,10 +135,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
   <div id="vf">
     <div id="stage">
       <video id="video" playsinline muted autoplay></video>
-      <div id="cardWrap"><div id="card"><canvas id="cardCv" width="500" height="700"></canvas><div id="tint"></div></div></div>
-      <svg id="dbg"></svg>
+      <video id="clip" playsinline muted preload="auto"></video>
+      <div id="card"><canvas id="cardCv" width="500" height="700"></canvas></div>
     </div>
-    <div id="dbgTxt"></div>
     <div id="blink"></div>
     <button class="zoomb glass cbtn" id="zoomB" aria-label="Zoom">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg>
@@ -155,6 +169,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
   <div class="vb"><img id="vImg" alt=""></div>
 </div>
 
+<div id="rec" hidden>
+  <div class="rh"><button id="recCancel">Cancel</button><span id="recTime">00:00</span><button id="recSave" hidden>Use clip</button></div>
+  <div id="recVfWrap"><video id="recVf" playsinline muted autoplay></video></div>
+  <div id="recNote">Put the phone in its show position. Hold the force card over the camera, then take it away. Stop when your hand is out of view.</div>
+  <div class="rb"><button id="recPlay" class="nbtn" hidden>Play</button><button id="recBtn" aria-label="Record"><i></i></button></div>
+</div>
+
 <div id="set" hidden>
   <div class="sh"><b>Settings</b><button class="nbtn" id="setClose">Done</button></div>
   <div id="list"></div>
@@ -164,15 +185,17 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 <script>
 (() => {
 'use strict';
-const VERSION = 'camera v1.0';
+const VERSION = 'camera v2.0';
 const $ = s => document.querySelector(s);
-const KEY = 'aura.camera.v1';
+const KEY = 'aura.camera.v2';
 
 /* ================= settings ================= */
 const DEF = {
+  mode: 'pass',                         // pass | clip
   rank: 'A', suit: 'S', custom: null, useCustom: false,
-  timer: 5, timerStart: 'detect', removeStyle: 'fade', fade: 600, autoRearm: true,
-  band: 55, confirm: 3, scale: 103, light: true, soft: 0.4, debug: false,
+  dir: 'up', pass: 0.9, hold: 2, size: 75, posX: 50, posY: 50, tilt: -8,
+  wobble: 1, blur: 1.5, mblur: 1, bright: 0.85, autoDelay: 0,
+  clipEnd: 'live', clipHold: 2,
   facing: 'user', mirror: true, sound: true
 };
 const S = Object.assign({}, DEF);
@@ -180,48 +203,37 @@ try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
 /* ================= card drawing ================= */
-const TW = 500, TH = 700;            // texture size
-const CW = 250, CH = 350;            // CSS size of #card
+const TW = 500, TH = 700, CW = 250, CH = 350;
 const RED = '#c8102e', BLK = '#111';
-
-function suitPath(c, s) { // unit suit centered at 0,0, about 1 tall
+function suitPath(c, s) {
   c.beginPath();
   if (s === 'D') {
     c.moveTo(0, -.5); c.quadraticCurveTo(.2, -.22, .4, 0); c.quadraticCurveTo(.2, .22, 0, .5);
     c.quadraticCurveTo(-.2, .22, -.4, 0); c.quadraticCurveTo(-.2, -.22, 0, -.5);
   } else if (s === 'H') {
     c.moveTo(0, .5);
-    c.bezierCurveTo(-.15, .32, -.5, .1, -.5, -.2);
-    c.bezierCurveTo(-.5, -.42, -.35, -.5, -.25, -.5);
-    c.bezierCurveTo(-.1, -.5, 0, -.4, 0, -.28);
-    c.bezierCurveTo(0, -.4, .1, -.5, .25, -.5);
-    c.bezierCurveTo(.35, -.5, .5, -.42, .5, -.2);
-    c.bezierCurveTo(.5, .1, .15, .32, 0, .5);
+    c.bezierCurveTo(-.15, .32, -.5, .1, -.5, -.2); c.bezierCurveTo(-.5, -.42, -.35, -.5, -.25, -.5);
+    c.bezierCurveTo(-.1, -.5, 0, -.4, 0, -.28); c.bezierCurveTo(0, -.4, .1, -.5, .25, -.5);
+    c.bezierCurveTo(.35, -.5, .5, -.42, .5, -.2); c.bezierCurveTo(.5, .1, .15, .32, 0, .5);
   } else if (s === 'S') {
     c.moveTo(0, -.5);
-    c.bezierCurveTo(.15, -.3, .5, -.1, .5, .15);
-    c.bezierCurveTo(.5, .33, .36, .42, .24, .42);
-    c.bezierCurveTo(.12, .42, .05, .36, .03, .3);
-    c.bezierCurveTo(.05, .4, .1, .47, .18, .5);
+    c.bezierCurveTo(.15, -.3, .5, -.1, .5, .15); c.bezierCurveTo(.5, .33, .36, .42, .24, .42);
+    c.bezierCurveTo(.12, .42, .05, .36, .03, .3); c.bezierCurveTo(.05, .4, .1, .47, .18, .5);
     c.lineTo(-.18, .5);
-    c.bezierCurveTo(-.1, .47, -.05, .4, -.03, .3);
-    c.bezierCurveTo(-.05, .36, -.12, .42, -.24, .42);
-    c.bezierCurveTo(-.36, .42, -.5, .33, -.5, .15);
-    c.bezierCurveTo(-.5, -.1, -.15, -.3, 0, -.5);
-  } else { // club
+    c.bezierCurveTo(-.1, .47, -.05, .4, -.03, .3); c.bezierCurveTo(-.05, .36, -.12, .42, -.24, .42);
+    c.bezierCurveTo(-.36, .42, -.5, .33, -.5, .15); c.bezierCurveTo(-.5, -.1, -.15, -.3, 0, -.5);
+  } else {
     c.arc(0, -.24, .22, 0, Math.PI * 2);
     c.moveTo(-.04, .1); c.arc(-.25, .1, .21, 0, Math.PI * 2);
     c.moveTo(.46, .1); c.arc(.25, .1, .21, 0, Math.PI * 2);
     c.moveTo(-.1, -.05); c.lineTo(.1, -.05); c.lineTo(.1, .15); c.lineTo(-.1, .15);
-    c.moveTo(-.03, .12);
-    c.bezierCurveTo(-.03, .32, -.1, .45, -.18, .5); c.lineTo(.18, .5);
-    c.bezierCurveTo(.1, .45, .03, .32, .03, .12);
+    c.moveTo(-.03, .12); c.bezierCurveTo(-.03, .32, -.1, .45, -.18, .5); c.lineTo(.18, .5); c.bezierCurveTo(.1, .45, .03, .32, .03, .12);
   }
   c.closePath();
 }
 function pip(c, s, x, y, size, flip) {
   c.save(); c.translate(x, y); if (flip) c.rotate(Math.PI); c.scale(size, size);
-  c.fillStyle = (s === 'H' || s === 'D') ? RED : BLK; suitPath(c, s); c.fill('nonzero'); c.restore();
+  c.fillStyle = (s === 'H' || s === 'D') ? RED : BLK; suitPath(c, s); c.fill(); c.restore();
 }
 const LAYOUT = {
   '2': [[.5,0],[.5,1]], '3': [[.5,0],[.5,.5],[.5,1]],
@@ -237,44 +249,33 @@ function courtHalf(c, rank, suit, fw, hh) {
   const red = (suit === 'H' || suit === 'D');
   const BLUE = '#1f4aa8', YEL = '#e9b324', RD = '#c8102e', SKIN = '#f7dcb4';
   c.lineWidth = 2.2; c.strokeStyle = '#111'; c.lineJoin = 'round';
-  // robe
   c.beginPath(); c.moveTo(fw*.1, hh); c.lineTo(fw*.9, hh); c.lineTo(fw*.78, hh*.56); c.lineTo(fw*.22, hh*.56); c.closePath();
   c.fillStyle = red ? RD : BLUE; c.fill(); c.stroke();
-  // stripes
   c.fillStyle = YEL;
   for (let i = 0; i < 3; i++) { const y = hh*(.64 + i*.12); c.beginPath(); c.rect(fw*(.2 - i*.03), y, fw*(.6 + i*.06), hh*.04); c.fill(); c.stroke(); }
-  // collar
-  c.beginPath(); c.moveTo(fw*.3, hh*.56); c.lineTo(fw*.5, hh*.72); c.lineTo(fw*.7, hh*.56); c.closePath();
-  c.fillStyle = red ? BLUE : RD; c.fill(); c.stroke();
-  // hair
+  c.beginPath(); c.moveTo(fw*.3, hh*.56); c.lineTo(fw*.5, hh*.72); c.lineTo(fw*.7, hh*.56); c.closePath(); c.fillStyle = red ? BLUE : RD; c.fill(); c.stroke();
   c.beginPath(); c.ellipse(fw*.5, hh*.38, fw*.2, hh*.2, 0, 0, Math.PI*2); c.fillStyle = (rank === 'Q') ? YEL : '#6b3a1a'; c.fill(); c.stroke();
-  // face
   c.beginPath(); c.ellipse(fw*.5, hh*.38, fw*.13, hh*.15, 0, 0, Math.PI*2); c.fillStyle = SKIN; c.fill(); c.stroke();
   c.beginPath(); c.moveTo(fw*.44, hh*.35); c.lineTo(fw*.47, hh*.35); c.moveTo(fw*.53, hh*.35); c.lineTo(fw*.56, hh*.35);
   c.moveTo(fw*.5, hh*.37); c.lineTo(fw*.49, hh*.42); c.lineTo(fw*.51, hh*.42); c.moveTo(fw*.46, hh*.46); c.quadraticCurveTo(fw*.5, hh*.48, fw*.54, hh*.46); c.stroke();
   if (rank === 'K') { c.beginPath(); c.moveTo(fw*.4, hh*.5); c.quadraticCurveTo(fw*.5, hh*.62, fw*.6, hh*.5); c.fillStyle = '#6b3a1a'; c.fill(); c.stroke(); }
-  // headwear
   c.beginPath();
   if (rank === 'J') { c.moveTo(fw*.3, hh*.26); c.quadraticCurveTo(fw*.5, hh*.02, fw*.72, hh*.24); c.lineTo(fw*.3, hh*.26); c.fillStyle = RD; }
   else { const y0 = hh*.24, y1 = hh*.06; c.moveTo(fw*.34, y0); c.lineTo(fw*.34, y1+hh*.04); c.lineTo(fw*.42, y0-hh*.07); c.lineTo(fw*.5, y1); c.lineTo(fw*.58, y0-hh*.07); c.lineTo(fw*.66, y1+hh*.04); c.lineTo(fw*.66, y0); c.closePath(); c.fillStyle = YEL; }
   c.fill(); c.stroke();
-  // prop
-  c.save();
   if (rank === 'K') { c.beginPath(); c.rect(fw*.8, hh*.08, fw*.04, hh*.7); c.fillStyle = '#d9d9d9'; c.fill(); c.stroke(); c.beginPath(); c.rect(fw*.74, hh*.62, fw*.16, hh*.04); c.fillStyle = YEL; c.fill(); c.stroke(); }
   else if (rank === 'Q') { c.beginPath(); c.arc(fw*.2, hh*.5, fw*.05, 0, Math.PI*2); c.fillStyle = RD; c.fill(); c.stroke(); c.beginPath(); c.moveTo(fw*.2, hh*.55); c.lineTo(fw*.24, hh*.8); c.stroke(); }
   else { c.beginPath(); c.rect(fw*.17, hh*.1, fw*.03, hh*.75); c.fillStyle = '#8a5a2b'; c.fill(); c.stroke(); }
-  c.restore();
   pip(c, suit, fw*.15, hh*.13, fw*.13, false);
 }
 function drawCard(c, rank, suit) {
   c.clearRect(0, 0, TW, TH);
   c.save(); rr(c, 0, 0, TW, TH, 24); c.clip();
   c.fillStyle = '#fdfdfb'; c.fillRect(0, 0, TW, TH);
-  const red = (suit === 'H' || suit === 'D'); const col = red ? RED : BLK;
-  // corner indices
-  const idx = (flip) => {
+  const col = (suit === 'H' || suit === 'D') ? RED : BLK;
+  const idx = flip => {
     c.save(); if (flip) { c.translate(TW, TH); c.rotate(Math.PI); }
-    c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    c.fillStyle = col; c.textAlign = 'center';
     const ten = rank === '10';
     c.font = `700 ${ten ? 58 : 66}px "Times New Roman",Georgia,serif`;
     if (ten) { c.save(); c.translate(48, 82); c.scale(.78, 1); c.fillText('10', 0, 0); c.restore(); }
@@ -283,16 +284,11 @@ function drawCard(c, rank, suit) {
     c.restore();
   };
   idx(false); idx(true);
-  if (rank === 'A') {
-    pip(c, suit, TW/2, TH/2, suit === 'S' ? 210 : 120, false);
-  } else if (LAYOUT[rank]) {
+  if (rank === 'A') pip(c, suit, TW/2, TH/2, suit === 'S' ? 210 : 120, false);
+  else if (LAYOUT[rank]) {
     const cx = [TW*.31, TW*.5, TW*.69];
-    for (const [px, py] of LAYOUT[rank]) {
-      const x = px === 0 ? cx[0] : px === 1 ? cx[2] : cx[1];
-      const y = TH*.2 + py*TH*.6;
-      pip(c, suit, x, y, 92, py > .5);
-    }
-  } else { // J Q K
+    for (const [px, py] of LAYOUT[rank]) pip(c, suit, px === 0 ? cx[0] : px === 1 ? cx[2] : cx[1], TH*.2 + py*TH*.6, 92, py > .5);
+  } else {
     const fx = TW*.19, fy = TH*.14, fw = TW*.62, fh = TH*.72;
     c.save(); c.beginPath(); c.rect(fx, fy, fw, fh); c.clip();
     c.fillStyle = '#fffdf6'; c.fillRect(fx, fy, fw, fh);
@@ -304,8 +300,7 @@ function drawCard(c, rank, suit) {
   }
   c.restore();
 }
-
-const cardCv = $('#cardCv'), cardCtx = cardCv.getContext('2d');
+const cardCv = $('#cardCv');
 let customImg = null;
 function loadCustom() {
   return new Promise(res => {
@@ -324,10 +319,21 @@ function renderTexture(target) {
 }
 function refreshCard() { renderTexture(cardCv); const p = $('#prev'); if (p) renderTexture(p); }
 
+/* ================= clip storage (IndexedDB) ================= */
+function idb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('aura-camera', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('clips');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function clipPut(blob) { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction('clips', 'readwrite'); t.objectStore('clips').put(blob, 'main'); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+async function clipGet() { try { const db = await idb(); return await new Promise(res => { const r = db.transaction('clips').objectStore('clips').get('main'); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); }); } catch (e) { return null; } }
+async function clipDel() { try { const db = await idb(); db.transaction('clips', 'readwrite').objectStore('clips').delete('main'); } catch (e) {} }
+
 /* ================= camera ================= */
-const video = $('#video'), stage = $('#stage'), vf = $('#vf');
-const card = $('#card'), cardWrap = $('#cardWrap'), tint = $('#tint'), dbg = $('#dbg'), dbgTxt = $('#dbgTxt');
-let stream = null;
+const video = $('#video'), clip = $('#clip'), stage = $('#stage'), vf = $('#vf'), card = $('#card');
+let stream = null, clipURL = null, hasClip = false;
 function applyMirror() { stage.classList.toggle('mirror', S.facing === 'user' && S.mirror); }
 async function startCam() {
   try {
@@ -338,221 +344,92 @@ async function startCam() {
   } catch (e) { $('#perm').hidden = false; }
 }
 $('#permB').onclick = startCam;
-
-/* ================= card detection ================= */
-const AMAX = 200;
-const ac = document.createElement('canvas');
-const actx = ac.getContext('2d', { willReadFrequently: true });
-let W = 0, H = 0, N = 0, lab, mask, L, Sa, stk;
-function polyArea(p) { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0]*q[1] - q[0]*p[i][1]; } return a / 2; }
-function hull(pts) {
-  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const cr = (o, a, b) => (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0]);
-  const lo = [], up = [];
-  for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length-2], lo[lo.length-1], p) <= 0) lo.pop(); lo.push(p); }
-  for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (up.length >= 2 && cr(up[up.length-2], up[up.length-1], p) <= 0) up.pop(); up.push(p); }
-  up.pop(); lo.pop(); return lo.concat(up);
+async function loadClip() {
+  const b = await clipGet();
+  if (clipURL) URL.revokeObjectURL(clipURL);
+  hasClip = !!b; clipURL = b ? URL.createObjectURL(b) : null;
+  clip.src = clipURL || ''; if (b) { clip.load(); clip.pause(); }
 }
-function toQuad(h) { // drop the least important hull vertex until 4 remain
-  const p = h.slice();
-  while (p.length > 4) {
-    let bi = 0, bv = Infinity;
-    for (let i = 0; i < p.length; i++) {
-      const a = p[(i - 1 + p.length) % p.length], b = p[i], c = p[(i + 1) % p.length];
-      const v = Math.abs((b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0]));
-      if (v < bv) { bv = v; bi = i; }
-    }
-    p.splice(bi, 1);
-  }
-  return p;
-}
-const dist = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
-function detect() {
-  const vw = video.videoWidth, vh = video.videoHeight; if (!vw || !vh) return null;
-  const k = AMAX / Math.max(vw, vh), w = Math.round(vw*k), h = Math.round(vh*k);
-  if (w !== W || h !== H) { W = ac.width = w; H = ac.height = h; N = W*H; lab = new Int32Array(N); mask = new Uint8Array(N); L = new Uint8Array(N); Sa = new Uint8Array(N); stk = new Int32Array(N); }
-  actx.drawImage(video, 0, 0, W, H);
-  const d = actx.getImageData(0, 0, W, H).data;
-  const hist = new Uint32Array(256); let sum = 0;
-  for (let i = 0, j = 0; i < N; i++, j += 4) {
-    const r = d[j], g = d[j+1], b = d[j+2]; const l = (r*77 + g*150 + b*29) >> 8;
-    L[i] = l; hist[l]++; sum += l; Sa[i] = Math.max(r, g, b) - Math.min(r, g, b);
-  }
-  const mean = sum / N; let acc = 0, p98 = 255;
-  for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc > N*.02) { p98 = v; break; } }
-  const thr = Math.max(mean + 15, p98 - S.band, 70), satMax = 40 + S.band*.4;
-  for (let i = 0; i < N; i++) mask[i] = (L[i] >= thr && Sa[i] <= satMax) ? 1 : 0;
-  lab.fill(0);
-  const comps = []; let nl = 0;
-  for (let i = 0; i < N; i++) {
-    if (!mask[i] || lab[i]) continue;
-    nl++; let sp = 0; stk[sp++] = i; lab[i] = nl;
-    let area = 0, minx = W, maxx = 0, miny = H, maxy = 0, rs = 0, gs = 0, bs = 0;
-    while (sp) {
-      const p = stk[--sp], x = p % W, y = (p / W) | 0; area++;
-      if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y;
-      const j = p*4; rs += d[j]; gs += d[j+1]; bs += d[j+2];
-      if (x > 0 && mask[p-1] && !lab[p-1]) { lab[p-1] = nl; stk[sp++] = p-1; }
-      if (x < W-1 && mask[p+1] && !lab[p+1]) { lab[p+1] = nl; stk[sp++] = p+1; }
-      if (y > 0 && mask[p-W] && !lab[p-W]) { lab[p-W] = nl; stk[sp++] = p-W; }
-      if (y < H-1 && mask[p+W] && !lab[p+W]) { lab[p+W] = nl; stk[sp++] = p+W; }
-    }
-    if (area > N*.004 && maxx - minx >= 10 && maxy - miny >= 10 && minx > 0 && miny > 0 && maxx < W-1 && maxy < H-1)
-      comps.push({ id: nl, area, minx, maxx, miny, maxy, rs, gs, bs });
-  }
-  comps.sort((a, b) => b.area - a.area);
-  let best = null;
-  for (const c of comps.slice(0, 4)) {
-    const pts = [];
-    for (let y = c.miny; y <= c.maxy; y++) {
-      let lo = -1, hi = -1; const o = y*W;
-      for (let x = c.minx; x <= c.maxx; x++) if (lab[o + x] === c.id) { if (lo < 0) lo = x; hi = x; }
-      if (lo >= 0) pts.push([lo, y], [hi + 1, y], [lo, y + 1], [hi + 1, y + 1]);
-    }
-    if (pts.length < 8) continue;
-    const hl = hull(pts); if (hl.length < 4) continue;
-    const ha = Math.abs(polyArea(hl));
-    if (ha < N*.01 || ha > N*.75 || c.area / ha < .3) continue;
-    const q = toQuad(hl); const qa = Math.abs(polyArea(q));
-    if (qa / ha < .9) continue;
-    const s = [0, 1, 2, 3].map(i => dist(q[i], q[(i+1) % 4]));
-    if (Math.min(...s) < 8) continue;
-    const a = (s[0] + s[2]) / 2, b = (s[1] + s[3]) / 2, r = Math.min(a, b) / Math.max(a, b);
-    if (r < .55 || r > .88) continue;
-    if (Math.min(s[0], s[2]) / Math.max(s[0], s[2]) < .6 || Math.min(s[1], s[3]) / Math.max(s[1], s[3]) < .6) continue;
-    if (!best || ha > best.ha) best = { q, ha, tint: [c.rs / c.area, c.gs / c.area, c.bs / c.area], thr };
-  }
-  if (best) best.thr = thr; return best || { none: true, thr };
-}
-
-/* ================= geometry / overlay ================= */
 let vfRect = vf.getBoundingClientRect();
-addEventListener('resize', () => { vfRect = vf.getBoundingClientRect(); });
-function toDisplay(q) {
-  const vw = video.videoWidth, vh = video.videoHeight, r = vfRect;
-  const s = Math.max(r.width / vw, r.height / vh), ox = (r.width - vw*s) / 2, oy = (r.height - vh*s) / 2, k = vw / W;
-  return q.map(([x, y]) => [x*k*s + ox, y*k*s + oy]);
-}
-function orderQuad(q, prev) {
-  if (polyArea(q) < 0) q = q.slice().reverse();               // clockwise on screen (y down)
-  const sl = i => dist(q[i], q[(i + 1) % 4]);
-  const st = (sl(0) + sl(2) > sl(1) + sl(3)) ? 1 : 0;          // first edge = short (top) edge
-  const cands = [st, st + 2].map(o => [0, 1, 2, 3].map(i => q[(o + i) % 4]));
-  if (prev) {
-    const cost = c => c.reduce((t, p, i) => t + dist(p, prev[i]), 0);
-    return cost(cands[0]) <= cost(cands[1]) ? cands[0] : cands[1];
-  }
-  const top = c => c[0][1] + c[1][1];
-  return top(cands[0]) <= top(cands[1]) ? cands[0] : cands[1];
-}
-function grow(q, f) {
-  const cx = q.reduce((t, p) => t + p[0], 0) / 4, cy = q.reduce((t, p) => t + p[1], 0) / 4;
-  return q.map(([x, y]) => [cx + (x - cx)*f, cy + (y - cy)*f]);
-}
-function homog(P) { // unit square -> quad P [TL,TR,BR,BL]
-  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = P;
-  const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
-  const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
-  let g = 0, h = 0;
-  if (Math.abs(dx3) > 1e-9 || Math.abs(dy3) > 1e-9) {
-    const den = dx1*dy2 - dx2*dy1;
-    g = (dx3*dy2 - dx2*dy3) / den; h = (dx1*dy3 - dx3*dy1) / den;
-  }
-  return { a: x1 - x0 + g*x1, b: x3 - x0 + h*x3, c: x0, d: y1 - y0 + g*y1, e: y3 - y0 + h*y3, f: y0, g, h };
-}
-function mapH(m, u, v) { const z = m.g*u + m.h*v + 1; return [(m.a*u + m.b*v + m.c) / z, (m.d*u + m.e*v + m.f) / z]; }
-function setCardTransform(P) {
-  const m = homog(P);
-  card.style.transform = `matrix3d(${m.a/CW},${m.d/CW},0,${m.g/CW},${m.b/CH},${m.e/CH},0,${m.h/CH},0,0,1,0,${m.c},${m.f},0,1)`;
-}
-let tintC = [255, 255, 255];
-function setTint(t) {
-  if (!S.light) { tint.style.background = '#fff'; tintC = [255, 255, 255]; return; }
-  tintC = tintC.map((v, i) => v + (Math.min(255, t[i]*1.04) - v)*.25);
-  tint.style.background = `rgb(${tintC.map(Math.round).join(',')})`;
-}
-function applyLook() { card.style.filter = S.soft > 0 ? `blur(${S.soft}px)` : 'none'; }
+addEventListener('resize', () => { vfRect = vf.getBoundingClientRect(); centreModes(); });
 
-/* ================= trick state ================= */
-let state = 'armed';      // armed -> active -> removing -> spent
-let confirmN = 0, lostN = 0, sm = null, seenAt = 0, timerId = null, shown = false, flickerIds = [];
-function showCard(on) { if (on !== shown) { shown = on; card.style.opacity = on ? 1 : 0; } }
-function wrapOpacity(v, ms) { cardWrap.style.transition = ms ? `opacity ${ms}ms ease` : 'none'; cardWrap.style.opacity = v; }
-function activate() { state = 'active'; wrapOpacity(1, 0); if (S.timerStart === 'detect') startTimer(); }
-function startTimer() { if (S.timer > 0 && !timerId) timerId = setTimeout(removeOverlay, S.timer*1000); }
-function clearTimers() { clearTimeout(timerId); timerId = null; flickerIds.forEach(clearTimeout); flickerIds = []; }
-function removeOverlay() {
-  clearTimers(); if (state !== 'active') return;
-  state = 'removing';
-  if (S.removeStyle === 'instant') { wrapOpacity(0, 0); state = 'spent'; }
-  else if (S.removeStyle === 'flicker') {
-    const seq = [70, 50, 110, 40, 90, 60, 140]; let t = 0, v = 0;
-    seq.forEach(d => { t += d; const vv = v; flickerIds.push(setTimeout(() => wrapOpacity(vv, 0), t)); v = 1 - v; });
-    flickerIds.push(setTimeout(() => { wrapOpacity(0, 0); state = 'spent'; }, t + 60));
-  } else { wrapOpacity(0, S.fade); flickerIds.push(setTimeout(() => { state = 'spent'; }, S.fade)); }
+/* ================= card pass animation ================= */
+let anim = null;            // {t0, phase, exitT0}
+let cardState = null;       // last drawn {x,y,rot,sc,blur}
+const easeOut = t => 1 - Math.pow(1 - t, 3), easeIn = t => t*t*t, easeIO = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
+function pathPoints() {
+  const w = vfRect.width, h = vfRect.height;
+  const ch = h*S.size/100, cw = ch*CW/CH, off = Math.hypot(cw, ch)/2 + 10;
+  const cx = w*S.posX/100, cy = h*S.posY/100;
+  const v = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[S.dir];
+  // start / end outside the frame along the travel line through the centre
+  const reach = v[0] ? (v[0] > 0 ? [cx + off, w - cx + off] : [w - cx + off, cx + off]) : (v[1] > 0 ? [cy + off, h - cy + off] : [h - cy + off, cy + off]);
+  const start = [cx - v[0]*reach[0], cy - v[1]*reach[0]], end = [cx + v[0]*reach[1], cy + v[1]*reach[1]];
+  return { start, mid: [cx, cy], end, sc: ch/CH };
 }
-function rearm() { clearTimers(); state = 'armed'; confirmN = 0; wrapOpacity(1, 0); showCard(false); }
-
-let lastT = 0;
-function loop(t) {
-  requestAnimationFrame(loop);
-  if (t - lastT < 30 || !video.videoWidth || !$('#set').hidden) return;
-  lastT = t;
-  const det = detect(); if (!det) return;
-  if (!det.none) {
-    seenAt = t; lostN = 0; confirmN++;
-    let q = orderQuad(toDisplay(det.q), sm);
-    if (sm) {
-      const jump = q.reduce((a, p, i) => a + dist(p, sm[i]), 0) / 4;
-      sm = jump > vfRect.width*.25 ? q : sm.map((p, i) => [p[0] + (q[i][0] - p[0])*.55, p[1] + (q[i][1] - p[1])*.55]);
-    } else sm = q;
-    if (state === 'armed' && confirmN >= S.confirm) activate();
-    if (state === 'active' || state === 'removing') {
-      setCardTransform(grow(sm, S.scale / 100)); setTint(det.tint);
-      if (confirmN >= Math.min(2, S.confirm)) showCard(true);
-    }
+function startPass() {
+  if (S.mode === 'clip') return startClip();
+  if (anim && anim.phase === 'hold') { anim.phase = 'exit'; anim.exitT0 = performance.now(); return; }  // second tap: leave now
+  if (anim) return;
+  anim = { t0: performance.now(), phase: 'enter', prevPos: null };
+  card.style.display = 'block';
+}
+function stopAll() {
+  anim = null; cardState = null; card.style.display = 'none';
+  clearTimeout(clipTimer); clip.pause(); stage.classList.remove('clipOn');
+  if (hasClip) { try { clip.currentTime = 0; } catch (e) {} }
+}
+function frameAnim(now) {
+  if (!anim) return;
+  const P = pathPoints(), half = S.pass*500;     // ms for each half of the pass
+  let pos, e, done = false;
+  if (S.hold <= 0) {                               // straight pass, no stop
+    const t = Math.min(1, (now - anim.t0)/(half*2)); e = easeIO(t);
+    pos = e < .5 ? lerp2(P.start, P.mid, e*2) : lerp2(P.mid, P.end, (e - .5)*2);
+    if (t >= 1) done = true;
+  } else if (anim.phase === 'enter') {
+    const t = Math.min(1, (now - anim.t0)/half); pos = lerp2(P.start, P.mid, easeOut(t));
+    if (t >= 1) { anim.phase = 'hold'; anim.holdT0 = now; }
+  } else if (anim.phase === 'hold') {
+    pos = P.mid.slice();
+    if (now - anim.holdT0 >= S.hold*1000) { anim.phase = 'exit'; anim.exitT0 = now; }
   } else {
-    confirmN = 0; lostN++;
-    if (lostN > 6) { showCard(false); sm = null; }
-    if (state === 'spent' && S.autoRearm && t - seenAt > 2000) rearm();
+    const t = Math.min(1, (now - anim.exitT0)/half); pos = lerp2(P.mid, P.end, easeIn(t));
+    if (t >= 1) done = true;
   }
-  if (S.debug) {
-    dbg.innerHTML = sm ? `<polygon points="${grow(sm, S.scale/100).map(p => p.join(',')).join(' ')}" fill="none" stroke="#ff0" stroke-width="2"/><circle cx="${sm[0][0]}" cy="${sm[0][1]}" r="5" fill="#f0f"/>` : '';
-    dbgTxt.textContent = `${state}${timerId ? ' (timer)' : ''}\nthr ${Math.round(det.thr)}  ${det.none ? 'no card' : 'card'}`;
-  } else if (dbg.innerHTML) { dbg.innerHTML = ''; dbgTxt.textContent = ''; }
+  if (done) { stopAll(); return; }
+  // hand shake
+  const ts = (now - anim.t0)/1000, A = S.wobble*vfRect.width*.006;
+  pos = [pos[0] + A*Math.sin(ts*2.3) + A*.5*Math.sin(ts*6.1), pos[1] + A*Math.cos(ts*1.9) + A*.4*Math.sin(ts*5.3)];
+  const rot = S.tilt + S.wobble*1.2*Math.sin(ts*1.7);
+  const speed = anim.prevPos ? Math.hypot(pos[0] - anim.prevPos[0], pos[1] - anim.prevPos[1]) : 0;
+  anim.prevPos = pos;
+  const blur = S.blur + Math.min(10, speed*.12*S.mblur);
+  cardState = { x: pos[0], y: pos[1], rot, sc: P.sc, blur };
+  card.style.transform = `translate(${pos[0]}px,${pos[1]}px) rotate(${rot}deg) scale(${P.sc}) translate(-50%,-50%)`;
+  card.style.filter = `blur(${(blur/P.sc).toFixed(2)}px) brightness(${S.bright})`;
 }
+const lerp2 = (a, b, t) => [a[0] + (b[0] - a[0])*t, a[1] + (b[1] - a[1])*t];
+
+/* ================= recorded clip (live -> clip -> live) ================= */
+let clipTimer = null;
+function startClip() {
+  if (!hasClip) return;
+  if (stage.classList.contains('clipOn')) { stopAll(); return; }   // second tap: back to live now
+  try { clip.currentTime = 0; } catch (e) {}
+  stage.classList.add('clipOn');
+  clip.play().catch(() => {});
+}
+clip.addEventListener('ended', () => {
+  if (S.clipEnd === 'freeze') clipTimer = setTimeout(stopAll, S.clipHold*1000);
+  else stopAll();
+});
+
+/* ================= main loop ================= */
+function loop(now) { requestAnimationFrame(loop); frameAnim(now); }
 
 /* ================= photo ================= */
 let lastPhoto = null;
-function solve3(s, dv) { // affine coeffs so that a*x + b*y + c = dv for 3 source points
-  const [[x0, y0], [x1, y1], [x2, y2]] = s;
-  const det = x0*(y1 - y2) - y0*(x1 - x2) + (x1*y2 - x2*y1);
-  const a = (dv[0]*(y1 - y2) - y0*(dv[1] - dv[2]) + (dv[1]*y2 - dv[2]*y1)) / det;
-  const b = (x0*(dv[1] - dv[2]) - dv[0]*(x1 - x2) + (x1*dv[2] - x2*dv[1])) / det;
-  const c = (x0*(y1*dv[2] - y2*dv[1]) - y0*(x1*dv[2] - x2*dv[1]) + dv[0]*(x1*y2 - x2*y1)) / det;
-  return [a, b, c];
-}
-function tri(ctx, img, s, d) {
-  const cx = (d[0][0] + d[1][0] + d[2][0]) / 3, cy = (d[0][1] + d[1][1] + d[2][1]) / 3;
-  ctx.save(); ctx.beginPath();
-  d.forEach((p, i) => { const x = p[0] + (p[0] - cx)*.06, y = p[1] + (p[1] - cy)*.06; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-  ctx.closePath(); ctx.clip();
-  const X = solve3(s, d.map(p => p[0])), Y = solve3(s, d.map(p => p[1]));
-  ctx.transform(X[0], Y[0], X[1], Y[1], X[2], Y[2]);
-  ctx.drawImage(img, 0, 0); ctx.restore();
-}
-function drawWarp(ctx, img, P, alpha) {
-  const m = homog(P), n = 12, iw = img.width, ih = img.height;
-  ctx.save(); ctx.globalAlpha = alpha;
-  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-    const u0 = i/n, u1 = (i+1)/n, v0 = j/n, v1 = (j+1)/n;
-    const s00 = [u0*iw, v0*ih], s10 = [u1*iw, v0*ih], s11 = [u1*iw, v1*ih], s01 = [u0*iw, v1*ih];
-    const d00 = mapH(m, u0, v0), d10 = mapH(m, u1, v0), d11 = mapH(m, u1, v1), d01 = mapH(m, u0, v1);
-    tri(ctx, img, [s00, s10, s11], [d00, d10, d11]);
-    tri(ctx, img, [s00, s11, s01], [d00, d11, d01]);
-  }
-  ctx.restore();
-}
 function shutterSound() {
   if (!S.sound) return;
   try {
@@ -568,22 +445,22 @@ function shutterSound() {
   } catch (e) {}
 }
 function capture() {
-  if (!video.videoWidth) return;
+  const src = stage.classList.contains('clipOn') ? clip : video;
+  if (!src.videoWidth) return;
   const r = vfRect, outW = Math.min(1440, Math.round(r.width*(devicePixelRatio || 2))), k = outW / r.width;
   const c = document.createElement('canvas'); c.width = outW; c.height = Math.round(r.height*k);
   const ctx = c.getContext('2d');
   ctx.save();
   if (stage.classList.contains('mirror')) { ctx.translate(c.width, 0); ctx.scale(-1, 1); }
   ctx.scale(k, k);
-  const vw = video.videoWidth, vh = video.videoHeight, s = Math.max(r.width / vw, r.height / vh);
-  ctx.drawImage(video, (r.width - vw*s) / 2, (r.height - vh*s) / 2, vw*s, vh*s);
-  const op = shown ? parseFloat(getComputedStyle(cardWrap).opacity) : 0;
-  if (op > .01 && sm) {
+  const vw = src.videoWidth, vh = src.videoHeight, s = Math.max(r.width / vw, r.height / vh);
+  ctx.drawImage(src, (r.width - vw*s)/2, (r.height - vh*s)/2, vw*s, vh*s);
+  if (anim && cardState) {
     const tex = document.createElement('canvas'); tex.width = TW; tex.height = TH; renderTexture(tex);
-    if (S.light) { const t = tex.getContext('2d'); t.globalCompositeOperation = 'multiply'; t.fillStyle = `rgb(${tintC.map(Math.round).join(',')})`; t.fillRect(0, 0, TW, TH); t.globalCompositeOperation = 'destination-in'; const m = document.createElement('canvas'); m.width = TW; m.height = TH; renderTexture(m); t.drawImage(m, 0, 0); }
-    if (S.soft > 0) ctx.filter = `blur(${S.soft}px)`;
-    drawWarp(ctx, tex, grow(sm, S.scale / 100), op);
-    ctx.filter = 'none';
+    ctx.save(); ctx.translate(cardState.x, cardState.y); ctx.rotate(cardState.rot*Math.PI/180);
+    ctx.filter = `blur(${cardState.blur*k}px) brightness(${S.bright})`;
+    const w = CW*cardState.sc, h = CH*cardState.sc; ctx.drawImage(tex, -w/2, -h/2, w, h);
+    ctx.restore();
   }
   ctx.restore();
   lastPhoto = c.toDataURL('image/jpeg', .92);
@@ -593,7 +470,7 @@ function capture() {
   requestAnimationFrame(() => { b.style.transition = 'opacity .18s'; b.style.opacity = 0; });
   shutterSound();
 }
-$('#shutter').onclick = () => { capture(); if (state === 'active' && S.timerStart === 'photo') startTimer(); };
+$('#shutter').onclick = capture;
 $('#thumb').onclick = () => {
   if (!lastPhoto) return;
   $('#vImg').src = lastPhoto;
@@ -602,54 +479,85 @@ $('#thumb').onclick = () => {
 };
 $('#vClose').onclick = () => { $('#viewer').hidden = true; };
 $('#vShare').onclick = async () => {
-  try { const blob = await (await fetch(lastPhoto)).blob(); const f = new File([blob], 'IMG_' + Date.now() + '.jpg', { type: 'image/jpeg' }); await navigator.share({ files: [f] }); } catch (e) {}
+  try { const blob = await (await fetch(lastPhoto)).blob(); await navigator.share({ files: [new File([blob], 'IMG_' + Date.now() + '.jpg', { type: 'image/jpeg' })] }); } catch (e) {}
 };
 
-/* ================= camera buttons (secret controls) ================= */
-let flashOn = false, liveOn = true;
-$('#flashSlash').style.display = 'block';
+/* ================= secret controls ================= */
+let flashOn = false, liveOn = true, autoT = null;
 $('#liveSlash').style.display = 'none';
-$('#flashB').onclick = () => { // looks like flash toggle; removes overlay now
+$('#flashB').onclick = () => {        // looks like the flash toggle; starts the effect
   flashOn = !flashOn; $('#flashSlash').style.display = flashOn ? 'none' : 'block';
   $('#flashB svg').setAttribute('stroke', flashOn ? '#ffd60a' : '#fff');
-  if (state === 'active') removeOverlay();
+  startPass();
 };
-$('#liveB').onclick = () => { // looks like Live toggle; re-arms the trick
+$('#liveB').onclick = () => {         // looks like the Live toggle; stops / resets
   liveOn = !liveOn; $('#liveSlash').style.display = liveOn ? 'none' : 'block';
-  rearm();
+  stopAll(); armAuto();
 };
+function armAuto() { clearTimeout(autoT); if (S.autoDelay > 0) autoT = setTimeout(startPass, S.autoDelay*1000); }
 $('#flipB').onclick = async () => {
-  stage.classList.add('flip'); S.facing = S.facing === 'user' ? 'environment' : 'user'; save();
-  sm = null; showCard(false); await startCam(); setTimeout(() => stage.classList.remove('flip'), 250);
+  stopAll(); stage.classList.add('flip'); S.facing = S.facing === 'user' ? 'environment' : 'user'; save();
+  await startCam(); setTimeout(() => stage.classList.remove('flip'), 250);
 };
-$('#zoomB').onclick = () => {};
-// mode strip: centre PHOTO
 function centreModes() { const tr = $('#mtrack'), sel = tr.querySelector('.sel'); tr.style.transform = `translateX(${innerWidth/2 - sel.offsetLeft - sel.offsetWidth/2}px)`; }
-centreModes(); addEventListener('resize', centreModes);
-
-// hold the top centre pill for 1 s -> settings
+centreModes();
 let holdT = null;
 const mb = $('#moreB');
 mb.addEventListener('pointerdown', () => { holdT = setTimeout(() => { holdT = null; openSettings(); }, 1000); });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => mb.addEventListener(e, () => { clearTimeout(holdT); holdT = null; }));
 mb.addEventListener('contextmenu', e => e.preventDefault());
 
+/* ================= clip recorder ================= */
+let rec = null, recChunks = [], recBlob = null, recStream = null, recTick = null;
+async function openRecorder() {
+  $('#set').hidden = true; $('#rec').hidden = false; $('#recSave').hidden = true; $('#recPlay').hidden = true; recBlob = null;
+  const v = $('#recVf'); v.removeAttribute('src'); v.srcObject = stream; v.play().catch(() => {});
+  v.style.transform = (S.facing === 'user' && S.mirror) ? 'scaleX(-1)' : 'none';
+}
+function closeRecorder() {
+  if (rec && rec.state === 'recording') rec.stop();
+  clearInterval(recTick); $('#recTime').classList.remove('on'); $('#recTime').textContent = '00:00';
+  $('#recBtn').classList.remove('on'); $('#rec').hidden = true; openSettings(); openSecByTitle('Recorded clip');
+}
+$('#recBtn').onclick = () => {
+  if (rec && rec.state === 'recording') { rec.stop(); return; }
+  if (!stream || !window.MediaRecorder) { alert('Recording is not supported here.'); return; }
+  const types = ['video/mp4', 'video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm'];
+  const mime = types.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+  recChunks = []; rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 6e6 } : undefined);
+  rec.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };
+  rec.onstop = () => {
+    clearInterval(recTick); $('#recTime').classList.remove('on'); $('#recBtn').classList.remove('on');
+    recBlob = new Blob(recChunks, { type: rec.mimeType || mime || 'video/mp4' });
+    $('#recSave').hidden = false; $('#recPlay').hidden = false;
+  };
+  const t0 = Date.now();
+  rec.start(); $('#recBtn').classList.add('on'); $('#recTime').classList.add('on');
+  recTick = setInterval(() => { const s = Math.floor((Date.now() - t0)/1000); $('#recTime').textContent = '00:' + String(s).padStart(2, '0'); if (s >= 20) rec.stop(); }, 250);
+};
+$('#recPlay').onclick = () => {
+  if (!recBlob) return; const v = $('#recVf'); v.srcObject = null; v.src = URL.createObjectURL(recBlob); v.play().catch(() => {});
+  v.onended = () => { v.removeAttribute('src'); v.srcObject = stream; v.play().catch(() => {}); };
+};
+$('#recSave').onclick = async () => { if (recBlob) { await clipPut(recBlob); await loadClip(); S.mode = 'clip'; save(); } closeRecorder(); };
+$('#recCancel').onclick = closeRecorder;
+
 /* ================= settings UI ================= */
 const list = $('#list');
 function el(tag, attrs = {}, html = '') { const e = document.createElement(tag); Object.assign(e, attrs); if (html) e.innerHTML = html; return e; }
 function section(title, icon, build) {
-  const sec = el('div', { className: 'sec' });
+  const sec = el('div', { className: 'sec' }); sec.dataset.title = title;
   const hd = el('button', { className: 'hd' }, `<span class="ic">${icon}</span>${title}<span class="ch">›</span>`);
   const bd = el('div', { className: 'bd' });
   hd.onclick = () => { const o = sec.classList.contains('open'); list.querySelectorAll('.sec').forEach(s => s.classList.remove('open')); if (!o) sec.classList.add('open'); };
-  build(bd); sec.append(hd, bd); list.appendChild(sec); return sec;
+  build(bd); sec.append(hd, bd); list.appendChild(sec);
 }
 function slider(p, label, key, min, max, step, fmt, hint) {
   const row = el('div', { className: 'row' }, `<label>${label}${hint ? `<small>${hint}</small>` : ''}</label>`);
   const v = el('span', { className: 'val' }); row.appendChild(v);
   const wrap = el('div', { className: 'rng' }); const r = el('input', { type: 'range', min, max, step, value: S[key] });
   const upd = () => { v.textContent = fmt(S[key]); };
-  r.oninput = () => { S[key] = parseFloat(r.value); upd(); save(); applyLook(); };
+  r.oninput = () => { S[key] = parseFloat(r.value); upd(); save(); };
   wrap.appendChild(r); upd(); p.append(row, wrap);
 }
 function toggle(p, label, key, hint, after) {
@@ -664,16 +572,28 @@ function seg(p, label, key, opts, after) {
   opts.forEach(([v, t]) => { const b = el('button', { className: S[key] === v ? 'on' : '' }, t); b.onclick = () => { S[key] = v; s.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); save(); after && after(); }; s.appendChild(b); });
   p.appendChild(s);
 }
+function openSecByTitle(t) { const s = list.querySelector(`.sec[data-title="${t}"]`); if (s) s.classList.add('open'); refreshCard(); }
+function rebuild(openTitle) { buildSettings(); openSecByTitle(openTitle); }
 function buildSettings() {
   list.innerHTML = '';
+  section('Effect', '✨', p => {
+    seg(p, 'Mode', 'mode', [['pass', 'Card pass'], ['clip', 'Recorded clip']], () => rebuild('Effect'));
+    p.appendChild(el('span', { className: 'note' }, S.mode === 'pass'
+      ? 'An animated card goes by over the live camera.'
+      : (hasClip ? 'The screen cuts from live to your clip, then back to live.' : 'No clip yet. Record one in "Recorded clip".')));
+    slider(p, 'Auto start', 'autoDelay', 0, 30, 1, v => v ? v + ' s' : 'Off', 'Starts by itself after this time (after open or Live tap)');
+    const b = el('div', { className: 'btns' }); const t = el('button', { className: 'nbtn' }, 'Test now');
+    t.onclick = () => { $('#set').hidden = true; setTimeout(startPass, 400); };
+    b.appendChild(t); p.appendChild(b);
+  });
   section('Force card', '🂡', p => {
     p.appendChild(el('div', { className: 'lbl' }, 'Value'));
     const rg = el('div', { className: 'grid ranks' });
-    ['A','2','3','4','5','6','7','8','9','10','J','Q','K'].forEach(r => { const b = el('button', { className: 'chip' + (S.rank === r ? ' on' : '') }, r); b.onclick = () => { S.rank = r; S.useCustom = false; save(); buildSettings(); openSec(0); refreshCard(); }; rg.appendChild(b); });
+    ['A','2','3','4','5','6','7','8','9','10','J','Q','K'].forEach(r => { const b = el('button', { className: 'chip' + (S.rank === r ? ' on' : '') }, r); b.onclick = () => { S.rank = r; S.useCustom = false; save(); rebuild('Force card'); }; rg.appendChild(b); });
     p.appendChild(rg);
     p.appendChild(el('div', { className: 'lbl' }, 'Suit'));
     const sg = el('div', { className: 'grid suits' });
-    [['S','♠'],['H','♥'],['C','♣'],['D','♦']].forEach(([k, g]) => { const b = el('button', { className: 'chip' + ((k === 'H' || k === 'D') ? ' red' : '') + (S.suit === k ? ' on' : '') }, g); b.onclick = () => { S.suit = k; S.useCustom = false; save(); buildSettings(); openSec(0); refreshCard(); }; sg.appendChild(b); });
+    [['S','♠'],['H','♥'],['C','♣'],['D','♦']].forEach(([k, g]) => { const b = el('button', { className: 'chip' + ((k === 'H' || k === 'D') ? ' red' : '') + (S.suit === k ? ' on' : '') }, g); b.onclick = () => { S.suit = k; S.useCustom = false; save(); rebuild('Force card'); }; sg.appendChild(b); });
     p.appendChild(sg);
     const pw = el('div', { className: 'prevWrap' });
     const pc = el('canvas', { id: 'prev', width: TW, height: TH });
@@ -686,34 +606,40 @@ function buildSettings() {
       const im = new Image(); im.onload = () => {
         const c = document.createElement('canvas'); c.width = 400; c.height = 560;
         const s = Math.max(400 / im.width, 560 / im.height); c.getContext('2d').drawImage(im, (400 - im.width*s)/2, (560 - im.height*s)/2, im.width*s, im.height*s);
-        S.custom = c.toDataURL('image/jpeg', .85); S.useCustom = true; save(); loadCustom().then(() => { buildSettings(); openSec(0); refreshCard(); });
-        URL.revokeObjectURL(im.src);
+        S.custom = c.toDataURL('image/jpeg', .85); S.useCustom = true; save(); URL.revokeObjectURL(im.src);
+        loadCustom().then(() => rebuild('Force card'));
       }; im.src = URL.createObjectURL(f);
     };
     side.append(up, file);
     if (S.custom) {
-      const tg = el('div');
-      toggle(tg, 'Use my photo', 'useCustom', 'Off = drawn card above', () => refreshCard());
-      const clr = el('button', { className: 'nbtn' }, 'Remove photo');
-      clr.onclick = () => { S.custom = null; S.useCustom = false; customImg = null; save(); buildSettings(); openSec(0); refreshCard(); };
+      const tg = el('div'); toggle(tg, 'Use my photo', 'useCustom', 'Off = drawn card', refreshCard);
+      const clr = el('button', { className: 'nbtn red' }, 'Remove photo');
+      clr.onclick = () => { S.custom = null; S.useCustom = false; customImg = null; save(); rebuild('Force card'); };
       side.append(tg, clr);
-    } else side.appendChild(el('small', { style: 'color:#8a8d96;font-size:12px' }, 'Crop the photo tight to the card edges, card upright.'));
+    } else side.appendChild(el('span', { className: 'note' }, 'Crop the photo tight to the card edges, card upright.'));
     pw.append(pc, side); p.appendChild(pw);
   });
-  section('Timer', '⏱', p => {
-    slider(p, 'Remove overlay after', 'timer', 0, 30, 1, v => v ? v + ' s' : 'Never', '0 = never (use Flash button)');
-    seg(p, 'Start the timer', 'timerStart', [['detect', 'On card found'], ['photo', 'After photo']]);
-    seg(p, 'Remove style', 'removeStyle', [['fade', 'Fade'], ['instant', 'Instant'], ['flicker', 'Flicker']]);
-    slider(p, 'Fade time', 'fade', 100, 3000, 50, v => (v / 1000).toFixed(2) + ' s');
-    toggle(p, 'Auto re-arm', 'autoRearm', 'Arms again when the card is gone for 2 s');
+  section('Card pass', '🃏', p => {
+    seg(p, 'Direction', 'dir', [['up', '↑ Up'], ['down', '↓ Down'], ['left', '← Left'], ['right', '→ Right']]);
+    slider(p, 'Pass speed', 'pass', .3, 3, .05, v => v.toFixed(2) + ' s', 'Time to come in + time to go out');
+    slider(p, 'Stop time (timer)', 'hold', 0, 15, .5, v => v ? v + ' s' : 'No stop', 'Card stops in view, then goes. Tap Flash again to send it away early');
+    slider(p, 'Card size', 'size', 30, 130, 1, v => v + '%', 'Height of the card vs. the view. Big = close to the lens');
+    slider(p, 'Stop position X', 'posX', 10, 90, 1, v => v + '%');
+    slider(p, 'Stop position Y', 'posY', 10, 90, 1, v => v + '%');
+    slider(p, 'Tilt', 'tilt', -30, 30, 1, v => v + '°');
+    slider(p, 'Hand shake', 'wobble', 0, 3, .1, v => v.toFixed(1));
+    slider(p, 'Focus blur', 'blur', 0, 8, .1, v => v.toFixed(1) + ' px', 'A card close to the front camera is a little soft');
+    slider(p, 'Motion blur', 'mblur', 0, 3, .1, v => v.toFixed(1));
+    slider(p, 'Brightness', 'bright', .4, 1.2, .01, v => Math.round(v*100) + '%', 'Match the card to the room light');
   });
-  section('Detection', '🎯', p => {
-    slider(p, 'Sensitivity', 'band', 20, 100, 1, v => Math.round(v), 'Higher = finds the card in darker light');
-    slider(p, 'Frames to confirm', 'confirm', 1, 8, 1, v => v, 'Higher = fewer false hits');
-    slider(p, 'Overlay size', 'scale', 95, 112, .5, v => v.toFixed(1) + '%', 'Grow it to hide the real card edges');
-    slider(p, 'Edge softness', 'soft', 0, 1.5, .1, v => v.toFixed(1) + ' px');
-    toggle(p, 'Match lighting', 'light', 'Tints the card like the real card');
-    toggle(p, 'Show outline (test)', 'debug', 'Yellow outline + state text');
+  section('Recorded clip', '🎬', p => {
+    p.appendChild(el('span', { className: 'note' }, 'Like Below: record the force card going over the camera in the show position. In the show, the screen cuts from live to this clip, then back to live. Keep the phone and light the same.'));
+    const b = el('div', { className: 'btns' });
+    const r = el('button', { className: 'nbtn' }, hasClip ? 'Record again' : 'Record clip'); r.onclick = openRecorder; b.appendChild(r);
+    if (hasClip) { const d = el('button', { className: 'nbtn red' }, 'Delete clip'); d.onclick = async () => { await clipDel(); await loadClip(); rebuild('Recorded clip'); }; b.appendChild(d); }
+    p.appendChild(b);
+    seg(p, 'At the end of the clip', 'clipEnd', [['live', 'Back to live'], ['freeze', 'Freeze, then live']], () => rebuild('Recorded clip'));
+    if (S.clipEnd === 'freeze') slider(p, 'Freeze time (timer)', 'clipHold', .5, 15, .5, v => v + ' s');
   });
   section('Camera', '📷', p => {
     toggle(p, 'Mirror front camera', 'mirror', 'Like iOS: preview is mirrored', applyMirror);
@@ -723,24 +649,22 @@ function buildSettings() {
   section('Help', '❓', p => {
     p.appendChild(el('div', { className: 'help' }, `
       <p><b>Open settings:</b> hold the small pill at the top centre for 1 second.</p>
-      <p><b>The effect:</b> the spectator holds a card up to the camera. When the page finds the card, it shows your force card on top of it. The card moves with the real card.</p>
-      <p><b>Timer:</b> after the set time, the overlay goes away and the real card shows again. Start it when the card is found, or after a photo.</p>
-      <p><b>Flash button:</b> removes the overlay now.</p>
-      <p><b>Live button:</b> arms the trick again (also arms itself when the card is gone for 2 s, if Auto re-arm is on).</p>
-      <p><b>Shutter:</b> takes a photo with the overlay in it. Tap the thumbnail to see it. Hold the photo or tap Share to save it.</p>
-      <p><b>Best results:</b> plain, darker background. Hold the card by its edges; fingers on the face show under the overlay. A white sheet of paper can look like a card.</p>
-      <p><b>Realism:</b> use "Use photo of a card" with a photo of a real card from your deck.</p>`));
+      <p><b>Start the effect:</b> tap the Flash button. It looks like a normal flash toggle.</p>
+      <p><b>Card pass:</b> the force card comes into view, stops for the stop time, then goes out. Tap Flash again during the stop to send it away early. Set the stop time to "No stop" for a fast pass.</p>
+      <p><b>Recorded clip:</b> record the force card over the camera in the show position. Tap Flash to cut from live to the clip. Tap Flash again to cut back to live early.</p>
+      <p><b>Live button:</b> stops the effect at once and resets the auto start.</p>
+      <p><b>Shutter:</b> takes a photo. If the card is in view, the photo shows it. Tap the thumbnail to see the photo; hold it or tap Share to save it.</p>
+      <p><b>Tips:</b> phone flat on the table, front camera up, so people see the ceiling. Do the real card move at the same moment as the pass. Use "Use photo of a card" with your own deck for best realism.</p>`));
   });
 }
-function openSec(i) { const s = list.querySelectorAll('.sec')[i]; s && s.classList.add('open'); refreshCard(); }
-function openSettings() { buildSettings(); refreshCard(); $('#set').hidden = false; }
-$('#setClose').onclick = () => { $('#set').hidden = true; refreshCard(); applyLook(); };
+function openSettings() { stopAll(); buildSettings(); refreshCard(); $('#set').hidden = false; }
+$('#setClose').onclick = () => { $('#set').hidden = true; refreshCard(); armAuto(); };
 $('#ver').textContent = VERSION;
 
 /* ================= start ================= */
 loadCustom().then(refreshCard);
-applyLook();
-startCam();
+loadClip();
+startCam().then(armAuto);
 requestAnimationFrame(loop);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && (!stream || !stream.active)) startCam(); });
 })();
