@@ -199,11 +199,16 @@ C.fill = (t, word) => {
 /* render(t, word, k) -> { rows: Uint8Array(H*bpr), h, bpr, w, box:{x,y,w,h}, over, mm }
    k = 1: design grid (live view). k = C.prof().dpm / 8: printer dots. */
 C.render = (t0, word, k = 1) => {
-  const t = C.tpl(t0), W = Math.round(C.W * k), BPR = W >> 3, size = +t.size * k, ink = +t.ink * k, jit = (+t.mess)/10, lh = +t.lh, PAD = 6 * k;
+  const t = C.tpl(t0), W = Math.round(C.W * k), BPR = W >> 3, ink = +t.ink * k, jit = (+t.mess)/10, lh = +t.lh, PAD = 6 * k;
+  let size = +t.size * k;
   const fam = t.font, weight = t.bold ? '700' : '400';
   const fontStr = (sz) => `${t.slant ? 'italic ' : ''}${weight} ${sz.toFixed(1)}px "${fam}", "Kalam", cursive`;
   const m = document.createElement('canvas').getContext('2d'); m.font = fontStr(size);
-  const lines = wrapLines(m, C.fill(t, word ?? t.sample), W - PAD*2 - ink*2);
+  const txt = C.fill(t, word ?? t.sample), maxW = W - PAD*2 - ink*2;
+  /* fit: one line only — a long prediction makes the font smaller (book test: the line must stay in the gap) */
+  if (t.fit) { const one = String(txt).replace(/\s*\n\s*/g, ' '); const w0 = m.measureText(one).width * 1.04 + size * 0.2;
+    if (w0 > maxW) { size = Math.max(8 * k, size * maxW / w0); m.font = fontStr(size); } }
+  const lines = t.fit ? [String(txt).replace(/\s*\n\s*/g, ' ')] : wrapLines(m, txt, maxW);
   const R = rng(t.seed), lineH = Math.round(size * lh), top = Math.round(size * 0.25), bot = Math.round(size * 0.35);
   const L = lines.map(ln => {
     const ch = [...ln], sz = ch.map(() => 1 + (R()-0.5) * 0.10 * jit);
@@ -216,7 +221,9 @@ C.render = (t0, word, k = 1) => {
   const bw = Math.min(W, Math.ceil(Math.max(8, ...L.map(l => l.total)) + ink*2 + size*0.18 + 4));
   const bh = Math.max(8, top + lineH * L.length + bot);
   let H, x = Math.round((+t.px) * (W - bw)), y;
-  if (t.mode === 'fixed') { H = Math.max(16, Math.round(+t.len * 8 * k)); y = Math.round((+t.py) * Math.max(0, H - bh)); }
+  if (t.mode === 'fixed') { H = Math.max(16, Math.round(+t.len * 8 * k));
+    /* baseMm: the baseline of line 1 is this many mm from the top of the slip (stays there when the font gets smaller) */
+    y = t.baseMm > 0 ? Math.max(0, Math.round(+t.baseMm * 8 * k - top - size * 0.82)) : Math.round((+t.py) * Math.max(0, H - bh)); }
   else { y = Math.max(0, Math.round(+t.yAuto * k)); H = y + bh + Math.round(16 * k); }
   x = Math.max(0, Math.min(W - bw, x));
   const c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -288,10 +295,13 @@ addEventListener('storage', e => { if (e.key === TK) emit('templates'); });
   const SK = 'fvtCosmosSeed';
   let done = {}; try { done = JSON.parse(localStorage.getItem(SK) || '{}'); } catch(e){}
   const SEEDS = [
-    { key: 'booktest1', name: 'Booktest', tpl: { text: 'It\u2019s all about {prediction}.', font: 'Tinos', size: 34, ink: 0, mess: 0, lh: 1.1,
-      align: 'left', bold: false, slant: false, mode: 'fixed', len: 61, px: 0, py: 0.25 } },
+    /* book test: prints in the empty line of a book page. Empty line ends 30.9 mm from the top edge → baseline at 29.9 mm */
+    { key: 'booktest2', name: 'Booktest', tpl: { text: 'It\u2019s all about {prediction}.', font: 'Tinos', size: 34, ink: 0, mess: 0, lh: 1.1,
+      align: 'left', bold: false, slant: false, mode: 'fixed', len: 61, px: 0, py: 0.47, baseMm: 29.9, fit: true } },
   ];
   let ch = false;
+  if (!done.booktest2) { const a = C.templates.all(), o = a.find(t => t.name === 'Booktest' && t.scope === 'cosmos' && !t.tpl.baseMm);
+    if (o) C.templates.update(o.id, { tpl: SEEDS[0].tpl }); }
   SEEDS.forEach(x => { if (done[x.key]) return;
     if (!C.templates.all().some(t => t.name.toLowerCase() === x.name.toLowerCase())) C.templates.add(x.name, 'cosmos', x.tpl);
     done[x.key] = 1; ch = true; });
@@ -765,7 +775,7 @@ C.panel = function(opts){
   const base = () => { const o = S.tpl !== NEW && C.templates.get(S.tpl); return o ? C.tpl(o.tpl) : C.tpl({ px: 0.5, py: 0.5, yAuto: 24 }); };
   const edTpl = () => { const d = draft || S.ed, t = base();
     Object.assign(t, { text: d.text, font: d.font, size: +d.size, ink: +(d.ink || 0), mode: d.len === 'auto' ? 'auto' : 'fixed', len: d.len === 'auto' ? (t.len || 61) : +d.len });
-    if (S.tpl === NEW || posChanged) { t.px = 0.5; t.py = d.pos === 't' ? 0.08 : d.pos === 'b' ? 0.92 : 0.5; }
+    if (S.tpl === NEW || posChanged) { delete t.baseMm; t.px = 0.5; t.py = d.pos === 't' ? 0.08 : d.pos === 'b' ? 0.92 : 0.5; }
     return t; };
   const edFrom = o => { const t = C.tpl(o.tpl); return { name: o.name, text: t.text, font: t.font, size: +t.size, ink: +t.ink || 0, len: t.mode === 'auto' ? 'auto' : +t.len, pos: t.py < 0.3 ? 't' : t.py > 0.7 ? 'b' : 'c' }; };
   const setSel = (el, v, label) => { v = String(v); if (![...el.options].some(o => o.value === v)) { const o = document.createElement('option'); o.value = v; o.textContent = label; el.appendChild(o); } el.value = v; };
