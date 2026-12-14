@@ -501,7 +501,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
     <div class="note">Enable the motion sensor here before the show. iOS shows a permission message one time.</div>
   </div>
   <div id="remBox"><div class="note">Remainder: the page calculates the last number that makes the force total. Settings are in the Remainder tab. Hold <b>×</b> for 1 second to turn it on or off.</div></div>
-  <div class="note" style="text-align:center;margin-top:14px">Calculator v87</div>
+  <div class="note" style="text-align:center;margin-top:14px">Calculator v88</div>
   <div class="lbl">Remainder force</div>
   <div class="grp">
     <div class="r">Remainder force on<label><input type="checkbox" id="remOn" style="width:auto;transform:scale(1.3)"></label></div>
@@ -1333,7 +1333,7 @@ function pxInit(){
       setInterval(()=>{for(const k of ['near','isNear','covered','isCovered','state']){
         try{if(k in P&&typeof P[k]!=='function'){const v=pxRead(P[k]);if(v!==null)pxChange(v)}}catch(e){}}},250)}
     let caps='';try{caps=pxShort(typeof A.capabilities==='function'?A.capabilities():A.capabilities)}catch(e){}
-    pxBase='Calculator v87. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
+    pxBase='Calculator v88. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
       (A.proximity?pxKeys(A.proximity).map(k=>{let t;try{t=typeof A.proximity[k]}catch(e){t='?'}return k+(t==='function'?'()':'='+pxShort(A.proximity[k]))}).join(', '):'—')+
       '. Capabilities: '+caps+'.';
     pxShowDbg();if(S.px)pxStart()}
@@ -2154,6 +2154,12 @@ try{if(!localStorage.getItem('fvtFeed2')){const v=JSON.parse(localStorage.getIte
 try{if(!localStorage.getItem('fvtScan2')){const v=JSON.parse(localStorage.getItem('fvtvol.calc')||'null');
   if(v&&v.map&&(!v.map.up2||v.map.up2==='none')){v.map.up2='scan';localStorage.setItem('fvtvol.calc',JSON.stringify(v))}
   localStorage.setItem('fvtScan2','1')}}catch(e){}
+/* one time: pages saved before the pairing action got the default Volume − three times = Connect Cosmos + PeekSmith (the same as Notes) */
+try{const v=JSON.parse(localStorage.getItem('fvtvol.calc')||'null');
+  if(v&&v.map&&!v.connMig){v.connMig=1;const m=v.map;
+    if(!Object.values(m).includes('connBoth')&&(!m.down3||m.down3==='none'))m.down3='connBoth';
+    if(!Object.values(m).includes('batt')&&(!m.up3||m.up3==='none'))m.up3='batt';
+    localStorage.setItem('fvtvol.calc',JSON.stringify(v))}}catch(e){}
 FVTVol.setup({page:'calc',
   actions:[
     {id:'ac',label:'Clear (AC)',run:()=>press('clr')},
@@ -2165,6 +2171,7 @@ FVTVol.setup({page:'calc',
     {id:'ltp',label:'Print lottery ticket now',run:()=>{if(window.ltPrint)ltPrint()}},
     {id:'feed',label:'Cosmos feed paper (Feed length)',run:()=>{if(window.czFeed)czFeed()}},
     {id:'connBoth',label:'Connect Cosmos + PeekSmith',run:()=>connBoth()},
+    {id:'nn',label:'Nines on/off',run:()=>{if(nnOn||nnList.length)nnSet(false);else{reset();render();nnSet(true)}}},
     {id:'batt',label:'Show battery (connected devices)',run:()=>battShow()},
     {id:'van',label:'Vanish one digit',run:()=>vanSwipe(['l','r','u','d'].includes(S.vanDir)?S.vanDir:'l')},
     {id:'rd',label:'Ragdoll',run:()=>rdShake()},
