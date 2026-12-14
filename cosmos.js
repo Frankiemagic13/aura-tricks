@@ -295,12 +295,12 @@ addEventListener('storage', e => { if (e.key === TK) emit('templates'); });
   const SK = 'fvtCosmosSeed';
   let done = {}; try { done = JSON.parse(localStorage.getItem(SK) || '{}'); } catch(e){}
   const SEEDS = [
-    /* book test: prints in the empty line of a book page. Empty line ends 30.9 mm from the top edge → baseline at 29.9 mm */
-    { key: 'booktest2', name: 'Booktest', tpl: { text: 'It\u2019s all about {prediction}.', font: 'Tinos', size: 34, ink: 0, mess: 0, lh: 1.1,
-      align: 'left', bold: false, slant: false, mode: 'fixed', len: 61, px: 0, py: 0.47, baseMm: 29.9, fit: true } },
+    /* book test: prints in the empty line of a book page. Empty line ends 30.9 mm from the top edge → baseline at 30.6 mm (test print 1 was 0.7 mm high at 29.9) */
+    { key: 'booktest3', name: 'Booktest', tpl: { text: 'It\u2019s all about {prediction}.', font: 'Tinos', size: 34, ink: 0, mess: 0, lh: 1.1,
+      align: 'left', bold: false, slant: false, mode: 'fixed', len: 61, px: 0, py: 0.47, baseMm: 30.6, fit: true } },
   ];
   let ch = false;
-  if (!done.booktest2) { const a = C.templates.all(), o = a.find(t => t.name === 'Booktest' && t.scope === 'cosmos' && !t.tpl.baseMm);
+  if (!done.booktest3) { const a = C.templates.all(), o = a.find(t => t.name === 'Booktest' && t.scope === 'cosmos' && (!t.tpl.baseMm || t.tpl.baseMm === 29.9));
     if (o) C.templates.update(o.id, { tpl: SEEDS[0].tpl }); }
   SEEDS.forEach(x => { if (done[x.key]) return;
     if (!C.templates.all().some(t => t.name.toLowerCase() === x.name.toLowerCase())) C.templates.add(x.name, 'cosmos', x.tpl);
