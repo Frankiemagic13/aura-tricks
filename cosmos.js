@@ -23,11 +23,13 @@ C.FONTS = [['Kalam','Neat pen'],['Patrick Hand','Print letters'],['Caveat','Quic
   ['Permanent Marker','Sharpie'],
   ['Reenie Beanie','Messy fast note'],
   /* messy Sharpie / marker. Most are narrow, so each row has fewer black dots (less gray than Permanent Marker) */
-  ['Covered By Your Grace','Messy marker'],['Nanum Brush Script','Narrow messy marker'],['Sedgwick Ave','Messy Sharpie'],['Mansalva','Messy brush marker']];   /* thick marker: can print gray on wide lines — use a smaller size or short lines */
+  ['Covered By Your Grace','Messy marker'],['Nanum Brush Script','Narrow messy marker'],['Sedgwick Ave','Messy Sharpie'],['Mansalva','Messy brush marker'],
+  /* book serif (like Times / Mongolian Baiti): for book-test slips */
+  ['Tinos','Book serif']];   /* thick marker: can print gray on wide lines — use a smaller size or short lines */
 C.loadFonts = () => {
   if (document.getElementById('cosmosFonts')) return;
   const l = document.createElement('link'); l.id = 'cosmosFonts'; l.rel = 'stylesheet';
-  l.href = 'https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&family=Patrick+Hand&family=Caveat:wght@400;700&family=Handlee&family=Nanum+Pen+Script&family=Permanent+Marker&family=Reenie+Beanie&family=Covered+By+Your+Grace&family=Nanum+Brush+Script&family=Sedgwick+Ave&family=Mansalva&display=swap';
+  l.href = 'https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&family=Patrick+Hand&family=Caveat:wght@400;700&family=Handlee&family=Nanum+Pen+Script&family=Permanent+Marker&family=Reenie+Beanie&family=Covered+By+Your+Grace&family=Nanum+Brush+Script&family=Sedgwick+Ave&family=Mansalva&family=Tinos:wght@400;700&display=swap';
   document.head.appendChild(l);
   C.myFonts.load();
 };
@@ -280,6 +282,22 @@ C.templates = {
   remove(id){ this.saveAll(this.all().filter(x => x.id !== id)); },
 };
 addEventListener('storage', e => { if (e.key === TK) emit('templates'); });
+
+/* ---------- Built-in templates: added one time (if you delete one, it does not come back) ---------- */
+(function seedTemplates(){
+  const SK = 'fvtCosmosSeed';
+  let done = {}; try { done = JSON.parse(localStorage.getItem(SK) || '{}'); } catch(e){}
+  const SEEDS = [
+    { key: 'booktest1', name: 'Booktest', tpl: { text: 'It\u2019s all about {prediction}.', font: 'Tinos', size: 34, ink: 0, mess: 0, lh: 1.1,
+      align: 'left', bold: false, slant: false, mode: 'fixed', len: 61, px: 0, py: 0.25 } },
+  ];
+  let ch = false;
+  SEEDS.forEach(x => { if (done[x.key]) return;
+    if (!C.templates.all().some(t => t.name.toLowerCase() === x.name.toLowerCase())) C.templates.add(x.name, 'cosmos', x.tpl);
+    done[x.key] = 1; ch = true; });
+  if (ch) try { localStorage.setItem(SK, JSON.stringify(done)); } catch(e){}
+})();
+
 
 /* ---------- Prediction sources ---------- */
 C.sources = {};
