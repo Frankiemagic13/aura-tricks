@@ -82,6 +82,9 @@
   .frow .fl { font-size:16px; font-weight:500; }
   .fsub { font-size:12px; color:var(--mut); margin-top:3px; line-height:1.45; }
   .frow input[type=range] { width:150px; accent-color:var(--grn); flex:0 0 auto; }
+  #hackwrap { display:none; position:fixed; inset:0; z-index:9000; background:#000; }
+  #hackwrap.show { display:block; }
+  #hack-frame { width:100%; height:100%; border:0; display:block; }
   .toast { position:fixed; left:50%; bottom:40px; transform:translateX(-50%); background:var(--grn); color:#001b0a;
            padding:10px 18px; border-radius:20px; font-size:14px; font-weight:600; opacity:0; transition:.2s; pointer-events:none; z-index:60; }
   .toast.show { opacity:1; }
@@ -151,6 +154,22 @@
     </div>
     <div class="row"><button class="act sec" onclick="saveBle()">Save name</button></div>
     <div class="hint">The Bluetooth name is how the stick shows when you pair it as a keyboard. Change it, then re-pair in iOS Settings.</div>
+
+    <div class="seclbl">Hacker lock screen</div>
+    <div class="card2">
+      <div class="fld"><label>Custom wallpaper</label>
+        <div class="row"><button class="act sec" style="margin-top:0" onclick="document.getElementById('se-wall').click()">Choose image</button><button class="act sec" style="margin-top:0" onclick="clearWall()">Remove</button></div>
+        <input type="file" id="se-wall" accept="image/*" style="display:none" onchange="pickWall(this)">
+        <img id="se-wallprev" alt="" style="display:none;width:92px;border-radius:10px;margin-top:12px;border:1px solid var(--line)"></div>
+      <div class="fld"><label>Inject ID</label>
+        <input type="text" id="se-inj" inputmode="numeric" autocomplete="off" placeholder="13297" onchange="saveInj()">
+        <div class="fsub" style="margin-top:8px">Whatever you send to this Inject shows on the lock-screen peek (hold the bottom-right corner).</div></div>
+      <div class="fld"><label>Glitch delay (seconds)</label>
+        <input type="number" id="se-gd" min="0" step="0.1" placeholder="0" onchange="saveGd()">
+        <div class="fsub" style="margin-top:8px">Pause from tapping the Wi-Fi icon to the glitch. 0 = instant.</div></div>
+      <div class="frow"><div><div class="fl">Start in black screen</div><div class="fsub">Opens looking off. Hold top-right 1s to toggle.</div></div>
+        <div class="sw" id="se-blk" onclick="toggleBlk()"><i></i></div></div>
+    </div>
   </section>
 </div>
 
@@ -166,6 +185,7 @@
   <button onclick="addStep('home')"><b>Go home</b><div class="sm">iPhone home screen</div></button>
   <button onclick="addStep('wait')"><b>Wait</b><div class="sm">Pause before the next step</div></button>
 </div>
+<div id="hackwrap"><iframe id="hack-frame" title="Hacker" allow="autoplay"></iframe></div>
 <div class="toast" id="toast"></div>
 
 <script src="../aurakit/aurakit.js"></script>
@@ -222,7 +242,17 @@ function show(p){
 }
 function home(){ cmd('MODE:MENU'); show('home'); }
 function openMod(p){ if(!isConn()){ toast('Connect first'); return; } var m=p==='tv'?'TV':(p==='rt'?'ROUTINES':'SETTINGS'); cmd('MODE:'+m); show(p); }
-function openHacker(){ if(!isConn()){ toast('Connect first'); return; } cmd('MODE:HACKER'); toast('Hacker on the stick'); }
+// Hacker opens the full phone lock screen full-screen, same as the Wi-Fi page.
+// The embedded page routes its stick commands back here over Bluetooth.
+function openHacker(){ if(!isConn()){ toast('Connect first'); return; }
+  cmd('MODE:HACKER'); document.getElementById('hack-frame').src='hacker.html'; document.getElementById('hackwrap').classList.add('show'); }
+function closeHacker(){ document.getElementById('hackwrap').classList.remove('show'); document.getElementById('hack-frame').src='about:blank'; cmd('MODE:MENU'); show('home'); }
+// Lock screen talks back: lp-home (long-press top-left or hold Cancel) returns here;
+// {__fvt:'cmd'} forwards a stick command over the Launch Pad's Bluetooth link.
+window.addEventListener('message', function(e){ var d=e&&e.data;
+  if(d==='lp-home'){ closeHacker(); return; }
+  if(d && d.__fvt==='cmd' && d.text){ cmd(d.text); }
+});
 
 function loadRoutines(){ try{ routines=JSON.parse(localStorage.getItem('fvt_routines')||'[]'); }catch(e){ routines=[]; } }
 function persist(){ localStorage.setItem('fvt_routines', JSON.stringify(routines)); }
@@ -300,6 +330,27 @@ function compile(a){ return (a||[]).map(function(s){
 
 function saveBle(){ var n=document.getElementById('se-ble').value.trim(); if(!n){toast('Enter a name');return;} cmd('BLENAME:'+n); document.getElementById('rt-ble').textContent=n; toast('Saved'); }
 
+// ---- Hacker lock screen settings (shared with hacker.html via same-origin localStorage) ----
+function pickWall(inp){ var f=inp.files&&inp.files[0]; if(!f) return;
+  var r=new FileReader(); r.onload=function(e){ var img=new Image(); img.onload=function(){
+    var mx=1080, s=Math.min(1, mx/Math.max(img.width,img.height));
+    var c=document.createElement('canvas'); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    var data=c.toDataURL('image/jpeg',0.72);
+    try{ localStorage.setItem('magic_lock_wallpaper', data); }catch(err){ toast('Image too big'); return; }
+    var p=document.getElementById('se-wallprev'); p.src=data; p.style.display='block'; toast('Wallpaper set');
+  }; img.src=e.target.result; }; r.readAsDataURL(f); inp.value=''; }
+function clearWall(){ localStorage.removeItem('magic_lock_wallpaper'); document.getElementById('se-wallprev').style.display='none'; toast('Wallpaper removed'); }
+function saveInj(){ var v=(document.getElementById('se-inj').value||'').replace(/\D/g,'')||'13297'; document.getElementById('se-inj').value=v; localStorage.setItem('fvtInjId',v); toast('Inject ID saved'); }
+function saveGd(){ var v=document.getElementById('se-gd').value; localStorage.setItem('magic_glitch_delay', v===''?'0':v); toast('Glitch delay saved'); }
+function toggleBlk(){ var e=document.getElementById('se-blk'); var on=!e.classList.contains('on'); e.classList.toggle('on',on); localStorage.setItem('magic_lock_blackstart', on?'1':'0'); }
+function loadHacker(){
+  var w=localStorage.getItem('magic_lock_wallpaper'); if(w){ var p=document.getElementById('se-wallprev'); p.src=w; p.style.display='block'; }
+  document.getElementById('se-inj').value=(localStorage.getItem('fvtInjId')||'').replace(/\D/g,'');
+  var gd=localStorage.getItem('magic_glitch_delay'); if(gd!==null) document.getElementById('se-gd').value=gd;
+  document.getElementById('se-blk').classList.toggle('on', localStorage.getItem('magic_lock_blackstart')==='1');
+}
+loadHacker();
 setConnUI();
 </script>
 </body>

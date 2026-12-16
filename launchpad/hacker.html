@@ -1,0 +1,2591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Settings</title>
+  <script src="../aurakit/aurakit.js"></script>
+  <style>
+    :root {
+      --ios-bg: #000000;
+      --ios-card: #1c1c1e;
+      --ios-sep: #38383a;
+      --ios-blue: #0a84ff;
+      --ios-green: #30d158;
+      --ios-text: #ffffff;
+      --ios-muted: #8e8e93;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      color: var(--ios-text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+      touch-action: manipulation; /* no double-tap zoom */
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* ================= iOS 26 LOCK SCREEN (NO TOP LOCK ICON) ================= */
+    .lockscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      background: #000;
+      color: #fff;
+      touch-action: manipulation;
+      visibility: hidden;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(1);
+      will-change: opacity, transform;
+    }
+    .lockscreen.open {
+      visibility: visible;
+      pointer-events: auto;
+      opacity: 1;
+      transform: scale(1);
+    }
+    .lockscreen.open.unlocking {
+      pointer-events: none !important;
+      background: transparent !important;
+      opacity: 0 !important;
+      transform: scale(1.06) !important;
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    .lockscreen-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      pointer-events: none;
+      background: radial-gradient(circle at 25% 18%, #2a3e66 0%, #142038 45%, #070b14 100%);
+      display: block;
+    }
+    .lockscreen.has-wallpaper .lockscreen-bg {
+      background: transparent;
+      filter: none;
+      transform: none;
+    }
+    .lockscreen-scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.16);
+      pointer-events: none;
+    }
+    .lockscreen-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: max(175px, 20.5vh);
+    }
+    .lockscreen-prompt-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      margin: 0 0 18px 0;
+      padding: 0 24px;
+      text-align: center;
+    }
+    .lockscreen-prompt {
+      font-size: 22px;
+      font-weight: 400;
+      letter-spacing: -0.2px;
+      margin: 0;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.32);
+      min-height: 28px;
+      word-break: break-word;
+    }
+    .lockscreen-dots {
+      display: flex;
+      min-height: 14px;
+      align-items: center;
+      justify-content: center;
+      margin: 0 0 46px 0;
+      gap: 22px;
+    }
+    .lockscreen-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.92);
+      background: transparent;
+      transition: background .12s ease, border-color .12s ease, transform .14s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+    .lockscreen-dot.filled {
+      background: #fff;
+      border-color: #fff;
+      transform: scale(1.06);
+    }
+    @keyframes shakePasscode {
+      0%,100% { transform: translateX(0); }
+      15% { transform: translateX(-14px); }
+      30% { transform: translateX(12px); }
+      45% { transform: translateX(-10px); }
+      60% { transform: translateX(8px); }
+      75% { transform: translateX(-4px); }
+    }
+    .lockscreen-dots.shake {
+      animation: shakePasscode 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    .lockscreen-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 80px);
+      gap: 18px 26px;
+      justify-content: center;
+      margin: 0;
+    }
+    .lockscreen-key {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 0;
+      cursor: pointer;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      line-height: 1;
+      overflow: hidden;
+      isolation: isolate;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+      transform: scale(1) translateZ(0);
+      transition: transform 0.38s cubic-bezier(0.22, 1.32, 0.36, 1), background 0.2s ease;
+    }
+    .lockscreen-key .glass-rim {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      padding: 1px;
+      background: conic-gradient(from 315deg, rgba(255,255,255,0.68) 0deg, rgba(255,255,255,0.34) 44deg, rgba(255,255,255,0.10) 94deg, rgba(255,255,255,0.14) 136deg, rgba(255,255,255,0.54) 182deg, rgba(255,255,255,0.28) 224deg, rgba(255,255,255,0.10) 274deg, rgba(255,255,255,0.40) 324deg, rgba(255,255,255,0.68) 360deg);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+    }
+    .lockscreen-key .glass-flash {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      background: rgba(255,255,255,0.45);
+      transition: opacity 0.28s ease;
+    }
+    .lockscreen-key.is-pressed {
+      transform: scale(1.12) translateZ(0) !important;
+      transition: transform 0.06s ease-out !important;
+      z-index: 10;
+    }
+    .lockscreen-key.is-pressed .glass-flash { opacity: 1; transition: opacity 0.03s ease-out; }
+    .lockscreen-key .digit {
+      position: relative;
+      z-index: 3;
+      font-size: 36px;
+      font-weight: 300;
+      line-height: 36px;
+      color: #fff;
+    }
+    .lockscreen-key .letters {
+      position: relative;
+      z-index: 3;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      margin-top: 1px;
+      color: #fff;
+      text-transform: uppercase;
+      line-height: 10px;
+      height: 10px;
+    }
+    .lockscreen-key .letters.empty { visibility: hidden; }
+    .lockscreen-key.key-0 { justify-content: center; }
+    .lockscreen-key.key-0 .digit { line-height: 1; }
+    .lockscreen-corner-zone {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 0;
+      padding: 0;
+      background: transparent !important;
+      pointer-events: auto;
+      touch-action: none;
+      outline: none;
+    }
+
+    .lockscreen-bottomspace {
+      flex: 1 1 auto;
+      min-height: 48px;
+    }
+    .lockscreen-footer {
+      width: 288px;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: max(56px, calc(env(safe-area-inset-bottom, 34px) + 22px));
+      padding: 0 8px;
+    }
+    .lockscreen-footer button {
+      background: none;
+      border: 0;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 400;
+      font-family: inherit;
+      padding: 8px 0;
+      cursor: pointer;
+      min-width: 72px;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+    }
+    .lockscreen-footer #lockEmergencyBtn { text-align: left; }
+    .lockscreen-footer #lockCancelBtn { text-align: right; }
+
+    /* Hidden native keyboard input (no modal!) */
+    #hiddenKeyboardInput {
+      position: fixed;
+      top: -100px;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0.01;
+      pointer-events: none;
+      font-size: 16px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Noteify API Peek Overlay */
+    .lockscreen-noteify-peek {
+      position: fixed;
+      inset: 0;
+      z-index: 10060;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: max(58px, calc(env(safe-area-inset-top, 44px) + 14px)) 24px 24px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.84) 36%, rgba(0,0,0,0.72) 100%);
+      pointer-events: auto;
+      text-align: center;
+      overflow: hidden;
+    }
+    .lockscreen-noteify-peek.show { display: flex; }
+    .lockscreen-noteify-title {
+      font-size: 23px;
+      font-weight: 700;
+      color: #fff;
+      margin: 0 0 6px 0;
+      cursor: pointer;
+      padding: 4px 12px;
+    }
+    .lockscreen-noteify-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 2px 0 12px 0;
+    }
+    .lockscreen-noteify-tab {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.65);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lockscreen-noteify-tab.active {
+      background: rgba(255,255,255,0.22);
+      border-color: rgba(255,255,255,0.65);
+      color: #fff;
+    }
+    .lockscreen-noteify-value {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      font-size: 20px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.95);
+      line-height: 1.4;
+      max-width: 340px;
+      width: 100%;
+      word-break: break-word;
+      white-space: pre-wrap;
+      margin: 8px 0 0 0;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.08);
+      cursor: pointer;
+    }
+    .lockscreen-noteify-hint {
+      margin-top: 14px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.55);
+    }
+
+    /* ================= EXACT iOS 26 SETTINGS -> WI-FI ================= */
+    #wifiScreen {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      padding-top: max(10px, env(safe-area-inset-top));
+      display: none;
+      flex-direction: column;
+      z-index: 5000;
+    }
+    #wifiScreen.active { display: flex; }
+
+    .ios26-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px 12px;
+      flex-shrink: 0;
+    }
+    .ios26-pill-btn {
+      height: 42px;
+      min-width: 42px;
+      border-radius: 21px;
+      background: rgba(44, 44, 46, 0.78);
+      border: 0.75px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 0 16px;
+    }
+    .ios26-pill-btn.circle {
+      width: 42px;
+      padding: 0;
+    }
+
+    .wifi-scroll {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 16px 48px;
+    }
+
+    .ios26-card {
+      background: #1c1c1e;
+      border-radius: 26px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .wifi-hero {
+      padding: 20px 20px 16px;
+    }
+    .wifi-hero-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 15px;
+      background: #2c2c2e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      border: 0.5px solid rgba(255,255,255,0.08);
+    }
+    .wifi-hero-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0 0 6px 0;
+      letter-spacing: -0.3px;
+    }
+    .wifi-hero-desc {
+      font-size: 14.5px;
+      line-height: 1.38;
+      color: #ebebf5;
+      margin: 0;
+    }
+    .wifi-hero-desc span {
+      color: var(--ios-blue);
+    }
+
+    .ios26-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 18px;
+      min-height: 50px;
+      position: relative;
+      font-size: 16.5px;
+    }
+    .ios26-row + .ios26-row::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 18px;
+      right: 18px;
+      height: 0.5px;
+      background: var(--ios-sep);
+    }
+    .ios26-hero-sep {
+      height: 0.5px;
+      background: var(--ios-sep);
+      margin: 0 18px;
+    }
+    .ios26-toggle {
+      width: 51px;
+      height: 31px;
+      border-radius: 16px;
+      background: var(--ios-green);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .ios26-toggle::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .ios26-section-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      padding: 0 18px 8px;
+    }
+
+    .wifi-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+      padding-right: 10px;
+    }
+    .wifi-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .wifi-check-slot {
+      width: 18px;
+      display: inline-flex;
+      justify-content: center;
+      color: var(--ios-blue);
+      flex-shrink: 0;
+    }
+    .wifi-icons {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .ios26-footer-note {
+      font-size: 13px;
+      line-height: 1.38;
+      color: #8e8e93;
+      padding: 0 18px;
+      margin-top: -14px;
+    }
+    .ios26-footer-note span { color: var(--ios-blue); }
+
+    /* ================= REALISTIC iOS GLITCH ENGINE ================= */
+    #glitchCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 99999;
+      display: none;
+    }
+    #glitchCanvas.active { display: block; }
+    .glitch-bw-flash {
+      animation: bwFlash 0.095s steps(2, end) infinite;
+    }
+    @keyframes bwFlash {
+      0%   { filter: grayscale(1) contrast(2.8) brightness(1.15); transform: translate(0, 0); }
+      25%  { filter: grayscale(1) invert(1) contrast(3.0); transform: translate(-4px, 1px); }
+      50%  { filter: grayscale(1) contrast(2.4) brightness(0.85); transform: translate(4px, -1px); }
+      75%  { filter: grayscale(1) invert(1) contrast(2.8); transform: translate(-2px, 0); }
+      100% { filter: grayscale(1) contrast(2.6); transform: translate(0, 0); }
+    }
+    .glitching-screen {
+      animation: iosGlitchBody 0.12s steps(2, end) infinite;
+    }
+    .wifi-row-glitch {
+      animation: rowJitter 0.1s steps(2, end) infinite;
+      text-shadow: -3px 0 0 rgba(255, 0, 128, 0.92), 3px 0 0 rgba(0, 229, 255, 0.92);
+    }
+    @keyframes rowJitter {
+      0%   { transform: translateX(0); }
+      33%  { transform: translateX(-4px); }
+      66%  { transform: translateX(4px); }
+      100% { transform: translateX(0); }
+    }
+    @keyframes iosGlitchBody {
+      0%   { transform: translate(0, 0); filter: none; }
+      25%  { transform: translate(-2.5px, 0.8px); filter: contrast(1.15) saturate(1.3); }
+      50%  { transform: translate(2.5px, -0.8px); filter: hue-rotate(12deg) contrast(1.22); }
+      75%  { transform: translate(-1.5px, 0.4px); filter: contrast(1.1); }
+      100% { transform: translate(0, 0); filter: none; }
+    }
+
+    /* ================= CLEAN iOS-STYLE SETTINGS SHEET ================= */
+    #settingsSheet {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 100000;
+      display: none;
+      flex-direction: column;
+      padding-top: max(12px, env(safe-area-inset-top));
+    }
+    #settingsSheet.active { display: flex; }
+    .sheet-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      border-bottom: 0.5px solid var(--ios-sep);
+    }
+    .sheet-nav h2 { margin: 0; font-size: 17px; font-weight: 600; }
+    .sheet-done {
+      background: none;
+      border: 0;
+      color: var(--ios-blue);
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sheet-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px 40px;
+    }
+    .sheet-group {
+      background: #1c1c1e;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .sheet-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      border-bottom: 0.5px solid var(--ios-sep);
+      font-size: 16px;
+      gap: 12px;
+    }
+    .sheet-row:last-child { border-bottom: none; }
+    .sheet-action {
+      color: var(--ios-blue);
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .sheet-select, .sheet-input {
+      background: transparent;
+      border: 0;
+      color: var(--ios-muted);
+      font-size: 16px; /* 16px stops iOS auto-zooming when a field is tapped */
+      text-align: right;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+      flex: 0 0 auto;
+      max-width: 62%;
+    }
+    .sheet-row > span:first-child { flex: 1 1 auto; min-width: 0; }
+    .sheet-input.left {
+      color: #fff;
+      text-align: left;
+      width: 100%;
+    }
+    .sheet-header {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      color: var(--ios-muted);
+      text-transform: uppercase;
+      padding: 0 16px 7px;
+    }
+    .sheet-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: #1c1c1e;
+      padding: 4px;
+      margin: 12px 16px 2px;
+      border-radius: 12px;
+    }
+    .sheet-tab-btn {
+      background: transparent;
+      border: 0;
+      color: var(--ios-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 2px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .sheet-tab-btn.active {
+      background: #3a3a3c;
+      color: #fff;
+    }
+    .sheet-pane { display: none; }
+    .sheet-pane.active { display: block; }
+    .sheet-note {
+      font-size: 13px;
+      color: var(--ios-muted);
+      padding: 0 16px 14px;
+      line-height: 1.4;
+      margin-top: -12px;
+    }
+    .moabt-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .moabt-cell {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-bottom: 0.5px solid var(--ios-sep);
+      border-right: 0.5px solid var(--ios-sep);
+      gap: 6px;
+    }
+    .moabt-cell:nth-child(2n) { border-right: none; }
+    .moabt-cell input {
+      background: transparent;
+      border: 0;
+      color: #fff;
+      font-size: 14px;
+      text-align: right;
+      width: 88px;
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. iOS LOCKSCREEN (NO TOP LOCK ICON) ==================== -->
+  <div class="lockscreen open" id="lockScreen">
+    <img class="lockscreen-bg" id="lockBg" alt="">
+    <div class="lockscreen-scrim"></div>
+
+    <div class="lockscreen-content">
+      <div class="lockscreen-prompt-wrap">
+        <div class="lockscreen-prompt" id="lockPrompt">Enter Passcode</div>
+      </div>
+
+      <div class="lockscreen-dots" id="lockDots">
+        <div class="lockscreen-dot" id="dot0"></div>
+        <div class="lockscreen-dot" id="dot1"></div>
+        <div class="lockscreen-dot" id="dot2"></div>
+        <div class="lockscreen-dot" id="dot3"></div>
+      </div>
+
+      <div class="lockscreen-keypad" id="lockKeypad"></div>
+
+      <div class="lockscreen-bottomspace" aria-hidden="true"></div>
+
+      <div class="lockscreen-footer">
+        <button type="button" id="lockEmergencyBtn">Emergency</button>
+        <button type="button" id="lockCancelBtn">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Noteify API Peek Overlay -->
+    <div class="lockscreen-noteify-peek" id="lockNoteifyPeek">
+      <div class="lockscreen-noteify-title" id="lockNoteifyTitle">API Peek</div>
+      <div class="lockscreen-noteify-tabs" id="lockNoteifyTabs"></div>
+      <div class="lockscreen-noteify-value" id="lockNoteifyValue">No APIs configured</div>
+      <div class="lockscreen-noteify-hint">Tap the text above to use as input • Tap title to close</div>
+    </div>
+  </div>
+
+  <!-- Native iOS Keyboard Input (triggered by holding Cancel/Delete) -->
+  <input type="text" id="hiddenKeyboardInput" autocomplete="off" autocorrect="off" autocapitalize="sentences" enterkeyhint="go">
+  <input type="file" id="lockFileInput" accept="image/*" style="display:none;">
+
+  <!-- ==================== 2. EXACT iOS 26 SETTINGS -> WI-FI ==================== -->
+  <div id="wifiScreen">
+    <div class="ios26-topbar">
+      <button class="ios26-pill-btn circle" id="btnBackToLock" aria-label="Back">
+        <svg width="12" height="20" viewBox="0 0 12 20" fill="none">
+          <path d="M10.2 2L2 10L10.2 18" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button class="ios26-pill-btn" id="btnWifiEdit">Edit</button>
+    </div>
+
+    <div class="wifi-scroll">
+      <!-- Hero Card -->
+      <div class="ios26-card">
+        <div class="wifi-hero">
+          <div class="wifi-hero-icon" id="wifiHeroIcon">
+            <svg width="30" height="22" viewBox="0 0 30 22" fill="none">
+              <circle cx="15" cy="18.5" r="2.6" fill="#0A84FF"/>
+              <path d="M8.5 13.5a9.2 9.2 0 0 1 13 0" stroke="#0A84FF" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M3 8a17 17 0 0 1 24 0" stroke="#0A84FF" stroke-width="3.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="wifi-hero-title" id="wifiHeroTitle">Wi-Fi</div>
+          <p class="wifi-hero-desc">
+            Connect to Wi-Fi, view available networks, and manage settings for joining networks and nearby hotspots. <span>Learn more...</span>
+          </p>
+        </div>
+        <div class="ios26-hero-sep"></div>
+        <div class="ios26-row">
+          <span>Wi-Fi</span>
+          <div class="ios26-toggle"></div>
+        </div>
+        <div class="ios26-row">
+          <div class="wifi-row-left">
+            <span class="wifi-check-slot">
+              <svg width="15" height="12" viewBox="0 0 15 12" fill="none">
+                <path d="M1.5 6.5L5.5 10.5L13.5 1.5" stroke="#0A84FF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span class="wifi-name" id="connectedWifiName">Home-5G</span>
+          </div>
+          <div class="wifi-icons" id="connectedIcons"></div>
+        </div>
+      </div>
+
+      <!-- Known Network -->
+      <div class="ios26-section-label">Known Network</div>
+      <div class="ios26-card" id="knownNetworkCard"></div>
+
+      <!-- Other Networks -->
+      <div class="ios26-section-label">Other Networks</div>
+      <div class="ios26-card" id="otherNetworksList"></div>
+
+      <!-- Connectivity Assist -->
+      <div class="ios26-card">
+        <div class="ios26-row">
+          <div>
+            <div>Connectivity Assist</div>
+            <div style="font-size:13px;color:#8e8e93;margin-top:2px;">1.05 GB</div>
+          </div>
+          <div class="ios26-toggle"></div>
+        </div>
+        <div class="ios26-row" style="color:var(--ios-blue);">
+          <span>Reset Data Usage</span>
+        </div>
+      </div>
+      <div class="ios26-footer-note">
+        Use cellular data in addition to Wi-Fi for a more reliable internet connection. <span>Learn more...</span>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="glitchCanvas"></canvas>
+
+  <!-- ==================== iOS-STYLE SETTINGS SHEET ==================== -->
+  <div id="settingsSheet">
+    <div class="sheet-nav">
+      <div style="width:50px;"></div>
+      <h2>Settings</h2>
+      <button class="sheet-done" id="btnCloseSettings">Done</button>
+    </div>
+
+    <div class="sheet-tabs" id="settingsTabs">
+      <button type="button" class="sheet-tab-btn active" data-pane="paneGeneral">General</button>
+      <button type="button" class="sheet-tab-btn" data-pane="paneCard">Cards</button>
+      <button type="button" class="sheet-tab-btn" data-pane="paneMoabt">MOABT</button>
+      <button type="button" class="sheet-tab-btn" data-pane="paneTutorial">Tutorial</button>
+    </div>
+
+    <div class="sheet-body">
+      <!-- TAB 1: GENERAL -->
+      <div class="sheet-pane active" id="paneGeneral">
+        <div class="sheet-header">Device &amp; Connection</div>
+        <div class="sheet-group">
+          <div class="sheet-row">
+            <span>Connection Mode</span>
+            <select id="connModeSelect" class="sheet-select">
+              <option value="AUTO" selected>Auto (Wi-Fi / BLE)</option>
+              <option value="WIFI" id="optLocalWifi">Local Wi-Fi (magic.hacker)</option>
+              <option value="BLE">Bluetooth (BLE)</option>
+            </select>
+          </div>
+          <div class="sheet-row" style="display:none">
+            <span>Device Wi-Fi Name</span>
+            <input type="text" id="apSsidInput" class="sheet-input" value="WIFI" placeholder="WIFI" maxlength="31" style="color:#fff;width:140px;">
+          </div>
+          <div class="sheet-row" style="display:none">
+            <span>Device Wi-Fi Password</span>
+            <input type="text" id="apPassInput" class="sheet-input" value="Shinlim1" placeholder="8–63 characters" maxlength="63" autocapitalize="off" autocorrect="off" spellcheck="false" style="color:#fff;width:140px;">
+          </div>
+          <div class="sheet-row">
+            <span>Local Address</span>
+            <input type="text" id="localHostInput" class="sheet-input" value="magic.hacker" placeholder="magic.hacker" maxlength="63" autocapitalize="off" autocorrect="off" spellcheck="false" style="color:#fff;width:140px;">
+          </div>
+          <div class="sheet-row sheet-action" id="btnSaveApSsid">Save &amp; Restart Device Wi-Fi</div>
+          <div class="sheet-row sheet-action" id="btnSwitchToLocal">Switch to Local (http://magic.hacker)</div>
+          <div class="sheet-row sheet-action" id="btnTestLocal">Test Local Server (magic.hacker)</div>
+          <div class="sheet-row sheet-action" id="btnBleConnect">Connect M5StickS3 (BLE)</div>
+          <div class="sheet-row sheet-action" id="btnScanRoom">Scan Real Room Wi-Fi</div>
+        </div>
+
+        <div class="sheet-header">Performance &amp; Glitch</div>
+        <div class="sheet-group">
+          <div class="sheet-row">
+            <span>Display Style</span>
+            <select id="styleSelect" class="sheet-select">
+              <option value="TEXT">Spelled Out</option>
+              <option value="EMOJI">Value + Emoji</option>
+              <option value="HACKER">Hacker Look</option>
+            </select>
+          </div>
+          <div class="sheet-row" style="display:none">
+            <span>Glitch Delay (s)</span>
+            <input type="number" id="glitchDelaySelect" class="sheet-input" value="0" min="0" step="0.1" placeholder="0" style="width:90px;text-align:right;">
+          </div>
+          <div class="sheet-row">
+            <span>Flood 50x + Broadcast</span>
+            <input type="checkbox" id="chkFlood" checked style="width:20px;height:20px;accent-color:#30d158;">
+          </div>
+          <div class="sheet-row">
+            <span>Auto-Stop Broadcast</span>
+            <select id="autoStopSelect" class="sheet-select">
+              <option value="0">Never (Manual Stop)</option>
+              <option value="30">30s</option>
+              <option value="60">60s</option>
+              <option value="90" selected>90s</option>
+              <option value="120">2m</option>
+              <option value="180">3m</option>
+            </select>
+          </div>
+          <div class="sheet-row">
+            <span>Stick Brightness</span>
+            <input type="range" id="brightnessSlider" min="10" max="255" value="128" style="width:130px;accent-color:#0a84ff;">
+          </div>
+          <div class="sheet-row sheet-action" id="btnStealthDim">Stealth Dim Stick Screen</div>
+        </div>
+
+        <div class="sheet-header">Lockscreen &amp; Sync</div>
+        <div class="sheet-group">
+          <div class="sheet-row sheet-action" id="btnChooseWall" style="display:none">Set Lockscreen Wallpaper</div>
+          <div class="sheet-row sheet-action" id="btnClearWall" style="display:none;color:#ff453a;">Remove Wallpaper</div>
+          <div class="sheet-row" style="display:none">
+            <span>Inject ID</span>
+            <input type="text" id="injIdInput" class="sheet-input" inputmode="numeric" placeholder="13297" style="width:120px;text-align:right;">
+          </div>
+          <div class="sheet-row">
+            <span>Cloud Sync</span>
+            <span id="cloudSyncStatus" style="color:#8e8e93;font-size:14px;">Checking...</span>
+          </div>
+        </div>
+
+        <div class="sheet-header">API Peeks (Hold bottom-right corner)</div>
+        <div class="sheet-group" id="settingsApiList"></div>
+        <div class="sheet-group">
+          <div class="sheet-row">
+            <input type="text" id="newApiName" class="sheet-input left" placeholder="Label (e.g. Pre-Show Pal)">
+          </div>
+          <div class="sheet-row">
+            <input type="url" id="newApiUrl" class="sheet-input left" placeholder="https://your-app.vercel.app/api/peek">
+          </div>
+          <div class="sheet-row sheet-action" id="btnAddApi">+ Add API Endpoint</div>
+        </div>
+      </div>
+
+      <!-- TAB 2: CUSTOM CARD TEXT -->
+      <div class="sheet-pane" id="paneCard">
+        <div class="sheet-header">Joker &amp; Format</div>
+        <div class="sheet-group">
+          <div class="sheet-row">
+            <span>Joker (0000) Text</span>
+            <input type="text" id="jokerTextInput" class="sheet-input" value="Joker" placeholder="Joker" style="color:#fff;width:140px;">
+          </div>
+          <div class="sheet-row">
+            <span>Connector</span>
+            <input type="text" id="cardConnectorInput" class="sheet-input" value=" of " placeholder=" of " style="color:#fff;width:120px;">
+          </div>
+        </div>
+
+        <div class="sheet-header">Suits (1–4)</div>
+        <div class="sheet-group" id="customSuitsList"></div>
+
+        <div class="sheet-header">Values (01–13)</div>
+        <div class="sheet-group" id="customRanksList"></div>
+      </div>
+
+      <!-- TAB 3: MOABT MODE -->
+      <div class="sheet-pane" id="paneMoabt">
+        <div class="sheet-header">MOABT Mode</div>
+        <div class="sheet-group">
+          <div class="sheet-row">
+            <span>Enable MOABT (2-Digit Letters)</span>
+            <input type="checkbox" id="chkMoabt" style="width:20px;height:20px;accent-color:#30d158;">
+          </div>
+        </div>
+        <div class="sheet-note">Tip: Hold <strong>2</strong> on the lockscreen to toggle MOABT Mode anytime. A period at the end (<strong>Enter Passcode.</strong>) means MOABT is active.</div>
+
+        <div class="sheet-header">A–Z Word List (Keypad 21–94)</div>
+        <div class="sheet-group moabt-grid" id="moabtWordsList"></div>
+      </div>
+
+      <!-- TAB 4: LOOKALIKES -->
+      <div class="sheet-pane" id="paneLeet">
+        <div class="sheet-header">Replacement Strength</div>
+        <div class="sheet-group">
+          <div class="sheet-row">
+            <span>Lookalikes</span>
+            <select id="leetSelect" class="sheet-select">
+              <option value="NONE">None</option>
+              <option value="SOME" selected>Some</option>
+              <option value="ALL">All</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sheet-header">Custom Characters (Multiple = Cycles)</div>
+        <div class="sheet-group" id="customLeetList"></div>
+        <div class="sheet-group">
+          <div class="sheet-row">
+            <input type="text" id="newLeetChar" class="sheet-input left" placeholder="Letter (e.g. c)" maxlength="1" style="width:110px;">
+            <input type="text" id="newLeetSubs" class="sheet-input" placeholder="Chars (e.g. (,¢,<)" style="color:#fff;width:160px;">
+          </div>
+          <div class="sheet-row sheet-action" id="btnAddLeet">+ Add / Update Letter</div>
+        </div>
+      </div>
+
+      <!-- TAB 5: TUTORIAL -->
+      <div class="sheet-pane" id="paneTutorial">
+        <div class="sheet-header">1 · Lockscreen Input (4 Digits)</div>
+        <div class="sheet-group">
+          <div class="sheet-row"><span><strong>Card Mode</strong></span><span style="color:#8e8e93;font-size:13px;">Suit (1–4) + Rank (01–13) + 1 filler</span></div>
+          <div class="sheet-row"><span><strong>Suits (CHaSeD)</strong></span><span style="color:#8e8e93;font-size:13px;">1=Clubs · 2=Hearts · 3=Spades · 4=Diamonds</span></div>
+          <div class="sheet-row"><span><strong>Joker</strong></span><span style="color:#8e8e93;font-size:13px;">Enter 0000</span></div>
+          <div class="sheet-row"><span><strong>Free Word Input</strong></span><span style="color:#8e8e93;font-size:13px;">Tap "Enter Passcode" to type any word</span></div>
+          <div class="sheet-row"><span><strong>Stop Broadcast</strong></span><span style="color:#8e8e93;font-size:13px;">Hold 0 on lockscreen</span></div>
+          <div class="sheet-row"><span><strong>Open Settings / API Peek</strong></span><span style="color:#8e8e93;font-size:13px;">Hold bottom-left / bottom-right corner</span></div>
+        </div>
+
+        <div class="sheet-header">2 · MOABT Mode</div>
+        <div class="sheet-group">
+          <div class="sheet-row"><span><strong>Quick Toggle</strong></span><span style="color:#8e8e93;font-size:13px;">Hold 2 on lockscreen (0.55s)</span></div>
+          <div class="sheet-row"><span><strong>Active Indicator</strong></span><span style="color:#8e8e93;font-size:13px;">Period at end: "Enter Passcode."</span></div>
+          <div class="sheet-row"><span><strong>Entering a Letter</strong></span><span style="color:#8e8e93;font-size:13px;">2-digit keypad (e.g. 22=B) + 2 filler</span></div>
+        </div>
+
+        <div class="sheet-header">3 · Fake Wi-Fi &amp; Glitch</div>
+        <div class="sheet-group">
+          <div class="sheet-row"><span><strong>Trigger Glitch</strong></span><span style="color:#8e8e93;font-size:13px;">Tap big blue Wi-Fi icon (or Volume Up)</span></div>
+          <div class="sheet-row"><span><strong>Swap Connected Wi-Fi</strong></span><span style="color:#8e8e93;font-size:13px;">Tap (i) next to any network in list</span></div>
+          <div class="sheet-row"><span><strong>Reset to Lockscreen</strong></span><span style="color:#8e8e93;font-size:13px;">Tap top-left Back (&lt;) button</span></div>
+        </div>
+
+        <div class="sheet-header">4 · Connecting to M5StickS3</div>
+        <div class="sheet-group">
+          <div class="sheet-row"><span><strong>Offline Local Wi-Fi</strong></span><span style="color:#8e8e93;font-size:13px;" id="offlineJoinHint">Join WIFI (Shinlim1) → http://magic.hacker</span></div>
+          <div class="sheet-row"><span><strong>Bluetooth (Aura)</strong></span><span style="color:#8e8e93;font-size:13px;">Tap Connect M5StickS3 (BLE)</span></div>
+        </div>
+
+        <div class="sheet-header">5 · M5StickS3 Buttons (Pocket)</div>
+        <div class="sheet-group">
+          <div class="sheet-row"><span><strong>A (front) click / double</strong></span><span style="color:#8e8e93;font-size:13px;">+1 / +5 (Hold = -1)</span></div>
+          <div class="sheet-row"><span><strong>B (side) click</strong></span><span style="color:#8e8e93;font-size:13px;">Next Suit (Hold = previous)</span></div>
+          <div class="sheet-row"><span><strong>Double-Click B</strong></span><span style="color:#8e8e93;font-size:13px;">Stop TX</span></div>
+          <div class="sheet-row"><span><strong>Triple-Click A / B</strong></span><span style="color:#8e8e93;font-size:13px;">Stealth Dim (On→Dim→Off) / Clear</span></div>
+          <div class="sheet-row"><span><strong>Auto-Lock</strong></span><span style="color:#8e8e93;font-size:13px;">Card sends 5s after last press</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SERVICE_UUID = "4fafc201-1fb5-459e-8fcc-c5c9c331914b";
+    const CHAR_UUID    = "beb5483e-36e1-4688-b7f5-ea07361b26a8";
+    const NOTIFY_UUID  = "beb5483e-36e1-4688-b7f5-ea07361b26a9";
+
+    const SVG_LOCK = `<svg width="11" height="15" viewBox="0 0 11 15" fill="none"><path d="M2.5 6.5V4.5C2.5 2.84 3.84 1.5 5.5 1.5C7.16 1.5 8.5 2.84 8.5 4.5V6.5" stroke="white" stroke-width="1.4" stroke-linecap="round"/><rect x="0.8" y="6.5" width="9.4" height="7.5" rx="2" fill="white"/></svg>`;
+    const SVG_WIFI = `<svg width="16" height="12" viewBox="0 0 16 12" fill="none"><circle cx="8" cy="10" r="1.4" fill="white"/><path d="M4.5 7.3a5 5 0 0 1 7 0" stroke="white" stroke-width="1.8" stroke-linecap="round"/><path d="M1.6 4.4a9.1 9.1 0 0 1 12.8 0" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+    const SVG_INFO = `<svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="9.8" stroke="#0A84FF" stroke-width="1.4"/><circle cx="11" cy="7" r="1.1" fill="#0A84FF"/><path d="M11 10.2V16" stroke="#0A84FF" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+    const ICONS_HTML = `${SVG_LOCK}${SVG_WIFI}${SVG_INFO}`;
+
+    let bleDevice = null;
+    let bleWriteChar = null;
+    let bleNotifyChar = null;
+
+    let digits = "";
+    let manualTyping = false;
+    let pendingRaw = { text: "", suit: null, rankCode: null };
+    let isGlitched = false;
+
+    const DEFAULT_SUITS = { "1": "Clubs", "2": "Hearts", "3": "Spades", "4": "Diamonds" };
+    const SUIT_EMOJIS_BY_KEY = { "1": "♣️", "2": "♥️", "3": "♠️", "4": "♦️" };
+    const DEFAULT_RANKS = {
+      "01": "Ace", "02": "Two", "03": "Three", "04": "Four", "05": "Five",
+      "06": "Six", "07": "Seven", "08": "Eight", "09": "Nine", "10": "Ten",
+      "11": "Jack", "12": "Queen", "13": "King"
+    };
+    const SHORT_RANKS = {
+      "01": "A", "02": "2", "03": "3", "04": "4", "05": "5",
+      "06": "6", "07": "7", "08": "8", "09": "9", "10": "10",
+      "11": "J", "12": "Q", "13": "K"
+    };
+    const T9_MOABT_MAP = {
+      "21": "A", "22": "B", "23": "C",
+      "31": "D", "32": "E", "33": "F",
+      "41": "G", "42": "H", "43": "I",
+      "51": "J", "52": "K", "53": "L",
+      "61": "M", "62": "N", "63": "O",
+      "71": "P", "72": "Q", "73": "R", "74": "S",
+      "81": "T", "82": "U", "83": "V",
+      "91": "W", "92": "X", "93": "Y", "94": "Z"
+    };
+    const DEFAULT_MOABT_WORDS = {
+      A: "Apple", B: "Banana", C: "Castle", D: "Diamond", E: "Elephant", F: "Forest",
+      G: "Guitar", H: "Horizon", I: "Island", J: "Jungle", K: "Kitchen", L: "Lantern",
+      M: "Mountain", N: "Notebook", O: "Ocean", P: "Pyramid", Q: "Queen", R: "Rainbow",
+      S: "Shadow", T: "Tiger", U: "Umbrella", V: "Volcano", W: "Window", X: "Xylophone",
+      Y: "Yellow", Z: "Zebra"
+    };
+
+    const DEFAULT_LEET_MAP = { a: "4", e: "3", i: "1", l: "1", o: "0", s: "$", t: "7" };
+
+    let customSuits = Object.assign({}, DEFAULT_SUITS, JSON.parse(localStorage.getItem("magic_custom_suits") || "{}"));
+    let customRanks = Object.assign({}, DEFAULT_RANKS, JSON.parse(localStorage.getItem("magic_custom_ranks") || "{}"));
+    let moabtWords = Object.assign({}, DEFAULT_MOABT_WORDS, JSON.parse(localStorage.getItem("magic_moabt_words") || "{}"));
+    let customLeetMap = Object.assign({}, DEFAULT_LEET_MAP, JSON.parse(localStorage.getItem("magic_custom_leet") || "{}"));
+    let cardConnector = localStorage.getItem("magic_card_connector") ?? " of ";
+    let jokerText = localStorage.getItem("magic_joker_text") || "Joker";
+    let apSsid = localStorage.getItem("magic_ap_ssid") || "WIFI";
+    let apPass = localStorage.getItem("magic_ap_pass") || "Shinlim1";
+    let localHost = localStorage.getItem("magic_local_host") || "magic.hacker";
+    // Page served by the stick itself: use its own name, whatever it is.
+    if (location.protocol === "http:" && !["localhost", "127.0.0.1"].includes(location.hostname) && location.hostname !== "192.168.4.1") {
+      localHost = location.hostname;
+    }
+    function updateOfflineHint() {
+      const el = document.getElementById("offlineJoinHint");
+      if (el) el.textContent = `Join ${apSsid} (${apPass}) → http://${localHost}`;
+      const set = (id, txt) => { const e = document.getElementById(id); if (e) e.textContent = txt; };
+      set("optLocalWifi", `Local Wi-Fi (${localHost})`);
+      set("btnSwitchToLocal", `Switch to Local (http://${localHost})`);
+      set("btnTestLocal", `Test Local Server (${localHost})`);
+    }
+    // Names browsers force to https, or that iPhone keeps for its own use: they break offline mode.
+    const BAD_HOST_ENDINGS = [".local", ".dev", ".app", ".page", ".new", ".day", ".foo", ".bank", ".gle", ".google", ".chrome", ".how", ".soy", ".zip", ".mov"];
+    function validLocalHost(h) {
+      if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/.test(h) || h.length > 63) return false;
+      return !BAD_HOST_ENDINGS.some(e => h.endsWith(e));
+    }
+    let moabtMode = localStorage.getItem("magic_moabt_mode") === "1";
+    let connMode = localStorage.getItem("magic_conn_mode") || "AUTO";
+
+    let knownNetworks = ["OwenMinde"];
+    let roomNetworks = [
+      "xfinitywifi", "ATT-5G-842", "Guest_Network", "NETGEAR92",
+      "Linksys0412", "Verizon_7K4M", "TP-Link_2.4G"
+    ];
+
+    let savedApis = JSON.parse(localStorage.getItem("magic_saved_apis") || "[]");
+    let apiCache = {};
+    let activeApiIdx = 0;
+    // Inject: Frankie's 11z.co relay. Whatever another trick sends to Inject shows
+    // up here as a built-in, always-present peek source (ID 13297 by default).
+    function injectId() { try { return (localStorage.getItem("fvtInjId") || "13297").replace(/\D/g, "") || "13297"; } catch (e) { return "13297"; } }
+    function injectUrl() { return "https://11z.co/_w/" + injectId() + "/selection"; }
+    function peekList() { return [{ name: "Inject", url: injectUrl() }].concat(savedApis); }
+
+    const lockScreen = document.getElementById("lockScreen");
+    const lockBg = document.getElementById("lockBg");
+    const lockPrompt = document.getElementById("lockPrompt");
+    const lockDots = document.getElementById("lockDots");
+    const cancelBtn = document.getElementById("lockCancelBtn");
+    const hiddenInput = document.getElementById("hiddenKeyboardInput");
+    const wifiScreen = document.getElementById("wifiScreen");
+    const otherNetworksList = document.getElementById("otherNetworksList");
+    const knownNetworkCard = document.getElementById("knownNetworkCard");
+    const glitchCanvas = document.getElementById("glitchCanvas");
+
+    const styleSelect = document.getElementById("styleSelect");
+    const leetSelect = document.getElementById("leetSelect");
+    const glitchDelaySelect = document.getElementById("glitchDelaySelect");
+    const chkFlood = document.getElementById("chkFlood");
+    const chkMoabt = document.getElementById("chkMoabt");
+    const connModeSelect = document.getElementById("connModeSelect");
+    const jokerTextInput = document.getElementById("jokerTextInput");
+    const cardConnectorInput = document.getElementById("cardConnectorInput");
+    const apSsidInput = document.getElementById("apSsidInput");
+
+    chkMoabt.checked = moabtMode;
+    connModeSelect.value = connMode;
+    jokerTextInput.value = jokerText;
+    cardConnectorInput.value = cardConnector;
+    apSsidInput.value = apSsid;
+    document.getElementById("connectedWifiName").textContent = apSsid;
+    const apPassInput = document.getElementById("apPassInput");
+    apPassInput.value = apPass;
+    const localHostInput = document.getElementById("localHostInput");
+    localHostInput.value = localHost;
+    updateOfflineHint();
+
+    const cloudSyncStatus = document.getElementById("cloudSyncStatus");
+
+    function collectSettingsObject() {
+      return {
+        style: styleSelect.value,
+        leet: leetSelect.value,
+        glitchDelay: glitchDelaySelect.value,
+        flood: chkFlood.checked,
+        moabtMode,
+        connMode,
+        apSsid,
+        jokerText,
+        cardConnector,
+        customSuits,
+        customRanks,
+        moabtWords,
+        customLeetMap,
+        savedApis,
+        wallpaper: localStorage.getItem("magic_lock_wallpaper") || ""
+      };
+    }
+
+    function applySettingsObject(s) {
+      if (!s) return;
+      if (s.style) { styleSelect.value = s.style; localStorage.setItem("magic_style", s.style); }
+      if (s.leet)  { leetSelect.value = s.leet; localStorage.setItem("magic_leet", s.leet); }
+      if (s.glitchDelay !== undefined) {
+        glitchDelaySelect.value = String(s.glitchDelay);
+        localStorage.setItem("magic_glitch_delay", String(s.glitchDelay));
+      }
+      if (typeof s.flood === "boolean") {
+        chkFlood.checked = s.flood;
+        localStorage.setItem("magic_flood", s.flood ? "1" : "0");
+      }
+      if (typeof s.moabtMode === "boolean") {
+        moabtMode = s.moabtMode;
+        chkMoabt.checked = moabtMode;
+        localStorage.setItem("magic_moabt_mode", moabtMode ? "1" : "0");
+      }
+      if (s.connMode) {
+        connMode = s.connMode;
+        connModeSelect.value = connMode;
+        localStorage.setItem("magic_conn_mode", connMode);
+      }
+      if (typeof s.jokerText === "string" && s.jokerText) {
+        jokerText = s.jokerText;
+        jokerTextInput.value = jokerText;
+        localStorage.setItem("magic_joker_text", jokerText);
+      }
+      if (typeof s.cardConnector === "string") {
+        cardConnector = s.cardConnector;
+        cardConnectorInput.value = cardConnector;
+        localStorage.setItem("magic_card_connector", cardConnector);
+      }
+      if (s.customSuits && typeof s.customSuits === "object") {
+        customSuits = Object.assign({}, DEFAULT_SUITS, s.customSuits);
+        localStorage.setItem("magic_custom_suits", JSON.stringify(customSuits));
+        renderCustomCardSettings();
+      }
+      if (s.customRanks && typeof s.customRanks === "object") {
+        customRanks = Object.assign({}, DEFAULT_RANKS, s.customRanks);
+        localStorage.setItem("magic_custom_ranks", JSON.stringify(customRanks));
+        renderCustomCardSettings();
+      }
+      if (s.moabtWords && typeof s.moabtWords === "object") {
+        moabtWords = Object.assign({}, DEFAULT_MOABT_WORDS, s.moabtWords);
+        localStorage.setItem("magic_moabt_words", JSON.stringify(moabtWords));
+        renderMoabtSettings();
+      }
+      if (s.customLeetMap && typeof s.customLeetMap === "object") {
+        customLeetMap = Object.assign({}, DEFAULT_LEET_MAP, s.customLeetMap);
+        localStorage.setItem("magic_custom_leet", JSON.stringify(customLeetMap));
+        renderCustomLeetSettings();
+      }
+      if (typeof s.apSsid === "string" && s.apSsid) {
+        apSsid = s.apSsid;
+        apSsidInput.value = apSsid;
+    document.getElementById("connectedWifiName").textContent = apSsid;
+        localStorage.setItem("magic_ap_ssid", apSsid);
+      }
+      if (Array.isArray(s.savedApis)) {
+        savedApis = s.savedApis;
+        localStorage.setItem("magic_saved_apis", JSON.stringify(savedApis));
+        renderSettingsApis();
+        refreshAllApis();
+      }
+      if (typeof s.wallpaper === "string") {
+        if (s.wallpaper) {
+          localStorage.setItem("magic_lock_wallpaper", s.wallpaper);
+          lockBg.src = s.wallpaper;
+          lockScreen.classList.add("has-wallpaper");
+        } else {
+          localStorage.removeItem("magic_lock_wallpaper");
+          lockBg.removeAttribute("src");
+          lockScreen.classList.remove("has-wallpaper");
+        }
+      }
+    }
+
+    async function loadSettingsFromCloud() {
+      if (isLocalServerHost()) {
+        cloudSyncStatus.textContent = "Offline (Local Mode)";
+        return;
+      }
+      try {
+        const res = await fetch("/api/settings", { cache: "no-store" });
+        const data = await res.json();
+        if (!data.configured) {
+          cloudSyncStatus.textContent = "Add MONGODB_URI";
+          cloudSyncStatus.style.color = "#ff9f0a";
+          return;
+        }
+        cloudSyncStatus.textContent = "Connected ✓";
+        cloudSyncStatus.style.color = "#30d158";
+        if (data.settings) applySettingsObject(data.settings);
+      } catch (_) {
+        cloudSyncStatus.textContent = "Offline (local)";
+      }
+    }
+
+    async function saveSettingsToCloud() {
+      if (isLocalServerHost()) return;
+      try {
+        const res = await fetch("/api/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ settings: collectSettingsObject() })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          cloudSyncStatus.textContent = "Saved ✓";
+          cloudSyncStatus.style.color = "#30d158";
+        }
+      } catch (_) {}
+    }
+
+    const savedDelay = localStorage.getItem("magic_glitch_delay");
+    if (savedDelay !== null) glitchDelaySelect.value = savedDelay;
+    glitchDelaySelect.addEventListener("change", () => {
+      localStorage.setItem("magic_glitch_delay", glitchDelaySelect.value);
+      saveSettingsToCloud();
+    });
+
+    const injIdInput = document.getElementById("injIdInput");
+    injIdInput.value = injectId();
+    injIdInput.addEventListener("change", () => {
+      const v = (injIdInput.value || "").replace(/\D/g, "") || "13297";
+      injIdInput.value = v;
+      localStorage.setItem("fvtInjId", v);
+      apiCache = {};
+      refreshAllApis();
+    });
+
+    const savedFlood = localStorage.getItem("magic_flood");
+    if (savedFlood !== null) chkFlood.checked = (savedFlood === "1");
+    chkFlood.addEventListener("change", () => {
+      localStorage.setItem("magic_flood", chkFlood.checked ? "1" : "0");
+      saveSettingsToCloud();
+    });
+
+    const savedStyle = localStorage.getItem("magic_style");
+    if (savedStyle) styleSelect.value = savedStyle;
+    const savedLeet = localStorage.getItem("magic_leet");
+    if (savedLeet) leetSelect.value = savedLeet;
+
+    function syncStyle() {
+      localStorage.setItem("magic_style", styleSelect.value);
+      localStorage.setItem("magic_leet", leetSelect.value);
+      saveSettingsToCloud();
+      let stickStyle = "TEXT";
+      if (styleSelect.value === "EMOJI") stickStyle = "EMOJI";
+      else if (styleSelect.value === "HACKER") stickStyle = (leetSelect.value === "ALL") ? "HACKER_ALL" : "HACKER_SOME";
+      sendStickCommand(`STYLE:${stickStyle}`);
+    }
+    styleSelect.addEventListener("change", syncStyle);
+    leetSelect.addEventListener("change", syncStyle);
+
+    document.getElementById("connectedIcons").innerHTML = ICONS_HTML;
+
+    // Load saved wallpaper
+    const savedWall = localStorage.getItem("magic_lock_wallpaper");
+    if (savedWall) {
+      lockBg.src = savedWall;
+      lockScreen.classList.add("has-wallpaper");
+    }
+
+    function hapticTap() {
+      try {
+        if (window.AuraKit && AuraKit.haptics && typeof AuraKit.haptics.impact === "function") {
+          AuraKit.haptics.impact("light");
+        }
+      } catch (_) {}
+    }
+
+    // ================= DISPLAY FORMATTING =================
+    function parseLeetChoices(raw) {
+      if (!raw) return [];
+      const s = String(raw);
+      return s.includes(",")
+        ? s.split(",").map(x => x.trim()).filter(Boolean)
+        : [...s].filter(x => x !== " ");
+    }
+
+    function applyHackerLook(text, level, cycleOffset = 0) {
+      if (level === "NONE") return text;
+      let count = 0;
+      const letterHits = {};
+      return [...text].map(ch => {
+        const lower = ch.toLowerCase();
+        const choices = parseLeetChoices(customLeetMap[lower]);
+        if (choices.length > 0) {
+          count++;
+          if (level === "ALL" || count % 2 === 1) {
+            const hit = letterHits[lower] || 0;
+            letterHits[lower] = hit + 1;
+            return choices[(hit + cycleOffset) % choices.length];
+          }
+        }
+        return ch;
+      }).join("");
+    }
+
+    function getFormattedPrediction(cycleOffset = 0) {
+      const { text, suitKey, rankCode } = pendingRaw;
+      if (!text) return "";
+      if (suitKey && rankCode && styleSelect.value === "EMOJI") {
+        return `${SHORT_RANKS[rankCode]} ${SUIT_EMOJIS_BY_KEY[suitKey]}`;
+      }
+      // Display Style is the master: leet lookalikes only apply in Hacker Look.
+      // Spelled Out always shows plain text, whatever the Lookalikes strength is.
+      if (styleSelect.value === "HACKER") {
+        const level = (leetSelect.value === "NONE") ? "SOME" : leetSelect.value;
+        return applyHackerLook(text, level, cycleOffset);
+      }
+      return text;
+    }
+
+    // ================= KEYPAD =================
+    function buildKeypad() {
+      const kp = document.getElementById("lockKeypad");
+      const layout = [
+        ["1", ""], ["2", "ABC"], ["3", "DEF"],
+        ["4", "GHI"], ["5", "JKL"], ["6", "MNO"],
+        ["7", "PQRS"], ["8", "TUV"], ["9", "WXYZ"],
+        ["", ""], ["0", ""], ["", ""]
+      ];
+
+      layout.forEach(([n, letters], idx) => {
+        // Bottom-left invisible corner -> Settings
+        if (n === "" && idx === 9) {
+          const z = document.createElement("button");
+          z.type = "button";
+          z.className = "lockscreen-corner-zone";
+          let t = null;
+          z.addEventListener("pointerdown", e => {
+            e.preventDefault();
+            t = setTimeout(openSettings, 450);
+          });
+          const clr = () => clearTimeout(t);
+          z.addEventListener("pointerup", clr);
+          z.addEventListener("pointercancel", clr);
+          kp.appendChild(z);
+          return;
+        }
+
+        // Bottom-right invisible corner -> Noteify API Peek
+        if (n === "" && idx === 11) {
+          const z = document.createElement("button");
+          z.type = "button";
+          z.className = "lockscreen-corner-zone";
+          let t = null, active = false, ox = 0;
+          z.addEventListener("pointerdown", e => {
+            e.preventDefault();
+            ox = e.clientX;
+            t = setTimeout(() => { active = true; showNoteifyPeek(); }, 150);
+          });
+          z.addEventListener("pointermove", e => {
+            if (!active) return;
+            if (Math.abs(e.clientX - ox) >= 42) {
+              const dir = e.clientX < ox ? 1 : -1;
+              ox = e.clientX;
+              const n = peekList().length;
+              if (n > 0) {
+                activeApiIdx = (activeApiIdx + dir + n) % n;
+                renderNoteifyPeek();
+              }
+            }
+          });
+          const clr = () => clearTimeout(t);
+          z.addEventListener("pointerup", clr);
+          z.addEventListener("pointercancel", clr);
+          kp.appendChild(z);
+          return;
+        }
+
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "lockscreen-key" + (n === "0" ? " key-0" : "");
+        const glassLayers = `<span class="glass-rim" aria-hidden="true"></span><span class="glass-flash" aria-hidden="true"></span>`;
+        if (n === "0") {
+          b.innerHTML = `${glassLayers}<span class="digit">0</span>`;
+        } else if (n === "1") {
+          b.innerHTML = `${glassLayers}<span class="digit">1</span><span class="letters empty">&nbsp;</span>`;
+        } else {
+          b.innerHTML = `${glassLayers}<span class="digit">${n}</span><span class="letters">${letters}</span>`;
+        }
+
+        let zeroHoldTimer = null;
+        let twoHoldTimer = null;
+        b.addEventListener("pointerdown", e => {
+          e.preventDefault();
+          b.classList.add("is-pressed");
+          hapticTap();
+          handleDigit(n);
+          if (n === "0") {
+            zeroHoldTimer = setTimeout(() => {
+              zeroHoldTimer = null;
+              if (digits.endsWith("0")) {
+                digits = digits.slice(0, -1);
+                updateLockscreenUI();
+              }
+              sendStickCommand("STOP");
+              try {
+                if (window.AuraKit && AuraKit.haptics && typeof AuraKit.haptics.impact === "function") {
+                  AuraKit.haptics.impact("medium");
+                }
+              } catch (_) {}
+            }, 600);
+          } else if (n === "2") {
+            twoHoldTimer = setTimeout(() => {
+              twoHoldTimer = null;
+              if (digits.endsWith("2")) {
+                digits = digits.slice(0, -1);
+              }
+              moabtMode = !moabtMode;
+              chkMoabt.checked = moabtMode;
+              localStorage.setItem("magic_moabt_mode", moabtMode ? "1" : "0");
+              saveSettingsToCloud();
+              updateLockscreenUI();
+              try {
+                if (window.AuraKit && AuraKit.haptics && typeof AuraKit.haptics.impact === "function") {
+                  AuraKit.haptics.impact("medium");
+                }
+              } catch (_) {}
+            }, 550);
+          }
+        });
+        const rel = () => {
+          clearTimeout(zeroHoldTimer);
+          clearTimeout(twoHoldTimer);
+          setTimeout(() => b.classList.remove("is-pressed"), 110);
+        };
+        b.addEventListener("pointerup", rel);
+        b.addEventListener("pointercancel", rel);
+        b.addEventListener("pointerleave", rel);
+
+        kp.appendChild(b);
+      });
+    }
+
+    function getIdlePrompt() {
+      return moabtMode ? "Enter Passcode." : "Enter Passcode";
+    }
+
+    function updateLockscreenUI() {
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`dot${i}`).classList.toggle("filled", i < digits.length);
+      }
+
+      if (manualTyping) {
+        cancelBtn.textContent = hiddenInput.value.length > 0 ? "Delete" : "Cancel";
+        lockPrompt.textContent = hiddenInput.value || "Type prediction...";
+        return;
+      }
+
+      cancelBtn.textContent = digits.length > 0 ? "Delete" : "Cancel";
+
+      if (digits.length === 0) {
+        lockPrompt.textContent = getIdlePrompt();
+        return;
+      }
+
+      // 0000 = Joker
+      if (digits.startsWith("0")) {
+        lockPrompt.textContent = (digits === "0000") ? jokerText : getIdlePrompt();
+        return;
+      }
+
+      if (moabtMode) {
+        if (digits.length >= 2) {
+          const letter = T9_MOABT_MAP[digits.slice(0, 2)];
+          lockPrompt.textContent = letter ? `${letter}: ${moabtWords[letter] || letter}` : getIdlePrompt();
+        } else {
+          lockPrompt.textContent = getIdlePrompt();
+        }
+        return;
+      }
+
+      // Card Mode (4 digits: Suit 1-4 + Rank 01-13 + 1 filler)
+      if (digits.length === 1) {
+        const s = customSuits[digits[0]];
+        lockPrompt.textContent = s ? s : getIdlePrompt();
+      } else if (digits.length === 2) {
+        const s = customSuits[digits[0]] || "";
+        lockPrompt.textContent = s ? `${digits[1]}_${cardConnector}${s}` : getIdlePrompt();
+      } else {
+        const s = customSuits[digits[0]];
+        const r = customRanks[digits.slice(1, 3)];
+        lockPrompt.textContent = (s && r) ? `${r}${cardConnector}${s}` : getIdlePrompt();
+      }
+    }
+
+    function triggerPasscodeShake() {
+      lockDots.classList.add("shake");
+      setTimeout(() => {
+        lockDots.classList.remove("shake");
+        digits = "";
+        updateLockscreenUI();
+      }, 450);
+    }
+
+    function handleDigit(k) {
+      if (manualTyping) return;
+      if (digits.length >= 4) return;
+      digits += k;
+      updateLockscreenUI();
+
+      // Joker path: 0000
+      if (digits[0] === "0") {
+        if (k !== "0") {
+          triggerPasscodeShake();
+          return;
+        }
+        if (digits.length === 4) {
+          pendingRaw = { text: jokerText, suitKey: null, rankCode: null };
+          setTimeout(openFakeWifiScreen, 180);
+        }
+        return;
+      }
+
+      if (moabtMode) {
+        if (digits.length === 2) {
+          const letter = T9_MOABT_MAP[digits.slice(0, 2)];
+          if (!letter) {
+            triggerPasscodeShake();
+            return;
+          }
+          const word = (moabtWords[letter] || letter).trim();
+          pendingRaw = { text: word, suitKey: null, rankCode: null };
+        }
+        if (digits.length === 4) {
+          setTimeout(openFakeWifiScreen, 180);
+        }
+        return;
+      }
+
+      // Card Mode: Validate card on 3rd digit, unlock on 4th filler digit
+      if (digits.length === 3) {
+        const suitKey = digits[0];
+        const suit = customSuits[suitKey];
+        const rankCode = digits.slice(1, 3);
+        const rankWord = customRanks[rankCode];
+        if (!suit || !rankWord) {
+          triggerPasscodeShake();
+          return;
+        }
+        pendingRaw = { text: `${rankWord}${cardConnector}${suit}`, suitKey, rankCode };
+      }
+
+      if (digits.length === 4) {
+        setTimeout(openFakeWifiScreen, 180);
+      }
+    }
+
+    // ================= CANCEL / DELETE + HOLD FOR NATIVE KEYBOARD =================
+    let cancelHoldTimer = null;
+    let cancelHomeTimer = null;
+    let cancelWasHeld = false;
+    // Back to Launch Pad (same as the hidden top-left escape).
+    function lpHome(){ if(window.top!==window){ try{ window.parent.postMessage('lp-home','*'); return; }catch(e){} } location.href='/pad'; }
+
+    cancelBtn.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      cancelWasHeld = false;
+      cancelHoldTimer = setTimeout(() => {
+        cancelWasHeld = true;
+        manualTyping = true;
+        digits = "";
+        hiddenInput.value = "";
+        updateLockscreenUI();
+        hiddenInput.focus();
+      }, 420);
+      // Keep holding Cancel ~1.3s to leave the trick and go back to the main menu.
+      cancelHomeTimer = setTimeout(() => { try { hiddenInput.blur(); } catch(_){} lpHome(); }, 1300);
+    });
+
+    cancelBtn.addEventListener("pointerup", () => {
+      clearTimeout(cancelHoldTimer);
+      clearTimeout(cancelHomeTimer);
+      if (cancelWasHeld) {
+        // Re-focus inside pointerup gesture so iOS always opens the keyboard
+        hiddenInput.focus();
+        return;
+      }
+      if (manualTyping) {
+        if (hiddenInput.value.length > 0) {
+          hiddenInput.value = hiddenInput.value.slice(0, -1);
+          updateLockscreenUI();
+        } else {
+          manualTyping = false;
+          hiddenInput.blur();
+          updateLockscreenUI();
+        }
+        return;
+      }
+      if (digits.length > 0) {
+        digits = digits.slice(0, -1);
+        updateLockscreenUI();
+      }
+    });
+    cancelBtn.addEventListener("pointercancel", () => { clearTimeout(cancelHoldTimer); clearTimeout(cancelHomeTimer); });
+
+    // Tap "Enter Passcode" to open native iOS keyboard directly for word input
+    lockPrompt.addEventListener("click", () => {
+      if (!manualTyping) {
+        manualTyping = true;
+        digits = "";
+        hiddenInput.value = "";
+        updateLockscreenUI();
+      }
+      hiddenInput.focus();
+    });
+
+    hiddenInput.addEventListener("input", () => {
+      if (!manualTyping) return;
+      updateLockscreenUI();
+    });
+
+    hiddenInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const val = hiddenInput.value.trim();
+        if (!val) return;
+        manualTyping = false;
+        hiddenInput.value = "";
+        hiddenInput.blur();
+        pendingRaw = { text: val, suit: null, rankCode: null };
+        openFakeWifiScreen();
+      }
+    });
+
+    // ================= WALLPAPER PICKER =================
+    document.getElementById("btnChooseWall").addEventListener("click", () => {
+      document.getElementById("lockFileInput").click();
+    });
+    document.getElementById("btnClearWall").addEventListener("click", () => {
+      localStorage.removeItem("magic_lock_wallpaper");
+      lockBg.removeAttribute("src");
+      lockScreen.classList.remove("has-wallpaper");
+      saveSettingsToCloud();
+    });
+    document.getElementById("lockFileInput").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 750;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL("image/jpeg", 0.78);
+          try { localStorage.setItem("magic_lock_wallpaper", compressed); } catch (_) {}
+          lockBg.src = compressed;
+          lockScreen.classList.add("has-wallpaper");
+          saveSettingsToCloud();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // ================= NOTEIFY API PEEK =================
+    async function refreshAllApis() {
+      for (const api of peekList()) {
+        try {
+          const res = await fetch(api.url, { cache: "no-store" });
+          const ct = res.headers.get("content-type") || "";
+          let txt = "";
+          if (ct.includes("application/json")) {
+            const d = await res.json();
+            txt = (d.prediction || d.text || d.message || d.hit || "").toString().trim();
+          } else {
+            txt = (await res.text()).trim();
+          }
+          if (txt) apiCache[api.url] = txt;
+        } catch (_) {}
+      }
+      if (document.getElementById("lockNoteifyPeek").classList.contains("show")) {
+        renderNoteifyPeek();
+      }
+    }
+
+    function showNoteifyPeek() {
+      refreshAllApis();
+      renderNoteifyPeek();
+      document.getElementById("lockNoteifyPeek").classList.add("show");
+    }
+
+    function renderNoteifyPeek() {
+      const tabsEl = document.getElementById("lockNoteifyTabs");
+      const valEl = document.getElementById("lockNoteifyValue");
+      const list = peekList();
+      tabsEl.innerHTML = "";
+      if (activeApiIdx >= list.length) activeApiIdx = 0;
+      list.forEach((api, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "lockscreen-noteify-tab" + (idx === activeApiIdx ? " active" : "");
+        btn.textContent = api.name;
+        btn.onclick = () => { activeApiIdx = idx; renderNoteifyPeek(); };
+        tabsEl.appendChild(btn);
+      });
+      valEl.textContent = apiCache[list[activeApiIdx].url] || "Loading...";
+    }
+
+    document.getElementById("lockNoteifyValue").addEventListener("click", () => {
+      const list = peekList();
+      const chosen = apiCache[list[activeApiIdx].url];
+      if (!chosen) return;
+      document.getElementById("lockNoteifyPeek").classList.remove("show");
+      pendingRaw = { text: chosen, suit: null, rankCode: null };
+      openFakeWifiScreen();
+    });
+    document.getElementById("lockNoteifyTitle").addEventListener("click", () => {
+      document.getElementById("lockNoteifyPeek").classList.remove("show");
+    });
+
+    // ================= FAKE iOS 26 WI-FI SCREEN =================
+    function setCurrentConnectedWifi(name) {
+      if (!name || isGlitched || name === apSsid) return;
+      const prevConnected = apSsid;
+
+      apSsid = name;
+
+      // Remove newly connected network from both lists; move previous connected network into Known Networks
+      knownNetworks = knownNetworks.filter(n => n !== name && n !== prevConnected);
+      if (prevConnected) knownNetworks.unshift(prevConnected);
+      roomNetworks = roomNetworks.filter(n => n !== name && !knownNetworks.includes(n));
+
+      apSsidInput.value = name;
+      document.getElementById("connectedWifiName").textContent = name;
+      localStorage.setItem("magic_ap_ssid", name);
+      renderWifiRows(knownNetworks, roomNetworks);
+      hapticTap();
+      saveSettingsToCloud();
+    }
+
+    function bindInfoTap(rowEl, ssidName) {
+      const icons = rowEl.querySelector(".wifi-icons");
+      const infoSvg = icons && icons.lastElementChild;
+      if (infoSvg) {
+        infoSvg.style.cursor = "pointer";
+        infoSvg.addEventListener("click", e => {
+          e.stopPropagation();
+          setCurrentConnectedWifi(ssidName);
+        });
+      }
+    }
+
+    function renderWifiRows(knownList, othersList) {
+      const kArr = Array.isArray(knownList) ? knownList : (knownList ? [knownList] : []);
+      knownNetworkCard.innerHTML = "";
+      kArr.forEach(name => {
+        const row = document.createElement("div");
+        row.className = "ios26-row";
+        row.innerHTML = `
+          <div class="wifi-row-left">
+            <span class="wifi-check-slot"></span>
+            <span class="wifi-name"></span>
+          </div>
+          <div class="wifi-icons">${ICONS_HTML}</div>
+        `;
+        row.querySelector(".wifi-name").textContent = name;
+        bindInfoTap(row, name);
+        knownNetworkCard.appendChild(row);
+      });
+
+      otherNetworksList.innerHTML = "";
+      othersList.forEach(name => {
+        const row = document.createElement("div");
+        row.className = "ios26-row";
+        row.innerHTML = `
+          <div class="wifi-row-left">
+            <span class="wifi-check-slot"></span>
+            <span class="wifi-name"></span>
+          </div>
+          <div class="wifi-icons">${ICONS_HTML}</div>
+        `;
+        row.querySelector(".wifi-name").textContent = name;
+        bindInfoTap(row, name);
+        otherNetworksList.appendChild(row);
+      });
+
+      const otherRow = document.createElement("div");
+      otherRow.className = "ios26-row";
+      otherRow.innerHTML = `<div class="wifi-row-left"><span class="wifi-check-slot"></span><span>Other...</span></div>`;
+      otherNetworksList.appendChild(otherRow);
+    }
+
+    function openFakeWifiScreen() {
+      isGlitched = false;
+      document.getElementById("connectedWifiName").textContent = apSsid;
+      renderWifiRows(knownNetworks, roomNetworks);
+      lockScreen.classList.add("unlocking");
+      wifiScreen.classList.add("active");
+      setTimeout(() => lockScreen.classList.remove("open", "unlocking"), 280);
+      scanStickWifi();
+    }
+
+    function glitchMutateText(orig, target, progress) {
+      const glitchChars = "MKl1$a#@%&*09XZ_!";
+      const len = Math.max(orig.length, target.length);
+      let out = "";
+      for (let i = 0; i < len; i++) {
+        if (Math.random() < progress * 0.65 && i < target.length) {
+          out += target[i];
+        } else if (Math.random() < 0.55) {
+          out += glitchChars[Math.floor(Math.random() * glitchChars.length)];
+        } else {
+          out += orig[i % orig.length] || ".";
+        }
+      }
+      return (Math.random() < 0.4 ? "." : "") + out.slice(0, 18);
+    }
+
+    function runGlitchCanvas(durationMs) {
+      const ctx = glitchCanvas.getContext("2d");
+      glitchCanvas.width = window.innerWidth;
+      glitchCanvas.height = window.innerHeight;
+      glitchCanvas.classList.add("active");
+      const start = performance.now();
+
+      function frame(now) {
+        const elapsed = now - start;
+        if (elapsed >= durationMs) {
+          ctx.clearRect(0, 0, glitchCanvas.width, glitchCanvas.height);
+          glitchCanvas.classList.remove("active");
+          return;
+        }
+        ctx.clearRect(0, 0, glitchCanvas.width, glitchCanvas.height);
+
+        // Surging wave interference: RGB split scanlines + static snow + brief signal-drop bars
+        const progress = elapsed / durationMs;
+        const wave = 0.5 + 0.5 * Math.sin(progress * Math.PI * 5);
+        const envelope = progress < 0.12 ? 0.5 : (progress > 0.82 ? (1 - progress) / 0.18 : 1.0);
+        const intensity = (0.45 + 0.75 * wave) * envelope;
+
+        // Crisp RGB split horizontal slices
+        const tears = Math.floor((5 + Math.random() * 12) * intensity);
+        for (let i = 0; i < tears; i++) {
+          const y = Math.random() * glitchCanvas.height;
+          const h = 1 + Math.random() * (6.5 * intensity);
+          const xOff = (Math.random() - 0.5) * 48;
+          const pick = Math.random();
+          if (pick < 0.30) {
+            // Dual RGB offset pair
+            ctx.fillStyle = "rgba(255, 0, 128, 0.32)";
+            ctx.fillRect(xOff - 5, y, glitchCanvas.width, h);
+            ctx.fillStyle = "rgba(0, 229, 255, 0.32)";
+            ctx.fillRect(xOff + 5, y + 1, glitchCanvas.width, h);
+          } else if (pick < 0.62) {
+            ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
+            ctx.fillRect(xOff, y, glitchCanvas.width, h);
+          } else {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+            ctx.fillRect(xOff, y, glitchCanvas.width, h + 1);
+          }
+        }
+
+        // Occasional signal-drop dark flicker band
+        if (Math.random() < 0.22 * intensity) {
+          const by = Math.random() * glitchCanvas.height;
+          ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+          ctx.fillRect(0, by, glitchCanvas.width, 8 + Math.random() * 24);
+        }
+
+        // Fine digital static flecks
+        const flecks = Math.floor(24 * intensity);
+        for (let j = 0; j < flecks; j++) {
+          ctx.fillStyle = Math.random() < 0.5 ? "rgba(255,255,255,0.52)" : "rgba(0,229,255,0.45)";
+          ctx.fillRect(Math.random() * glitchCanvas.width, Math.random() * glitchCanvas.height, 6 + Math.random() * 54, 1.5);
+        }
+
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    let glitchPendingTimer = null;
+
+    window.triggerWifiGlitch = function() {
+      if (!wifiScreen.classList.contains("active") || isGlitched || glitchPendingTimer) return;
+
+      const delayMs = (parseFloat(glitchDelaySelect.value) || 0) * 1000;
+      if (delayMs > 0) hapticTap(); // subtle confirmation tap that timer armed
+
+      glitchPendingTimer = setTimeout(() => {
+        glitchPendingTimer = null;
+        if (!wifiScreen.classList.contains("active")) return;
+        isGlitched = true;
+
+        const finalPrediction = getFormattedPrediction(0);
+
+        // Tell M5StickS3 (via Local Wi-Fi or BLE) to broadcast all 50 SSIDs right as glitch starts
+        if (finalPrediction) {
+          const cmd = chkFlood.checked ? `FLOOD:${finalPrediction}` : `. ${finalPrediction}`;
+          sendStickCommand(cmd);
+        }
+
+        const bwMs = 680;
+        const pauseMs = 1100;
+        const morphMs = 3800;
+        const totalMs = bwMs + pauseMs + morphMs; // ~5.6s cinematic sequence
+        const startTime = performance.now();
+
+        // Stage 1: Punchy Black & White Flash
+        wifiScreen.classList.add("glitch-bw-flash");
+        hapticTap();
+
+        // Stage 2: Eerie 1-second pause so the spectator notices something just happened
+        setTimeout(() => {
+          if (!wifiScreen.classList.contains("active")) return;
+          wifiScreen.classList.remove("glitch-bw-flash");
+        }, bwMs);
+
+        // Stage 3: Escalating Interference + Cascading Row-by-Row Morph
+        setTimeout(() => {
+          if (!wifiScreen.classList.contains("active")) return;
+          wifiScreen.classList.add("glitching-screen");
+          runGlitchCanvas(morphMs);
+        }, bwMs + pauseMs);
+
+        const nameEls = Array.from(wifiScreen.querySelectorAll(".wifi-name"));
+        const originals = nameEls.map(el => el.textContent || "Wi-Fi");
+
+        const scrambleInterval = setInterval(() => {
+          const elapsed = performance.now() - startTime;
+          if (elapsed < bwMs + pauseMs) return;
+
+          hapticTap();
+          const cascadeProgress = Math.min(1, (elapsed - (bwMs + pauseMs)) / morphMs);
+          nameEls.forEach((el, idx) => {
+            const rowStart = (idx / Math.max(1, nameEls.length)) * 0.55;
+            const rowEnd = rowStart + 0.42;
+            if (cascadeProgress >= rowEnd) {
+              el.textContent = `. ${getFormattedPrediction(idx)}`;
+              el.classList.remove("wifi-row-glitch");
+            } else if (cascadeProgress >= rowStart) {
+              const localProg = (cascadeProgress - rowStart) / (rowEnd - rowStart);
+              el.textContent = glitchMutateText(originals[idx], finalPrediction, localProg);
+              el.classList.add("wifi-row-glitch");
+            }
+          });
+        }, 85);
+
+        // Finalize: Snap cleanly into the hacked prediction networks
+        setTimeout(() => {
+          clearInterval(scrambleInterval);
+          wifiScreen.classList.remove("glitch-bw-flash", "glitching-screen");
+          nameEls.forEach(el => el.classList.remove("wifi-row-glitch"));
+          const count = chkFlood.checked ? 50 : 1;
+          const hackedList = Array.from({ length: count }, (_, idx) => `. ${getFormattedPrediction(idx)}`);
+          const topName = `. ${finalPrediction}`;
+          document.getElementById("connectedWifiName").textContent = topName;
+          renderWifiRows(topName, hackedList);
+          try {
+            if (window.AuraKit && AuraKit.haptics && typeof AuraKit.haptics.impact === "function") {
+              AuraKit.haptics.impact("heavy");
+            }
+          } catch (_) {}
+        }, totalMs);
+      }, delayMs);
+    };
+
+    function initAuraKit() {
+      if (typeof AuraKit === "undefined") return;
+      const attach = () => {
+        if (!AuraKit.available) return;
+        if (AuraKit.volumeButtons && typeof AuraKit.volumeButtons.watch === "function") {
+          Promise.resolve(AuraKit.volumeButtons.watch(d => {
+            if (!d || !d.button) return;
+            window.triggerWifiGlitch();
+          })).catch(() => {});
+        }
+      };
+      if (typeof AuraKit.ready === "function") AuraKit.ready().then(attach).catch(() => {});
+      else attach();
+    }
+    initAuraKit();
+
+    document.addEventListener("keydown", e => {
+      if (e.key.toLowerCase() === "v" && !manualTyping) window.triggerWifiGlitch();
+    });
+    document.getElementById("wifiHeroIcon").addEventListener("click", () => {
+      window.triggerWifiGlitch();
+    });
+    let lastTitleTap = 0;
+    document.getElementById("wifiHeroTitle").addEventListener("click", () => {
+      const now = Date.now();
+      if (now - lastTitleTap < 350) window.triggerWifiGlitch();
+      lastTitleTap = now;
+    });
+
+    document.getElementById("btnBackToLock").addEventListener("click", () => {
+      if (glitchPendingTimer) { clearTimeout(glitchPendingTimer); glitchPendingTimer = null; }
+      wifiScreen.classList.remove("active", "glitch-bw-flash", "glitching-screen");
+      lockScreen.classList.add("open");
+      digits = "";
+      manualTyping = false;
+      updateLockscreenUI();
+      if (isBleConnected()) sendBleCommand("STOP");
+    });
+
+    // ================= SETTINGS SHEET =================
+    function openSettings() {
+      renderSettingsApis();
+      document.getElementById("settingsSheet").classList.add("active");
+    }
+    document.getElementById("lockEmergencyBtn").addEventListener("click", openSettings);
+    document.getElementById("btnWifiEdit").addEventListener("click", openSettings);
+    document.getElementById("btnCloseSettings").addEventListener("click", () => {
+      document.getElementById("settingsSheet").classList.remove("active");
+    });
+
+    function renderSettingsApis() {
+      const list = document.getElementById("settingsApiList");
+      list.innerHTML = "";
+      if (savedApis.length === 0) {
+        list.innerHTML = `<div class="sheet-row" style="color:#8e8e93;">No APIs configured</div>`;
+        return;
+      }
+      savedApis.forEach((api, idx) => {
+        const row = document.createElement("div");
+        row.className = "sheet-row";
+        row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><b>${api.name}</b> <span style="color:#8e8e93;font-size:13px;">${api.url}</span></span>`;
+        const del = document.createElement("button");
+        del.textContent = "Remove";
+        del.style.cssText = "background:none;border:0;color:#ff453a;font-size:15px;cursor:pointer;";
+        del.onclick = () => {
+          savedApis.splice(idx, 1);
+          localStorage.setItem("magic_saved_apis", JSON.stringify(savedApis));
+          renderSettingsApis();
+          saveSettingsToCloud();
+        };
+        row.appendChild(del);
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById("btnAddApi").addEventListener("click", () => {
+      const name = document.getElementById("newApiName").value.trim();
+      const url = document.getElementById("newApiUrl").value.trim();
+      if (!name || !url) return;
+      savedApis.push({ name, url });
+      localStorage.setItem("magic_saved_apis", JSON.stringify(savedApis));
+      document.getElementById("newApiName").value = "";
+      document.getElementById("newApiUrl").value = "";
+      renderSettingsApis();
+      refreshAllApis();
+      saveSettingsToCloud();
+    });
+
+    // ================= BLUETOOTH (AURAKIT.BLE + WEB BLUETOOTH FALLBACK) =================
+    let auraBleDev = null;
+
+    function isBleConnected() {
+      return !!(auraBleDev && auraBleDev.connected) || !!bleWriteChar;
+    }
+
+    async function sendBleCommand(text) {
+      try {
+        if (auraBleDev && auraBleDev.connected) {
+          await auraBleDev.write(SERVICE_UUID, CHAR_UUID, text);
+          return;
+        }
+        if (isBleConnected()) {
+          await bleWriteChar.writeValue(new TextEncoder().encode(text));
+        }
+      } catch (err) {
+        console.error("BLE write error:", err);
+      }
+    }
+
+    document.getElementById("btnBleConnect").addEventListener("click", async () => {
+      const btn = document.getElementById("btnBleConnect");
+      try {
+        // 1. Aura Browser / AuraKit native BLE
+        if (window.AuraKit && AuraKit.available && AuraKit.ble) {
+          btn.textContent = "Scanning for M5StickS3...";
+          auraBleDev = await AuraKit.ble.connect(
+            { namePrefix: "Tile_", services: [SERVICE_UUID], timeout: 8 },
+            { autoReconnect: true }
+          );
+          await auraBleDev.notify(SERVICE_UUID, NOTIFY_UUID, val => {
+            const decoded = AuraKit.ble.text(val);
+            const lines = decoded.split("\n").map(s => s.trim()).filter(Boolean);
+            if (lines.length > 0) {
+              knownNetworks = [lines[0]];
+              roomNetworks = lines.slice(1).filter(n => n !== apSsid && !knownNetworks.includes(n));
+              if (wifiScreen.classList.contains("active") && !isGlitched) {
+                renderWifiRows(knownNetworks, roomNetworks);
+              }
+            }
+          });
+          btn.textContent = "M5StickS3 Connected ✓";
+          sendBleCommand("SCAN");
+          return;
+        }
+
+        // 2. Desktop Chrome / Bluefy Web Bluetooth fallback
+        if (navigator.bluetooth && navigator.bluetooth.requestDevice) {
+          bleDevice = await navigator.bluetooth.requestDevice({
+            filters: [{ namePrefix: "Tile_" }],
+            optionalServices: [SERVICE_UUID]
+          });
+          bleDevice.addEventListener("gattserverdisconnected", () => {
+            bleWriteChar = null;
+            bleNotifyChar = null;
+            document.getElementById("btnBleConnect").textContent = "Connect M5StickS3 (BLE)";
+          });
+          const server = await bleDevice.gatt.connect();
+          const service = await server.getPrimaryService(SERVICE_UUID);
+          bleWriteChar = await service.getCharacteristic(CHAR_UUID);
+          bleNotifyChar = await service.getCharacteristic(NOTIFY_UUID);
+
+          await bleNotifyChar.startNotifications();
+          bleNotifyChar.addEventListener("characteristicvaluechanged", e => {
+            const decoded = new TextDecoder().decode(e.target.value);
+            const lines = decoded.split("\n").map(s => s.trim()).filter(Boolean);
+            if (lines.length > 0) {
+              knownNetworks = [lines[0]];
+              roomNetworks = lines.slice(1).filter(n => n !== apSsid && !knownNetworks.includes(n));
+              if (wifiScreen.classList.contains("active") && !isGlitched) {
+                renderWifiRows(knownNetworks, roomNetworks);
+              }
+            }
+          });
+
+          btn.textContent = "M5StickS3 Connected ✓";
+          sendBleCommand("SCAN");
+          return;
+        }
+
+        alert("Open this page in Aura Browser on iPhone (or Chrome on Mac) to use Bluetooth.");
+      } catch (err) {
+        btn.textContent = "Connect M5StickS3 (BLE)";
+        alert("No M5StickS3 found nearby. Turn it on and try again: " + (err.message || err));
+      }
+    });
+
+    // ================= LOCAL WI-FI (MAGIC.HACKER) + BLUETOOTH ROUTER =================
+    function isLocalServerHost() {
+      const h = window.location.hostname;
+      // Vercel is https. An http page (not localhost) comes from the stick, whatever its name.
+      return h === "192.168.4.1" || (location.protocol === "http:" && h !== "localhost" && h !== "127.0.0.1");
+    }
+
+    function getLocalBaseUrl() {
+      return isLocalServerHost() ? "" : `http://${localHost}`;
+    }
+
+    function shouldUseWifi() {
+      if (connMode === "WIFI") return true;
+      if (connMode === "BLE") return false;
+      return isLocalServerHost() || !isBleConnected();
+    }
+
+    async function sendStickCommand(text) {
+      if (!text) return;
+      // Embedded in the Bluetooth Launch Pad: route over the parent's BLE link.
+      if (window.top !== window) {
+        try { window.parent.postMessage({ __fvt: "cmd", text: text }, "*"); return true; } catch (e) {}
+      }
+      if (shouldUseWifi()) {
+        try {
+          const res = await fetch(`${getLocalBaseUrl()}/api/cmd?cmd=${encodeURIComponent(text)}`, {
+            method: "POST",
+            cache: "no-store"
+          });
+          if (res.ok) return true;
+        } catch (err) {
+          if (connMode === "WIFI") console.warn("Local Wi-Fi cmd failed:", err);
+        }
+      }
+      if (isBleConnected()) {
+        await sendBleCommand(text);
+        return true;
+      }
+      return false;
+    }
+
+    async function scanStickWifi() {
+      if (window.top !== window) {
+        try { window.parent.postMessage({ __fvt: "cmd", text: "SCAN" }, "*"); return true; } catch (e) {}
+      }
+      if (shouldUseWifi()) {
+        try {
+          const res = await fetch(`${getLocalBaseUrl()}/api/scan`, { cache: "no-store" });
+          if (res.ok) {
+            const raw = await res.text();
+            const lines = raw.split("\n").map(s => s.trim()).filter(Boolean);
+            if (lines.length > 0) {
+              knownNetworks = [lines[0]];
+              roomNetworks = lines.slice(1).filter(n => n !== apSsid && !knownNetworks.includes(n));
+              if (wifiScreen.classList.contains("active") && !isGlitched) {
+                renderWifiRows(knownNetworks, roomNetworks);
+              }
+            }
+            return true;
+          }
+        } catch (_) {}
+      }
+      if (isBleConnected()) {
+        await sendBleCommand("SCAN");
+        return true;
+      }
+      return false;
+    }
+
+    document.querySelectorAll("#settingsTabs .sheet-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#settingsTabs .sheet-tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".sheet-pane").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        const pane = document.getElementById(btn.dataset.pane);
+        if (pane) pane.classList.add("active");
+      });
+    });
+
+    function renderMoabtSettings() {
+      const container = document.getElementById("moabtWordsList");
+      if (!container) return;
+      container.innerHTML = "";
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(letter => {
+        const cell = document.createElement("div");
+        cell.className = "moabt-cell";
+        const code = Object.keys(T9_MOABT_MAP).find(k => T9_MOABT_MAP[k] === letter) || "";
+        cell.innerHTML = `<span><strong>${letter}</strong> <span style="color:#8e8e93;font-size:12px;">${code}</span></span>`;
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.value = moabtWords[letter] || "";
+        inp.placeholder = letter;
+        inp.addEventListener("change", () => {
+          moabtWords[letter] = inp.value.trim() || letter;
+          localStorage.setItem("magic_moabt_words", JSON.stringify(moabtWords));
+          saveSettingsToCloud();
+        });
+        cell.appendChild(inp);
+        container.appendChild(cell);
+      });
+    }
+
+    function renderCustomCardSettings() {
+      const suitsEl = document.getElementById("customSuitsList");
+      const ranksEl = document.getElementById("customRanksList");
+      if (suitsEl) {
+        suitsEl.innerHTML = "";
+        ["1", "2", "3", "4"].forEach(k => {
+          const row = document.createElement("div");
+          row.className = "sheet-row";
+          row.innerHTML = `<span>Suit ${k} ${SUIT_EMOJIS_BY_KEY[k]}</span>`;
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.className = "sheet-input";
+          inp.style.color = "#fff";
+          inp.style.width = "150px";
+          inp.value = customSuits[k] || DEFAULT_SUITS[k];
+          inp.addEventListener("change", () => {
+            customSuits[k] = inp.value.trim() || DEFAULT_SUITS[k];
+            localStorage.setItem("magic_custom_suits", JSON.stringify(customSuits));
+            saveSettingsToCloud();
+          });
+          row.appendChild(inp);
+          suitsEl.appendChild(row);
+        });
+      }
+      if (ranksEl) {
+        ranksEl.innerHTML = "";
+        Object.keys(DEFAULT_RANKS).forEach(k => {
+          const row = document.createElement("div");
+          row.className = "sheet-row";
+          row.innerHTML = `<span>Value ${k} (${SHORT_RANKS[k]})</span>`;
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.className = "sheet-input";
+          inp.style.color = "#fff";
+          inp.style.width = "150px";
+          inp.value = customRanks[k] || DEFAULT_RANKS[k];
+          inp.addEventListener("change", () => {
+            customRanks[k] = inp.value.trim() || DEFAULT_RANKS[k];
+            localStorage.setItem("magic_custom_ranks", JSON.stringify(customRanks));
+            saveSettingsToCloud();
+          });
+          row.appendChild(inp);
+          ranksEl.appendChild(row);
+        });
+      }
+    }
+
+    chkMoabt.addEventListener("change", () => {
+      moabtMode = chkMoabt.checked;
+      localStorage.setItem("magic_moabt_mode", moabtMode ? "1" : "0");
+      updateLockscreenUI();
+      saveSettingsToCloud();
+    });
+    connModeSelect.addEventListener("change", () => {
+      connMode = connModeSelect.value;
+      localStorage.setItem("magic_conn_mode", connMode);
+      saveSettingsToCloud();
+    });
+    jokerTextInput.addEventListener("change", () => {
+      jokerText = jokerTextInput.value.trim() || "Joker";
+      localStorage.setItem("magic_joker_text", jokerText);
+      saveSettingsToCloud();
+    });
+    cardConnectorInput.addEventListener("change", () => {
+      cardConnector = cardConnectorInput.value;
+      localStorage.setItem("magic_card_connector", cardConnector);
+      saveSettingsToCloud();
+    });
+
+    document.getElementById("btnSwitchToLocal").addEventListener("click", () => {
+      window.location.href = `http://${localHost}/`;
+    });
+
+    document.getElementById("btnTestLocal").addEventListener("click", async () => {
+      const btn = document.getElementById("btnTestLocal");
+      btn.textContent = `Checking http://${localHost}...`;
+      try {
+        const res = await fetch(`${getLocalBaseUrl()}/api/status`, { cache: "no-store" });
+        const d = await res.json();
+        btn.textContent = d.ok ? `Local Server Connected ✓ (${localHost})` : "Local Server Error";
+      } catch (_) {
+        btn.textContent = `Not on ${apSsid} (connect to ${apSsid} / ${apPass})`;
+      }
+    });
+
+    function syncLeetToStick() {
+      const pairs = Object.keys(customLeetMap)
+        .filter(k => /^[a-z]$/.test(k) && parseLeetChoices(customLeetMap[k]).length > 0)
+        .map(k => `${k}=${parseLeetChoices(customLeetMap[k]).join("")}`);
+      sendStickCommand(`LEET:${pairs.join(";")}`);
+    }
+
+    function renderCustomLeetSettings() {
+      const el = document.getElementById("customLeetList");
+      if (!el) return;
+      el.innerHTML = "";
+      Object.keys(customLeetMap).sort().forEach(letter => {
+        const row = document.createElement("div");
+        row.className = "sheet-row";
+        row.innerHTML = `<span><strong>${letter.toUpperCase()}</strong></span>`;
+        const right = document.createElement("div");
+        right.style.cssText = "display:flex;align-items:center;gap:10px;";
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "sheet-input";
+        inp.style.color = "#fff";
+        inp.style.width = "140px";
+        inp.value = customLeetMap[letter] || "";
+        inp.placeholder = "e.g. 4,@";
+        inp.addEventListener("change", () => {
+          const v = inp.value.trim();
+          if (v) customLeetMap[letter] = v;
+          else delete customLeetMap[letter];
+          localStorage.setItem("magic_custom_leet", JSON.stringify(customLeetMap));
+          saveSettingsToCloud();
+          syncLeetToStick();
+          renderCustomLeetSettings();
+        });
+        const del = document.createElement("span");
+        del.textContent = "Remove";
+        del.style.cssText = "color:#ff453a;font-size:14px;cursor:pointer;";
+        del.onclick = () => {
+          delete customLeetMap[letter];
+          localStorage.setItem("magic_custom_leet", JSON.stringify(customLeetMap));
+          saveSettingsToCloud();
+          syncLeetToStick();
+          renderCustomLeetSettings();
+        };
+        right.appendChild(inp);
+        right.appendChild(del);
+        row.appendChild(right);
+        el.appendChild(row);
+      });
+    }
+
+    document.getElementById("btnAddLeet").addEventListener("click", () => {
+      const ch = (document.getElementById("newLeetChar").value || "").trim().toLowerCase();
+      const subs = (document.getElementById("newLeetSubs").value || "").trim();
+      if (!/^[a-z]$/.test(ch) || !subs) return;
+      customLeetMap[ch] = subs;
+      localStorage.setItem("magic_custom_leet", JSON.stringify(customLeetMap));
+      document.getElementById("newLeetChar").value = "";
+      document.getElementById("newLeetSubs").value = "";
+      renderCustomLeetSettings();
+      saveSettingsToCloud();
+      syncLeetToStick();
+    });
+
+    document.getElementById("btnSaveApSsid").addEventListener("click", async () => {
+      const next = (apSsidInput.value || "").trim();
+      if (!next || next.length > 31) return alert("Wi-Fi name must be 1–31 characters.");
+      const nextPass = (apPassInput.value || "").trim();
+      if (nextPass.length < 8 || nextPass.length > 63 || /[^\x20-\x7E]/.test(nextPass)) {
+        return alert("Wi-Fi password must be 8–63 normal characters (letters, numbers, symbols).");
+      }
+      const nextHost = (localHostInput.value || "").trim().toLowerCase();
+      if (!validLocalHost(nextHost)) {
+        return alert("Local address: use letters, numbers, - and dots, e.g. \"wifi.setup\". Do not end it with .local, .dev or .app.");
+      }
+      apSsid = next;
+      apPass = nextPass;
+      localHost = nextHost;
+      localStorage.setItem("magic_local_host", localHost);
+      document.getElementById("connectedWifiName").textContent = apSsid;
+      localStorage.setItem("magic_ap_ssid", apSsid);
+      localStorage.setItem("magic_ap_pass", apPass);
+      updateOfflineHint();
+      saveSettingsToCloud();
+      // Send the password first: the stick restarts its Wi-Fi ~1.5 s after the last change.
+      const okHost = await sendStickCommand(`HOSTNAME:${localHost}`);
+      const okPass = okHost && await sendStickCommand(`APPASS:${apPass}`);
+      const ok = okPass && await sendStickCommand(`APNAME:${apSsid}`);
+      alert(ok ? `Device Wi-Fi updated to "${apSsid}" / "${apPass}". Reconnect to "${apSsid}", then open http://${localHost}` : "Saved locally! Connect to the M5StickS3 to push the new Wi-Fi name, password and address.");
+    });
+
+    document.getElementById("btnScanRoom").addEventListener("click", async () => {
+      const ok = await scanStickWifi();
+      if (!ok) alert(`Connect to ${apSsid} (${localHost}) or pair via BLE first!`);
+    });
+
+    renderMoabtSettings();
+    renderCustomCardSettings();
+    renderCustomLeetSettings();
+    const autoStopSelect = document.getElementById("autoStopSelect");
+    const savedAutoStop = localStorage.getItem("magic_auto_stop");
+    if (savedAutoStop !== null) autoStopSelect.value = savedAutoStop;
+    autoStopSelect.addEventListener("change", () => {
+      localStorage.setItem("magic_auto_stop", autoStopSelect.value);
+      sendStickCommand("TIMER:" + autoStopSelect.value);
+      saveSettingsToCloud();
+    });
+
+    document.getElementById("btnStealthDim").addEventListener("click", () => {
+      sendStickCommand("STEALTH:DIM");
+    });
+
+    const brightnessSlider = document.getElementById("brightnessSlider");
+    const savedBright = localStorage.getItem("magic_brightness");
+    if (savedBright) brightnessSlider.value = savedBright;
+    brightnessSlider.addEventListener("change", () => {
+      localStorage.setItem("magic_brightness", brightnessSlider.value);
+      sendStickCommand("BRIGHT:" + brightnessSlider.value);
+      saveSettingsToCloud();
+    });
+
+    buildKeypad();
+    updateLockscreenUI();
+    loadSettingsFromCloud();
+    refreshAllApis();
+    setInterval(refreshAllApis, 5000);
+  </script>
+  <!-- Hidden escape: press and hold the top-left corner for 1s to open the Launch Pad. -->
+  <div id="lpEscape" style="position:fixed;top:0;left:0;width:48px;height:48px;z-index:99999"></div>
+  <script>
+  (function(){
+    var t=null, el=document.getElementById('lpEscape');
+    function s(){ t=setTimeout(function(){ if(window.top!==window){ try{ window.parent.postMessage('lp-home','*'); return; }catch(e){} } location.href='/pad'; }, 1000); }
+    function c(){ if(t){ clearTimeout(t); t=null; } }
+    el.addEventListener('touchstart', s, {passive:true});
+    el.addEventListener('touchend', c);
+    el.addEventListener('touchmove', c);
+    el.addEventListener('mousedown', s);
+    el.addEventListener('mouseup', c);
+    el.addEventListener('mouseleave', c);
+  })();
+  </script>
+  <!-- Black screen: phone looks fully off. Hold the top-RIGHT corner 1s to toggle.
+       Launch Pad can set it to start black via magic_lock_blackstart. -->
+  <div id="blackScreen" style="display:none;position:fixed;inset:0;background:#000;z-index:90000"></div>
+  <div id="blackCorner" style="position:fixed;top:0;right:0;width:48px;height:48px;z-index:99999"></div>
+  <script>
+  (function(){
+    var bt=null, bs=document.getElementById('blackScreen'), bc=document.getElementById('blackCorner');
+    function toggle(){ bs.style.display = (bs.style.display==='none') ? 'block' : 'none'; }
+    function s(){ bt=setTimeout(toggle, 1000); }
+    function c(){ if(bt){ clearTimeout(bt); bt=null; } }
+    bc.addEventListener('touchstart', s, {passive:true});
+    bc.addEventListener('touchend', c);
+    bc.addEventListener('touchmove', c);
+    bc.addEventListener('mousedown', s);
+    bc.addEventListener('mouseup', c);
+    bc.addEventListener('mouseleave', c);
+    try { if(localStorage.getItem('magic_lock_blackstart')==='1') bs.style.display='block'; } catch(e){}
+  })();
+  </script>
+  <!-- Block pinch / double-tap zoom so the prop never scales under your fingers. -->
+  <script>
+  (function(){
+    ['gesturestart','gesturechange','gestureend'].forEach(function(g){
+      document.addEventListener(g, function(e){ e.preventDefault(); }, {passive:false});
+    });
+  })();
+  </script>
+</body>
+</html>
