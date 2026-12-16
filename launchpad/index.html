@@ -128,6 +128,8 @@
     <h2 id="rt-title">Routines</h2>
     <div id="rt-head">Pair <b id="rt-ble">the stick</b> as a keyboard in iOS Bluetooth settings so it can type. <span class="pill" id="rt-conn">Not connected</span></div>
     <div id="rt-list">
+      <div class="toggle"><div>Bluetooth keyboard<div class="hint" style="margin:2px 0 0">On = routines type. Off = your phone keyboard works. Stick restarts on change.</div></div>
+        <div class="sw on" id="rt-hid" onclick="toggleHid()"><i></i></div></div>
       <div id="rlist"></div>
       <button class="act pur" onclick="newRoutine()">+ New routine</button>
       <div class="hint">Tap <b>Run</b> to type a routine on your paired iPhone/Mac. Assign one to the stick's A or B button to fire it without the phone. The list is saved on this phone.</div>
@@ -332,7 +334,9 @@ function compile(a){ return (a||[]).map(function(s){
     return ''; }).join(''); }
 
 function saveBle(){ var n=document.getElementById('se-ble').value.trim(); if(!n){toast('Enter a name');return;} cmd('BLENAME:'+n); document.getElementById('rt-ble').textContent=n; toast('Saved'); }
-function toggleHid(){ var e=document.getElementById('se-hid'); var on=!e.classList.contains('on'); e.classList.toggle('on',on); cmd('HID:'+(on?'ON':'OFF')); toast(on?'Keyboard on - stick restarting':'Keyboard off - stick restarting'); }
+function toggleHid(){ var src=document.getElementById('se-hid')||document.getElementById('rt-hid'); var on=!(src&&src.classList.contains('on'));
+  ['se-hid','rt-hid'].forEach(function(id){ var e=document.getElementById(id); if(e) e.classList.toggle('on',on); });
+  cmd('HID:'+(on?'ON':'OFF')); toast(on?'Keyboard on - stick restarting':'Keyboard off - stick restarting'); }
 
 // ---- Hacker lock screen settings (shared with hacker.html via same-origin localStorage) ----
 function pickWall(inp){ var f=inp.files&&inp.files[0]; if(!f) return;
