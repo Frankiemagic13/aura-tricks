@@ -151,6 +151,8 @@
         <input type="text" id="se-ble" autocomplete="off" placeholder="FVT Stick"></div>
       <div class="frow"><div class="fl">Brightness</div>
         <input type="range" id="se-bri" min="10" max="255" value="128" onchange="cmd('BRIGHT:'+this.value)"></div>
+      <div class="frow"><div><div class="fl">Bluetooth keyboard</div><div class="fsub">Off = your phone's keyboard works. On = routines can type. Stick restarts on change.</div></div>
+        <div class="sw on" id="se-hid" onclick="toggleHid()"><i></i></div></div>
     </div>
     <div class="row"><button class="act sec" onclick="saveBle()">Save name</button></div>
     <div class="hint">The Bluetooth name is how the stick shows when you pair it as a keyboard. Change it, then re-pair in iOS Settings.</div>
@@ -329,6 +331,7 @@ function compile(a){ return (a||[]).map(function(s){
     return ''; }).join(''); }
 
 function saveBle(){ var n=document.getElementById('se-ble').value.trim(); if(!n){toast('Enter a name');return;} cmd('BLENAME:'+n); document.getElementById('rt-ble').textContent=n; toast('Saved'); }
+function toggleHid(){ var e=document.getElementById('se-hid'); var on=!e.classList.contains('on'); e.classList.toggle('on',on); cmd('HID:'+(on?'ON':'OFF')); toast(on?'Keyboard on - stick restarting':'Keyboard off - stick restarting'); }
 
 // ---- Hacker lock screen settings (shared with hacker.html via same-origin localStorage) ----
 function pickWall(inp){ var f=inp.files&&inp.files[0]; if(!f) return;
