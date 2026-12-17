@@ -34,9 +34,10 @@ h1{font-size:34px;line-height:1.05;font-weight:400;padding:4px 0}
 [hidden]{display:none!important}
 .scr{display:none;flex-direction:column;flex:none}
 .scr.on{display:flex}#enter.on{flex:1 1 0;justify-content:space-evenly}.scr.full{flex:1 1 0;justify-content:center}
-#menu button{display:flex;flex-direction:column;align-items:flex-start;width:100%;padding:8px 2px 9px;border-top:2px solid var(--ink);text-align:left;font-size:23px;line-height:1.15}
-#menu button:last-child{border-bottom:2px solid var(--ink)}
-#menu small{font-size:16px;color:var(--dim)}
+#menu.on{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--ink)}
+#menu button{display:flex;flex-direction:column;align-items:flex-start;padding:9px 8px 10px 4px;border-bottom:2px solid var(--ink);text-align:left;font-size:22px;line-height:1.15}
+#menu button:nth-child(even){border-left:2px solid var(--ink);padding-left:12px}
+#menu small{font-size:15.5px;line-height:1.2;color:var(--dim)}
 #menu button:active{background:var(--mark)}
 .msg{text-align:center;font-size:22px;line-height:1.25;min-height:56px;display:grid;place-items:center;padding:4px 0;text-wrap:balance}
 .word{display:flex;justify-content:center;gap:clamp(4px,1.6vw,9px);margin:4px 0 14px;min-height:50px}
@@ -52,12 +53,19 @@ h1{font-size:34px;line-height:1.05;font-weight:400;padding:4px 0}
 .big:active{opacity:.8}.big:disabled{opacity:.3}
 .big.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#wheel{position:relative;width:min(100%,340px,50vh);aspect-ratio:1;margin:6px auto 0;border-radius:50%;background:#fff;border:3px solid var(--ink);touch-action:none}
-#ring{position:absolute;inset:0;transform:rotate(var(--a,0deg))}
-#ring button{position:absolute;left:50%;top:50%;width:34px;height:40px;margin:-20px -17px;font-size:23px;line-height:40px}
-#ptr{position:absolute;left:50%;top:-4px;margin-left:-11px;width:0;height:0;border:11px solid transparent;border-top:15px solid var(--red);border-bottom:0;z-index:2}
-#add{position:absolute;inset:25%;border-radius:50%;background:var(--ink);color:#fff;font-size:62px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#add small{font-size:16px;margin-top:2px}#add:active{opacity:.85}
+.wheel{position:relative;width:min(100%,340px,50vh);aspect-ratio:1;margin:6px auto 0;border-radius:50%;background:#fff;border:3px solid var(--ink);touch-action:none}
+.ring{position:absolute;inset:0;transform:rotate(var(--a,0deg))}
+.ring>*{position:absolute;left:50%;top:50%;width:34px;height:40px;margin:-20px -17px;font-size:23px;line-height:40px}
+.ptr{position:absolute;left:50%;top:-4px;margin-left:-11px;width:0;height:0;border:11px solid transparent;border-top:15px solid var(--red);border-bottom:0;z-index:2}
+.hub{position:absolute;inset:25%;border-radius:50%;background:var(--ink);color:#fff;font-size:62px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hub small{font-size:16px;margin-top:2px}.hub:active{opacity:.85}
+.hub:disabled{opacity:1}.hub .w{font-size:34px}
+#spin .wheel{width:min(100%,270px,36vh)}.ring>span{text-align:center}
+#sRing{transition:transform 2.1s cubic-bezier(.12,.7,.15,1)}
+#cats{flex:1 1 0;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-content:start;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#cats span{padding:7px 2px;border-bottom:1.5px solid var(--grid);font-size:19px;line-height:1.2;background:#fff}
+#cat.on{flex:1 1 0;min-height:0}#undo{min-height:44px;text-decoration:underline;text-underline-offset:4px;font-size:17px;color:var(--dim)}
+.stars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:6px}
 .nums button{height:54px;border:2px solid var(--ink);border-radius:12px 9px 13px 10px;background:#fff;font-size:26px}.nums button:active{background:var(--mark)}
 #faint{position:fixed;right:14px;top:calc(env(safe-area-inset-top) + 58px);font-size:16px;color:#000;pointer-events:none;opacity:0;white-space:pre;text-align:right}
@@ -74,7 +82,7 @@ h1{font-size:34px;line-height:1.05;font-weight:400;padding:4px 0}
 .lbl{font-size:13px;margin:16px 6px 6px}.r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;font-size:16px}
 .r input[type=text]{font:inherit;background:none;border:0;color:#fff;text-align:right;outline:none;max-width:55%;-webkit-user-select:text;user-select:text}
 .r select{font:inherit;max-width:58%}.btn{color:#ff9f0a;font-weight:600;min-height:32px}.note{font-size:13px;color:#8d919c;margin:8px 6px;line-height:1.4}
-@media(max-height:640px){h1{font-size:28px}#menu button{font-size:20px;padding:5px 2px}#menu small{font-size:15px}.keys button{height:40px}.msg{font-size:20px;min-height:48px}}
+@media(max-height:640px){h1{font-size:28px}#menu button{font-size:19px;padding:5px 4px}#menu small{font-size:14px}.keys button{height:40px}.msg{font-size:20px;min-height:48px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -94,16 +102,18 @@ h1{font-size:34px;line-height:1.05;font-weight:400;padding:4px 0}
   <section class="scr on" id="menu">
     <button data-m="solo">One player<small>Guess a word that the phone picks</small></button>
     <button data-m="two">Two players<small>Set a word, then pass the phone</small></button>
+    <button data-m="spin">Spin for letters<small>Think of a word. The wheel picks the letters</small></button>
+    <button data-m="online">Online opponent<small>Think of a word. Your opponent guesses</small></button>
     <button data-m="beat">Beat the phone<small>Set a word. The phone guesses</small></button>
-    <button data-m="think">Just think of a word<small>Type nothing. The phone asks for letters</small></button>
-    <button data-m="lie">Truth or lie<small>Answer six questions about your word</small></button>
+    <button data-m="think">Any word<small>Think of any word at all. Tap the spaces</small></button>
+    <button data-m="lie">Truth or lie<small>Six questions about your word</small></button>
     <button data-m="send">Send to a friend<small>Make a link with your word in it</small></button>
   </section>
 
   <section class="scr" id="enter">
     <div class="msg" id="eMsg"></div>
     <div class="word" id="eWord"></div>
-    <div id="wheel"><i id="ptr"></i><div id="ring"></div><button id="add"><span id="cur">A</span><small>Tap to add</small></button></div>
+    <div class="wheel" id="wheel"><i class="ptr"></i><div class="ring" id="ring"></div><button class="hub" id="add"><span id="cur">A</span><small>Tap to add</small></button></div>
     <div class="keys" id="eKeys" hidden></div>
     <div class="two"><button class="big alt" id="eDel">Delete</button><button class="big" id="eOk">Done</button></div>
   </section>
@@ -125,6 +135,24 @@ h1{font-size:34px;line-height:1.05;font-weight:400;padding:4px 0}
     <div class="nums" id="nums"></div>
   </section>
 
+  <section class="scr" id="cat">
+    <div class="msg" id="cMsg"></div>
+    <div id="cats"></div>
+    <button class="big" id="cGo">I have a word</button>
+  </section>
+
+  <section class="scr" id="opp">
+    <div class="msg" id="oMsg"></div>
+    <div class="stars" id="stars"></div>
+  </section>
+
+  <section class="scr" id="spin">
+    <div class="wheel" id="sWheel"><i class="ptr"></i><div class="ring" id="sRing"></div><button class="hub" id="sHub"></button></div>
+    <div class="msg" id="sMsg" aria-live="polite"></div>
+    <div class="two"><button class="big alt" id="sNo">No</button><button class="big" id="sYes">Yes</button></div>
+    <button id="undo">Undo the last answer</button>
+  </section>
+
   <section class="scr" id="share">
     <div class="msg">Your word is in this link. Your friend opens it and guesses.</div>
     <div id="link"></div>
@@ -136,7 +164,7 @@ h1{font-size:34px;line-height:1.05;font-weight:400;padding:4px 0}
 <div id="qr"><div id="qrI"></div><button class="big" style="width:auto;padding:8px 34px" id="qrX">Close</button></div>
 
 <div id="bg"></div>
-<div id="sheet" data-hui='{"title":"Hangman","ver":"v1","v":"list","roll":"unroll","tabs":[{"n":"Game","i":"magic","s":["outcome","word input"]},{"n":"Show link","i":"phone","s":["spectator","second phone"]},{"n":"Inject","i":"inject","s":["inject"]},{"n":"PeekSmith","i":"peek","s":["peeksmith","online peek","screen peek"]},{"n":"Offline","i":"more","s":["offline"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"]}]}'>
+<div id="sheet" data-hui='{"title":"Hangman","ver":"v2","v":"list","roll":"unroll","tabs":[{"n":"Game","i":"magic","s":["outcome","spectator can lie","word input","my own list"]},{"n":"Show link","i":"phone","s":["spectator","second phone"]},{"n":"Inject","i":"inject","s":["inject"]},{"n":"PeekSmith","i":"peek","s":["peeksmith","online peek","screen peek"]},{"n":"Offline","i":"more","s":["offline"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"]}]}'>
   <div class="shead"><span></span><b>Settings</b><button class="btn" id="done">Done</button></div>
 
   <div class="lbl">Outcome</div>
@@ -145,7 +173,14 @@ h1{font-size:34px;line-height:1.05;font-weight:400;padding:4px 0}
     <div class="r">Dot on the keys (two players)<select data-s="cue"><option value="none">Off</option><option value="miss">Safe to miss</option><option value="hit">In the word</option></select></div>
     <div class="r">Show the word at the end<input type="checkbox" data-s="rev"></div>
   </div>
-  <div class="note">"Always lose" is for Beat the phone and Just think of a word. The dot lets you lose or win on purpose when you guess. It shows only on your phone.</div>
+  <div class="note">"When the phone guesses" is for Spin for letters, Online opponent, Beat the phone and Any word. The dot lets you lose or win on purpose when you guess. It shows only on your phone.</div>
+  <div class="lbl">Spectator can lie</div>
+  <div class="grp"><div class="r">In Spin and Online opponent<input type="checkbox" data-s="liar"></div></div>
+  <div class="note">The spectator decides in secret: tell the truth every time, or lie every time. You get the word, and you also know if they lied. The game then stops after 16 letters at most.</div>
+  <div class="lbl">My own list</div>
+  <div class="grp"><div class="r" style="display:block"><textarea data-s="own" rows="4" placeholder="Pizza topping: olive, ham, onion&#10;Family: mother, uncle, cousin" style="width:100%;background:none;border:0;color:#fff;font:15px/1.4 -apple-system,system-ui;outline:none;resize:none;-webkit-user-select:text;user-select:text"></textarea></div>
+  <div class="r">Use only my list<input type="checkbox" data-s="ownOnly"></div></div>
+  <div class="note">One category on each line: name, colon, then the words. Single words only.</div>
   <div class="lbl">Word input</div>
   <div class="grp"><div class="r">Letters<select data-s="inp"><option value="wheel">Letter wheel</option><option value="keys">Keyboard</option></select></div></div>
 
@@ -210,9 +245,13 @@ h1{font-size:34px;line-height:1.05;font-weight:400;padding:4px 0}
 
   <div data-tab="Help" class="hui-help">
     <h4>Open and close</h4><p>Hold the title <b>Hangman</b> for 1 second.</p>
+    <h4>Spin for letters (best hands-off trick)</h4>
+    <ol><li>Put "When the phone guesses" on "Always lose".</li><li>Person 1 looks at the list and only thinks of a word. They type and tap nothing.</li><li>Person 2 spins the wheel and asks for each letter. Person 1 says yes or no.</li><li>The wheel is not random. It stops on the letter that tells you the most.</li><li>Each No draws one line. Ten = game over. Your peek shows the word and its category.</li></ol>
+    <p>When the page knows the word, it sends the word at once, and then spins only letters that are not in the word. Two lines of words on the PeekSmith = not sure yet.</p>
+    <h4>Online opponent</h4><p>The same method with no wheel. One spectator plays alone. The "opponent" is the page.</p>
     <h4>Beat the phone</h4>
     <ol><li>Set <b>When the phone guesses</b> to "Always lose".</li><li>The spectator sets a word. You get the peek.</li><li>The phone guesses, and the spectator wins.</li><li>Say the word. The game never shows it.</li></ol>
-    <h4>Just think of a word</h4>
+    <h4>Any word</h4>
     <ol><li>The spectator types nothing. They tap only the number of letters.</li><li>For each letter, they tap the spaces where it goes, or <b>Not in my word</b>.</li><li>The PeekSmith shows how many words are left and the best three.</li></ol>
     <p>The page compares the answers with a list of 9,000 words. A name, a plural or a rare word can be missing. Then you see <b>?</b> and the letters found. Short words are less sure, so look at the second and third word too.</p>
     <h4>Truth or lie</h4>
@@ -228,7 +267,7 @@ h1{font-size:34px;line-height:1.05;font-weight:400;padding:4px 0}
 <script src="../relay.js"></script>
 <script src="words.js"></script>
 <script>
-const VERSION='v1';
+const VERSION='v2';
 const $=id=>document.getElementById(id),$$=q=>[...document.querySelectorAll(q)];
 const ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ',MISS=6;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -237,7 +276,7 @@ const rid=()=>{const u=crypto.getRandomValues(new Uint8Array(10));return[...u].m
 /* ---------- settings ----------
    Your phone: localStorage. A borrowed phone: the settings come from the show link and stay in this tab only. */
 const KEY='fvtHangman';
-const DEF={out:'fair',cue:'none',rev:false,inp:'wheel',gOn:false,gTo:'g',room:'',injOn:false,injId:'13297',bleAuto:true,bleVib:true,conTxt:'PEEK',
+const DEF={liar:false,own:'',ownOnly:false,out:'lose',cue:'none',rev:false,inp:'wheel',gOn:false,gTo:'g',room:'',injOn:false,injId:'13297',bleAuto:true,bleVib:true,conTxt:'PEEK',
   btns:{'1.click':'last','1.longpress':'none','2.click':'word','2.longpress':'clear'},rel:false,lis:false,top:'fvt-c-k27x9m4q8w',hold:false,dim:'12',off:false};
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
 let S=Object.assign({},DEF,load());
@@ -249,7 +288,7 @@ let SHOW=false;
   try{if(raw){sessionStorage.setItem(KEY,raw)}else raw=sessionStorage.getItem(KEY)}catch(e){}
   if(!raw)return;
   SHOW=true;const p=new URLSearchParams(raw);
-  S=Object.assign({},DEF,{bleAuto:false,out:p.get('o')||'fair',inp:p.get('n')||'wheel',injOn:!!p.get('i'),injId:p.get('i')||'',rel:!!p.get('k'),top:p.get('k')||'',gOn:!!p.get('g'),room:p.get('g')||''});
+  S=Object.assign({},DEF,{bleAuto:false,out:p.get('o')||'fair',inp:p.get('n')||'wheel',liar:!!p.get('l'),own:p.get('c')||'',ownOnly:!!p.get('x'),injOn:!!p.get('i'),injId:p.get('i')||'',rel:!!p.get('k'),top:p.get('k')||'',gOn:!!p.get('g'),room:p.get('g')||''});
   try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}   // plain address
 })();
 const save=()=>{if(!SHOW)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -274,17 +313,20 @@ function sendWord(word){
 
 /* ---------- screens ---------- */
 let G=null,timer=0,run=0;
-function scr(id,title){$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));$('back').hidden=id==='menu';$('man').style.display=id==='enter'?'none':'';$('title').textContent=title||'Hangman'}
-function man(n){$$('#man .p').forEach((p,i)=>p.classList.toggle('on',i<n))}
+function scr(id,title){$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));$('back').hidden=id==='menu';$('man').style.display=['enter','cat'].includes(id)?'none':'';$('title').textContent=title||'Hangman'}
+function man(n){$$('#man .p').forEach((p,i)=>p.classList.toggle('on',i<n));$$('#man path:not(.p)').forEach(p=>p.style.opacity=1)}
+/* ten lines: 5 for the gallows, then the stick man (the two legs come together) */
+function man10(n){$$('#man path:not(.p)').forEach((p,i)=>p.style.opacity=i<n?1:0);$$('#man .p').forEach((p,i)=>p.classList.toggle('on',n>5+Math.min(i,4)))}
 function menu(){clearTimeout(timer);run++;G=null;man(MISS);scr('menu');$('faint').style.opacity=0}
 $('back').onclick=()=>{if(location.hash)try{history.replaceState(null,'',location.pathname)}catch(e){}menu()};
 $$('#menu button').forEach(b=>b.onclick=()=>start(b.dataset.m));
-const NAMES={solo:'One player',two:'Two players',beat:'Beat the phone',think:'Think of a word',lie:'Truth or lie',send:'Send to a friend',friend:'Hangman'};
+const NAMES={solo:'One player',two:'Two players',beat:'Beat the phone',think:'Any word',spin:'Spin for letters',online:'Online opponent',lie:'Truth or lie',send:'Send to a friend',friend:'Hangman'};
 function start(m){
   clearTimeout(timer);run++;man(0);$('faint').style.opacity=0;
   G={m,word:'',used:new Set(),miss:0,over:false};
   if(m==='solo'){const c=rnd(SOLO);G.word=rnd(c[1].split(' ')).toUpperCase();G.hint=c[0];return guessing()}
   if(m==='think')return scr('len',NAMES[m]);
+  if(m==='spin'||m==='online')return catStart();
   $('eMsg').textContent={two:'Player one: set a secret word. Player two looks away.',beat:'Set a secret word. The phone then guesses the letters.',lie:'Set a secret word. Nobody else looks.',send:'Set a word for your friend.'}[m];
   $('wheel').hidden=S.inp==='keys';$('eKeys').hidden=S.inp!=='keys';
   typed='';drawTyped();scr('enter',NAMES[m])}
@@ -299,7 +341,8 @@ let typed='',ang=0;
 function drawTyped(){$('eWord').innerHTML=(typed+(typed.length<12?' ':'')).split('').map(c=>`<span>${c}</span>`).join('');$('eOk').disabled=typed.length<3;$('eDel').disabled=!typed}
 function addL(c){if(typed.length<12){typed+=c;drawTyped()}}
 $('eDel').onclick=()=>{typed=typed.slice(0,-1);drawTyped()};
-$('ring').innerHTML=[...ABC].map((c,i)=>{const a=i*360/26,r=a*Math.PI/180;return`<button tabindex="-1" data-c="${c}" style="left:${50+43*Math.sin(r)}%;top:${50-43*Math.cos(r)}%;transform:rotate(${a}deg)">${c}</button>`}).join('');
+const ringHTML=t=>[...ABC].map((c,i)=>{const a=i*360/26,r=a*Math.PI/180;return`<${t} tabindex="-1" data-c="${c}" style="left:${50+43*Math.sin(r)}%;top:${50-43*Math.cos(r)}%;transform:rotate(${a}deg)">${c}</${t}>`}).join('');
+$('ring').innerHTML=ringHTML('button');$('sRing').innerHTML=ringHTML('span').replace(/ tabindex="-1"/g,'');
 $('eKeys').innerHTML=[...ABC].map(c=>`<button data-c="${c}">${c}</button>`).join('');
 $('eKeys').onclick=e=>{const c=e.target.dataset.c;if(c)addL(c)};
 const curL=()=>ABC[((Math.round(-ang/(360/26))%26)+26)%26];
@@ -416,6 +459,95 @@ function answer(){
   if(G.slots.some(x=>!x)&&G.miss<MISS)thinkPeek(false);
   ask()}
 
+/* ---------- spin for letters / online opponent: a thought-of word from known lists ----------
+   The spectator types nothing. Each yes / no removes words. The wheel always stops on the letter that tells the most.
+   A hypothesis = [word, category, liar]. When one word is left, only letters that end the game are asked. */
+const LISTS=`Zodiac sign:aries taurus gemini cancer leo virgo libra scorpio sagittarius capricorn aquarius pisces
+Month:january february march april may june july august september october november december
+Day of the week:monday tuesday wednesday thursday friday saturday sunday
+Planet:mercury venus earth mars jupiter saturn uranus neptune pluto
+Playing card value:ace two three four five six seven eight nine ten jack queen king joker
+Playing card suit:hearts clubs diamonds spades
+Chess piece:pawn knight bishop rook queen king
+Color:red orange yellow green blue indigo violet purple pink brown black white gray gold silver turquoise
+Continent:africa asia europe antarctica australia america
+Ocean:atlantic pacific indian arctic southern
+Metal:gold silver copper iron steel bronze aluminum titanium platinum lead zinc nickel brass tin
+Greek god:zeus hera poseidon athena apollo artemis ares aphrodite hermes hades dionysus hephaestus demeter
+Norse god:odin thor loki freya baldur tyr heimdall frigg
+Greek letter:alpha beta gamma delta epsilon zeta eta theta iota kappa lambda omicron sigma upsilon omega
+Season:spring summer autumn fall winter
+Chinese zodiac animal:rat ox tiger rabbit dragon snake horse goat monkey rooster dog pig
+Finger:thumb index middle ring pinky
+Sense:sight hearing smell taste touch
+Compass point:north south east west
+Birthstone:garnet amethyst aquamarine diamond emerald pearl ruby peridot sapphire opal topaz turquoise
+Great Lake:superior michigan huron erie ontario
+Reindeer:dasher dancer prancer vixen comet cupid donner blitzen rudolph
+Primary shape:circle square triangle rectangle oval star diamond heart
+Number:one two three four five six seven eight nine ten`;
+function lists(){
+  const p=t=>String(t||'').split('\n').map(l=>{const i=l.indexOf(':');if(i<1)return null;const w=l.slice(i+1).toUpperCase().split(/[,\s]+/).filter(x=>/^[A-Z]{2,14}$/.test(x));return w.length?[l.slice(0,i).trim(),w]:null}).filter(Boolean);
+  const own=p(S.own);return S.ownOnly&&own.length?own:own.concat(p(LISTS))}
+const MISS10=10,esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function hyps(L,liar){const m=new Map();L.forEach(([c,w])=>w.forEach(x=>{if(!m.has(x))m.set(x,[x,c,false])}));const a=[...m.values()];return liar?a.concat(a.map(h=>[h[0],h[1],true])):a}
+const says=(h,l)=>h[0].includes(l)!==h[2];           // what this spectator answers
+const left10=(H,ans)=>H.filter(h=>ans.every(([l,y])=>says(h,l)===y));
+function nextLetter(H,used,out){
+  const free=[...FREQ].filter(c=>!used.has(c));if(!free.length)return '';
+  const words=new Set(H.map(h=>h[0]));
+  if(H.length&&words.size===1&&new Set(H.map(h=>h[2])).size===1){          // known: steer the end of the game
+    const yes=free.filter(l=>says(H[0],l)),no=free.filter(l=>!says(H[0],l)),a=out==='lose'?no:out==='win'?yes:free;
+    return rnd((a.length?a:free).slice(0,6))}
+  let b='',bs=-1;
+  for(const l of free){const y=H.filter(h=>says(h,l)).length,q=H.length?y/H.length:0;
+    let s=q>0&&q<1?-(q*Math.log2(q)+(1-q)*Math.log2(1-q)):0;s+=Math.random()*.015;if(s>bs){bs=s;b=l}}
+  return b}
+function catStart(){
+  const L=lists();G.H0=hyps(L,S.liar);G.ans=[];G.sent='';
+  $('cMsg').textContent=(G.m==='spin'?'Player one: think of one word from any of these. Do not say it.':'Think of one word from any of these.')+(S.liar?' Now decide: tell the truth every time, or lie every time.':'');
+  $('cats').innerHTML=L.map(x=>`<span>${esc(x[0])}</span>`).join('');$('cats').scrollTop=0;
+  $('cGo').textContent=G.m==='spin'?'Player two: start':'I have a word';scr('cat',NAMES[G.m])}
+$('cGo').onclick=()=>{if(!G)return;if(G.m==='spin')return spinScreen();
+  man(0);$('oMsg').textContent='Choose how good your opponent is.';$('stars').hidden=false;scr('opp',NAMES.online)};
+$('stars').innerHTML=['1 star','2 stars','3 stars','4 stars','5 stars','Top'].map(t=>`<button class="big alt">${t}</button>`).join('');
+$('stars').onclick=e=>{if(!e.target.closest('button'))return;$('stars').hidden=true;$('oMsg').textContent='Looking for an opponent…';const k=run;
+  timer=setTimeout(()=>{if(k!==run)return;$('oMsg').textContent='Opponent found';timer=setTimeout(()=>{if(k===run)spinScreen()},1100)},2200+Math.random()*1500)};
+let sAng=0;
+function spinScreen(){G.wait=false;scr('spin',NAMES[G.m]);$('sWheel').hidden=G.m==='online';spinReady()}
+const noCount=()=>G.ans.filter(a=>!a[1]).length;
+function yn(on){$('sYes').disabled=$('sNo').disabled=!on}
+function spinReady(){
+  G.c=left10(G.H0,G.ans);G.used=new Set(G.ans.map(a=>a[0]));G.l='';man10(noCount());$('undo').style.visibility=G.ans.length?'visible':'hidden';yn(false);
+  $('sHub').disabled=false;$('sHub').innerHTML='<span class="w">Spin</span>';
+  spinPeek();
+  const known=new Set(G.c.map(h=>h[0])).size===1,hits=G.ans.length-noCount();
+  if(noCount()>=MISS10||G.used.size>=26||S.liar&&G.ans.length>=16)return spinEnd(false);   // with lies: 16 letters at most
+  if(S.out!=='lose'&&known&&(S.out==='win'?hits>=2&&G.ans.length>=7:G.ans.length>=9))return spinEnd(true);
+  const n=MISS10-noCount();
+  $('sMsg').textContent=G.ans.length?`${n} ${n===1?'line':'lines'} left to draw`:'Spin the wheel to get a letter';
+  if(G.m==='online')oppAsk()}
+function oppAsk(){const k=run;$('undo').style.visibility='hidden';$('sMsg').textContent='Your opponent is thinking…';timer=setTimeout(()=>{if(k!==run||!G)return;G.l=nextLetter(G.c,G.used,S.out);question();$('undo').style.visibility=G.ans.length?'visible':'hidden'},900+Math.random()*1400)}
+function question(){$('sMsg').textContent=G.m==='online'?`Is there ${art(G.l)} ${G.l} in your word?`:`Player two: ask if there is ${art(G.l)} ${G.l} in the word`;yn(true)}
+const art=l=>'AEFHILMNORSX'.includes(l)?'an':'a';
+$('sHub').onclick=()=>{
+  if(!G||G.l||G.m!=='spin')return;const k=run;G.l=nextLetter(G.c,G.used,S.out);
+  $('sHub').disabled=true;$('sHub').innerHTML='';$('undo').style.visibility='hidden';$('sMsg').textContent='';
+  const t=-ABC.indexOf(G.l)*360/26;sAng=t+360*(Math.floor(sAng/360)-3-Math.floor(Math.random()*2));$('sRing').style.setProperty('--a',sAng+'deg');
+  timer=setTimeout(()=>{if(k!==run||!G)return;$('sHub').innerHTML=`<span>${G.l}</span>`;question();$('undo').style.visibility=G.ans.length?'visible':'hidden'},2200)};
+const reply=y=>{if(!G||!G.l)return;G.ans.push([G.l,y]);spinReady()};
+$('sYes').onclick=()=>reply(true);$('sNo').onclick=()=>reply(false);
+$('undo').onclick=()=>{if(!G||!G.ans.length)return;clearTimeout(timer);run++;G.ans.pop();spinReady()};
+function spinPeek(end){
+  if(!G.ans.length)return;const w=[...new Map(G.c.map(h=>[h[0],h])).values()];
+  if(!w.length)return peek('? not in the list\n'+G.ans.filter(a=>a[1]).map(a=>a[0]).join(''),'',!end);
+  if(w.length===1){const lie=S.liar?(G.c.length>1?'\nlie: not sure':G.c[0][2]?'\nLIED':'\nTRUE'):'',t=w[0][0]+'\n'+w[0][1]+lie;
+    if(t===G.sent)return;G.sent=t;lastWord='';return peek(t,w[0][0])}
+  G.sent='';peek(w.length<=4?w.map(h=>h[0]).join(' '):w.length+' left','',!end)}
+function spinEnd(got){
+  G.over=true;if(!G.sent)spinPeek(true);man10(noCount());scr('play',NAMES[G.m]);$('word').innerHTML='';$('keys').style.display='none';
+  $('msg').textContent=got?`Is your word ${G.c[0][0]}?`:G.m==='spin'?'Game over. Player one wins!':'Game over. You win!';again()}
+
 /* ---------- truth or lie ---------- */
 function lieStart(){
   const L=[...letters()],out=[...FREQ].slice(0,16).filter(c=>!L.includes(c)),sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
@@ -481,7 +613,7 @@ function openSheet(){if(SHOW||P)return;try{localStorage.setItem('fvtMe','1')}cat
 const closeSheet=()=>{if(document.activeElement)document.activeElement.blur();document.body.classList.remove('open')};
 $('done').onclick=closeSheet;$('bg').onclick=closeSheet;
 const st=t=>{$('lkSt').textContent=t};
-function showLink(){const p=new URLSearchParams();p.set('o',S.out);p.set('n',S.inp);if(S.injOn&&S.injId)p.set('i',S.injId);if(S.rel&&S.top)p.set('k',S.top);if(S.gOn)p.set('g',S.room);
+function showLink(){const p=new URLSearchParams();p.set('o',S.out);p.set('n',S.inp);if(S.injOn&&S.injId)p.set('i',S.injId);if(S.rel&&S.top)p.set('k',S.top);if(S.gOn)p.set('g',S.room);if(S.liar)p.set('l','1');if(S.own)p.set('c',S.own);if(S.ownOnly)p.set('x','1');
   return home()+'?s='+encodeURIComponent(p.toString())}
 const warn=()=>S.injOn||S.rel||S.gOn?'Copied':'Copied, but nothing sends yet. Turn on Inject, online peek or search.';
 const searchLink=()=>home()+'?p='+S.room+'&t='+S.gTo;
@@ -499,7 +631,7 @@ $('bleBtn').onclick=bleConnect;$('bleTest').onclick=()=>bleOn()?bleShow('TIGER')
 
 /* get the word from a borrowed phone */
 let stop=null;
-function listen(){if(stop){stop();stop=null}if(S.lis&&S.top&&!SHOW&&!P)stop=PeekRelay.listen(S.top,t=>{lastPeek=t;const m=/^[A-Z]{3,12}$/.exec(t);if(m)lastWord=t;bleShow(t)},()=>{},0)}
+function listen(){if(stop){stop();stop=null}if(S.lis&&S.top&&!SHOW&&!P)stop=PeekRelay.listen(S.top,t=>{lastPeek=t;const m=/^[A-Z]{3,12}(?=\n|$)/.exec(t);if(m)lastWord=m[0];bleShow(t)},()=>{},0)}
 
 /* faint peek: hold the stick man */
 function faint(on){const f=$('faint');f.textContent=lastPeek;f.style.opacity=on?(+S.dim)/100:0}
