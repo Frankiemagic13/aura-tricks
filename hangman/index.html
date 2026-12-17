@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="../kill.js"></script>
+<script src="../aurakit/aurakit.js"></script>
+<script src="../vol.js?v=3"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<title>Hangman</title>
+<meta name="claude:search" content="Hangman, a word guessing game on squared paper. Play alone, with two players, against the phone, or send a word to a friend. Blue pen lines, a hand-drawn stick man and a letter wheel.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap">
+<style>
+/* Squared school paper, blue pen, red pen, yellow marker. Same look in light and dark mode. */
+:root{color-scheme:light;--ink:#1f3fae;--red:#d92b2b;--mark:#ffdc4a;--grid:#d3e0f7;--dim:#5b6a94}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;color:var(--ink);font:19px/1.35 "Patrick Hand","Chalkboard SE","Comic Sans MS",sans-serif;
+  background:#fff linear-gradient(var(--grid) 1px,transparent 1px) 0 0/22px 22px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/22px 22px;pointer-events:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#app{position:relative;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top) + 10px) 18px calc(env(safe-area-inset-bottom) + 14px)}
+header{display:flex;align-items:center;justify-content:space-between;min-height:46px;flex:none}
+h1{font-size:34px;line-height:1.05;font-weight:400;padding:4px 0}
+#back{font-size:19px;min-width:64px;min-height:44px;text-align:right;text-decoration:underline;text-underline-offset:4px}
+#man{flex:1 1 0;min-height:110px;width:100%;display:block}
+#man path,#man circle{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#man .p{stroke:var(--red);stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+#man .p.on{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .45s ease-out}
+[hidden]{display:none!important}
+.scr{display:none;flex-direction:column;flex:none}
+.scr.on{display:flex}#enter.on{flex:1 1 0;justify-content:space-evenly}.scr.full{flex:1 1 0;justify-content:center}
+#menu button{display:flex;flex-direction:column;align-items:flex-start;width:100%;padding:8px 2px 9px;border-top:2px solid var(--ink);text-align:left;font-size:23px;line-height:1.15}
+#menu button:last-child{border-bottom:2px solid var(--ink)}
+#menu small{font-size:16px;color:var(--dim)}
+#menu button:active{background:var(--mark)}
+.msg{text-align:center;font-size:22px;line-height:1.25;min-height:56px;display:grid;place-items:center;padding:4px 0;text-wrap:balance}
+.word{display:flex;justify-content:center;gap:clamp(4px,1.6vw,9px);margin:4px 0 14px;min-height:50px}
+.word>*{flex:0 1 38px;height:50px;border-bottom:4px solid var(--ink);font-size:clamp(24px,8vw,38px);line-height:46px;text-align:center}
+.word .pick{background:rgba(255,220,74,.35)}.word .sel{background:var(--mark)}
+.keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.keys button{position:relative;height:46px;border:2px solid var(--ink);border-radius:11px 9px 12px 8px;background:#fff;font-size:23px;line-height:1}
+.keys button:active{background:var(--mark)}
+.keys .hit{background:var(--mark)}
+.keys .no{color:#a9b4d4;border-color:#ccd5ec;text-decoration:line-through}
+.keys .cue::after{content:"";position:absolute;right:5px;bottom:5px;width:3px;height:3px;border-radius:50%;background:var(--ink);opacity:.55}
+.big{min-height:52px;border-radius:14px 11px 15px 10px;background:var(--ink);color:#fff;font-size:23px;width:100%;padding:8px 14px;margin-top:10px}
+.big:active{opacity:.8}.big:disabled{opacity:.3}
+.big.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#wheel{position:relative;width:min(100%,340px,50vh);aspect-ratio:1;margin:6px auto 0;border-radius:50%;background:#fff;border:3px solid var(--ink);touch-action:none}
+#ring{position:absolute;inset:0;transform:rotate(var(--a,0deg))}
+#ring button{position:absolute;left:50%;top:50%;width:34px;height:40px;margin:-20px -17px;font-size:23px;line-height:40px}
+#ptr{position:absolute;left:50%;top:-4px;margin-left:-11px;width:0;height:0;border:11px solid transparent;border-top:15px solid var(--red);border-bottom:0;z-index:2}
+#add{position:absolute;inset:25%;border-radius:50%;background:var(--ink);color:#fff;font-size:62px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#add small{font-size:16px;margin-top:2px}#add:active{opacity:.85}
+.nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.nums button{height:54px;border:2px solid var(--ink);border-radius:12px 9px 13px 10px;background:#fff;font-size:26px}.nums button:active{background:var(--mark)}
+#faint{position:fixed;right:14px;top:calc(env(safe-area-inset-top) + 58px);font-size:16px;color:#000;pointer-events:none;opacity:0;white-space:pre;text-align:right}
+#link{font:15px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:10px;-webkit-user-select:text;user-select:text;max-height:90px;overflow:auto}
+/* second phone (search prediction) */
+#cover{position:fixed;inset:0;z-index:60;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:24px;gap:8px;padding:24px}
+#cover.on{display:flex}#cover.blk{background:#000}#cover.blk *{visibility:hidden}
+#qr{position:fixed;inset:0;z-index:70;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#000;font-size:20px}
+#qr.on{display:flex}#qr svg{width:min(76vw,320px);height:auto}
+/* settings (hui.js gives the final look) */
+#bg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:88%;z-index:21;background:#1e2026;transform:translateY(105%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.9,.25,1),visibility 0s .35s;overflow-y:auto;color:#fff;touch-action:pan-y;color-scheme:dark}
+.open #bg{opacity:1;pointer-events:auto}.open #sheet{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.9,.25,1)}
+.lbl{font-size:13px;margin:16px 6px 6px}.r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;font-size:16px}
+.r input[type=text]{font:inherit;background:none;border:0;color:#fff;text-align:right;outline:none;max-width:55%;-webkit-user-select:text;user-select:text}
+.r select{font:inherit;max-width:58%}.btn{color:#ff9f0a;font-weight:600;min-height:32px}.note{font-size:13px;color:#8d919c;margin:8px 6px;line-height:1.4}
+@media(max-height:640px){h1{font-size:28px}#menu button{font-size:20px;padding:5px 2px}#menu small{font-size:15px}.keys button{height:40px}.msg{font-size:20px;min-height:48px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1 id="title">Hangman</h1><button id="back" hidden>Menu</button></header>
+  <svg id="man" viewBox="0 0 300 230" role="img" aria-label="Hangman drawing">
+    <path d="M22 219c40-4 88 3 132-1"/><path d="M62 217C65 150 59 80 63 14"/><path d="M61 15c45-4 88 2 131-1"/><path d="M64 54 104 16"/><path d="M191 14c2 10-1 18 0 27"/>
+    <circle class="p" pathLength="1" cx="191" cy="62" r="21"/>
+    <path class="p" pathLength="1" d="M191 84c3 24-2 44 0 66"/>
+    <path class="p" pathLength="1" d="M191 100c-12 8-23 19-35 25"/>
+    <path class="p" pathLength="1" d="M191 100c13 7 24 17 37 23"/>
+    <path class="p" pathLength="1" d="M191 149c-9 17-19 32-27 49"/>
+    <path class="p" pathLength="1" d="M191 149c10 16 18 33 29 47"/>
+  </svg>
+
+  <section class="scr on" id="menu">
+    <button data-m="solo">One player<small>Guess a word that the phone picks</small></button>
+    <button data-m="two">Two players<small>Set a word, then pass the phone</small></button>
+    <button data-m="beat">Beat the phone<small>Set a word. The phone guesses</small></button>
+    <button data-m="think">Just think of a word<small>Type nothing. The phone asks for letters</small></button>
+    <button data-m="lie">Truth or lie<small>Answer six questions about your word</small></button>
+    <button data-m="send">Send to a friend<small>Make a link with your word in it</small></button>
+  </section>
+
+  <section class="scr" id="enter">
+    <div class="msg" id="eMsg"></div>
+    <div class="word" id="eWord"></div>
+    <div id="wheel"><i id="ptr"></i><div id="ring"></div><button id="add"><span id="cur">A</span><small>Tap to add</small></button></div>
+    <div class="keys" id="eKeys" hidden></div>
+    <div class="two"><button class="big alt" id="eDel">Delete</button><button class="big" id="eOk">Done</button></div>
+  </section>
+
+  <section class="scr" id="pass">
+    <div class="msg">The word is hidden. Pass the phone to the other player.</div>
+    <button class="big" id="pGo">Start guessing</button>
+  </section>
+
+  <section class="scr" id="play">
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="word" id="word"></div>
+    <div class="keys" id="keys"></div>
+    <div id="acts"></div>
+  </section>
+
+  <section class="scr" id="len">
+    <div class="msg">Think of one word. How many letters does it have?</div>
+    <div class="nums" id="nums"></div>
+  </section>
+
+  <section class="scr" id="share">
+    <div class="msg">Your word is in this link. Your friend opens it and guesses.</div>
+    <div id="link"></div>
+    <div class="two"><button class="big alt" id="sCopy">Copy</button><button class="big" id="sShare">Share</button></div>
+  </section>
+</div>
+<div id="faint"></div>
+<div id="cover"><div id="cvT">Connecting…</div><div id="cvS" style="font-size:18px">Wait for "Ready".</div></div>
+<div id="qr"><div id="qrI"></div><button class="big" style="width:auto;padding:8px 34px" id="qrX">Close</button></div>
+
+<div id="bg"></div>
+<div id="sheet" data-hui='{"title":"Hangman","ver":"v1","v":"list","roll":"unroll","tabs":[{"n":"Game","i":"magic","s":["outcome","word input"]},{"n":"Show link","i":"phone","s":["spectator","second phone"]},{"n":"Inject","i":"inject","s":["inject"]},{"n":"PeekSmith","i":"peek","s":["peeksmith","online peek","screen peek"]},{"n":"Offline","i":"more","s":["offline"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"]}]}'>
+  <div class="shead"><span></span><b>Settings</b><button class="btn" id="done">Done</button></div>
+
+  <div class="lbl">Outcome</div>
+  <div class="grp">
+    <div class="r">When the phone guesses<select data-s="out"><option value="fair">Fair play</option><option value="lose">Always lose</option><option value="win">Always win</option></select></div>
+    <div class="r">Dot on the keys (two players)<select data-s="cue"><option value="none">Off</option><option value="miss">Safe to miss</option><option value="hit">In the word</option></select></div>
+    <div class="r">Show the word at the end<input type="checkbox" data-s="rev"></div>
+  </div>
+  <div class="note">"Always lose" is for Beat the phone and Just think of a word. The dot lets you lose or win on purpose when you guess. It shows only on your phone.</div>
+  <div class="lbl">Word input</div>
+  <div class="grp"><div class="r">Letters<select data-s="inp"><option value="wheel">Letter wheel</option><option value="keys">Keyboard</option></select></div></div>
+
+  <div class="lbl">Spectator phone</div>
+  <div class="grp">
+    <div class="r"><button class="btn" id="lkShow">Copy show link</button><button class="btn" id="lkShowQ">QR code</button></div>
+    <div class="r">Status<span id="lkSt" style="opacity:.6">—</span></div>
+  </div>
+  <div class="note">Open this link on a borrowed phone. It has your Inject, online peek, search and outcome settings in it. The word comes to you. The settings do not open on that phone.</div>
+  <div class="lbl">Second phone (search)</div>
+  <div class="grp">
+    <div class="r">Search prediction on<input type="checkbox" data-s="gOn"></div>
+    <div class="r">Open<select data-s="gTo"><option value="g">Google search</option><option value="i">Google Images</option><option value="w">Wikipedia</option><option value="y">YouTube</option></select></div>
+    <div class="r"><button class="btn" id="lkG">Copy search link</button><button class="btn" id="lkGQ">QR code</button></div>
+    <div class="r"><button class="btn" id="gTest">Test: send "elephant"</button><button class="btn" id="gNew">New room</button></div>
+  </div>
+  <div class="note">Open the search link on the phone that goes face down. Wait for "Ready", then tap. The screen goes black. When the word comes, that phone opens the search.</div>
+
+  <div class="lbl">Inject</div>
+  <div class="grp">
+    <div class="r">Send to Inject<input type="checkbox" data-s="injOn"></div>
+    <div class="r">Inject ID<input type="text" data-s="injId" inputmode="numeric"></div>
+    <div class="r"><button class="btn" id="injTest">Send the last word</button><span id="injSt" style="opacity:.6">—</span></div>
+  </div>
+
+  <div class="lbl">PeekSmith (Bluetooth, in Aura)</div>
+  <div class="grp">
+    <div class="r">Status<span id="bleSt" style="opacity:.6">Not connected</span></div>
+    <div class="r"><button class="btn" id="bleBtn">Connect PeekSmith</button><button class="btn" id="bleTest">Test</button></div>
+    <div class="r">Auto connect<input type="checkbox" data-s="bleAuto"></div>
+    <div class="r">Vibrate on each peek<input type="checkbox" data-s="bleVib"></div>
+    <div class="r">Connected screen<input type="text" data-s="conTxt" maxlength="12"></div>
+  </div>
+  <div class="lbl">PeekSmith buttons</div>
+  <div class="grp">
+    <div class="r">Left – tap<select data-k="1.click"></select></div><div class="r">Left – hold<select data-k="1.longpress"></select></div>
+    <div class="r">Right – tap<select data-k="2.click"></select></div><div class="r">Right – hold<select data-k="2.longpress"></select></div>
+  </div>
+  <div class="lbl">Online peek</div>
+  <div class="grp">
+    <div class="r">Send to Peek Island / PeekLink<input type="checkbox" data-s="rel"></div>
+    <div class="r">Listen on this phone<input type="checkbox" data-s="lis"></div>
+    <div class="r">Channel<input type="text" data-s="top" autocapitalize="off" autocorrect="off"></div>
+  </div>
+  <div class="note">"Listen" gets the word from a borrowed phone and shows it on the PeekSmith of this phone. Keep this page open.</div>
+  <div class="lbl">Screen peek</div>
+  <div class="grp">
+    <div class="r">Hold the stick man to peek<input type="checkbox" data-s="hold"></div>
+    <div class="r">Brightness<select data-s="dim"><option value="6">6%</option><option value="12">12%</option><option value="25">25%</option><option value="50">50%</option></select></div>
+  </div>
+
+  <div class="lbl">Offline</div>
+  <div class="grp"><div class="r">Keep the game on this phone<input type="checkbox" data-s="off"></div><div class="r">Status<span id="offSt" style="opacity:.6">—</span></div></div>
+  <div class="note">The game, the Bluetooth PeekSmith and the screen peek then work with no internet. Inject, online peek and search always need internet.</div>
+
+  <div class="lbl">Kill switch</div>
+  <div class="grp">
+    <div class="r">Status<span id="ksSt" style="opacity:.6">—</span></div>
+    <div class="r"><button class="btn" id="ksBtn" style="white-space:nowrap">Kill this show</button></div>
+  </div>
+  <div class="note">Tap after each show. Phones that saw a trick before the tap go to apple.com. This also stops old "Send to a friend" links on those phones.</div>
+
+  <div data-tab="Help" class="hui-help">
+    <h4>Open and close</h4><p>Hold the title <b>Hangman</b> for 1 second.</p>
+    <h4>Beat the phone</h4>
+    <ol><li>Set <b>When the phone guesses</b> to "Always lose".</li><li>The spectator sets a word. You get the peek.</li><li>The phone guesses, and the spectator wins.</li><li>Say the word. The game never shows it.</li></ol>
+    <h4>Just think of a word</h4>
+    <ol><li>The spectator types nothing. They tap only the number of letters.</li><li>For each letter, they tap the spaces where it goes, or <b>Not in my word</b>.</li><li>The PeekSmith shows how many words are left and the best three.</li></ol>
+    <p>The page compares the answers with a list of 9,000 words. A name, a plural or a rare word can be missing. Then you see <b>?</b> and the letters found. Short words are less sure, so look at the second and third word too.</p>
+    <h4>Truth or lie</h4>
+    <p>The spectator sets a word, then answers Yes or No to six letters. They can lie. The PeekSmith shows TRUE or LIE after each answer, with the word.</p>
+    <h4>Two spectators, hands off</h4>
+    <ol><li>Open the show link on a borrowed phone.</li><li>One person sets the word. The other person guesses.</li><li>The word goes to Inject, your peek and the search phone when the first person taps <b>Done</b>.</li></ol>
+    <h4>Send to a friend</h4><p>You get the peek when the link is made. The friend plays on their own phone. The result does not come back.</p>
+    <h4>Peeks</h4><p>One player sends no peek, because the phone picks that word.</p>
+  </div>
+</div>
+
+<script src="https://magicsplitter.fr/aura_peeksmith/aura-peeksmith.js"></script>
+<script src="../relay.js"></script>
+<script src="words.js"></script>
+<script>
+const VERSION='v1';
+const $=id=>document.getElementById(id),$$=q=>[...document.querySelectorAll(q)];
+const ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ',MISS=6;
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const rid=()=>{const u=crypto.getRandomValues(new Uint8Array(10));return[...u].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('')};
+
+/* ---------- settings ----------
+   Your phone: localStorage. A borrowed phone: the settings come from the show link and stay in this tab only. */
+const KEY='fvtHangman';
+const DEF={out:'fair',cue:'none',rev:false,inp:'wheel',gOn:false,gTo:'g',room:'',injOn:false,injId:'13297',bleAuto:true,bleVib:true,conTxt:'PEEK',
+  btns:{'1.click':'last','1.longpress':'none','2.click':'word','2.longpress':'clear'},rel:false,lis:false,top:'fvt-c-k27x9m4q8w',hold:false,dim:'12',off:false};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+let S=Object.assign({},DEF,load());
+if(!S.room)S.room=rid();
+const Q=new URLSearchParams(location.search);
+let SHOW=false;
+(function(){
+  let raw=Q.get('s');
+  try{if(raw){sessionStorage.setItem(KEY,raw)}else raw=sessionStorage.getItem(KEY)}catch(e){}
+  if(!raw)return;
+  SHOW=true;const p=new URLSearchParams(raw);
+  S=Object.assign({},DEF,{bleAuto:false,out:p.get('o')||'fair',inp:p.get('n')||'wheel',injOn:!!p.get('i'),injId:p.get('i')||'',rel:!!p.get('k'),top:p.get('k')||'',gOn:!!p.get('g'),room:p.get('g')||''});
+  try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}   // plain address
+})();
+const save=()=>{if(!SHOW)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const home=()=>location.origin+location.pathname;
+
+/* ---------- peeks ---------- */
+const SRCH={g:'https://www.google.com/search?q=',i:'https://www.google.com/search?udm=2&q=',w:'https://en.wikipedia.org/wiki/Special:Search?search=',y:'https://www.youtube.com/results?search_query='};
+const gTopic=r=>'fvt-hm-'+r;
+let lastPeek='',lastWord='';
+async function inject(v){
+  const id=String(S.injId||'').replace(/\D/g,'');if(!id||!v)return false;
+  try{const r=await fetch('https://11z.co/_w/'+id+'/selection',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({value:v})});return r.ok}catch(e){return false}}
+/* text = what you read. word = the word itself (goes to Inject and the search phone). live = PeekSmith and screen only */
+function peek(text,word,live){
+  lastPeek=text;if(word)lastWord=word;bleShow(text);
+  if(live)return;
+  if(S.rel&&S.top)PeekRelay.send(S.top,text,'Hangman').catch(()=>{});
+  if(word)sendWord(word)}
+function sendWord(word){
+  if(S.injOn)inject(word.toLowerCase());
+  if(S.gOn&&S.room)PeekRelay.send(gTopic(S.room),word.toLowerCase(),'Hangman').catch(()=>{})}
+
+/* ---------- screens ---------- */
+let G=null,timer=0,run=0;
+function scr(id,title){$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));$('back').hidden=id==='menu';$('man').style.display=id==='enter'?'none':'';$('title').textContent=title||'Hangman'}
+function man(n){$$('#man .p').forEach((p,i)=>p.classList.toggle('on',i<n))}
+function menu(){clearTimeout(timer);run++;G=null;man(MISS);scr('menu');$('faint').style.opacity=0}
+$('back').onclick=()=>{if(location.hash)try{history.replaceState(null,'',location.pathname)}catch(e){}menu()};
+$$('#menu button').forEach(b=>b.onclick=()=>start(b.dataset.m));
+const NAMES={solo:'One player',two:'Two players',beat:'Beat the phone',think:'Think of a word',lie:'Truth or lie',send:'Send to a friend',friend:'Hangman'};
+function start(m){
+  clearTimeout(timer);run++;man(0);$('faint').style.opacity=0;
+  G={m,word:'',used:new Set(),miss:0,over:false};
+  if(m==='solo'){const c=rnd(SOLO);G.word=rnd(c[1].split(' ')).toUpperCase();G.hint=c[0];return guessing()}
+  if(m==='think')return scr('len',NAMES[m]);
+  $('eMsg').textContent={two:'Player one: set a secret word. Player two looks away.',beat:'Set a secret word. The phone then guesses the letters.',lie:'Set a secret word. Nobody else looks.',send:'Set a word for your friend.'}[m];
+  $('wheel').hidden=S.inp==='keys';$('eKeys').hidden=S.inp!=='keys';
+  typed='';drawTyped();scr('enter',NAMES[m])}
+const SOLO=[['Animal','elephant giraffe penguin dolphin kangaroo squirrel octopus hedgehog crocodile butterfly flamingo raccoon'],
+  ['Food','pancake spaghetti avocado sandwich pineapple chocolate popcorn meatball broccoli cinnamon burrito waffle'],
+  ['Thing at home','umbrella toothbrush pillow curtain blanket ladder candle keyboard scissors backpack mirror teapot'],
+  ['Place','airport library museum bakery stadium castle island hospital volcano harbor desert theater'],
+  ['Music and sport','trumpet guitar violin baseball bowling surfing karate piano drummer hockey archery saxophone']];
+
+/* ---------- word input: letter wheel or keyboard ---------- */
+let typed='',ang=0;
+function drawTyped(){$('eWord').innerHTML=(typed+(typed.length<12?' ':'')).split('').map(c=>`<span>${c}</span>`).join('');$('eOk').disabled=typed.length<3;$('eDel').disabled=!typed}
+function addL(c){if(typed.length<12){typed+=c;drawTyped()}}
+$('eDel').onclick=()=>{typed=typed.slice(0,-1);drawTyped()};
+$('ring').innerHTML=[...ABC].map((c,i)=>{const a=i*360/26,r=a*Math.PI/180;return`<button tabindex="-1" data-c="${c}" style="left:${50+43*Math.sin(r)}%;top:${50-43*Math.cos(r)}%;transform:rotate(${a}deg)">${c}</button>`}).join('');
+$('eKeys').innerHTML=[...ABC].map(c=>`<button data-c="${c}">${c}</button>`).join('');
+$('eKeys').onclick=e=>{const c=e.target.dataset.c;if(c)addL(c)};
+const curL=()=>ABC[((Math.round(-ang/(360/26))%26)+26)%26];
+function turn(a){ang=a;$('ring').style.setProperty('--a',a+'deg');$('cur').textContent=curL()}
+$('add').onclick=()=>addL(curL());
+(function(){
+  const w=$('wheel');let d=null;
+  const at=e=>{const b=w.getBoundingClientRect();return Math.atan2(e.clientY-b.top-b.height/2,e.clientX-b.left-b.width/2)*180/Math.PI};
+  w.addEventListener('pointerdown',e=>{if(e.target.closest('#add'))return;e.preventDefault();d={p:at(e),mv:0,c:e.target.dataset.c};try{w.setPointerCapture(e.pointerId)}catch(x){}});
+  w.addEventListener('pointermove',e=>{if(!d)return;const p=at(e);let k=p-d.p;if(k>180)k-=360;if(k<-180)k+=360;d.p=p;d.mv+=Math.abs(k);if(d.mv>4)turn(ang+k)});
+  const end=()=>{if(!d)return;if(d.mv<=4&&d.c){const i=ABC.indexOf(d.c);let t=-i*360/26;t+=360*Math.round((ang-t)/360);turn(t);addL(d.c)}else turn(Math.round(ang/(360/26))*360/26);d=null};
+  w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end)})();
+addEventListener('keydown',e=>{
+  if(document.body.classList.contains('open')||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toUpperCase();
+  if($('enter').classList.contains('on')){if(k==='BACKSPACE')$('eDel').click();else if(k.length===1&&ABC.includes(k))addL(k)}
+  else if($('play').classList.contains('on')&&G&&G.human&&k.length===1&&ABC.includes(k))guess(k)});
+$('eOk').onclick=()=>{
+  if(!G||typed.length<3)return;
+  G.word=typed;peek(typed,typed);
+  if(G.m==='two')scr('pass',NAMES.two);
+  else if(G.m==='beat')phonePlays();
+  else if(G.m==='lie')lieStart();
+  else if(G.m==='send'){$('link').textContent=home()+'#w-'+enc(typed);$('sCopy').textContent='Copy';scr('share',NAMES.send)}
+  typed='';drawTyped()};
+$('pGo').onclick=()=>guessing();
+
+/* ---------- board ---------- */
+const letters=()=>new Set(G.word);
+const open=()=>[...G.word].every(c=>G.used.has(c));
+function board(fn){$('word').innerHTML=[...G.word].map((c,i)=>fn?fn(c,i):`<span>${G.used.has(c)?c:''}</span>`).join('')}
+function keyboard(cue){const L=letters();
+  $('keys').hidden=false;$('keys').style.display='';
+  $('keys').innerHTML=[...ABC].map(c=>{const u=G.used.has(c),h=L.has(c);
+    return`<button data-c="${c}" class="${u?(h?'hit':'no'):(cue==='miss'&&!h||cue==='hit'&&h?'cue':'')}" ${u||G.over?'disabled':''}>${c}</button>`}).join('')}
+const left=()=>MISS-G.miss;
+const acts=h=>{$('acts').innerHTML=h||''};
+const again=(txt)=>{acts(`<button class="big" id="ag">${txt||'Play again'}</button>`);const m=G.m;$('ag').onclick=()=>m==='friend'?menu():start(m)};
+
+/* ---------- a person guesses (one player, two players, friend) ---------- */
+function guessing(){G.human=true;scr('play',NAMES[G.m]);acts();drawGuess()}
+function drawGuess(){
+  board();man(G.miss);keyboard(G.m==='two'&&!SHOW?S.cue:'none');
+  $('msg').textContent=(G.hint?G.hint+'. ':'')+(G.miss?left()+(left()===1?' try left':' tries left'):'Guess a letter')}
+$('keys').onclick=e=>{const c=e.target.dataset.c;if(c&&G&&G.human)guess(c)};
+function guess(c){
+  if(G.over||G.used.has(c))return;G.used.add(c);if(!letters().has(c))G.miss++;
+  if(open()||G.miss>=MISS)G.over=true;
+  drawGuess();
+  if(!G.over)return;
+  const won=open(),show=G.m==='solo'||G.m==='friend'||S.rev;
+  if(!won&&show)board(c=>`<span style="color:${G.used.has(c)?'':'var(--red)'}">${c}</span>`);
+  $('msg').textContent=won?'You got it!':show?'Out of tries. This was the word.':'Out of tries. The word stays secret.';
+  $('keys').style.display='none';again(G.m==='friend'?'Play Hangman':'')}
+
+/* ---------- the phone guesses a word that was set ---------- */
+const FREQ='EAIRTONSLCUDPMHGBFYWKVXZJQ';
+function phonePlays(){scr('play',NAMES.beat);board();man(0);$('keys').style.display='none';acts();$('msg').textContent='Let me think…';timer=setTimeout(phoneTurn,1100)}
+function phoneLetter(){
+  const L=letters(),free=[...FREQ].filter(c=>!G.used.has(c)),inn=free.filter(c=>L.has(c)),out=free.filter(c=>!L.has(c));
+  const top=a=>a[Math.floor(Math.random()*Math.min(3,a.length))];
+  if(S.out==='lose')return inn.length>2&&Math.random()<.4?top(inn):inn.length===2&&L.size>3&&Math.random()<.2?top(inn):top(out);
+  if(S.out==='win')return G.miss<3&&out.length&&Math.random()<.35?top(out):top(inn);
+  /* fair: uses only the letters on the board */
+  const c=cands(G.word.length,[...G.used].map(l=>[l,pat(G.word,l)]));
+  return c.length?best(c,G.used,false):free[0]}
+function phoneTurn(){
+  const c=phoneLetter();G.used.add(c);const hit=letters().has(c);if(!hit)G.miss++;
+  board();man(G.miss);
+  if(open()||G.miss>=MISS){G.over=true;const won=open();
+    $('msg').textContent=won?'I got it! Your word is '+G.word+'.':'You win. I give up!';
+    if(!won&&S.rev)board(c=>`<span>${c}</span>`);return again()}
+  $('msg').textContent=hit?`I say ${c}. Yes!`:`I say ${c}. No! ${left()} ${left()===1?'try':'tries'} left`;
+  timer=setTimeout(phoneTurn,1500)}
+
+/* ---------- just think of a word: no input, the answers find it ---------- */
+const WORDS=(window.HM_WORDS||[]).map(w=>w.toUpperCase()),WT=WORDS.map((_,i)=>1/(i+60));
+const pat=(w,l)=>{let p=0;for(let i=0;i<w.length;i++)if(w[i]===l)p|=1<<i;return p};
+function cands(n,ans){const r=[];for(let i=0;i<WORDS.length;i++){const w=WORDS[i];if(w.length===n&&ans.every(a=>pat(w,a[0])===a[1]))r.push(i)}return r}
+/* the letter that tells the most. lose = prefer letters that are probably not in the word */
+function best(c,used,lose){
+  const T=c.reduce((a,i)=>a+WT[i],0);let b=null,bs=-1;
+  for(const l of FREQ){if(used.has(l))continue;const m=new Map();
+    for(const i of c){const p=pat(WORDS[i],l);m.set(p,(m.get(p)||0)+WT[i])}
+    let H=0;for(const v of m.values()){const q=v/T;H-=q*Math.log2(q)}
+    const hit=1-(m.get(0)||0)/T;let s=H+(lose?0:hit*.6);if(lose&&hit>.55)s*=.35;
+    if(s>bs){bs=s;b=l}}
+  return b}
+$('nums').innerHTML=[3,4,5,6,7,8,9,10,11,12].map(n=>`<button data-n="${n}">${n}</button>`).join('');
+$('nums').onclick=e=>{const n=+e.target.dataset.n;if(!n||!G)return;G.n=n;G.ans=[];G.slots=Array(n).fill('');G.c=cands(n,[]);ask()};
+function thinkPeek(end){
+  const c=G.c,T=c.reduce((a,i)=>a+WT[i],0);
+  if(!c.length)return peek('? '+G.slots.map(x=>x||'_').join(''),'',!end);
+  const top=c.slice(0,3).map(i=>WORDS[i]);
+  const sure=Math.round(WT[c[0]]/T*100);
+  peek(c.length===1?top[0]:`${c.length} left ${sure}%\n`+top.join(' '),end?top[0]:'',!end);lastWord=top[0]}
+function ask(){
+  scr('play',NAMES.think);$('keys').style.display='none';man(G.miss);G.sel=0;
+  const done=G.slots.every(Boolean);
+  if(done||G.miss>=MISS){G.over=true;thinkPeek(true);
+    $('word').innerHTML=G.slots.map(c=>`<span>${c}</span>`).join('');
+    $('msg').textContent=done?'I got it!':'You win. I give up!';return again()}
+  G.l=G.c.length?best(G.c,G.used,S.out==='lose'):[...FREQ].find(c=>!G.used.has(c));
+  if(!G.l){G.miss=MISS;return ask()}
+  $('msg').textContent=`Is there ${'AEFHILMNORSX'.includes(G.l)?'an':'a'} ${G.l}? Tap each space where it goes.`;
+  drawSlots()}
+function drawSlots(){
+  $('word').innerHTML=G.slots.map((c,i)=>c?`<span>${c}</span>`:`<button class="pick ${G.sel>>i&1?'sel':''}" data-i="${i}" aria-label="Space ${i+1}">${G.sel>>i&1?G.l:''}</button>`).join('');
+  acts(G.sel?`<button class="big" id="an">That is all the ${G.l}s</button>`:`<button class="big" id="an">Not in my word</button>`);$('an').onclick=answer}
+$('word').onclick=e=>{const i=e.target.dataset.i;if(i==null||!G||G.m!=='think'||G.over)return;G.sel^=1<<+i;drawSlots()};
+function answer(){
+  G.used.add(G.l);G.ans.push([G.l,G.sel]);
+  if(!G.sel)G.miss++;else G.slots=G.slots.map((c,i)=>G.sel>>i&1?G.l:c);
+  G.c=cands(G.n,G.ans);
+  if(G.slots.some(x=>!x)&&G.miss<MISS)thinkPeek(false);
+  ask()}
+
+/* ---------- truth or lie ---------- */
+function lieStart(){
+  const L=[...letters()],out=[...FREQ].slice(0,16).filter(c=>!L.includes(c)),sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  const a=sh(L).slice(0,3);G.qs=sh(a.concat(sh(out).slice(0,6-a.length)));G.q=0;G.lies=[];lieAsk()}
+function lieAsk(){
+  scr('play',NAMES.lie);$('keys').style.display='none';board(()=>'<span></span>');man(G.q);
+  if(G.q>=6){G.over=true;$('msg').textContent='Six answers. Can your friend find the lies?';
+    peek(G.word+'\nLies: '+(G.lies.join(' ')||'none'));return again()}
+  $('msg').textContent=`Question ${G.q+1} of 6. Is the letter ${G.qs[G.q]} in your word?`;
+  acts('<div class="two"><button class="big" id="y">Yes</button><button class="big" id="n">No</button></div>');
+  const go=y=>{const l=G.qs[G.q],lie=letters().has(l)!==y;if(lie)G.lies.push(l);peek(`${lie?'LIE':'TRUE'} ${l}\n${G.word}`,'',true);G.q++;lieAsk()};
+  $('y').onclick=()=>go(true);$('n').onclick=()=>go(false)}
+
+/* ---------- send to a friend: the word is in the link, mixed so nobody reads it by eye ---------- */
+const enc=w=>{const k=Math.floor(Math.random()*26);return ABC[k]+[...w].map((c,i)=>ABC[(ABC.indexOf(c)+k+i*7+3)%26]).join('')};
+const dec=s=>{const k=ABC.indexOf(s[0]);return[...s.slice(1)].map((c,i)=>ABC[(((ABC.indexOf(c)-k-i*7-3)%26)+26)%26]).join('')};
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){
+  const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;-webkit-user-select:text;user-select:text';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}a.remove();return ok}}
+$('sCopy').onclick=async()=>{$('sCopy').textContent=await copy($('link').textContent)?'Copied':'Hold the link to copy'};
+$('sShare').onclick=async()=>{try{await navigator.share({title:'Hangman',text:'Guess my word',url:$('link').textContent})}catch(e){if(e.name!=='AbortError')$('sCopy').click()}};
+function fromLink(){const m=/^#w-([A-Z]{4,13})$/.exec(location.hash);if(!m)return false;
+  G={m:'friend',word:dec(m[1]),used:new Set(),miss:0,over:false,hint:'A friend picked this word'};guessing();return true}
+addEventListener('hashchange',fromLink);
+
+/* ---------- second phone: ?p=ROOM&t=g waits for the word, then opens the search ---------- */
+const P=Q.get('p');
+if(P){
+  const c=$('cover'),to=SRCH[Q.get('t')]||SRCH.g;c.classList.add('on');document.title='Search';
+  let wl=null;const wake=async()=>{try{wl=await navigator.wakeLock.request('screen')}catch(e){}};
+  PeekRelay.listen(gTopic(P),w=>{location.replace(to+encodeURIComponent(w))},s=>{const ok=s==='Listening';$('cvT').textContent=ok?'Ready':'Connecting…';$('cvS').textContent=ok?'Tap for a black screen. Then put the phone face down.':'Wait for "Ready".'},0);
+  c.onclick=()=>{if($('cvT').textContent==='Ready'){c.classList.add('blk');wake()}};
+  document.addEventListener('visibilitychange',()=>{if(wl&&document.visibilityState==='visible')wake()});
+}
+
+/* ---------- PeekSmith over Aura Bluetooth ---------- */
+const AURA=!!(window.AuraPeekSmith&&AuraPeekSmith.isAvailable&&AuraPeekSmith.isAvailable());
+let aps=null;
+const bleSt=t=>{$('bleSt').textContent=t},bleOn=()=>!!(aps&&aps.connected),bleT=()=>{$('bleBtn').textContent=bleOn()?'Disconnect':'Connect PeekSmith'};
+async function bleConnect(){
+  if(!AURA){bleSt('Only in Aura');return}
+  if(bleOn()){await aps.disconnect().catch(()=>{});aps=null;bleSt('Not connected');bleT();return}
+  aps=new AuraPeekSmith({lang:'en'});
+  aps.on('status',({state,name,attempt})=>{bleSt({scanning:'Searching…',connecting:'Connecting…',connected:name||'Connected',reconnecting:'Reconnecting ('+attempt+')',disconnected:'Not connected'}[state]||state);bleT()});
+  aps.on('connect',()=>{aps.vibrate('.').catch(()=>{});if(S.conTxt)aps.text(S.conTxt,{raw:true}).catch(()=>{});bleT()});
+  aps.on('button',({button,event})=>{if(event==='click'||event==='longpress')act(S.btns[button+'.'+event])});
+  try{await aps.connect()}catch(e){bleSt('Failed: '+e.message);aps=null}
+  bleT()}
+function bleShow(t){if(!bleOn())return;aps.text(String(t),{raw:true}).catch(()=>{});if(S.bleVib)aps.vibrate('.').catch(()=>{})}
+const ACT={none:'Nothing',last:'Show last peek',word:'Show the word only',send:'Send the word again',out:'Change outcome',clear:'Clear PeekSmith'};
+function act(a){
+  if(a==='last')bleShow(lastPeek||'No peek yet');
+  else if(a==='word')bleShow(lastWord||'No word yet');
+  else if(a==='send'){if(lastWord){sendWord(lastWord);bleShow('Sent '+lastWord)}else bleShow('No word yet')}
+  else if(a==='out'){S.out={fair:'lose',lose:'win',win:'fair'}[S.out];save();sync();bleShow({fair:'Fair play',lose:'Always lose',win:'Always win'}[S.out])}
+  else if(a==='clear')aps&&aps.clear().catch(()=>{})}
+addEventListener('pagehide',()=>{try{aps&&aps.disconnect()}catch(e){}});
+
+/* ---------- settings sheet ---------- */
+function sync(){$$('#sheet [data-s]').forEach(e=>{const v=S[e.dataset.s];if(e.type==='checkbox')e.checked=!!v;else e.value=v})}
+$$('#sheet [data-s]').forEach(e=>e.addEventListener('change',()=>{const k=e.dataset.s;S[k]=e.type==='checkbox'?e.checked:e.value.trim();save();if(k==='lis'||k==='top')listen();if(k==='off')offline();if(k==='bleAuto'&&S.bleAuto&&!bleOn()&&AURA)bleConnect()}));
+$$('#sheet select[data-k]').forEach(s=>{s.innerHTML=Object.entries(ACT).map(([v,n])=>`<option value="${v}">${n}</option>`).join('');s.value=S.btns[s.dataset.k]||'none';s.onchange=()=>{S.btns=Object.assign({},S.btns,{[s.dataset.k]:s.value});save()}});
+function openSheet(){if(SHOW||P)return;try{localStorage.setItem('fvtMe','1')}catch(e){}save();sync();document.body.classList.add('open')}
+const closeSheet=()=>{if(document.activeElement)document.activeElement.blur();document.body.classList.remove('open')};
+$('done').onclick=closeSheet;$('bg').onclick=closeSheet;
+const st=t=>{$('lkSt').textContent=t};
+function showLink(){const p=new URLSearchParams();p.set('o',S.out);p.set('n',S.inp);if(S.injOn&&S.injId)p.set('i',S.injId);if(S.rel&&S.top)p.set('k',S.top);if(S.gOn)p.set('g',S.room);
+  return home()+'?s='+encodeURIComponent(p.toString())}
+const warn=()=>S.injOn||S.rel||S.gOn?'Copied':'Copied, but nothing sends yet. Turn on Inject, online peek or search.';
+const searchLink=()=>home()+'?p='+S.room+'&t='+S.gTo;
+$('lkShow').onclick=async()=>st(await copy(showLink())?warn():'Could not copy');
+$('lkG').onclick=async()=>st(await copy(searchLink())?'Search link copied':'Could not copy');
+async function qr(u){
+  if(!window.qrcode)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)}).catch(()=>{});
+  if(!window.qrcode)return st('QR needs internet');
+  const q=qrcode(0,'M');q.addData(u);q.make();$('qrI').innerHTML=q.createSvgTag(6,0);$('qr').classList.add('on')}
+$('lkShowQ').onclick=()=>qr(showLink());$('lkGQ').onclick=()=>qr(searchLink());$('qrX').onclick=()=>$('qr').classList.remove('on');
+$('gTest').onclick=async()=>st(await PeekRelay.send(gTopic(S.room),'elephant','Hangman')?'Test sent':'Not sent');
+$('gNew').onclick=()=>{S.room=rid();save();st('New room. Copy the links again.')};
+$('injTest').onclick=async()=>{const v=lastWord||'test';$('injSt').textContent='Sending…';$('injSt').textContent=await inject(v.toLowerCase())?'Sent '+v:'Not sent'};
+$('bleBtn').onclick=bleConnect;$('bleTest').onclick=()=>bleOn()?bleShow('TIGER'):bleSt(AURA?'Connect first':'Only in Aura');
+
+/* get the word from a borrowed phone */
+let stop=null;
+function listen(){if(stop){stop();stop=null}if(S.lis&&S.top&&!SHOW&&!P)stop=PeekRelay.listen(S.top,t=>{lastPeek=t;const m=/^[A-Z]{3,12}$/.exec(t);if(m)lastWord=t;bleShow(t)},()=>{},0)}
+
+/* faint peek: hold the stick man */
+function faint(on){const f=$('faint');f.textContent=lastPeek;f.style.opacity=on?(+S.dim)/100:0}
+(function(){const m=$('man');let t=0;m.addEventListener('pointerdown',()=>{if(!S.hold||SHOW)return;t=setTimeout(()=>faint(true),600)});
+  ['pointerup','pointercancel','pointerleave'].forEach(n=>m.addEventListener(n,()=>{clearTimeout(t);faint(false)}))})();
+
+async function offline(){
+  const o=t=>{$('offSt').textContent=t};
+  if(!('serviceWorker'in navigator))return o('Not possible in this browser');
+  try{if(S.off&&!SHOW){await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;o('Ready')}
+    else{for(const r of await navigator.serviceWorker.getRegistrations())if(r.scope.endsWith('/hangman/'))await r.unregister();if('caches'in window)await caches.delete('hangman');o('Off')}}
+  catch(e){o('Could not save')}}
+
+sync();menu();
+if(!P){fromLink();if(!SHOW){listen();if(S.off)offline();if(!AURA)bleSt('Only in Aura');else if(S.bleAuto&&load().room)setTimeout(bleConnect,500)}}
+if(window.FVTVol&&!P)FVTVol.setup({page:'hangman',
+  actions:['last','word','send','out','clear'].map(id=>({id,label:ACT[id],run:()=>act(id)})).concat([{id:'menu',label:'Go to the menu',run:menu}]),
+  defaults:{up:'none',down:'none'}});
+</script>
+<script src="../hui.js"></script>
+<script>HUI.hold($('title'),1000,openSheet);</script>
+</body>
+</html>
