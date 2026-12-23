@@ -298,6 +298,9 @@ addEventListener('storage', e => { if (e.key === TK) emit('templates'); });
     /* book test: prints in the empty line of a book page. Empty line ends 30.9 mm from the top edge → baseline at 30.6 mm (test print 1 was 0.7 mm high at 29.9) */
     { key: 'booktest3', name: 'Booktest', tpl: { text: 'It\u2019s all about {prediction}.', font: 'Tinos', size: 34, ink: 0, mess: 0, lh: 1.1,
       align: 'left', bold: false, slant: false, mode: 'fixed', len: 61, px: 0, py: 0.47, baseMm: 30.6, fit: true } },
+    /* book test PAPER: the Cosmos prints the book page itself (Case-Book preface, public domain) with a blank line on the 30.6 mm reveal line, so the Booktest reveal lands in the gap */
+    { key: 'bookpaper1', name: 'Booktest Paper', tpl: { text: 'I fear that Mr. Sherlock\nHolmes may become like\none of those popular tenors\nwho, having outlived their\ntime, are still tempted to\n\nmake repeated farewell\nbows to their indulgent\naudiences. This must cease\nand he must go the way of\nall flesh, material or\nimaginary. One likes to\nthink that there is some\nfantastic limbo for the\nchildren of imagination,\nsome strange, impossible\nplace where the beaux of', font: 'Tinos', size: 34, ink: 0, mess: 0, lh: 1.1,
+      align: 'left', bold: false, slant: false, mode: 'fixed', len: 85, px: 0, py: 0.1, baseMm: 7.225 } },
   ];
   let ch = false;
   if (!done.booktest3) { const a = C.templates.all(), o = a.find(t => t.name === 'Booktest' && t.scope === 'cosmos' && (!t.tpl.baseMm || t.tpl.baseMm === 29.9));
