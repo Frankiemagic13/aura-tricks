@@ -182,6 +182,27 @@ body.home #home{display:block}
 #hMenu div{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;font-size:17px}
 #hMenu div+div{border-top:.5px solid rgba(127,127,127,.35)}
 #hMenu .red{color:#FF453A}
+/* ••• menu on a note, like iOS Notes: grows out of the button with a spring (motion as on the Calculator page) */
+#nmBg{position:fixed;inset:0;z-index:7;pointer-events:none}
+#nm{position:fixed;z-index:7;width:min(262px,calc(100vw - 32px));border-radius:30px;padding:10px 0;overflow:hidden;color:var(--label);
+  background:rgba(248,248,250,.88);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+  border:.5px solid var(--glassb);box-shadow:0 14px 44px rgba(0,0,0,.2);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  transform-origin:calc(100% - 26px) 22px;transform:scale(.2);opacity:0;pointer-events:none;transition:transform .24s cubic-bezier(.4,0,.6,1),opacity .2s}
+@media (prefers-color-scheme:dark){#nm{background:rgba(36,36,38,.88);box-shadow:0 14px 44px rgba(0,0,0,.6)}}
+#nm .nt{display:flex;padding:2px 10px 0}
+#nm .nt div{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 0;border-radius:16px;font-size:13px;line-height:16px}
+#nm .nr{display:flex;align-items:center;height:44px;padding:0 18px 0 20px;font-size:17px}
+#nm .nr svg{width:23px;height:23px;margin-right:14px;flex:none}#nm .nr .ch{width:13px;height:13px;margin:0 0 0 auto;opacity:.45}
+#nm .red{color:#FF3B30}@media (prefers-color-scheme:dark){#nm .red{color:#FF453A}}
+#nm .ns{height:.5px;background:rgba(127,127,127,.32);margin:8px 20px}
+#nm [data-a]{transform:translateY(calc(var(--i) * 9px));transition:transform .24s}
+#nm .dn{background:rgba(127,127,127,.2)}
+.nav .pill{transition:transform .24s,opacity .16s}
+body.nmopen #nmBg,body.nmhold #nmBg{pointer-events:auto}
+body.nmopen #nm{opacity:1;transform:none;pointer-events:auto;transition:transform .46s cubic-bezier(.3,1.42,.5,1),opacity .14s}
+body.nmopen #nm [data-a]{transform:none;transition:transform .5s cubic-bezier(.3,1.42,.5,1) calc(var(--i) * 16ms)}
+body.nmopen .nav .pill{opacity:0}
+@media (prefers-reduced-motion:reduce){#nm,body.nmopen #nm,#nm [data-a],body.nmopen #nm [data-a]{transform:none;transition:opacity .2s}}
 </style>
 </head>
 <body>
@@ -279,6 +300,17 @@ body.home #home{display:block}
 <div id="qtoast"></div>
 <div id="cglyph" aria-hidden="true"></div>
 <div id="acroHint"></div>
+<div id="nmBg"></div>
+<div id="nm" role="menu" aria-hidden="true">
+  <div class="nt"><div data-a="x" role="menuitem" style="--i:1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 9.500h8M8 14.500h8"/></svg><span>Scan</span></div><div data-a="pin" role="menuitem" style="--i:1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.500h6M10 3.500v6L7 13v1.500h10V13l-3-3.500v-6M12 14.500v6"/></svg><span>Pin</span></div><div data-a="x" role="menuitem" style="--i:1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5.500" y="10.500" width="13" height="10" rx="2.500"/><path d="M8.500 10.500V7.500a3.500 3.500 0 0 1 7 0v3"/></svg><span>Lock</span></div></div>
+  <div class="ns"></div>
+  <div class="nr" data-a="x" role="menuitem" style="--i:2"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg>Find in Note</div>
+  <div class="nr" data-a="x" role="menuitem" style="--i:3"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6.500A1.500 1.500 0 0 1 4.500 5H9l2 2.500h8.500A1.500 1.500 0 0 1 21 9v9a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 18Z"/></svg>Move Note</div>
+  <div class="nr" data-a="x" role="menuitem" style="--i:4"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="3.500" width="17" height="17" rx="2.500"/><path d="M3.500 9.200h17M3.500 14.800h17M9.200 3.500v17M14.800 3.500v17"/></svg>Lines &amp; Grids</div>
+  <div class="nr" data-a="x" role="menuitem" style="--i:5"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="4" width="17" height="10" rx="2"/><path d="M3.500 17.500h17M3.500 20.500h11"/></svg>Attachment View<svg class="ch" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 1.5 4.500 4.500L4 10.500"/></svg></div>
+  <div class="ns"></div>
+  <div class="nr red" data-a="del" role="menuitem" style="--i:6"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.500h16M9 6.500V4.500A1 1 0 0 1 10 3.500h4a1 1 0 0 1 1 1v2M6 6.500l.9 12.500a1.500 1.500 0 0 0 1.500 1.500h7.200a1.500 1.500 0 0 0 1.500-1.500L18 6.500M10 10.500v6M14 10.500v6"/></svg>Delete</div>
+</div>
 <div id="sheetBg"></div>
 <div id="sheet" data-hui='{"title":"Notes","v":"list","roll":"unroll","tabs":[{"n":"Peeks","i":"peek","s":["peeksmith","online","aura peer"]},{"n":"Predictions","i":"magic","s":["predictions","acrostic","drawings"]},{"n":"Inject","i":"inject","s":["send to inject","proximity"]},{"n":"Print","i":"print","s":["cosmos","sprocket"]},{"n":"API","i":"link","s":["notes api"]},{"n":"Experimental","i":"lab","s":["text recognition"]},{"n":"Tilt","i":"phone","s":["tilt"]},{"n":"Color match","i":"routine","s":["color match"]},{"n":"Main page","i":"look","s":["main page"]},{"n":"Help","i":"help","x":true},{"n":"Kill","i":"power","s":["kill switch"],"x":true}]}'>
   <div class="grab"></div>
@@ -578,11 +610,12 @@ body.home #home{display:block}
 <div class="lbl">Main page</div>
   <div class="grp">
     <div class="r">Start on<select id="hmStart"><option value="note">New note</option><option value="home">Main page</option></select></div>
+    <div class="r">••• button<select id="nmOn"><option value="1">Real iOS menu</option><option value="0">No menu</option></select></div>
     <div class="r"><button class="sbtn" id="hmFill" style="width:auto;text-align:left">Fill with random notes</button></div>
     <div class="r"><button class="sbtn" id="hmClear" style="width:auto;text-align:left;color:#FF453A">Delete all saved notes</button><span id="hmN" style="color:rgba(235,235,245,.6)"></span></div>
   </div>
-  <div class="snote">The Back button (top left of a note) opens the main page. It shows all notes on this phone, like the iOS Notes app. Tap a note to open it. Hold a note to pin or delete it. The compose button makes a new note. Type in Search to find a note. Tap the <b>magnifying glass</b> to open these settings. A note with no text is not kept. Notes stay only on this phone. <b>Fill with random notes</b>: adds about 25 everyday notes (groceries, passwords, ideas, lists…) with random dates over the last year, and one pinned note. Each tap makes a new random set and replaces the last random set; your own notes stay. The random notes are normal notes: tap one to open and change it, hold it to pin or delete it. A random note you change stays when you tap Fill again.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v77</div>
+  <div class="snote"><b>••• button</b>: a tap opens a menu like the real Notes app. Pin and Delete work. The other rows only close the menu. After Delete, Fake lock can still show the deleted text. To turn the menu off on a spectator phone, add <b>menu=0</b> to its link.<br>The Back button (top left of a note) opens the main page. It shows all notes on this phone, like the iOS Notes app. Tap a note to open it. Hold a note to pin or delete it. The compose button makes a new note. Type in Search to find a note. Tap the <b>magnifying glass</b> to open these settings. A note with no text is not kept. Notes stay only on this phone. <b>Fill with random notes</b>: adds about 25 everyday notes (groceries, passwords, ideas, lists…) with random dates over the last year, and one pinned note. Each tap makes a new random set and replaces the last random set; your own notes stay. The random notes are normal notes: tap one to open and change it, hold it to pin or delete it. A random note you change stays when you tap Fill again.</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v78</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -602,7 +635,7 @@ body.home #home{display:block}
     <div><span class="g" data-g="#kClip"></span><span><b>Paperclip</b> (bottom bar and keyboard bar): double tap = swap Spectator ↔ Magician (both devices)</span></div>
     <div><span class="g" data-g="#kTable"></span><span><b>Table</b> (keyboard bar): double tap = mirror on/off (both devices; on = this phone becomes the Magician)</span></div>
     <div><span class="g" data-g="#share"></span><span><b>Share</b>: hold 1 s = these settings</span></div>
-    <div><span class="g" data-g="#more"></span><span><b>•••</b>: hold 1 s = clear the note (the date does the same)</span></div>
+    <div><span class="g" data-g="#more"></span><span><b>•••</b>: tap = iOS menu (Pin, Delete) · hold 1 s = clear the note (the date does the same)</span></div>
     <div><span class="g" data-g="#typeBtn"></span><span><b>Checklist</b> (bottom bar and keyboard bar): double tap = start the Acrostic. This phone becomes the Magician, and the mirror goes off.</span></div>
     <div><span class="g" data-g="#penBtn"></span><span><b>Markup</b>: draw (drawings go to the PeekSmith)</span></div>
     <div><span class="g" data-g="#compose"></span><span><b>New note</b>: keeps this note in the list and starts a new one</span></div>
@@ -2365,6 +2398,29 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
   H('hMag').addEventListener('mousedown',e=>e.preventDefault());
   H('hMic').addEventListener('click',()=>H('hQ').focus());
   /* top buttons: Back (Folders) and ••• have no function, like an empty folder view */
+  /* ••• on a note: tap = the iOS menu (hold 1 s = clear the note, as before) */
+  {const B=document.body,mb=H('more'),nm=H('nm'),bg=H('nmBg');let downAt=0;
+    if(Q.has('menu'))P.moreMenu=Q.get('menu')!=='0';
+    const pinIt=()=>{saveCur();const n=list.find(x=>x.id===cur);if(n){n.pin=!n.pin;save()}};
+    /* the last text goes out as a peek first; Fake lock keeps the deleted text */
+    const delIt=()=>{now();const i=list.findIndex(x=>x.id===cur);if(i>=0){list.splice(i,1);save()}
+      try{clearDrawing()}catch(e){}note.textContent='';note.blur();cur=nid();stamp();window.cmActive=false;
+      last='';lastBle='';bleOnScreen='';try{iSent=''}catch(e){}newNote();showHome()};
+    const open=()=>{const q=mb.closest('.pill').getBoundingClientRect(),n=list.find(x=>x.id===cur);
+      nm.querySelector('[data-a=pin] span').textContent=n&&n.pin?'Unpin':'Pin';
+      nm.style.top=q.top+'px';nm.style.right=Math.max(16,innerWidth-q.right)+'px';B.classList.add('nmopen');nm.setAttribute('aria-hidden','false')};
+    const shut=()=>{if(!B.classList.contains('nmopen'))return;B.classList.remove('nmopen');B.classList.add('nmhold');nm.setAttribute('aria-hidden','true');
+      setTimeout(()=>B.classList.remove('nmhold'),380)};   // block the late click
+    [mb,nm,bg].forEach(x=>x.addEventListener('mousedown',e=>e.preventDefault()));   // the keyboard stays open
+    mb.addEventListener('pointerdown',()=>{downAt=Date.now()});
+    mb.addEventListener('click',()=>{if(P.moreMenu===false||Date.now()-downAt>500)return;open()});
+    bg.addEventListener('click',shut);
+    const undn=()=>nm.querySelectorAll('.dn').forEach(x=>x.classList.remove('dn'));
+    nm.addEventListener('pointerdown',e=>{const w=e.target.closest('[data-a]');if(w)w.classList.add('dn')});
+    ['pointerup','pointercancel','pointerleave'].forEach(v=>nm.addEventListener(v,undn));
+    nm.addEventListener('click',e=>{const w=e.target.closest('[data-a]');if(!w||!B.classList.contains('nmopen'))return;shut();
+      if(w.dataset.a==='pin')pinIt();else if(w.dataset.a==='del')delIt()});
+    const o=H('nmOn');if(o){o.value=P.moreMenu===false?'0':'1';o.onchange=()=>{P.moreMenu=o.value==='1';saveP()}}}
   ['hBack','hMore'].forEach(id=>H(id).addEventListener('click',()=>{}));
 
   /* settings: Start on + Delete all */
