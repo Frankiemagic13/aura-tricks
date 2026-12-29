@@ -295,18 +295,20 @@ addEventListener('storage', e => { if (e.key === TK) emit('templates'); });
   const SK = 'fvtCosmosSeed';
   let done = {}; try { done = JSON.parse(localStorage.getItem(SK) || '{}'); } catch(e){}
   const SEEDS = [
-    /* book test: prints in the empty line of a book page. Empty line ends 30.9 mm from the top edge → baseline at 30.6 mm (test print 1 was 0.7 mm high at 29.9) */
-    { key: 'booktest3', name: 'Booktest', tpl: { text: 'It\u2019s all about {prediction}.', font: 'Tinos', size: 34, ink: 0, mess: 0, lh: 1.1,
-      align: 'left', bold: false, slant: false, mode: 'fixed', len: 61, px: 0, py: 0.47, baseMm: 30.6, fit: true } },
-    /* book test PAPER: the Cosmos prints the book page itself (Case-Book preface, public domain) with a blank line on the 30.6 mm reveal line, so the Booktest reveal lands in the gap */
-    { key: 'bookpaper2', name: 'Booktest Paper', tpl: { text: 'those popular tenors who, having outlived their time, are still tempted to make repeated farewell bows to their indulgent audiences.\n\nThis must cease and he must go the way of all flesh, material or imaginary. One likes to think that there is some fantastic limbo for the children of imagination, some strange, impossible place where the beaux of Fielding may still make love to the belles of Richardson.', font: 'Tinos', size: 34, ink: 0, mess: 0, lh: 1.1,
-      align: 'left', bold: false, slant: false, mode: 'fixed', len: 85, px: 0, py: 0.1, baseMm: 7.225 } },
+    /* book test: prints in the empty line of the Cosmos book page. Load it as in the Cosmos book test video: empty line face down, roller bar directly
+       below "popular tenors". The empty line is 30.6 mm from the cut edge, and 6.4 mm of paper is already past the roller → baseline 24.2 mm. */
+    { key: 'booktest4', name: 'Booktest', tpl: { text: 'It\u2019s all about {prediction}.', font: 'Tinos', size: 34, ink: 0, mess: 0, lh: 1.1,
+      align: 'left', bold: false, slant: false, mode: 'fixed', len: 61, px: 0, py: 0.37, baseMm: 24.2, fit: true } },
+    /* book test PAPER: the Cosmos prints the book page itself (Case-Book preface). Words are cut at both sides, as on a torn page.
+       4 lines, the empty line at 24.2 mm (same as Booktest), then 12 lines. Load this one with the edge level with the roller. */
+    { key: 'bookpaper3', name: 'Booktest Paper', tpl: { text: 'y\u2019s worldlings continue to\nhaps in some humble corn\non may for a time find a pl\nh some even less astute co\n\ner has been a long one\u2014th\ntlemen who approach me\nading of their boyhood do\nem to expect. One is not a\ndled so unkindly. As a mat\nebut in A Study in Scarlet\nklets which appeared betw\nat \u201cA Scandal in Bohemia,\nes of short stories, appeare\nazine. The public seemed\nired more, so that from tha\nago, they have been produ', font: 'Tinos', size: 34, ink: 0, mess: 0, lh: 1.1,
+      align: 'left', bold: false, slant: false, mode: 'fixed', len: 85, px: 0, py: 0.1, baseMm: 5.7 } },
   ];
   let ch = false;
-  if (!done.booktest3) { const a = C.templates.all(), o = a.find(t => t.name === 'Booktest' && t.scope === 'cosmos' && (!t.tpl.baseMm || t.tpl.baseMm === 29.9));
+  if (!done.booktest4) { const a = C.templates.all(), o = a.find(t => t.name === 'Booktest' && t.scope === 'cosmos' && (!t.tpl.baseMm || t.tpl.baseMm === 29.9 || t.tpl.baseMm === 30.6));
     if (o) C.templates.update(o.id, { tpl: SEEDS[0].tpl }); }
-  if (!done.bookpaper2) { const o = C.templates.all().find(t => t.name === 'Booktest Paper' && t.scope === 'cosmos' && /^(those popular tenors|I fear that Mr\. Sherlock)/.test(t.tpl.text || ''));
-    const sp = SEEDS.find(x => x.key === 'bookpaper2'); if (o && sp) C.templates.update(o.id, { tpl: sp.tpl }); }
+  if (!done.bookpaper3) { const o = C.templates.all().find(t => t.name === 'Booktest Paper' && t.scope === 'cosmos' && /^(those popular tenors|I fear that Mr\. Sherlock)/.test(t.tpl.text || ''));
+    const sp = SEEDS.find(x => x.key === 'bookpaper3'); if (o && sp) C.templates.update(o.id, { tpl: sp.tpl }); }
   SEEDS.forEach(x => { if (done[x.key]) return;
     if (!C.templates.all().some(t => t.name.toLowerCase() === x.name.toLowerCase())) C.templates.add(x.name, 'cosmos', x.tpl);
     done[x.key] = 1; ch = true; });

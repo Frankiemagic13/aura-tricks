@@ -113,7 +113,7 @@ select{-webkit-appearance:none;appearance:none}
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>Cosmos<small style="font-size:12px;font-weight:500;opacity:.45;margin-left:6px">v18</small></h1>
+    <h1>Cosmos<small style="font-size:12px;font-weight:500;opacity:.45;margin-left:6px">v19</small></h1>
     <div class="row" style="gap:2px">
       <button class="ib" id="bRoutines" aria-label="Routines"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="9" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="5" rx="1.5"/><rect x="3" y="15" width="7.5" height="6" rx="1.5"/><rect x="13.5" y="11" width="7.5" height="10" rx="1.5"/></svg></button>
       <button class="ib" id="bSettings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -239,6 +239,7 @@ select{-webkit-appearance:none;appearance:none}
     </div></div>
 
     <div class="sec"><button class="sh">Help <i>⌄</i></button><div class="sb"><div class="note">
+      <p><b>Book test.</b> Cut the book page at the line that does not match. Tear the 2 sides below the first lines. Put the side with the empty line face down. The roller bar must be directly below "popular tenors". Choose <b>Booktest</b> and print. For a page from the <b>Booktest Paper</b> template, put the top edge level with the roller.</p>
       <p><b>1.</b> Tap the <b>Cosmos</b> pill to connect the printer. The PeekSmith connects by itself (Settings → PeekSmith).</p>
       <p><b>2.</b> Type the text. Tap <b>{ } Prediction</b> to put the prediction at the cursor. Tap <b>{ } Notes</b> to put what is written on the Notes page (it prints from the Notes page). Tap it again for <b>{notes 2}</b>, <b>{notes 3}</b>…: with 2 or more, the print waits until the spectator has written that many entries, then {notes} is the 1st entry, {notes 2} the 2nd… With only {notes}, it prints the full note.</p>
       <p><b>3.</b> Paper length: <b>Fixed</b> keeps the paper at one length (61 mm is the usual slip). <b>Auto</b> makes the paper as long as the text.</p>
@@ -256,7 +257,8 @@ select{-webkit-appearance:none;appearance:none}
 <div class="toast" id="toast"></div>
 
 <script src="https://magicsplitter.fr/aura_peeksmith/aura-peeksmith.js"></script>
-<script src="../cosmos.js?v=2026122401"></script>
+<script src="../cosmos.js?v=2026122801"></script>
+<script src="../lotto.js?v=10"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -667,6 +669,21 @@ syncAll();
 if (C.hasAura()) log('Aura Browser Bluetooth ready'); else if (C.hasWeb()) log('Web Bluetooth ready'); else log('No Bluetooth in this browser (use Aura or Chrome)');
 draw(); document.fonts.ready.then(() => draw());
 setTimeout(() => draw(), 1200);
+
+/* ---------- the lottery ticket is the default template ---------- */
+if (window.FVLotto) FVLotto.ready.then(() => {
+  const rec = FVLotto.template(); if (!rec) return;
+  if (!localStorage.getItem('fvtCosmosLottoDef')) {          // one time: change to the lottery ticket
+    const old = curId && C.templates.get(curId); let keep = old ? old.id : '';
+    const had = localStorage.getItem('fvtCosmosCur');
+    if (had && (!old || JSON.stringify(C.tpl(old.tpl)) !== JSON.stringify(C.tpl(T)))) keep = C.templates.add('Setup before lottery', 'cosmos', T).id;   // do not lose an unsaved setup
+    /* Notes follows the current Cosmos setup when no template is chosen there: keep it on the setup it had */
+    if (keep && keep !== rec.id) { const n = loadJSON('fvtCosmosPanel_notes', {}) || {}; if (!n.tpl) { n.tpl = keep; saveJSON('fvtCosmosPanel_notes', n); } }
+    try { localStorage.setItem('fvtCosmosLottoDef', '1'); } catch(e){}
+    loadRoutine(rec.id);
+  } else if (!curId && !localStorage.getItem('fvtCosmosCur')) loadRoutine(rec.id);
+  else if (curId === rec.id && T.lottoFit !== rec.tpl.lottoFit) loadRoutine(rec.id);   // the ticket layout was updated
+}).catch(e => log('lottery: ' + e.message));
 </script>
 </body>
 </html>

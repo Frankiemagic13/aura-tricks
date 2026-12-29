@@ -1,4 +1,4 @@
-/* lotto.js — Powerball ticket for the Cosmos printer · Frankie Valle Tech · v9 (numbers + Powerball only; small QP marks are optional)
+/* lotto.js — Powerball ticket for the Cosmos printer · Frankie Valle Tech · v10 (numbers + Powerball only; small QP marks are optional)
    Load AFTER cosmos.js. Used by the Calculator page (calculator/).
 
    - Each number the spectator ADDS = one ticket number. Numbers 1–5 = white balls
@@ -56,7 +56,7 @@
     return S.side ? s.replace(/ /g, BLANK).split('').join('\n') : s;
   }
   const practice = () => String(S.try || '').split(/[^\d]+/).filter(Boolean);
-  C.addTag('lotto', 'Lottery numbers', () => line());
+  C.addTag('lotto', 'Lottery numbers', () => line() || line(practice()));   // no spectator numbers yet: the practice numbers
 
   /* ---- alignment (sideways) ----
      Measured on the blank CA ticket photo: paper edge to edge = 1129 px; the "A" is 47 px tall,
