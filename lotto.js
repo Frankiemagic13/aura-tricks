@@ -1,4 +1,4 @@
-/* lotto.js — Powerball ticket for the Cosmos printer · Frankie Valle Tech · v6 (numbers + Powerball only; small QP marks are optional)
+/* lotto.js — Powerball ticket for the Cosmos printer · Frankie Valle Tech · v7 (numbers + Powerball only; small QP marks are optional)
    Load AFTER cosmos.js. Used by the Calculator page (calculator/).
 
    - Each number the spectator ADDS = one ticket number. Numbers 1–5 = white balls
@@ -73,15 +73,19 @@
     const mid = Math.max(0, Math.min(1, 0.5 + 2 * 8 / Math.max(1, H - bh)));   // centered, then 2 mm to the right: clears the "A"
     return { size, len: +(+S.tw || 80).toFixed(1), py: +py.toFixed(4), mid: +mid.toFixed(4) };
   }
+  /* Row height on the ticket (across the head), for the fold in the Cosmos demo video: fold directly below "QUICK PICK",
+     fold against the left side. Test print 28 Dec: the row was 20.5 mm below the "A", so it moves 20.5 mm up (+x = up on the ticket). */
+  const ROW_UP = 20.5 * 8 / 345;   // 345 = free dots across the head (384 - text block)
+  const up = px => +Math.max(0, Math.min(1, px + ROW_UP)).toFixed(4);
   /* ---- shared template ---- */
   function make() {
     const fam = famOf(S.side ? FONTS.side[0] : FONTS.straight[0]);
     const fit = sideFit(line([8, 15, 23, 42, 61, 11]).split('\n').length);
     return {
-      lotto: TPL_VER, lottoSide: !!S.side, lottoFit: S.side ? [S.tw, S.qp, S.pbCol, S.sep, 'd'].join('|') : '',
+      lotto: TPL_VER, lottoSide: !!S.side, lottoFit: S.side ? [S.tw, S.qp, S.pbCol, S.sep, 'e'].join('|') : '',
       text: '{lotto}', sample: line(practice()) || line([8, 15, 23, 42, 61, 11]),
       font: fam || 'Kalam', size: S.side ? fit.size : 21, lh: 1, ink: 0, mess: 0, bold: false, slant: false,
-      align: 'center', mode: 'fixed', len: S.side ? fit.len : 65, px: 0.5, py: S.side ? fit.mid : 0.45,
+      align: 'center', mode: 'fixed', len: S.side ? fit.len : 65, lottoRow: 2, px: S.side ? up(0.5) : 0.5, py: S.side ? fit.mid : 0.45,
       dens: 2, feed: -1, flip: !!S.flip, mirror: false, source: 'inject', fallback: ''
     };
   }
@@ -94,7 +98,7 @@
     }
     if (rec && rec.tpl.lotto === TPL_VER && !!rec.tpl.lottoSide === !!S.side && (rec.tpl.lottoFit || '') === want.lottoFit) {   // only the font changed: keep your position
       rec.tpl.font = want.font; rec.tpl.flip = !!S.flip; C.templates.update(rec.id, { tpl: rec.tpl }); return C.templates.get(rec.id); }
-    if (rec) { if (rec.tpl.lottoSide === want.lottoSide && rec.tpl.px != null) want.px = rec.tpl.px;   // keep your across-the-head position
+    if (rec) { if (rec.tpl.lottoSide === want.lottoSide && rec.tpl.px != null) want.px = (S.side && !rec.tpl.lottoRow) ? up(rec.tpl.px) : rec.tpl.px;   // keep your across-the-head position
       C.templates.update(rec.id, { tpl: want }); return C.templates.get(rec.id); }
     return C.templates.add(TPL_NAME, 'calculator', want);
   }
