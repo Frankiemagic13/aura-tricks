@@ -619,11 +619,12 @@ body.nmopen .nav .pill{opacity:0}
   <div class="grp">
     <div class="r">Start on<select id="hmStart"><option value="note">New note</option><option value="home">Main page</option></select></div>
     <div class="r">••• button<select id="nmOn"><option value="1">Real iOS menu</option><option value="0">No menu</option></select></div>
+    <div class="r">••• double tap<select id="nmDbl"><option value="1">Next Cosmos template</option><option value="0">Off</option></select></div>
     <div class="r"><button class="sbtn" id="hmFill" style="width:auto;text-align:left">Fill with random notes</button></div>
     <div class="r"><button class="sbtn" id="hmClear" style="width:auto;text-align:left;color:#FF453A">Delete all saved notes</button><span id="hmN" style="color:rgba(235,235,245,.6)"></span></div>
   </div>
   <div class="snote"><b>••• button</b>: a tap opens a menu like the real Notes app. Pin and Delete work. The other rows only close the menu. After Delete, Fake lock can still show the deleted text. To turn the menu off on a spectator phone, add <b>menu=0</b> to its link.<br>The Back button (top left of a note) opens the main page. It shows all notes on this phone, like the iOS Notes app. Tap a note to open it. Hold a note to pin or delete it. The compose button makes a new note. Type in Search to find a note. Tap the <b>magnifying glass</b> to open these settings. A note with no text is not kept. Notes stay only on this phone. <b>Fill with random notes</b>: adds about 25 everyday notes (groceries, passwords, ideas, lists…) with random dates over the last year, and one pinned note. Each tap makes a new random set and replaces the last random set; your own notes stay. The random notes are normal notes: tap one to open and change it, hold it to pin or delete it. A random note you change stays when you tap Fill again.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v85</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v86</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -643,7 +644,7 @@ body.nmopen .nav .pill{opacity:0}
     <div><span class="g" data-g="#kClip"></span><span><b>Paperclip</b> (bottom bar and keyboard bar): double tap = swap Spectator ↔ Magician (both devices)</span></div>
     <div><span class="g" data-g="#kTable"></span><span><b>Table</b> (keyboard bar): double tap = mirror on/off (both devices; on = this phone becomes the Magician)</span></div>
     <div><span class="g" data-g="#share"></span><span><b>Share</b>: hold 1 s = these settings</span></div>
-    <div><span class="g" data-g="#more"></span><span><b>•••</b>: tap = iOS menu (Pin, Delete) · hold 1 s = clear the note (the date does the same)</span></div>
+    <div><span class="g" data-g="#more"></span><span><b>•••</b>: tap = iOS menu (Pin, Delete) · double tap = next Cosmos template (also on the main page) · hold 1 s = clear the note (the date does the same)</span></div>
     <div><span class="g" data-g="#typeBtn"></span><span><b>Checklist</b> (bottom bar and keyboard bar): double tap = start the Acrostic. This phone becomes the Magician, and the mirror goes off.</span></div>
     <div><span class="g" data-g="#penBtn"></span><span><b>Markup</b>: draw (drawings go to the PeekSmith)</span></div>
     <div><span class="g" data-g="#compose"></span><span><b>New note</b>: keeps this note in the list and starts a new one</span></div>
@@ -2406,9 +2407,9 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
   H('hMag').addEventListener('click',e=>{e.preventDefault();H('hQ').blur();try{openSheet()}catch(x){}});
   H('hMag').addEventListener('mousedown',e=>e.preventDefault());
   H('hMic').addEventListener('click',()=>H('hQ').focus());
-  /* top buttons: Back (Folders) and ••• have no function, like an empty folder view */
+  /* top buttons: Back (Folders) has no function; ••• has only the double tap (next Cosmos template) */
   /* ••• on a note: tap = the iOS menu (hold 1 s = clear the note, as before) */
-  {const B=document.body,mb=H('more'),nm=H('nm'),bg=H('nmBg');let downAt=0;
+  {const B=document.body,mb=H('more'),nm=H('nm'),bg=H('nmBg');let downAt=0,noOpen=0;
     if(Q.has('menu'))P.moreMenu=Q.get('menu')!=='0';
     const pinIt=()=>{saveCur();const n=list.find(x=>x.id===cur);if(n){n.pin=!n.pin;save()}};
     /* the last text goes out as a peek first; Fake lock keeps the deleted text */
@@ -2422,8 +2423,24 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
       setTimeout(()=>B.classList.remove('nmhold'),380)};   // block the late click
     [mb,nm,bg].forEach(x=>x.addEventListener('mousedown',e=>e.preventDefault()));   // the keyboard stays open
     mb.addEventListener('pointerdown',()=>{downAt=Date.now()});
-    mb.addEventListener('click',()=>{if(P.moreMenu===false||Date.now()-downAt>500)return;open()});
+    mb.addEventListener('click',()=>{if(P.moreMenu===false||Date.now()-downAt>500||Date.now()<noOpen)return;open()});
     bg.addEventListener('click',shut);
+    /* double tap ••• (on a note or on the main page) = next Cosmos template. The first tap opens the menu at once, so the second
+       tap lands on the menu: the taps are counted by their place on the screen, not by the element. */
+    {let t0=0,b0=null;
+      document.addEventListener('pointerdown',e=>{
+        const b=e.target.closest&&(e.target.closest('#hMore')||(e.target.closest('#more,#nm,#nmBg')&&mb));
+        if(!b||P.moreDbl===false){t0=0;return}
+        const q=b.getBoundingClientRect(),m=8;
+        if(e.clientX<q.left-m||e.clientX>q.right+m||e.clientY<q.top-m||e.clientY>q.bottom+m){t0=0;return}
+        const t=Date.now();
+        if(b===b0&&t-t0<400){t0=0;noOpen=t+500;shut();e.stopPropagation();nextTpl()}else{t0=t;b0=b}},true)}
+    function nextTpl(){const sel=H('czTpl');if(!sel||!window.czPanel)return;
+      const o=[...sel.options].filter(x=>x.value!=='_new'&&!x.disabled);if(!o.length)return;
+      const n=o[(o.findIndex(x=>x.value===sel.value)+1)%o.length];
+      sel.value=n.value;sel.dispatchEvent(new Event('change',{bubbles:true}));
+      qtoast(n.textContent);qbuzz();try{bleShow(n.textContent)}catch(e){}}
+    {const d=H('nmDbl');if(d){d.value=P.moreDbl===false?'0':'1';d.onchange=()=>{P.moreDbl=d.value==='1';saveP()}}}
     const undn=()=>nm.querySelectorAll('.dn').forEach(x=>x.classList.remove('dn'));
     nm.addEventListener('pointerdown',e=>{const w=e.target.closest('[data-a]');if(w)w.classList.add('dn')});
     ['pointerup','pointercancel','pointerleave'].forEach(v=>nm.addEventListener(v,undn));
