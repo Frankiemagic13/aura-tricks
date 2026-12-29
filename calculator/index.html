@@ -391,6 +391,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
     <div class="r">Flip (turn 180°)<label><input type="checkbox" id="ltFlip" style="width:auto;transform:scale(1.3)"></label></div>
     <div class="r">Stay on after =<label><input type="checkbox" id="ltKeep" style="width:auto;transform:scale(1.3)"></label></div>
     <div class="r">Ticket width (mm)<input id="ltW" inputmode="decimal" placeholder="80"></div>
+    <div class="r">Date after "Fri"<input id="ltDate" type="date" style="color-scheme:dark"></div>
     <div class="r">Practice numbers<input id="ltTry" inputmode="numeric" placeholder="8 11 28 35 39 15"></div>
     <div class="r" style="display:block;padding:4px 18px"><canvas id="ltPrev"></canvas></div>
     <div class="r"><button class="sbtn" id="ltTest" style="width:auto;text-align:left">Test print</button></div>
@@ -535,7 +536,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
     <div class="note">Enable the motion sensor here before the show. iOS shows a permission message one time.</div>
   </div>
   <div id="remBox"><div class="note">Remainder: the page calculates the last number that makes the force total. Settings are in the Remainder tab. Hold <b>×</b> for 1 second to turn it on or off.</div></div>
-  <div class="note" style="text-align:center;margin-top:14px">Calculator v92</div>
+  <div class="note" style="text-align:center;margin-top:14px">Calculator v93</div>
   <div class="lbl">Remainder force</div>
   <div class="grp">
     <div class="r">Remainder force on<label><input type="checkbox" id="remOn" style="width:auto;transform:scale(1.3)"></label></div>
@@ -619,7 +620,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
 
 <script src="https://magicsplitter.fr/aura_peeksmith/aura-peeksmith.js"></script>
 <script src="../cosmos.js?v=2026122401"></script>
-<script src="../lotto.js?v=8"></script>
+<script src="../lotto.js?v=9"></script>
 <script src="../relay.js"></script>
 <script src="../notes-api.js?v=6" data-ch="calc" data-title="Calculator"></script>
 <script>
@@ -1369,7 +1370,7 @@ function pxInit(){
       setInterval(()=>{for(const k of ['near','isNear','covered','isCovered','state']){
         try{if(k in P&&typeof P[k]!=='function'){const v=pxRead(P[k]);if(v!==null)pxChange(v)}}catch(e){}}},250)}
     let caps='';try{caps=pxShort(typeof A.capabilities==='function'?A.capabilities():A.capabilities)}catch(e){}
-    pxBase='Calculator v92. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
+    pxBase='Calculator v93. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
       (A.proximity?pxKeys(A.proximity).map(k=>{let t;try{t=typeof A.proximity[k]}catch(e){t='?'}return k+(t==='function'?'()':'='+pxShort(A.proximity[k]))}).join(', '):'—')+
       '. Capabilities: '+caps+'.';
     pxShowDbg();if(S.px)pxStart()}
@@ -2078,7 +2079,7 @@ addEventListener('fvtperm',e=>{if(e.detail.name!=='motion')return;const ok=e.det
   const ltPeek=list=>{const a=list.map(x=>String(Math.abs(Math.trunc(+x))).padStart(2,'0'));const w=a.slice(0,5);if(LT&&LT.S.sort)w.sort((x,y)=>x-y);return 'Lotto '+w.join(' ')+(a[5]?' · '+a[5]:'')};
   function ltPreview(){const cv=$('ltPrev');if(!cv||!LT)return;
     LT.preview(cv).then(r=>{if(!r)return;const w=LT.S.side?120:200,h=r.h*w/Cosmos.W;cv.style.width=w+'px';cv.style.height=h+'px';cv.style.background='#f7f6f1';cv.style.borderRadius='2px';cv.style.margin='8px auto';cv.style.display='block'}).catch(()=>{})}
-  function ltSync(){if(!LT)return;$('ltOn').checked=!!S.lt.on;$('ltKeep').checked=!!S.lt.keep;$('ltSide').checked=!!LT.S.side;$('ltSort').checked=!!LT.S.sort;$('ltFlip').checked=!!LT.S.flip;$('ltQp').checked=!!LT.S.qp;$('ltTry').value=LT.S.try||'';$('ltW').value=LT.S.tw||'';ltPreview()}
+  function ltSync(){if(!LT)return;$('ltOn').checked=!!S.lt.on;$('ltKeep').checked=!!S.lt.keep;$('ltSide').checked=!!LT.S.side;$('ltSort').checked=!!LT.S.sort;$('ltFlip').checked=!!LT.S.flip;$('ltQp').checked=!!LT.S.qp;$('ltTry').value=LT.S.try||'';$('ltW').value=LT.S.tw||'';$('ltDate').value=LT.S.date||'';ltPreview()}
   window.ltSet=function(on,quiet){S.lt.on=!!on;saveS();try{$('ltOn').checked=S.lt.on}catch(e){}
     if(!quiet){try{buzz()}catch(e){}toast(on?'Lotto on':'Lotto off');msSay(on?'Lotto on':'Lotto off')}};
   /* the numbers: the numbers of the last equation, else the numbers typed now */
@@ -2103,6 +2104,7 @@ addEventListener('fvtperm',e=>{if(e.detail.name!=='motion')return;const ok=e.det
   $('ltQp').onchange=e=>{LT.set({qp:e.target.checked});ltPreview()};
   $('ltFlip').onchange=e=>{LT.set({flip:e.target.checked});LT.ready.then(ltPreview)};
   $('ltW').onchange=e=>{const v=parseFloat(e.target.value);if(v>=40&&v<=120){LT.set({tw:v});LT.ready.then(ltPreview)}else e.target.value=LT.S.tw};
+  $('ltDate').onchange=e=>{LT.S.date=e.target.value;LT.save();ltPreview()};   // empty = no date
   $('ltTry').oninput=e=>{LT.S.try=e.target.value;LT.save();ltPreview()};
   $('ltTest').onclick=()=>{if(!Cosmos.connected){Cosmos.connect();return}ltPrint(LT.practice())};
   Cosmos.on('fonts',ltSync);ltSync();
