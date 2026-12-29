@@ -219,7 +219,8 @@ C.render = (t0, word, k = 1) => {
   const txt = C.fill(t, word ?? t.sample), maxW = W - PAD*2 - ink*2;
   /* fit: one line only — a long prediction makes the font smaller (book test: the line must stay in the gap) */
   if (t.fit) { const one = String(txt).replace(/\s*\n\s*/g, ' '); const w0 = m.measureText(one).width * 1.04 + size * 0.2;
-    if (w0 > maxW) { size = Math.max(8 * k, size * maxW / w0); m.font = fontStr(size); } }
+    const fw = t.fitMm > 0 ? Math.min(maxW, +t.fitMm * 8 * k) : maxW;   // fitMm: the sentence stays this narrow (narrow strip)
+    if (w0 > fw) { size = Math.max(8 * k, size * fw / w0); m.font = fontStr(size); } }
   const lines = t.fit ? [String(txt).replace(/\s*\n\s*/g, ' ')] : wrapLines(m, txt, maxW);
   const R = rng(t.seed), lineH = Math.round(size * lh), top = Math.round(size * 0.25), bot = Math.round(size * 0.35);
   const L = lines.map(ln => {
@@ -317,8 +318,8 @@ addEventListener('storage', e => { if (e.key === TK) emit('templates'); });
   const SEEDS = [
     /* book test: prints in the empty line of the Cosmos book page. Load it as in the Cosmos book test video: empty line face down, roller bar directly
        below "popular tenors". The empty line is 30.6 mm from the cut edge, and 6.4 mm of paper is already past the roller → baseline 24.2 mm. */
-    { key: 'booktest6', name: 'Booktest', tpl: { text: 'It\u2019s all about {prediction}.', font: 'Tinos', size: 34, ink: 0.5, mess: 0, lh: 1.1,
-      align: 'center', bold: false, slant: false, mode: 'fixed', len: 61, px: 0.5, py: 0.37, baseMm: 24.2, fit: true, smart: true,
+    { key: 'booktest7', name: 'Booktest', tpl: { text: 'It\u2019s all about {prediction}.', font: 'Tinos', size: 34, ink: 0.5, mess: 0, lh: 1.1,
+      align: 'center', bold: false, slant: false, mode: 'fixed', len: 61, px: 0.5, py: 0.37, baseMm: 24.2, fit: true, fitMm: 43, smart: true,
       pre: 'stage which they have vacated. ', post: ' His career has already' } },
     /* book test PAPER: the Cosmos prints the book page itself (Case-Book preface). Words are cut at both sides, as on a torn page.
        4 lines, the empty line at 24.2 mm (same as Booktest), then 12 lines. Load this one with the edge level with the roller. */
@@ -326,9 +327,9 @@ addEventListener('storage', e => { if (e.key === TK) emit('templates'); });
       align: 'left', bold: false, slant: false, mode: 'fixed', len: 85, px: 0, py: 0.1, baseMm: 5.7 } },
   ];
   let ch = false;
-  if (!done.booktest6) { const o = C.templates.all().find(t => t.name === 'Booktest' && t.scope === 'cosmos');
+  if (!done.booktest7) { const o = C.templates.all().find(t => t.name === 'Booktest' && t.scope === 'cosmos');
     if (o) { const b = SEEDS[0].tpl, old = !o.tpl.baseMm || o.tpl.baseMm === 29.9 || o.tpl.baseMm === 30.6;
-      const tpl = old ? b : Object.assign({}, o.tpl, { align: b.align, px: b.px, ink: b.ink, pre: b.pre, post: b.post, smart: true });   /* 28 Dec: centered and darker; your own text stays */
+      const tpl = old ? b : Object.assign({}, o.tpl, { align: b.align, px: b.px, ink: b.ink, pre: b.pre, post: b.post, smart: true, fitMm: b.fitMm });   /* 28 Dec: centered and darker; your own text stays */
       C.templates.update(o.id, { tpl });
       try { if (JSON.parse(localStorage.getItem('fvtCosmosCurId') || 'null') === o.id) localStorage.setItem('fvtCosmosCur', JSON.stringify(C.tpl(tpl))); } catch(e){} } }   /* the Cosmos page keeps a copy of the chosen template */
   if (!done.bookpaper3) { const o = C.templates.all().find(t => t.name === 'Booktest Paper' && t.scope === 'cosmos' && /^(those popular tenors|I fear that Mr\. Sherlock)/.test(t.tpl.text || ''));
