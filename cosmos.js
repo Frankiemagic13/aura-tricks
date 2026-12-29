@@ -245,6 +245,14 @@ C.render = (t0, word, k = 1) => {
       cx += l.adv[k] + l.fx[k].x;
     });
   });
+  /* one-line templates: book words before and after the sentence, up to the edges of the print area (no empty space) */
+  if (t.fit && (t.pre || t.post) && L.length) {
+    const by = y + top + size * 0.82, x0 = x + ink + 2 + (t.align === 'left' ? 0 : t.align === 'right' ? (bw - ink*2 - 4 - L[0].total) : (bw - ink*2 - 4 - L[0].total) / 2);
+    g.save(); g.font = fontStr(size); if (ink > 0) g.lineWidth = ink;
+    [[t.pre, 'right', x0], [t.post, 'left', x0 + L[0].total]].forEach(([s, al, px]) => { if (!s) return; g.textAlign = al;
+      if (ink > 0) g.strokeText(s, px, by); g.fillText(s, px, by); });
+    g.restore();
+  }
   const src = g.getImageData(0, 0, W, H).data;
   let rows = new Uint8Array(H * BPR);
   for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) {
@@ -297,16 +305,20 @@ addEventListener('storage', e => { if (e.key === TK) emit('templates'); });
   const SEEDS = [
     /* book test: prints in the empty line of the Cosmos book page. Load it as in the Cosmos book test video: empty line face down, roller bar directly
        below "popular tenors". The empty line is 30.6 mm from the cut edge, and 6.4 mm of paper is already past the roller → baseline 24.2 mm. */
-    { key: 'booktest4', name: 'Booktest', tpl: { text: 'It\u2019s all about {prediction}.', font: 'Tinos', size: 34, ink: 0, mess: 0, lh: 1.1,
-      align: 'left', bold: false, slant: false, mode: 'fixed', len: 61, px: 0, py: 0.37, baseMm: 24.2, fit: true } },
+    { key: 'booktest5', name: 'Booktest', tpl: { text: 'It\u2019s all about {prediction}.', font: 'Tinos', size: 34, ink: 0.5, mess: 0, lh: 1.1,
+      align: 'center', bold: false, slant: false, mode: 'fixed', len: 61, px: 0.5, py: 0.37, baseMm: 24.2, fit: true,
+      pre: 'stage which they have vacated. ', post: ' His career has already' } },
     /* book test PAPER: the Cosmos prints the book page itself (Case-Book preface). Words are cut at both sides, as on a torn page.
        4 lines, the empty line at 24.2 mm (same as Booktest), then 12 lines. Load this one with the edge level with the roller. */
     { key: 'bookpaper3', name: 'Booktest Paper', tpl: { text: 'y\u2019s worldlings continue to\nhaps in some humble corn\non may for a time find a pl\nh some even less astute co\n\ner has been a long one\u2014th\ntlemen who approach me\nading of their boyhood do\nem to expect. One is not a\ndled so unkindly. As a mat\nebut in A Study in Scarlet\nklets which appeared betw\nat \u201cA Scandal in Bohemia,\nes of short stories, appeare\nazine. The public seemed\nired more, so that from tha\nago, they have been produ', font: 'Tinos', size: 34, ink: 0, mess: 0, lh: 1.1,
       align: 'left', bold: false, slant: false, mode: 'fixed', len: 85, px: 0, py: 0.1, baseMm: 5.7 } },
   ];
   let ch = false;
-  if (!done.booktest4) { const a = C.templates.all(), o = a.find(t => t.name === 'Booktest' && t.scope === 'cosmos' && (!t.tpl.baseMm || t.tpl.baseMm === 29.9 || t.tpl.baseMm === 30.6));
-    if (o) C.templates.update(o.id, { tpl: SEEDS[0].tpl }); }
+  if (!done.booktest5) { const o = C.templates.all().find(t => t.name === 'Booktest' && t.scope === 'cosmos');
+    if (o) { const b = SEEDS[0].tpl, old = !o.tpl.baseMm || o.tpl.baseMm === 29.9 || o.tpl.baseMm === 30.6;
+      const tpl = old ? b : Object.assign({}, o.tpl, { align: b.align, px: b.px, ink: b.ink, pre: b.pre, post: b.post });   /* 28 Dec: centered and darker; your own text stays */
+      C.templates.update(o.id, { tpl });
+      try { if (JSON.parse(localStorage.getItem('fvtCosmosCurId') || 'null') === o.id) localStorage.setItem('fvtCosmosCur', JSON.stringify(C.tpl(tpl))); } catch(e){} } }   /* the Cosmos page keeps a copy of the chosen template */
   if (!done.bookpaper3) { const o = C.templates.all().find(t => t.name === 'Booktest Paper' && t.scope === 'cosmos' && /^(those popular tenors|I fear that Mr\. Sherlock)/.test(t.tpl.text || ''));
     const sp = SEEDS.find(x => x.key === 'bookpaper3'); if (o && sp) C.templates.update(o.id, { tpl: sp.tpl }); }
   SEEDS.forEach(x => { if (done[x.key]) return;
