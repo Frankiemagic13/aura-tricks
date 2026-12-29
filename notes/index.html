@@ -197,6 +197,18 @@ body.home #home{display:block}
 #nm .ns{height:.5px;background:rgba(127,127,127,.32);margin:8px 20px}
 #nm [data-a]{transform:translateY(calc(var(--i) * 9px));transition:transform .24s}
 #nm .dn{background:rgba(127,127,127,.2)}
+#tplBg{position:fixed;inset:0;z-index:9;pointer-events:none}
+#tplM{position:fixed;z-index:9;width:min(290px,calc(100vw - 32px));border-radius:30px;padding:10px 0;overflow-y:auto;scrollbar-width:none;color:var(--label);
+  background:rgba(248,248,250,.88);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:.5px solid var(--glassb);box-shadow:0 14px 44px rgba(0,0,0,.2);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transform-origin:calc(100% - 26px) 22px;transform:scale(.2);opacity:0;pointer-events:none;transition:transform .24s cubic-bezier(.4,0,.6,1),opacity .2s}
+@media (prefers-color-scheme:dark){#tplM{background:rgba(36,36,38,.88);box-shadow:0 14px 44px rgba(0,0,0,.6)}}
+#tplM::-webkit-scrollbar{display:none}
+#tplM .tr{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 20px 4px 16px;font-size:17px}#tplM .tr:active{background:rgba(127,127,127,.2)}
+#tplM .tr span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#tplM .ck{width:18px;height:18px;flex:none;visibility:hidden}#tplM .on .ck{visibility:visible}#tplM .lo{width:11px;height:13px;flex:none;opacity:.45}
+body.tphold #tplBg{pointer-events:auto}
+body.tpopen #tplM{opacity:1;transform:none;pointer-events:auto;transition:transform .46s cubic-bezier(.3,1.42,.5,1),opacity .14s}
+#more,#hMore{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .nav .pill{transition:transform .24s,opacity .16s}
 body.nmopen #nmBg,body.nmhold #nmBg{pointer-events:auto}
 body.nmopen #nm{opacity:1;transform:none;pointer-events:auto;transition:transform .46s cubic-bezier(.3,1.42,.5,1),opacity .14s}
@@ -300,6 +312,8 @@ body.nmopen .nav .pill{opacity:0}
 <div id="qtoast"></div>
 <div id="cglyph" aria-hidden="true"></div>
 <div id="acroHint"></div>
+<div id="tplBg"></div>
+<div id="tplM" role="menu" aria-hidden="true"></div>
 <div id="nmBg"></div>
 <div id="nm" role="menu" aria-hidden="true">
   <div class="nt"><div data-a="x" role="menuitem" style="--i:1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 9.500h8M8 14.500h8"/></svg><span>Scan</span></div><div data-a="pin" role="menuitem" style="--i:1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.500h6M10 3.500v6L7 13v1.500h10V13l-3-3.500v-6M12 14.500v6"/></svg><span>Pin</span></div><div data-a="x" role="menuitem" style="--i:1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5.500" y="10.500" width="13" height="10" rx="2.500"/><path d="M8.500 10.500V7.500a3.500 3.500 0 0 1 7 0v3"/></svg><span>Lock</span></div></div>
@@ -560,7 +574,7 @@ body.nmopen .nav .pill{opacity:0}
     <div class="r">Covered now<span id="pxNow" class="dim">—</span></div>
   </div>
   <div class="snote" id="pxDbg">The sensor starts by itself. Cover the top of the screen: "Covered now" must change to Yes. The text goes to Inject one time; clearing the note makes it ready again.</div>
-  <div class="snote">Hold the share button for 1 second to open this menu. Hold the ••• button or the date for 1 second to clear the note.</div>
+  <div class="snote">Hold the share button for 1 second to open this menu. Hold the date for 1 second to clear the note.</div>
   <div class="lbl">Text recognition (camera test)</div>
   <div class="grp">
     <div class="r">Camera<select id="ocCam"><option value="user">Front</option><option value="environment">Back</option></select></div>
@@ -619,12 +633,12 @@ body.nmopen .nav .pill{opacity:0}
   <div class="grp">
     <div class="r">Start on<select id="hmStart"><option value="note">New note</option><option value="home">Main page</option></select></div>
     <div class="r">••• button<select id="nmOn"><option value="1">Real iOS menu</option><option value="0">No menu</option></select></div>
-    <div class="r">••• double tap<select id="nmDbl"><option value="1">Next Cosmos template</option><option value="0">Off</option></select></div>
+    <div class="r">••• hold<select id="nmHold"><option value="tpl">Cosmos template list</option><option value="clear">Clear the note</option></select></div>
     <div class="r"><button class="sbtn" id="hmFill" style="width:auto;text-align:left">Fill with random notes</button></div>
     <div class="r"><button class="sbtn" id="hmClear" style="width:auto;text-align:left;color:#FF453A">Delete all saved notes</button><span id="hmN" style="color:rgba(235,235,245,.6)"></span></div>
   </div>
   <div class="snote"><b>••• button</b>: a tap opens a menu like the real Notes app. Pin and Delete work. The other rows only close the menu. After Delete, Fake lock can still show the deleted text. To turn the menu off on a spectator phone, add <b>menu=0</b> to its link.<br>The Back button (top left of a note) opens the main page. It shows all notes on this phone, like the iOS Notes app. Tap a note to open it. Hold a note to pin or delete it. The compose button makes a new note. Type in Search to find a note. Tap the <b>magnifying glass</b> to open these settings. A note with no text is not kept. Notes stay only on this phone. <b>Fill with random notes</b>: adds about 25 everyday notes (groceries, passwords, ideas, lists…) with random dates over the last year, and one pinned note. Each tap makes a new random set and replaces the last random set; your own notes stay. The random notes are normal notes: tap one to open and change it, hold it to pin or delete it. A random note you change stays when you tap Fill again.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v87</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v88</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -633,7 +647,7 @@ body.nmopen .nav .pill{opacity:0}
   <h4>Text recognition (experimental)</h4>
   <p>Experimental tab: choose the camera (front or back) and tap <b>Test</b>. Hold the word in the yellow box. After 1.5 s the page reads it and shows the best word and all the text. Tap <b>Stop camera</b> when you are done (closing the settings stops it too).</p>
   <h4>Open and close</h4>
-  <p>Hold the <b>share</b> button for 1 second to open these settings. On the main page, tap the <b>magnifying glass</b>. Hold <b>•••</b> (or the date) for 1 second to clear the note.</p>
+  <p>Hold the <b>share</b> button for 1 second to open these settings. On the main page, tap the <b>magnifying glass</b>. Hold the <b>date</b> for 1 second to clear the note. Hold <b>•••</b> to choose a Cosmos template.</p>
   <h4>Notes API</h4>
   <p>API tab: other apps can get what the spectator typed. Tap <b>Copy URL</b> and paste it in the other app (Value: <b>text</b>, Method: <b>GET</b>). <b>Reset key</b> makes a new URL; the old one stops at once. <b>Clear saved note</b> after a show.</p>
   <h4>Peeks</h4>
@@ -644,7 +658,8 @@ body.nmopen .nav .pill{opacity:0}
     <div><span class="g" data-g="#kClip"></span><span><b>Paperclip</b> (bottom bar and keyboard bar): double tap = swap Spectator ↔ Magician (both devices)</span></div>
     <div><span class="g" data-g="#kTable"></span><span><b>Table</b> (keyboard bar): double tap = mirror on/off (both devices; on = this phone becomes the Magician)</span></div>
     <div><span class="g" data-g="#share"></span><span><b>Share</b>: hold 1 s = these settings</span></div>
-    <div><span class="g" data-g="#more"></span><span><b>•••</b>: tap = iOS menu (Pin, Delete) · double tap = next Cosmos template (also on the main page) · hold 1 s = clear the note (the date does the same)</span></div>
+    <div><span class="g" data-g="#more"></span><span><b>•••</b>: tap = iOS menu (Pin, Delete) · hold = list of the Cosmos templates (also on the main page)</span></div>
+    <div><span class="g"></span><span><b>Date</b> (top of the note): hold 1 s = clear the note</span></div>
     <div><span class="g" data-g="#typeBtn"></span><span><b>Checklist</b> (bottom bar and keyboard bar): double tap = start the Acrostic. This phone becomes the Magician, and the mirror goes off.</span></div>
     <div><span class="g" data-g="#penBtn"></span><span><b>Markup</b>: draw (drawings go to the PeekSmith)</span></div>
     <div><span class="g" data-g="#compose"></span><span><b>New note</b>: keeps this note in the list and starts a new one</span></div>
@@ -747,9 +762,9 @@ function placeEnd(){const r=document.createRange();r.selectNodeContents(note);r.
 // paste as plain text
 note.addEventListener('paste',e=>{e.preventDefault();const s=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,s)});
 
-/* ---------- secret: hold the ••• button for 1 s = clear the note ---------- */
+/* ---------- secret: hold the date for 1 s = clear the note (••• too, if the setting "••• hold" is Clear the note) ---------- */
 ['more','date'].forEach(function(id){const el=document.getElementById(id);let tm=null;
-  const go=()=>{tm=setTimeout(()=>{note.textContent='';last='';lastBle='';bleOnScreen='';try{clearDrawing()}catch(e){}try{iSent='';newNote()}catch(e){}setTimeout(()=>{try{FakeLock.forget()}catch(e){}},0)},1000)},stop=()=>clearTimeout(tm);
+  const go=()=>{if(id==='more'&&P.moreHold!=='clear')return;tm=setTimeout(()=>{note.textContent='';last='';lastBle='';bleOnScreen='';try{clearDrawing()}catch(e){}try{iSent='';newNote()}catch(e){}setTimeout(()=>{try{FakeLock.forget()}catch(e){}},0)},1000)},stop=()=>clearTimeout(tm);
   el.addEventListener('touchstart',go,{passive:true});el.addEventListener('touchend',stop);el.addEventListener('touchmove',stop,{passive:true});
   el.addEventListener('mousedown',go);el.addEventListener('mouseup',stop)});
 
@@ -2407,8 +2422,8 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
   H('hMag').addEventListener('click',e=>{e.preventDefault();H('hQ').blur();try{openSheet()}catch(x){}});
   H('hMag').addEventListener('mousedown',e=>e.preventDefault());
   H('hMic').addEventListener('click',()=>H('hQ').focus());
-  /* top buttons: Back (Folders) has no function; ••• has only the double tap (next Cosmos template) */
-  /* ••• on a note: tap = the iOS menu (hold 1 s = clear the note, as before) */
+  /* top buttons: Back (Folders) has no function; ••• has only the hold (Cosmos template list) */
+  /* ••• on a note: tap = the iOS menu */
   {const B=document.body,mb=H('more'),nm=H('nm'),bg=H('nmBg');let downAt=0,noOpen=0;
     if(Q.has('menu'))P.moreMenu=Q.get('menu')!=='0';
     const pinIt=()=>{saveCur();const n=list.find(x=>x.id===cur);if(n){n.pin=!n.pin;save()}};
@@ -2425,22 +2440,33 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
     mb.addEventListener('pointerdown',()=>{downAt=Date.now()});
     mb.addEventListener('click',()=>{if(P.moreMenu===false||Date.now()-downAt>500||Date.now()<noOpen)return;open()});
     bg.addEventListener('click',shut);
-    /* double tap ••• (on a note or on the main page) = next Cosmos template. The first tap opens the menu at once, so the second
-       tap lands on the menu: the taps are counted by their place on the screen, not by the element. */
-    {let t0=0,b0=null;
-      document.addEventListener('pointerdown',e=>{
-        const b=e.target.closest&&(e.target.closest('#hMore')||(e.target.closest('#more,#nm,#nmBg')&&mb));
-        if(!b||P.moreDbl===false){t0=0;return}
-        const q=b.getBoundingClientRect(),m=8;
-        if(e.clientX<q.left-m||e.clientX>q.right+m||e.clientY<q.top-m||e.clientY>q.bottom+m){t0=0;return}
-        const t=Date.now();
-        if(b===b0&&t-t0<400){t0=0;noOpen=t+500;shut();e.stopPropagation();nextTpl()}else{t0=t;b0=b}},true)}
-    function nextTpl(){const sel=H('czTpl');if(!sel||!window.czPanel)return;
-      const o=[...sel.options].filter(x=>x.value!=='_new'&&x.value!=='_restore');if(!o.length)return;
-      const n=o[(o.findIndex(x=>x.value===sel.value)+1)%o.length];
-      sel.value=n.value;sel.dispatchEvent(new Event('change',{bubbles:true}));
-      qtoast(n.textContent);qbuzz();try{bleShow(n.textContent.replace(/^\S+ (?=.)/,m=>/^[★🔒]/u.test(m)?'':m))}catch(e){}}
-    {const d=H('nmDbl');if(d){d.value=P.moreDbl===false?'0':'1';d.onchange=()=>{P.moreDbl=d.value==='1';saveP()}}}
+    /* hold ••• (on a note or on the main page) = the list of Cosmos templates; tap one to select it */
+    {const tm=H('tplM'),tb=H('tplBg');let t=null,x0=0,y0=0,at=0,held=false;   /* held: the finger is still down from the hold */
+      const close=()=>{if(!B.classList.contains('tpopen'))return;B.classList.remove('tpopen');tm.setAttribute('aria-hidden','true');setTimeout(()=>B.classList.remove('tphold'),380)};
+      const show=b=>{const sel=H('czTpl');if(!sel||!window.czPanel)return;shut();held=true;noOpen=Infinity;tm.innerHTML='';
+        [...sel.options].filter(x=>x.value!=='_new'&&x.value!=='_restore').forEach(x=>{const r=document.createElement('div');r.className='tr'+(x.value===sel.value?' on':'');r.setAttribute('role','menuitem');
+          const lk=/^🔒 /u.test(x.textContent),n=x.textContent.replace(/^[★🔒] /u,'');
+          r.innerHTML='<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500 10 17.500 19 7"/></svg><span></span>'+(lk?'<svg class="lo" viewBox="0 0 12 14" fill="currentColor"><path d="M2.500 6V4a3.500 3.500 0 0 1 7 0v2h.300A1.700 1.700 0 0 1 11.500 7.700v4.600A1.700 1.700 0 0 1 9.800 14H2.200A1.700 1.700 0 0 1 .500 12.300V7.700A1.700 1.700 0 0 1 2.200 6Zm1.500 0h4V4a2 2 0 0 0-4 0Z"/></svg>':'');
+          r.querySelector('span').textContent=n;
+          r.pick=()=>{sel.value=x.value;sel.dispatchEvent(new Event('change',{bubbles:true}));qbuzz();try{bleShow(n)}catch(e){}
+            tm.querySelectorAll('.tr').forEach(y=>y.classList.toggle('on',y===r));setTimeout(close,160)};
+          r.onclick=()=>{if(!held&&Date.now()>=at)r.pick()};
+          tm.appendChild(r)});
+        const q=b.getBoundingClientRect();tm.style.top=q.top+'px';tm.style.right=Math.max(16,innerWidth-q.right)+'px';tm.style.maxHeight=Math.max(180,(window.visualViewport?visualViewport.height:innerHeight)-q.top-24)+'px';
+        tm.scrollTop=0;B.classList.add('tphold','tpopen');tm.setAttribute('aria-hidden','false');qbuzz();const o=tm.querySelector('.on');if(o&&o.offsetTop+o.offsetHeight>tm.clientHeight)tm.scrollTop=o.offsetTop-tm.clientHeight/2};
+      const stop=()=>{clearTimeout(t);t=null};
+      [mb,H('hMore')].forEach(b=>{
+        b.addEventListener('pointerdown',e=>{stop();if(P.moreHold==='clear'&&b===mb)return;x0=e.clientX;y0=e.clientY;t=setTimeout(()=>{t=null;show(b===mb?mb.closest('.pill'):b)},450)});
+        b.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-x0,e.clientY-y0)>12)stop()});
+        ['pointerup','pointercancel','pointerleave'].forEach(v=>b.addEventListener(v,stop));
+        b.addEventListener('contextmenu',e=>e.preventDefault())});
+      [tm,tb].forEach(x=>x.addEventListener('mousedown',e=>e.preventDefault()));   // the keyboard stays open
+      tb.addEventListener('click',()=>{if(!held&&Date.now()>=at)close()});
+      /* the release after the hold does not close the list; slide to a template and release = select it (like iOS) */
+      const lift=e=>{if(!held)return;held=false;at=noOpen=Date.now()+400;if(e.type!=='pointerup'||Math.hypot(e.clientX-x0,e.clientY-y0)<24)return;
+        const el=document.elementFromPoint(e.clientX,e.clientY),r=el&&el.closest('#tplM .tr');if(r)r.pick()};
+      ['pointerup','pointercancel'].forEach(v=>document.addEventListener(v,lift,true))}
+    {const d=H('nmHold');if(d){d.value=P.moreHold==='clear'?'clear':'tpl';d.onchange=()=>{P.moreHold=d.value;saveP()}}}
     const undn=()=>nm.querySelectorAll('.dn').forEach(x=>x.classList.remove('dn'));
     nm.addEventListener('pointerdown',e=>{const w=e.target.closest('[data-a]');if(w)w.classList.add('dn')});
     ['pointerup','pointercancel','pointerleave'].forEach(v=>nm.addEventListener(v,undn));
