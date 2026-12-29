@@ -389,7 +389,8 @@ async function askBattery(){
 C.readBattery = () => { if (!C.connected) return Promise.resolve(null); if (C.busy) return Promise.resolve(C.battery);
   const got = new Promise(r => { battWait = r; setTimeout(() => { if (battWait) { battWait = null; r(C.battery); } }, 2500); }); askBattery(); return got; };
 function onStatus(u8){
-  if (battAsk && Date.now() - battAsk < 3000 && u8.length === 2 && u8[1] <= 100) { battAsk = 0; showBatt(u8[1]); log('battery ' + u8[1] + '%'); return; }
+  /* battery reply = 2 bytes: status, percent. Not a battery reply: FF nn (error bits: paper, cover, heat, low battery) and 'OK' (4F 4B = print done, was read as 75%) */
+  if (battAsk && Date.now() - battAsk < 3000 && u8.length === 2 && u8[1] <= 100 && u8[0] !== 0xFF && !(u8[0] === 0x4F && u8[1] === 0x4B)) { battAsk = 0; showBatt(u8[1]); log('battery ' + u8[1] + '%'); return; }
   if (!(u8.length === 1 && u8[0] === 0 && !C.busy)) log('FF01 ← ' + hex(u8));
   if (doneWaiter && (u8.includes(0xAA) || String.fromCharCode(...u8).includes('OK'))) { const w = doneWaiter; doneWaiter = null; w(true); }
 }
