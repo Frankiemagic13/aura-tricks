@@ -391,7 +391,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
     <div class="r">Flip (turn 180°)<label><input type="checkbox" id="ltFlip" style="width:auto;transform:scale(1.3)"></label></div>
     <div class="r">Stay on after =<label><input type="checkbox" id="ltKeep" style="width:auto;transform:scale(1.3)"></label></div>
     <div class="r">Ticket width (mm)<input id="ltW" inputmode="decimal" placeholder="80"></div>
-    <div class="r">Practice numbers<input id="ltTry" inputmode="numeric" placeholder="8 15 23 42 61 11"></div>
+    <div class="r">Practice numbers<input id="ltTry" inputmode="numeric" placeholder="8 11 28 35 39 15"></div>
     <div class="r" style="display:block;padding:4px 18px"><canvas id="ltPrev"></canvas></div>
     <div class="r"><button class="sbtn" id="ltTest" style="width:auto;text-align:left">Test print</button></div>
   </div>
@@ -535,7 +535,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
     <div class="note">Enable the motion sensor here before the show. iOS shows a permission message one time.</div>
   </div>
   <div id="remBox"><div class="note">Remainder: the page calculates the last number that makes the force total. Settings are in the Remainder tab. Hold <b>×</b> for 1 second to turn it on or off.</div></div>
-  <div class="note" style="text-align:center;margin-top:14px">Calculator v91</div>
+  <div class="note" style="text-align:center;margin-top:14px">Calculator v92</div>
   <div class="lbl">Remainder force</div>
   <div class="grp">
     <div class="r">Remainder force on<label><input type="checkbox" id="remOn" style="width:auto;transform:scale(1.3)"></label></div>
@@ -619,7 +619,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
 
 <script src="https://magicsplitter.fr/aura_peeksmith/aura-peeksmith.js"></script>
 <script src="../cosmos.js?v=2026122401"></script>
-<script src="../lotto.js?v=7"></script>
+<script src="../lotto.js?v=8"></script>
 <script src="../relay.js"></script>
 <script src="../notes-api.js?v=6" data-ch="calc" data-title="Calculator"></script>
 <script>
@@ -1369,7 +1369,7 @@ function pxInit(){
       setInterval(()=>{for(const k of ['near','isNear','covered','isCovered','state']){
         try{if(k in P&&typeof P[k]!=='function'){const v=pxRead(P[k]);if(v!==null)pxChange(v)}}catch(e){}}},250)}
     let caps='';try{caps=pxShort(typeof A.capabilities==='function'?A.capabilities():A.capabilities)}catch(e){}
-    pxBase='Calculator v91. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
+    pxBase='Calculator v92. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
       (A.proximity?pxKeys(A.proximity).map(k=>{let t;try{t=typeof A.proximity[k]}catch(e){t='?'}return k+(t==='function'?'()':'='+pxShort(A.proximity[k]))}).join(', '):'—')+
       '. Capabilities: '+caps+'.';
     pxShowDbg();if(S.px)pxStart()}
