@@ -131,6 +131,17 @@ function wrapLines(ctx, text, maxW){
   });
   return out;
 }
+/* Booktest: a sentence that fits the word (booktest-words.js, offline). Off, or not loaded yet = the text of the template. */
+C.BT_TEXT = 'It\u2019s all about {prediction}.';
+C.btSmart = () => C.shared('btSmart', true) !== false;
+(() => { const me = document.currentScript, base = me ? me.src.replace(/[^/]*$/, '') : '../';
+  const add = (f, next) => { const e = document.createElement('script'); e.src = base + f; e.onload = next; e.onerror = () => {}; document.head.appendChild(e); };
+  const go = () => setTimeout(() => add('lib/compromise.js?v=14.22.1', () => add('booktest-words.js?v=1', () => emit('templates'))), 900);
+  if (document.readyState === 'complete') go(); else addEventListener('load', go); })();
+/* setting + try box: the pages have <input id="btSmart">, <input id="btWord">, <div id="btOut"> */
+C.btPanel = () => { const a = document.getElementById('btSmart'), w = document.getElementById('btWord'), o = document.getElementById('btOut'); if (!a) return;
+  const f = () => { const v = (w.value || 'elephant').trim(); o.textContent = C.btSmart() && window.FVBooktest ? FVBooktest.sentence(v) : C.BT_TEXT.replace('{prediction}', v); };
+  a.checked = C.btSmart(); a.onchange = () => { C.setShared('btSmart', a.checked); f(); emit('templates'); }; w.oninput = f; C.on('templates', f); f(); };
 C.applyCase = (w, c) => { w = String(w ?? ''); if (c === 'upper') return w.toUpperCase(); if (c === 'lower') return w.toLowerCase();
   if (c === 'title') return w.toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()); return w; };
 /* more placeholders: a page adds one with Cosmos.addTag('notes', 'Notes', () => text). In the template it is {notes}.
@@ -182,6 +193,7 @@ C.fill = (t, word) => {
     }
     return s;
   }
+  if (t.smart && String(word ?? '').trim() && C.btSmart() && window.FVBooktest && t.text === C.BT_TEXT) { const x = FVBooktest.sentence(word); if (x) return x; }   /* Booktest: a sentence that fits the word */
   let s = String(t.text || '').split('{prediction}').join(C.applyCase(word, t.caseT));
   s = s.split('{inject}').join(printing ? C.applyCase(C.injWord, t.caseT) : (C.injWord || 'Inject word'));
   if (notesVals) s = s.replace(NOTES_RE, (m, d) => notesVals[(d ? +d : 1) - 1] ?? '');
@@ -305,8 +317,8 @@ addEventListener('storage', e => { if (e.key === TK) emit('templates'); });
   const SEEDS = [
     /* book test: prints in the empty line of the Cosmos book page. Load it as in the Cosmos book test video: empty line face down, roller bar directly
        below "popular tenors". The empty line is 30.6 mm from the cut edge, and 6.4 mm of paper is already past the roller → baseline 24.2 mm. */
-    { key: 'booktest5', name: 'Booktest', tpl: { text: 'It\u2019s all about {prediction}.', font: 'Tinos', size: 34, ink: 0.5, mess: 0, lh: 1.1,
-      align: 'center', bold: false, slant: false, mode: 'fixed', len: 61, px: 0.5, py: 0.37, baseMm: 24.2, fit: true,
+    { key: 'booktest6', name: 'Booktest', tpl: { text: 'It\u2019s all about {prediction}.', font: 'Tinos', size: 34, ink: 0.5, mess: 0, lh: 1.1,
+      align: 'center', bold: false, slant: false, mode: 'fixed', len: 61, px: 0.5, py: 0.37, baseMm: 24.2, fit: true, smart: true,
       pre: 'stage which they have vacated. ', post: ' His career has already' } },
     /* book test PAPER: the Cosmos prints the book page itself (Case-Book preface). Words are cut at both sides, as on a torn page.
        4 lines, the empty line at 24.2 mm (same as Booktest), then 12 lines. Load this one with the edge level with the roller. */
@@ -314,9 +326,9 @@ addEventListener('storage', e => { if (e.key === TK) emit('templates'); });
       align: 'left', bold: false, slant: false, mode: 'fixed', len: 85, px: 0, py: 0.1, baseMm: 5.7 } },
   ];
   let ch = false;
-  if (!done.booktest5) { const o = C.templates.all().find(t => t.name === 'Booktest' && t.scope === 'cosmos');
+  if (!done.booktest6) { const o = C.templates.all().find(t => t.name === 'Booktest' && t.scope === 'cosmos');
     if (o) { const b = SEEDS[0].tpl, old = !o.tpl.baseMm || o.tpl.baseMm === 29.9 || o.tpl.baseMm === 30.6;
-      const tpl = old ? b : Object.assign({}, o.tpl, { align: b.align, px: b.px, ink: b.ink, pre: b.pre, post: b.post });   /* 28 Dec: centered and darker; your own text stays */
+      const tpl = old ? b : Object.assign({}, o.tpl, { align: b.align, px: b.px, ink: b.ink, pre: b.pre, post: b.post, smart: true });   /* 28 Dec: centered and darker; your own text stays */
       C.templates.update(o.id, { tpl });
       try { if (JSON.parse(localStorage.getItem('fvtCosmosCurId') || 'null') === o.id) localStorage.setItem('fvtCosmosCur', JSON.stringify(C.tpl(tpl))); } catch(e){} } }   /* the Cosmos page keeps a copy of the chosen template */
   if (!done.bookpaper3) { const o = C.templates.all().find(t => t.name === 'Booktest Paper' && t.scope === 'cosmos' && /^(those popular tenors|I fear that Mr\. Sherlock)/.test(t.tpl.text || ''));
