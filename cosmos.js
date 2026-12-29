@@ -306,10 +306,19 @@ C.templates = {
   list(page){ return this.all(); },
   get(id){ return this.all().find(x => x.id === id) || null; },
   add(name, scope, tpl){ const a = this.all(); const o = { id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2,5), name: String(name || 'Template').slice(0, 40), scope, tpl: C.tpl(tpl), ts: Date.now() }; a.push(o); this.saveAll(a); return o; },
-  update(id, patch){ const a = this.all(); const o = a.find(x => x.id === id); if (!o) return null; if (patch.name != null) o.name = String(patch.name).slice(0, 40); if (patch.tpl) o.tpl = C.tpl(patch.tpl); o.ts = Date.now(); this.saveAll(a); return o; },
-  remove(id){ this.saveAll(this.all().filter(x => x.id !== id)); },
+  /* locked templates (Powerball ticket, Booktest, Booktest Paper): no change, no rename, no delete. sys = the page code itself (new ticket layout, font repair). */
+  locked(id){ const o = typeof id === 'string' ? this.get(id) : id; return !!(o && o.lock); },
+  lock(id){ const a = this.all(), o = a.find(x => x.id === id); if (o && !o.lock) { o.lock = 1; this.saveAll(a); } },
+  update(id, patch, sys){ const a = this.all(); const o = a.find(x => x.id === id); if (!o || (o.lock && !sys)) return null; if (patch.name != null) o.name = String(patch.name).slice(0, 40); if (patch.tpl) o.tpl = C.tpl(patch.tpl); o.ts = Date.now();
+    /* the Cosmos page keeps a copy of the chosen template: change it too, so an edit on one page shows on all pages */
+    if (patch.tpl) try { if (JSON.parse(localStorage.getItem('fvtCosmosCurId') || 'null') === id) localStorage.setItem('fvtCosmosCur', JSON.stringify(o.tpl)); } catch(e){}
+    this.saveAll(a); return o; },
+  remove(id){ if (this.locked(id)) return false; try { if (JSON.parse(localStorage.getItem('fvtCosmosCurId') || 'null') === id) localStorage.setItem('fvtCosmosCurId', 'null'); } catch(e){}
+    this.saveAll(this.all().filter(x => x.id !== id)); return true; },
 };
+C.tplSame = (a, b) => { const f = o => { o = C.tpl(o); return JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]])); }; return f(a) === f(b); };
 addEventListener('storage', e => { if (e.key === TK) emit('templates'); });
+addEventListener('pageshow', e => { if (e.persisted) emit('templates'); });   /* back to a page that was kept in memory: show edits made on another page */
 
 /* ---------- Built-in templates: added one time (if you delete one, it does not come back) ---------- */
 (function seedTemplates(){
@@ -330,13 +339,15 @@ addEventListener('storage', e => { if (e.key === TK) emit('templates'); });
   if (!done.booktest7) { const o = C.templates.all().find(t => t.name === 'Booktest' && t.scope === 'cosmos');
     if (o) { const b = SEEDS[0].tpl, old = !o.tpl.baseMm || o.tpl.baseMm === 29.9 || o.tpl.baseMm === 30.6;
       const tpl = old ? b : Object.assign({}, o.tpl, { align: b.align, px: b.px, ink: b.ink, pre: b.pre, post: b.post, smart: true, fitMm: b.fitMm });   /* 28 Dec: centered and darker; your own text stays */
-      C.templates.update(o.id, { tpl });
+      C.templates.update(o.id, { tpl }, true);
       try { if (JSON.parse(localStorage.getItem('fvtCosmosCurId') || 'null') === o.id) localStorage.setItem('fvtCosmosCur', JSON.stringify(C.tpl(tpl))); } catch(e){} } }   /* the Cosmos page keeps a copy of the chosen template */
   if (!done.bookpaper3) { const o = C.templates.all().find(t => t.name === 'Booktest Paper' && t.scope === 'cosmos' && /^(those popular tenors|I fear that Mr\. Sherlock)/.test(t.tpl.text || ''));
-    const sp = SEEDS.find(x => x.key === 'bookpaper3'); if (o && sp) C.templates.update(o.id, { tpl: sp.tpl }); }
+    const sp = SEEDS.find(x => x.key === 'bookpaper3'); if (o && sp) C.templates.update(o.id, { tpl: sp.tpl }, true); }
   SEEDS.forEach(x => { if (done[x.key]) return;
     if (!C.templates.all().some(t => t.name.toLowerCase() === x.name.toLowerCase())) C.templates.add(x.name, 'cosmos', x.tpl);
     done[x.key] = 1; ch = true; });
+  if (ch || !done.lock1) { const all = C.templates.all(), pick = [t => t.name === 'Booktest' && t.scope === 'cosmos', t => t.name === 'Booktest Paper' && t.scope === 'cosmos', t => t.name === 'Powerball ticket' && t.tpl && t.tpl.lotto];
+    pick.forEach(f => { const o = all.find(f); if (o) C.templates.lock(o.id); }); done.lock1 = 1; ch = true; }
   if (ch) try { localStorage.setItem(SK, JSON.stringify(done)); } catch(e){}
 })();
 
@@ -785,15 +796,24 @@ C.panel = function(opts){
   S = Object.assign({ tpl: '', src: '', waitNew: false, eq: false, acro: false,
     ed: { name: '', text: 'You will think of\nthe {prediction}', font: 'Kalam', size: 52, ink: 0, len: 61, pos: 'c' } }, S);
   if (!S.srcV) { if (S.src === 'inject') S.src = ''; S.srcV = 1; }   /* '' = use the template's own source */
-  const presets = opts.presets || [];
+  /* the page's own ready-made templates (Acrostic, Days since birth…): your changes are kept in one shared place; "deleted" = hidden, and can come back */
+  const PK = 'fvtCosmosPresets', orig = opts.presets || [];
+  const pst = () => { let o = {}; try { o = JSON.parse(localStorage.getItem(PK) || '{}') || {}; } catch(e){} return { ov: o.ov || {}, hid: o.hid || [] }; };
+  const pstSave = o => { try { localStorage.setItem(PK, JSON.stringify(o)); } catch(e){} emit('templates'); };
+  const preset = id => { const x = orig.find(p => p.id === id); return x ? Object.assign({ pre: true }, x, pst().ov[id] || {}) : null; };
+  const shown = () => { const h = pst().hid; return orig.filter(x => !h.includes(x.id)).map(x => preset(x.id)); };
+  const RESTORE = '_restore';
+  /* the saved record of an id: a shared template or a ready-made one */
+  const recOf = id => id && id !== '_new' ? (C.templates.get(id) || preset(id)) : null;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
   C.loadFonts();
   if (!$('czTpl')) return null;
   const cur = () => { try { return C.tpl(JSON.parse(localStorage.getItem('fvtCosmosCur') || 'null')); } catch(e){ return C.tpl(); } };
   const NEW = '_new';
-  const chosen = () => { if (S.tpl === NEW || C.templates.get(S.tpl)) return edTpl(); if (!S.tpl) return cur(); const pr = presets.find(x => x.id === S.tpl); return pr ? C.tpl(pr.tpl) : cur(); };
+  let edId = null;   /* the template that is in the editor now */
+  const chosen = () => { if (draft && S.tpl === edId) return edTpl(); if (S.tpl === NEW) return edTpl(); const o = recOf(S.tpl); return o ? C.tpl(o.tpl) : cur(); };
   /* '{prediction} from' changes the source of your templates, not of the page presets (the Acrostic preset always uses the acrostic) */
-  const withSrc = t => Object.assign({}, t, { source: (!presets.some(x => x.id === S.tpl) && C.sources[S.src]) ? S.src : (C.sources[t.source] ? t.source : 'inject') });
+  const withSrc = t => Object.assign({}, t, { source: (!preset(S.tpl) && C.sources[S.src]) ? S.src : (C.sources[t.source] ? t.source : 'inject') });
   function status(){ $('czSt').textContent = C.connected ? ('Connected' + (C.battery != null ? ' · ' + C.battery + '%' : '')) : C.scanning ? 'Searching…' : (C.lastError ? 'Not connected – ' + C.lastError : 'Not connected'); $('czCon').textContent = C.connected ? 'Disconnect' : 'Connect Cosmos'; }
   C.on('change', status); C.on('scan', status); C.on('status', t => { if (!C.connected) return; if (/Print|Wait|Sent/.test(t)) $('czSt').textContent = t; });
   $('czCon').onclick = () => C.connected ? C.disconnect() : C.connect();
@@ -801,11 +821,11 @@ C.panel = function(opts){
   function preview(cv, t, word){ C.fontsReady(t).then(() => { const r = C.render(Object.assign({}, t, { flip: false, mirror: false }), word); C.paint(cv, r);
     const w = 150, h = r.h * w / C.W; cv.style.width = (h > 190 ? w * 190 / h : w) + 'px'; cv.style.height = Math.min(190, h) + 'px'; cv.style.background = '#f7f6f1'; cv.style.borderRadius = '2px'; cv.style.margin = '8px auto'; cv.style.display = 'block'; }); }
   /* One section: pick a template, change it, save it. "+ New template" makes a new one.
-     Built-in ones (Cosmos page current setup, page presets) print but do not change here. */
+     Locked ones (Powerball, Booktest) and the current setup of the Cosmos page print but do not change here. */
   let draft = null, posChanged = false;
   const fs = $('czFont');
   const edRows = () => document.querySelectorAll('#sheet .czEd, .czEd');
-  const base = () => { const o = S.tpl !== NEW && C.templates.get(S.tpl); return o ? C.tpl(o.tpl) : C.tpl({ px: 0.5, py: 0.5, yAuto: 24 }); };
+  const base = () => { const o = recOf(S.tpl); return o ? C.tpl(o.tpl) : C.tpl({ px: 0.5, py: 0.5, yAuto: 24 }); };
   const edTpl = () => { const d = draft || S.ed, t = base();
     Object.assign(t, { text: d.text, font: d.font, size: +d.size, ink: +(d.ink || 0), mode: d.len === 'auto' ? 'auto' : 'fixed', len: d.len === 'auto' ? (t.len || 61) : +d.len });
     if (S.tpl === NEW || posChanged) { delete t.baseMm; t.px = 0.5; t.py = d.pos === 't' ? 0.08 : d.pos === 'b' ? 0.92 : 0.5; }
@@ -818,9 +838,10 @@ C.panel = function(opts){
   fillFonts();
   function showPrev(){ const t = chosen(); preview($('czPrev'), t, t.sample || 'Cosmos System'); }
   function loadEditor(){
-    const o = S.tpl !== NEW && C.templates.get(S.tpl), can = S.tpl === NEW || !!o;
+    const o = recOf(S.tpl), lk = !!(o && o.lock), can = S.tpl === NEW || (!!o && !lk); edId = S.tpl;
     edRows().forEach(r => { r.style.display = can ? '' : 'none'; });
     $('czLockRow').style.display = can ? 'none' : '';
+    { const m = $('czLockRow').querySelector('span'); if (m) m.textContent = lk ? '🔒 Locked. You can print this template, but you cannot change or delete it.' : 'This is the setup that is open on the Cosmos page. Change it there, or choose a template.'; }
     posChanged = false;
     if (can) {
       draft = o ? edFrom(o) : Object.assign({}, S.ed, { name: '' });
@@ -838,14 +859,17 @@ C.panel = function(opts){
     const sel = $('czTpl'); sel.innerHTML = '';
     const add = (v, n) => { const o = document.createElement('option'); o.value = v; o.textContent = n; sel.appendChild(o); };
     add('', '★ Cosmos page (current setup)');
-    presets.forEach(x => add(x.id, x.name));
-    C.templates.list(page).forEach(x => add(x.id, (x.scope === 'cosmos' ? '★ ' : '') + x.name));
+    shown().forEach(x => add(x.id, x.name));
+    C.templates.list(page).forEach(x => add(x.id, (x.lock ? '🔒 ' : x.scope === 'cosmos' ? '★ ' : '') + x.name));
     add(NEW, '+ New template');
-    if (S.tpl && S.tpl !== NEW && !C.templates.get(S.tpl) && !presets.some(x => x.id === S.tpl)) S.tpl = '';
+    { const q = pst(); if (orig.some(x => q.hid.includes(x.id) || q.ov[x.id])) add(RESTORE, '↺ Restore ready-made templates'); }
+    if (S.tpl && S.tpl !== NEW && !C.templates.get(S.tpl) && !shown().some(x => x.id === S.tpl)) S.tpl = '';
     sel.value = S.tpl;
     loadEditor();
   }
-  $('czTpl').onchange = () => { S.tpl = $('czTpl').value; save(); fillTpl(); };
+  $('czTpl').onchange = () => { const v = $('czTpl').value;
+    if (v === RESTORE) { const q = pst(), ids = orig.map(x => x.id); ids.forEach(i => delete q.ov[i]); q.hid = q.hid.filter(i => !ids.includes(i)); pstSave(q); fillTpl(); emit('toast', 'Templates restored'); return; }
+    S.tpl = v; save(); fillTpl(); };
   C.on('templates', () => { if (document.activeElement && /^cz(Name|Text)$/.test(document.activeElement.id)) return; fillTpl(); });
   addEventListener('storage', e => { if (e.key === 'fvtCosmosCur' && !S.tpl) fillTpl(); });
   C.on('fonts', () => { fillFonts(); showPrev(); });
@@ -866,12 +890,14 @@ C.panel = function(opts){
   document.querySelectorAll('[data-czins]').forEach(b => { b.onclick = b.dataset.czins === 'notes' ? () => ins(C.nextNotesTag($('czText').value))() : ins('{' + b.dataset.czins + '}'); });
   C.on('notesWait', (k, n) => psShow('Notes ' + k + '/' + n));
   $('czSave').onclick = () => {
-    if (!draft) return; const o = S.tpl !== NEW && C.templates.get(S.tpl), t = edTpl();
-    if (o) { const n = (draft.name || '').trim() || o.name; C.templates.update(o.id, { name: n, tpl: t }); emit('toast', 'Saved ' + n); psShow('Saved ' + n); }
+    if (!draft) return; const o = recOf(S.tpl), t = edTpl(); if (o && o.lock) return;
+    if (o && o.pre) { const q = pst(), n = (draft.name || '').trim() || o.name; q.ov[o.id] = { name: n.slice(0, 40), tpl: t }; pstSave(q); emit('toast', 'Saved ' + n); psShow('Saved ' + n); }
+    else if (o) { const n = (draft.name || '').trim() || o.name; C.templates.update(o.id, { name: n, tpl: t }); emit('toast', 'Saved ' + n); psShow('Saved ' + n); }
     else { const n = (draft.name || '').trim() || ('My template ' + (C.templates.all().filter(x => x.scope === page).length + 1));
       const no = C.templates.add(n, page, t); S.tpl = no.id; save(); emit('toast', 'Saved ' + n); psShow('Saved ' + n); }
     fillTpl(); };
-  $('czDel').onclick = () => { const o = C.templates.get(S.tpl); if (!o) return; if (!C.tap2($('czDel'))) return; C.templates.remove(o.id); emit('toast', 'Deleted ' + o.name); S.tpl = ''; save(); fillTpl(); };
+  $('czDel').onclick = () => { const o = recOf(S.tpl); if (!o || o.lock) return; if (!C.tap2($('czDel'))) return;
+    const gone = o.id; S.tpl = ''; save(); if (o.pre) { const q = pst(); if (!q.hid.includes(gone)) q.hid.push(gone); pstSave(q); } else C.templates.remove(gone); emit('toast', 'Deleted ' + o.name); S.tpl = ''; save(); fillTpl(); };
   /* printing */
   async function printNow(o){
     const auto = !!(o && o.auto);   /* auto = started by a new Inject word: do not wait for another one */

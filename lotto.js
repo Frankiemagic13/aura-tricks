@@ -1,4 +1,4 @@
-/* lotto.js — Powerball ticket for the Cosmos printer · Frankie Valle Tech · v10 (numbers + Powerball only; small QP marks are optional)
+/* lotto.js — Powerball ticket for the Cosmos printer · Frankie Valle Tech · v11 (numbers + Powerball only; small QP marks are optional)
    Load AFTER cosmos.js. Used by the Calculator page (calculator/).
 
    - Each number the spectator ADDS = one ticket number. Numbers 1–5 = white balls
@@ -95,14 +95,14 @@
     const want = make(), all = C.templates.all();
     const rec = all.find(t => t.name === TPL_NAME);
     if (rec && rec.tpl.lotto === TPL_VER && !!rec.tpl.lottoSide === !!S.side && rec.tpl.font === want.font && (rec.tpl.lottoFit || '') === want.lottoFit) {
-      if (!!rec.tpl.flip !== !!S.flip) { rec.tpl.flip = !!S.flip; C.templates.update(rec.id, { tpl: rec.tpl }); }
+      if (!!rec.tpl.flip !== !!S.flip) { rec.tpl.flip = !!S.flip; C.templates.update(rec.id, { tpl: rec.tpl }, true); }
       return rec;                         // keeps your position / length changes from the Cosmos page
     }
     if (rec && rec.tpl.lotto === TPL_VER && !!rec.tpl.lottoSide === !!S.side && (rec.tpl.lottoFit || '') === want.lottoFit) {   // only the font changed: keep your position
-      rec.tpl.font = want.font; rec.tpl.flip = !!S.flip; C.templates.update(rec.id, { tpl: rec.tpl }); return C.templates.get(rec.id); }
+      rec.tpl.font = want.font; rec.tpl.flip = !!S.flip; C.templates.update(rec.id, { tpl: rec.tpl }, true); return C.templates.get(rec.id); }
     if (rec) { if (rec.tpl.lottoSide === want.lottoSide && rec.tpl.px != null) want.px = (S.side && !rec.tpl.lottoRow) ? up(rec.tpl.px) : rec.tpl.px;   // keep your across-the-head position
-      C.templates.update(rec.id, { tpl: want }); return C.templates.get(rec.id); }
-    return C.templates.add(TPL_NAME, 'calculator', want);
+      C.templates.update(rec.id, { tpl: want }, true); return C.templates.get(rec.id); }
+    const nw = C.templates.add(TPL_NAME, 'calculator', want); C.templates.lock(nw.id); return C.templates.get(nw.id);   // locked: cannot be changed or deleted by hand
   }
 
   /* ---- draw date after "Fri" (own row, 10.8 mm below the numbers; follows the numbers when you move the row) ----

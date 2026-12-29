@@ -378,7 +378,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
     <div class="r czEd" id="czSaveRow"><button class="sbtn" id="czSave" style="width:auto;text-align:left">Save template</button><button class="sbtn" id="czDel" style="width:auto;color:#ff453a!important">Delete</button></div>
     <div class="r" id="czLockRow"><span style="color:#8d919c;font-size:14px">This one is built in: you can print it, not change it. To make your own, choose "+ New template".</span></div>
   </div>
-  <div class="note">Choose a template to print it or change it. Choose <b>+ New template</b> to make one. Change the text, font, size, paper or position, then tap <b>Save</b>. All your templates work on the Cosmos, Notes and Calculator pages (★ = made on the Cosmos page). A change or delete changes it on all pages. {notes} prints only from the Notes page. For more control (drag the text, messiness, pen thickness), use the Cosmos page.</div>
+  <div class="note">Choose a template to print it, change it or delete it. Choose <b>+ New template</b> to make one. 🔒 = locked (Powerball ticket, Booktest, Booktest Paper): it prints, but you cannot change or delete it. Change the text, font, size, paper or position, then tap <b>Save</b>. All your templates work on the Cosmos, Notes and Calculator pages (★ = made on the Cosmos page). A change or delete changes it on all pages. {notes} prints only from the Notes page. For more control (drag the text, messiness, pen thickness), use the Cosmos page.</div>
   <div class="lbl">Cosmos auto print</div>
   <div class="grp"><div class="r">Print when = is tapped<label><input type="checkbox" id="czEq" style="width:auto;transform:scale(1.3)"></label></div></div>
   <div class="note">After the spectator taps =, the template prints. <b>Days since birth</b>: choose the template "Days since birth", then the spectator types month + day + year (the order in PeekSmith → Birthday peek) and taps =. Example: 3 + 14 + 1990 = prints the days since March 14, 1990. "Calculator result" prints the total.</div>
@@ -537,7 +537,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
     <div class="note">Enable the motion sensor here before the show. iOS shows a permission message one time.</div>
   </div>
   <div id="remBox"><div class="note">Remainder: the page calculates the last number that makes the force total. Settings are in the Remainder tab. Hold <b>×</b> for 1 second to turn it on or off.</div></div>
-  <div class="note" style="text-align:center;margin-top:14px">Calculator v99</div>
+  <div class="note" style="text-align:center;margin-top:14px">Calculator v100</div>
   <div class="lbl">Remainder force</div>
   <div class="grp">
     <div class="r">Remainder force on<label><input type="checkbox" id="remOn" style="width:auto;transform:scale(1.3)"></label></div>
@@ -620,8 +620,8 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
 </div>
 
 <script src="https://magicsplitter.fr/aura_peeksmith/aura-peeksmith.js"></script>
-<script src="../cosmos.js?v=2026122805"></script>
-<script src="../lotto.js?v=10"></script>
+<script src="../cosmos.js?v=2026122901"></script>
+<script src="../lotto.js?v=11"></script>
 <script src="../relay.js"></script>
 <script src="../notes-api.js?v=6" data-ch="calc" data-title="Calculator"></script>
 <script>
@@ -1371,7 +1371,7 @@ function pxInit(){
       setInterval(()=>{for(const k of ['near','isNear','covered','isCovered','state']){
         try{if(k in P&&typeof P[k]!=='function'){const v=pxRead(P[k]);if(v!==null)pxChange(v)}}catch(e){}}},250)}
     let caps='';try{caps=pxShort(typeof A.capabilities==='function'?A.capabilities():A.capabilities)}catch(e){}
-    pxBase='Calculator v99. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
+    pxBase='Calculator v100. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
       (A.proximity?pxKeys(A.proximity).map(k=>{let t;try{t=typeof A.proximity[k]}catch(e){t='?'}return k+(t==='function'?'()':'='+pxShort(A.proximity[k]))}).join(', '):'—')+
       '. Capabilities: '+caps+'.';
     pxShowDbg();if(S.px)pxStart()}

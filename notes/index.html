@@ -363,7 +363,7 @@ body.nmopen .nav .pill{opacity:0}
     <div class="r czEd" id="czSaveRow"><button class="sbtn" id="czSave" style="width:auto;text-align:left">Save template</button><button class="sbtn" id="czDel" style="width:auto;color:#ff453a!important">Delete</button></div>
     <div class="r" id="czLockRow"><span style="color:#8d919c;font-size:14px">This one is built in: you can print it, not change it. To make your own, choose "+ New template".</span></div>
   </div>
-  <div class="note">Choose a template to print it or change it. Choose <b>+ New template</b> to make one. Change the text, font, size, paper or position, then tap <b>Save</b>. All your templates work on the Cosmos, Notes and Calculator pages (★ = made on the Cosmos page). A change or delete changes it on all pages. {notes} prints only from the Notes page. Tap { } Notes again for {notes 2}, {notes 3}…: with 2 or more, Print waits until the note has that many entries, then {notes} = entry 1, {notes 2} = entry 2… (the last entries written). An entry ends with a new line (One line) or a space (One word); the last one counts after 2.5 s with no typing. The PeekSmith shows "Notes 1/3". Tap Print again while it waits to cancel. With only {notes}, it prints the full note. For more control (drag the text, messiness, pen thickness), use the Cosmos page.</div>
+  <div class="note">Choose a template to print it, change it or delete it. Choose <b>+ New template</b> to make one. 🔒 = locked (Powerball ticket, Booktest, Booktest Paper): it prints, but you cannot change or delete it. Change the text, font, size, paper or position, then tap <b>Save</b>. All your templates work on the Cosmos, Notes and Calculator pages (★ = made on the Cosmos page). A change or delete changes it on all pages. {notes} prints only from the Notes page. Tap { } Notes again for {notes 2}, {notes 3}…: with 2 or more, Print waits until the note has that many entries, then {notes} = entry 1, {notes 2} = entry 2… (the last entries written). An entry ends with a new line (One line) or a space (One word); the last one counts after 2.5 s with no typing. The PeekSmith shows "Notes 1/3". Tap Print again while it waits to cancel. With only {notes}, it prints the full note. For more control (drag the text, messiness, pen thickness), use the Cosmos page.</div>
   <div class="lbl">Cosmos auto print</div>
   <div class="grp"><div class="r">Print the acrostic when it is done<label><input type="checkbox" id="czAcro" style="width:auto;transform:scale(1.3)"></label></div></div>
   <div class="note">When the acrostic is complete, the Cosmos prints it (template "Acrostic"). You can also choose the template "Acrostic" above and tap Print now, or use the PeekSmith action "Cosmos print acrostic". If no acrostic is on screen, it prints an acrostic of the last word.</div>
@@ -624,7 +624,7 @@ body.nmopen .nav .pill{opacity:0}
     <div class="r"><button class="sbtn" id="hmClear" style="width:auto;text-align:left;color:#FF453A">Delete all saved notes</button><span id="hmN" style="color:rgba(235,235,245,.6)"></span></div>
   </div>
   <div class="snote"><b>••• button</b>: a tap opens a menu like the real Notes app. Pin and Delete work. The other rows only close the menu. After Delete, Fake lock can still show the deleted text. To turn the menu off on a spectator phone, add <b>menu=0</b> to its link.<br>The Back button (top left of a note) opens the main page. It shows all notes on this phone, like the iOS Notes app. Tap a note to open it. Hold a note to pin or delete it. The compose button makes a new note. Type in Search to find a note. Tap the <b>magnifying glass</b> to open these settings. A note with no text is not kept. Notes stay only on this phone. <b>Fill with random notes</b>: adds about 25 everyday notes (groceries, passwords, ideas, lists…) with random dates over the last year, and one pinned note. Each tap makes a new random set and replaces the last random set; your own notes stay. The random notes are normal notes: tap one to open and change it, hold it to pin or delete it. A random note you change stays when you tap Fill again.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v86</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v87</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -669,7 +669,7 @@ body.nmopen .nav .pill{opacity:0}
 </div>
 </div>
 <script src="https://magicsplitter.fr/aura_peeksmith/aura-peeksmith.js"></script>
-<script src="../cosmos.js?v=2026122805"></script>
+<script src="../cosmos.js?v=2026122901"></script>
 <script src="../sprocket.js?v=5"></script>
 <script src="../relay.js"></script>
 <script src="../notes-api.js?v=6"></script>
@@ -2436,10 +2436,10 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
         const t=Date.now();
         if(b===b0&&t-t0<400){t0=0;noOpen=t+500;shut();e.stopPropagation();nextTpl()}else{t0=t;b0=b}},true)}
     function nextTpl(){const sel=H('czTpl');if(!sel||!window.czPanel)return;
-      const o=[...sel.options].filter(x=>x.value!=='_new'&&!x.disabled);if(!o.length)return;
+      const o=[...sel.options].filter(x=>x.value!=='_new'&&x.value!=='_restore');if(!o.length)return;
       const n=o[(o.findIndex(x=>x.value===sel.value)+1)%o.length];
       sel.value=n.value;sel.dispatchEvent(new Event('change',{bubbles:true}));
-      qtoast(n.textContent);qbuzz();try{bleShow(n.textContent)}catch(e){}}
+      qtoast(n.textContent);qbuzz();try{bleShow(n.textContent.replace(/^\S+ (?=.)/,m=>/^[★🔒]/u.test(m)?'':m))}catch(e){}}
     {const d=H('nmDbl');if(d){d.value=P.moreDbl===false?'0':'1';d.onchange=()=>{P.moreDbl=d.value==='1';saveP()}}}
     const undn=()=>nm.querySelectorAll('.dn').forEach(x=>x.classList.remove('dn'));
     nm.addEventListener('pointerdown',e=>{const w=e.target.closest('[data-a]');if(w)w.classList.add('dn')});
