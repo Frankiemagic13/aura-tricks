@@ -390,6 +390,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
     <div class="r">Small QP after the numbers<label><input type="checkbox" id="ltQp" style="width:auto;transform:scale(1.3)"></label></div>
     <div class="r">Flip (turn 180°)<label><input type="checkbox" id="ltFlip" style="width:auto;transform:scale(1.3)"></label></div>
     <div class="r">Stay on after =<label><input type="checkbox" id="ltKeep" style="width:auto;transform:scale(1.3)"></label></div>
+    <div class="r">Feed in Lotto mode (mm)<input id="ltFeed" inputmode="decimal" placeholder="Same as Feed length"></div>
     <div class="r">Ticket width (mm)<input id="ltW" inputmode="decimal" placeholder="80"></div>
     <div class="r">Date after "Fri"<input id="ltDate" type="date" style="color-scheme:dark"></div>
     <div class="r">Practice numbers<input id="ltTry" inputmode="numeric" placeholder="8 11 28 35 39 15"></div>
@@ -536,7 +537,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
     <div class="note">Enable the motion sensor here before the show. iOS shows a permission message one time.</div>
   </div>
   <div id="remBox"><div class="note">Remainder: the page calculates the last number that makes the force total. Settings are in the Remainder tab. Hold <b>×</b> for 1 second to turn it on or off.</div></div>
-  <div class="note" style="text-align:center;margin-top:14px">Calculator v94</div>
+  <div class="note" style="text-align:center;margin-top:14px">Calculator v95</div>
   <div class="lbl">Remainder force</div>
   <div class="grp">
     <div class="r">Remainder force on<label><input type="checkbox" id="remOn" style="width:auto;transform:scale(1.3)"></label></div>
@@ -590,7 +591,7 @@ html,body{height:100%;overflow:hidden;background:#000;color:#fff;overscroll-beha
   <h4>Magic square (Cosmos)</h4>
   <p>Connect the Cosmos (Print tab). Hold <b>%</b> for 1 second: "Square on". The spectator types or adds numbers and taps <b>=</b>. The Cosmos prints a hand-drawn 4 × 4 square for the total, and the PeekSmith shows "Square 47". Every row, column and diagonal, the 4 corners, the center 4 and each 2 × 2 corner block give the total. The total must be a whole number, 34 or more. It turns off after one print. For a prediction: set the force number, print the square before the show (Print tab → Practice number → Test print), then let the spectator get the force total. A PeekSmith button or a volume button can also print the square for the number on the display ("Cosmos print magic square").</p>
   <h4>Cosmos connect and feed</h4>
-  <p>The Cosmos connects by itself when the page opens (Print tab → Auto connect). Press <b>Volume −</b> two times quickly to feed 20 mm of paper.</p>
+  <p>The Cosmos connects by itself when the page opens (Print tab → Auto connect). Press <b>Volume −</b> two times quickly to feed the paper (Print tab → Feed length). In Lotto mode, it feeds the distance in "Feed in Lotto mode".</p>
   <h4>Lottery ticket (Cosmos)</h4>
   <p>Put a blank Powerball ticket in the Cosmos (sideways). Hold <b>÷</b> for 1 second: "Lotto on". The spectator adds 6 numbers and taps <b>=</b>. The Cosmos prints them on the ticket: numbers 1–5 = white balls (low to high), number 6 = Powerball. Settings and a practice print are in the Print tab. Use the ticket only as a stage prop.</p>
   <h4>Vanish &amp; reveal</h4>
@@ -1370,7 +1371,7 @@ function pxInit(){
       setInterval(()=>{for(const k of ['near','isNear','covered','isCovered','state']){
         try{if(k in P&&typeof P[k]!=='function'){const v=pxRead(P[k]);if(v!==null)pxChange(v)}}catch(e){}}},250)}
     let caps='';try{caps=pxShort(typeof A.capabilities==='function'?A.capabilities():A.capabilities)}catch(e){}
-    pxBase='Calculator v94. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
+    pxBase='Calculator v95. Aura '+pxShort(A.version)+'. Modules: '+Object.keys(A).join(', ')+'. Proximity has: '+
       (A.proximity?pxKeys(A.proximity).map(k=>{let t;try{t=typeof A.proximity[k]}catch(e){t='?'}return k+(t==='function'?'()':'='+pxShort(A.proximity[k]))}).join(', '):'—')+
       '. Capabilities: '+caps+'.';
     pxShowDbg();if(S.px)pxStart()}
@@ -2033,7 +2034,8 @@ addEventListener('fvtperm',e=>{if(e.detail.name!=='motion')return;const ok=e.det
     if(!Cosmos.connected){czOff=false;try{await Cosmos.connect({quiet:true})}catch(e){}}
     if(!Cosmos.connected){try{bleShow('Cosmos not connected')}catch(e){}return}
     if(Cosmos.busy){try{bleShow('Busy')}catch(e){}return}
-    await Cosmos.feed((mm||Cosmos.feedMm())*8);try{bleShow('Feed')}catch(e){}};
+    const lf=S.lt&&S.lt.on?+S.lt.feed||0:0,d=mm||lf||Cosmos.feedMm();   // Lotto mode has its own feed distance
+    await Cosmos.feed(Math.round(d*8));try{bleShow('Feed '+d+' mm')}catch(e){}};
   /* ---- magic square (Napkin look): hold % = on / off, = prints the square for the total ---- */
   S.ms=Object.assign({on:false,mess:7,font:'Kalam',cap:false,keep:false,try:'',top:'2'},S.ms||{});
   const msOpts=()=>({font:S.ms.font,mess:+S.ms.mess,cap:!!S.ms.cap,top:S.ms.top});
@@ -2079,7 +2081,7 @@ addEventListener('fvtperm',e=>{if(e.detail.name!=='motion')return;const ok=e.det
   const ltPeek=list=>{const a=list.map(x=>String(Math.abs(Math.trunc(+x))).padStart(2,'0'));const w=a.slice(0,5);if(LT&&LT.S.sort)w.sort((x,y)=>x-y);return 'Lotto '+w.join(' ')+(a[5]?' · '+a[5]:'')};
   function ltPreview(){const cv=$('ltPrev');if(!cv||!LT)return;
     LT.preview(cv).then(r=>{if(!r)return;const w=LT.S.side?120:200,h=r.h*w/Cosmos.W;cv.style.width=w+'px';cv.style.height=h+'px';cv.style.background='#f7f6f1';cv.style.borderRadius='2px';cv.style.margin='8px auto';cv.style.display='block'}).catch(()=>{})}
-  function ltSync(){if(!LT)return;$('ltOn').checked=!!S.lt.on;$('ltKeep').checked=!!S.lt.keep;$('ltSide').checked=!!LT.S.side;$('ltSort').checked=!!LT.S.sort;$('ltFlip').checked=!!LT.S.flip;$('ltQp').checked=!!LT.S.qp;$('ltTry').value=LT.S.try||'';$('ltW').value=LT.S.tw||'';$('ltDate').value=LT.S.date||'';ltPreview()}
+  function ltSync(){if(!LT)return;$('ltOn').checked=!!S.lt.on;$('ltKeep').checked=!!S.lt.keep;$('ltSide').checked=!!LT.S.side;$('ltSort').checked=!!LT.S.sort;$('ltFlip').checked=!!LT.S.flip;$('ltQp').checked=!!LT.S.qp;$('ltTry').value=LT.S.try||'';$('ltW').value=LT.S.tw||'';$('ltDate').value=LT.S.date||'';$('ltFeed').value=S.lt.feed||'';ltPreview()}
   window.ltSet=function(on,quiet){S.lt.on=!!on;saveS();try{$('ltOn').checked=S.lt.on}catch(e){}
     if(!quiet){try{buzz()}catch(e){}toast(on?'Lotto on':'Lotto off');msSay(on?'Lotto on':'Lotto off')}};
   /* the numbers: the numbers of the last equation, else the numbers typed now */
@@ -2104,6 +2106,8 @@ addEventListener('fvtperm',e=>{if(e.detail.name!=='motion')return;const ok=e.det
   $('ltQp').onchange=e=>{LT.set({qp:e.target.checked});ltPreview()};
   $('ltFlip').onchange=e=>{LT.set({flip:e.target.checked});LT.ready.then(ltPreview)};
   $('ltW').onchange=e=>{const v=parseFloat(e.target.value);if(v>=40&&v<=120){LT.set({tw:v});LT.ready.then(ltPreview)}else e.target.value=LT.S.tw};
+  $('ltFeed').onchange=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));S.lt.feed=v>=1&&v<=120?Math.round(v*4)/4:0;e.target.value=S.lt.feed||'';saveS()};   // empty = the normal Feed length
+  $('czFeed').onclick=()=>Cosmos.connected?czFeed():Cosmos.connect();   // the Feed button uses the Lotto distance too
   $('ltDate').onchange=e=>{LT.S.date=e.target.value;LT.save();ltPreview()};   // empty = no date
   $('ltTry').oninput=e=>{LT.S.try=e.target.value;LT.save();ltPreview()};
   $('ltTest').onclick=()=>{if(!Cosmos.connected){Cosmos.connect();return}ltPrint(LT.practice())};
