@@ -360,7 +360,7 @@ body.nmopen .nav .pill{opacity:0}
     <div class="r">Cosmos log<button class="sbtn" id="czLogBtn">Show</button></div>
     <pre id="czLog" style="display:none;margin:0 18px 12px;white-space:pre-wrap;font:12px ui-monospace,Menlo,monospace;color:#8d919c;max-height:220px;overflow:auto"></pre>
   </div>
-  <div class="note">Auto connect: the page connects to the Cosmos when it opens and connects again if the connection is lost (it tries every 20 s). If you tap Disconnect, it waits until you tap Connect Cosmos. Close the Cosmos app first. Works in Aura Browser.<br>Print highlighted word: make a note with your word list (one word on each line; it stays in the main page list). Highlight a word (double tap it, or hold it and drag the handles): after 1 s the Cosmos prints that word. Word only: only the word, with your template's font, size and paper. In my template: your template's full text, with the word in {prediction}. Highlight takes: Whole row (default) = highlight one word and the page highlights the full row and uses it (for example "The Hangover"); a "* ", "- ", "•" or "1." at the start is not used. Only what I highlight = only the words you highlight. The same highlight prints one time. Show highlighted word on PeekSmith (on by default): the word also shows on the PeekSmith, also with no Cosmos connected.<br>Print when typing stops: the Cosmos prints when the spectator stops typing for that time. It prints each note one time; it prints again only if the note changes.<br>Feed trigger: pushes the paper out (the same as the Feed button).<br>Print speed: Slow and Slower send the dark rows more slowly, so the letters can print darker (a print takes 1–4 s more). Speed test print: one slip with your template's font and size 3 times (1 Normal, 2 Slow, 3 Slower), to compare.<br>Print trigger: prints the template you select under Cosmos template. A volume or PeekSmith trigger replaces what that button did before (you also see it in the Volume and Peeks tabs). Volume buttons do nothing while the settings are open.</div>
+  <div class="note">Auto connect: the page connects to the Cosmos when it opens and connects again if the connection is lost (it tries every 20 s). If you tap Disconnect, it waits until you tap Connect Cosmos. Close the Cosmos app first. Works in Aura Browser.<br>Print highlighted word: it prints only if the note has <b>5 lines or more</b>. Make a note with your word list (one word on each line; it stays in the main page list). Highlight a word (double tap it, or hold it and drag the handles): after 1 s the Cosmos prints that word. Word only: only the word, with your template's font, size and paper. In my template: your template's full text, with the word in {prediction}. Highlight takes: Whole row (default) = highlight one word and the page highlights the full row and uses it (for example "The Hangover"); a "* ", "- ", "•" or "1." at the start is not used. Only what I highlight = only the words you highlight. The same highlight prints one time. Show highlighted word on PeekSmith (on by default): the word also shows on the PeekSmith, also with no Cosmos connected.<br>Print when typing stops: the Cosmos prints when the spectator stops typing for that time. It prints each note one time; it prints again only if the note changes.<br>Feed trigger: pushes the paper out (the same as the Feed button).<br>Print speed: Slow and Slower send the dark rows more slowly, so the letters can print darker (a print takes 1–4 s more). Speed test print: one slip with your template's font and size 3 times (1 Normal, 2 Slow, 3 Slower), to compare.<br>Print trigger: prints the template you select under Cosmos template. A volume or PeekSmith trigger replaces what that button did before (you also see it in the Volume and Peeks tabs). Volume buttons do nothing while the settings are open.</div>
   <div class="lbl">Cosmos template</div>
   <div class="grp">
     <div class="r">Template<select id="czTpl"></select></div>
@@ -642,7 +642,7 @@ body.nmopen .nav .pill{opacity:0}
     <div class="r"><button class="sbtn" id="hmClear" style="width:auto;text-align:left;color:#FF453A">Delete all saved notes</button><span id="hmN" style="color:rgba(235,235,245,.6)"></span></div>
   </div>
   <div class="snote"><b>••• button</b>: a tap opens a menu like the real Notes app. Pin and Delete work. The other rows only close the menu. After Delete, Fake lock can still show the deleted text. To turn the menu off on a spectator phone, add <b>menu=0</b> to its link.<br>The Back button (top left of a note) opens the main page. It shows all notes on this phone, like the iOS Notes app. Tap a note to open it. Hold a note to pin or delete it. The compose button makes a new note. Type in Search to find a note. Tap the <b>magnifying glass</b> to open these settings. A note with no text is not kept. Notes stay only on this phone. <b>Fill with random notes</b>: adds about 25 everyday notes (groceries, passwords, ideas, lists…) with random dates over the last year, and one pinned note. Each tap makes a new random set and replaces the last random set; your own notes stay. The random notes are normal notes: tap one to open and change it, hold it to pin or delete it. A random note you change stays when you tap Fill again.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v89</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v90</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -683,6 +683,10 @@ body.nmopen .nav .pill{opacity:0}
   <li>The word is written on the same note. It prints after Return, ✓, a space, or a 3 s pause.</li>
   <li>The note keeps the word; only the paper shows the list. Then it turns off, and your default template comes back (no default = the last one).</li>
   <li>To stop it before it prints, choose a different template.</li></ol>
+  <h4>Booktest (template)</h4>
+  <ol><li>Hold <b>•••</b> and tap <b>Booktest</b> (or make it the default). No settings.</li>
+  <li>The word is written on the note, or on the connected spectator's phone. The Cosmos prints the sentence with that word after Return, ✓, a space, or a 3 s pause.</li>
+  <li>It prints one time. It is ready again on a new or different note, when the note is cleared, or when you pick Booktest again.</li></ol>
   <h4>Acrostic (checklist)</h4>
   <ol><li>Double tap the <b>checklist</b>. The top shows "Swipe to input number".</li>
   <li>Swipe up or down above the toolbars: each swipe = +1 and a buzz (1 = first letter, up to 5). The page does not move.</li>
@@ -2271,7 +2275,7 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
   const syncAll=()=>trigs.forEach(t=>t.sync());
   document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('#sheet select')&&!/^(cz(Trig|FeedTrig)|spTrig)$/.test(e.target.id))setTimeout(syncAll,0)});
   new MutationObserver(()=>{if(document.body.classList.contains('open'))syncAll()}).observe(document.body,{attributes:true,attributeFilter:['class']});
-  done.addEventListener('click',()=>{if(P.czDone&&!qa.on&&window.czPanel&&window.Cosmos&&Cosmos.connected)setTimeout(()=>czPanel.print(),350)});
+  done.addEventListener('click',()=>{if(P.czDone&&!qa.on&&!(qa.bt&&qa.bt())&&window.czPanel&&window.Cosmos&&Cosmos.connected)setTimeout(()=>czPanel.print(),350)});
   done.addEventListener('click',()=>{if(P.spDone&&window.spPrint)setTimeout(()=>spPrint(),450)});
   setTimeout(syncAll,0);
 
@@ -2281,7 +2285,7 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
   let stopT=null,lastPrinted='';
   const txt=()=>note.innerText.replace(/\s+/g,' ').trim();
   qa.quiet=()=>clearTimeout(stopT);
-  note.addEventListener('input',()=>{clearTimeout(stopT);if(!P.czStop||qa.on)return;
+  note.addEventListener('input',()=>{clearTimeout(stopT);if(!P.czStop||qa.on||(qa.bt&&qa.bt()))return;
     stopT=setTimeout(()=>{const t=txt();
       if(!t||t===lastPrinted||document.body.classList.contains('open')||!window.czPanel||!window.Cosmos||!Cosmos.connected||Cosmos.busy)return;
       lastPrinted=t;czPanel.print()},P.czStop*1000)});
@@ -2590,6 +2594,7 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
   const mode=()=>P.czSel==='off'||P.czSel===false?'off':P.czSel==='tpl'?'tpl':'word';
   if(sw){sw.value=mode();sw.onchange=()=>{P.czSel=sw.value;saveP()}}
   const ps=document.getElementById('psSel');if(ps){ps.checked=P.psSel!==false;ps.onchange=()=>{P.psSel=ps.checked;saveP()}}
+  const SEL_MIN=5;   // highlight prints only if the note has this many lines or more
   let tm=null,lastSel='',lastAt=0;
   function picked(){const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount)return '';
     const r=s.getRangeAt(0);if(!note.contains(r.commonAncestorContainer))return '';
@@ -2615,7 +2620,9 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
     if(w===lastSel&&Date.now()-lastAt<15000)return;   // the same highlight prints / peeks one time
     lastSel=w;lastAt=Date.now();
     if(P.psSel!==false)try{bleSend(w)}catch(e){}   // PeekSmith: the word, also in the peek history
-    window.spLastSel=w;if(P.spSel&&window.spPrintWord)spPrintWord(w);
+    window.spLastSel=w;
+    if(note.innerText.split('\n').filter(x=>x.trim()).length<SEL_MIN)return;   // a short note never prints from a highlight (empty lines do not count)
+    if(P.spSel&&window.spPrintWord)spPrintWord(w);
     if(mode()==='off'||!window.Cosmos||!Cosmos.connected||Cosmos.busy)return;
     let t=null;try{t=window.czPanel&&czPanel.current()}catch(e){}
     t=Object.assign({},t||{});
@@ -2926,6 +2933,51 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
   {const d=def();if(d!==LAST){
     if(S.tpl!==d){mine=true;sel.value=d;sel.dispatchEvent(new Event('change',{bubbles:true}));mine=false;if(d!==ID)prev=d}
     if(d===ID)setTimeout(()=>{if(qa.on||S.tpl!==ID)return;if(document.body.classList.contains('home')||open())first=true;else start()},400)}}
+})();
+</script>
+<script>
+/* ---------- Quick Booktest: the Booktest template is selected + a word is written on the note = it prints by itself ----------
+   One print for each note: ready again on a new / different note, after the note is cleared, when you pick the template again,
+   or when the page opens. Only text written after that counts. The word comes from the note, not from Inject. */
+(function(){
+  const sel=$('czTpl');if(!sel||!window.czPanel||!window.Cosmos)return;
+  let ready=false,busy=false,run=0,tm=null,base='',seen='',wasLinked=false,syncTill=0,printedAt=0;
+  const txt=()=>note.innerText.replace(/\u00a0/g,' ');
+  const isBt=()=>{try{const t=czPanel.current();return !!(t&&t.smart&&String(t.text).includes('{prediction}'))}catch(e){return false}};
+  const linked=()=>{try{return P.peerRole==='mirror'&&hosting&&guests.size>0}catch(e){return false}};
+  const other=()=>qa.on||acroMode||predMode||document.body.classList.contains('open')||document.body.classList.contains('home');
+  const tell=m=>{try{bleShow(m)}catch(e){}};
+  function fresh(){const x=txt();let i=0,j=0;const m=Math.min(x.length,base.length);
+    while(i<m&&x[i]===base[i])i++;while(j<m-i&&x[x.length-1-j]===base[base.length-1-j])j++;return x.slice(i,x.length-j)}
+  const word=()=>(fresh().split('\n').map(z=>z.trim()).filter(Boolean).pop()||'').replace(/\s+/g,' ').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');
+  qa.bt=isBt;   // the other print triggers of typed text stay quiet while Booktest is selected
+  function arm(){run++;clearTimeout(tm);busy=false;ready=true;base=seen=txt()}
+  async function go(){
+    clearTimeout(tm);const w=word();if(!w||!ready||busy||other()||!isBt())return;
+    const t=czPanel.current(),id=++run;ready=false;busy=true;let told='';tell('Booktest: '+w);if(qa.quiet)qa.quiet();
+    while(!Cosmos.connected||Cosmos.busy){
+      const m=Cosmos.connected?'Cosmos busy':'Waiting for the Cosmos';if(told!==m){told=m;tell(m)}
+      await new Promise(z=>setTimeout(z,300));if(id!==run)return}
+    printedAt=Date.now();let ok=false;
+    try{ok=await Cosmos.print(t,w)}catch(e){}
+    printedAt=Date.now();if(id===run)busy=false;tell(ok===false?'Not printed':'Printed: '+w);qbuzz()}
+  function look(){
+    const x=txt();if(x===seen)return;seen=x;
+    if(!x.trim()){arm();return}              // cleared: ready for the next word
+    if(!ready||busy||other()||!isBt())return;
+    if(Date.now()<syncTill){base=x;return}   // first sync from the spectator's phone: old text
+    clearTimeout(tm);if(!word())return;const f=fresh();
+    if(/\n\s*$/.test(f)){go();return}
+    tm=setTimeout(go,/\s$/.test(f)?1500:3000)}
+  note.addEventListener('input',look);
+  new MutationObserver(()=>{if(linked()||!txt().trim())look()}).observe(note,{childList:true,subtree:true,characterData:true});
+  setInterval(()=>{const l=linked();if(l&&!wasLinked)syncTill=Date.now()+1500;wasLinked=l},300);
+  done.addEventListener('click',()=>go());
+  sel.addEventListener('change',arm);
+  const rb=qa.rebase;qa.rebase=()=>{rb();arm()};   // new note or a different note
+  /* the same word can also come back through Inject: do not print it two times */
+  const pr=czPanel.print;czPanel.print=o=>o&&o.auto&&isBt()&&(busy||Date.now()-printedAt<20000)?Promise.resolve(false):pr(o);
+  arm();
 })();
 </script>
 </body>
