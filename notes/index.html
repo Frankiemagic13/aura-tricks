@@ -123,9 +123,13 @@ body:not(.drawing) #colorPop{display:none}
 #qtoast.on{opacity:1;transform:translateX(-50%) scale(1)}
 #acroHint{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 108px);transform:translateX(-50%);z-index:19;display:none;white-space:nowrap;
   padding:8px 16px;border-radius:999px;background:rgba(40,40,42,.92);color:#fff;font:600 15px/1 -apple-system,system-ui;box-shadow:inset 0 0 0 .6px rgba(255,255,255,.1);pointer-events:none}
+#tplM .tr{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#tplM .tr em{display:none;margin-left:auto;padding-left:10px;font:500 13px -apple-system,system-ui;opacity:.55;white-space:nowrap}
+#tplM .tr.df em{display:block}
 /* Acrostic swipe input: the page does not move */
 html.freeze,html.freeze body{overflow:hidden!important;touch-action:none!important;overscroll-behavior:none!important;height:100%}
 html.freeze #scroll,html.freeze #note{overflow:hidden!important;touch-action:none!important;overscroll-behavior:none!important;-webkit-user-select:none;user-select:none}
+html.freeze.qa #note{-webkit-user-select:text;user-select:text}   /* Quick Acrostic: you can type while the page is frozen */
 #acroHint.on{display:block}#acroHint b{color:#FFD60A;margin-left:6px}
 #sheetBg{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:9}
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#1C1C1E;color:#fff;border-radius:28px 28px 0 0;
@@ -377,7 +381,7 @@ body.nmopen .nav .pill{opacity:0}
     <div class="r czEd" id="czSaveRow"><button class="sbtn" id="czSave" style="width:auto;text-align:left">Save template</button><button class="sbtn" id="czDel" style="width:auto;color:#ff453a!important">Delete</button></div>
     <div class="r" id="czLockRow"><span style="color:#8d919c;font-size:14px">This one is built in: you can print it, not change it. To make your own, choose "+ New template".</span></div>
   </div>
-  <div class="note">Choose a template to print it, change it or delete it. Choose <b>+ New template</b> to make one. 🔒 = locked (Powerball ticket, Booktest, Booktest Paper): it prints, but you cannot change or delete it. Change the text, font, size, paper or position, then tap <b>Save</b>. All your templates work on the Cosmos, Notes and Calculator pages (★ = made on the Cosmos page). A change or delete changes it on all pages. {notes} prints only from the Notes page. Tap { } Notes again for {notes 2}, {notes 3}…: with 2 or more, Print waits until the note has that many entries, then {notes} = entry 1, {notes 2} = entry 2… (the last entries written). An entry ends with a new line (One line) or a space (One word); the last one counts after 2.5 s with no typing. The PeekSmith shows "Notes 1/3". Tap Print again while it waits to cancel. With only {notes}, it prints the full note. For more control (drag the text, messiness, pen thickness), use the Cosmos page.</div>
+  <div class="note"><b>Default template</b>: hold •••, then hold a template in the list. The page opens with it, and it comes back after an acrostic prints. Hold it again = no default. If the default is Acrostic, the acrostic turns on when the page opens.<br>Choose a template to print it, change it or delete it. Choose <b>+ New template</b> to make one. 🔒 = locked (Powerball ticket, Booktest, Booktest Paper): it prints, but you cannot change or delete it. Change the text, font, size, paper or position, then tap <b>Save</b>. All your templates work on the Cosmos, Notes and Calculator pages (★ = made on the Cosmos page). A change or delete changes it on all pages. {notes} prints only from the Notes page. Tap { } Notes again for {notes 2}, {notes 3}…: with 2 or more, Print waits until the note has that many entries, then {notes} = entry 1, {notes 2} = entry 2… (the last entries written). An entry ends with a new line (One line) or a space (One word); the last one counts after 2.5 s with no typing. The PeekSmith shows "Notes 1/3". Tap Print again while it waits to cancel. With only {notes}, it prints the full note. For more control (drag the text, messiness, pen thickness), use the Cosmos page.</div>
   <div class="lbl">Cosmos auto print</div>
   <div class="grp"><div class="r">Print the acrostic when it is done<label><input type="checkbox" id="czAcro" style="width:auto;transform:scale(1.3)"></label></div></div>
   <div class="note">When the acrostic is complete, the Cosmos prints it (template "Acrostic"). You can also choose the template "Acrostic" above and tap Print now, or use the PeekSmith action "Cosmos print acrostic". If no acrostic is on screen, it prints an acrostic of the last word.</div>
@@ -638,7 +642,7 @@ body.nmopen .nav .pill{opacity:0}
     <div class="r"><button class="sbtn" id="hmClear" style="width:auto;text-align:left;color:#FF453A">Delete all saved notes</button><span id="hmN" style="color:rgba(235,235,245,.6)"></span></div>
   </div>
   <div class="snote"><b>••• button</b>: a tap opens a menu like the real Notes app. Pin and Delete work. The other rows only close the menu. After Delete, Fake lock can still show the deleted text. To turn the menu off on a spectator phone, add <b>menu=0</b> to its link.<br>The Back button (top left of a note) opens the main page. It shows all notes on this phone, like the iOS Notes app. Tap a note to open it. Hold a note to pin or delete it. The compose button makes a new note. Type in Search to find a note. Tap the <b>magnifying glass</b> to open these settings. A note with no text is not kept. Notes stay only on this phone. <b>Fill with random notes</b>: adds about 25 everyday notes (groceries, passwords, ideas, lists…) with random dates over the last year, and one pinned note. Each tap makes a new random set and replaces the last random set; your own notes stay. The random notes are normal notes: tap one to open and change it, hold it to pin or delete it. A random note you change stays when you tap Fill again.</div>
-<div class="snote" style="text-align:center;margin-top:14px">Notes v88</div>
+<div class="snote" style="text-align:center;margin-top:14px">Notes v89</div>
 <div data-tab="Help" class="hui-help">
   <h4>Tilt reveal</h4>
   <p>Tilt tab: the page hides the spectator's word in a photo and makes it your wallpaper. Upright, the word is only tall streaks. Hold the phone flat and look along it from the bottom edge: the word shows. Set a volume button or a PeekSmith button to <b>Tilt wallpaper</b>. It uses the same Shortcut as the cube page (Cube Photo): the wallpaper goes to Photos. Add several photos: each reveal uses a random one (or a random built-in scene). Use photos with tall shapes (trees, buildings) and a word of 3–8 letters.</p>
@@ -658,7 +662,7 @@ body.nmopen .nav .pill{opacity:0}
     <div><span class="g" data-g="#kClip"></span><span><b>Paperclip</b> (bottom bar and keyboard bar): double tap = swap Spectator ↔ Magician (both devices)</span></div>
     <div><span class="g" data-g="#kTable"></span><span><b>Table</b> (keyboard bar): double tap = mirror on/off (both devices; on = this phone becomes the Magician)</span></div>
     <div><span class="g" data-g="#share"></span><span><b>Share</b>: hold 1 s = these settings</span></div>
-    <div><span class="g" data-g="#more"></span><span><b>•••</b>: tap = iOS menu (Pin, Delete) · hold = list of the Cosmos templates (also on the main page)</span></div>
+    <div><span class="g" data-g="#more"></span><span><b>•••</b>: tap = iOS menu (Pin, Delete) · hold = list of the Cosmos templates (also on the main page). <b>Acrostic</b> in the list starts at once: swipe the number, then the word is written. It prints, then it turns off. <b>Hold a template in the list</b> = set it as the default (hold it again = no default).</span></div>
     <div><span class="g"></span><span><b>Date</b> (top of the note): hold 1 s = clear the note</span></div>
     <div><span class="g" data-g="#typeBtn"></span><span><b>Checklist</b> (bottom bar and keyboard bar): double tap = start the Acrostic. This phone becomes the Magician, and the mirror goes off.</span></div>
     <div><span class="g" data-g="#penBtn"></span><span><b>Markup</b>: draw (drawings go to the PeekSmith)</span></div>
@@ -673,6 +677,12 @@ body.nmopen .nav .pill{opacity:0}
   <li>Tap your note, then double tap <b>Aa</b>. The prediction starts on YOUR phone (it becomes the Magician, the mirror goes off). Double tap Aa again to go to the next preset.</li>
   <li>The spectator types. Your note shows the preset + their word (first letter small; case from "Case of their word").</li>
   <li>It stops after Return or the stop time. The text stays on your screen.</li></ol>
+  <h4>Acrostic (template)</h4>
+  <ol><li>Hold <b>•••</b> and tap <b>Acrostic</b>. It turns on by itself. No settings.</li>
+  <li>Swipe up or down: each swipe = +1 (up to 5). The label goes away 2 s after the last swipe.</li>
+  <li>The word is written on the same note. It prints after Return, ✓, a space, or a 3 s pause.</li>
+  <li>The note keeps the word; only the paper shows the list. Then it turns off, and your default template comes back (no default = the last one).</li>
+  <li>To stop it before it prints, choose a different template.</li></ol>
   <h4>Acrostic (checklist)</h4>
   <ol><li>Double tap the <b>checklist</b>. The top shows "Swipe to input number".</li>
   <li>Swipe up or down above the toolbars: each swipe = +1 and a buzz (1 = first letter, up to 5). The page does not move.</li>
@@ -1471,18 +1481,20 @@ function freeze(on){const r=document.documentElement,sc=$('scroll');if(on===r.cl
   if(on){frozenTop=sc?sc.scrollTop:0;r.classList.add('freeze')}else{r.classList.remove('freeze');if(sc)sc.scrollTop=frozenTop}}
 const noMove=e=>{if(document.documentElement.classList.contains('freeze')&&e.cancelable&&!(e.target.closest&&e.target.closest('#sheet')))e.preventDefault()};
 document.addEventListener('touchmove',noMove,{passive:false});window.addEventListener('scroll',()=>{if(document.documentElement.classList.contains('freeze'))scrollTo(0,0)});
-function acroHintShow(){const a=acroMode&&P.predType==='acro';const el=$('acroHint');el.classList.toggle('on',a);freeze(a);
+const qa={def:null,setDef:null,on:false,busy:false,swiped(){},cancel(){},rebase(){},open(){return false}};   // Quick Acrostic (pick the Acrostic template), filled in near the end of the page
+function acroHintShow(){if(qa.on)return qa.hint();const a=acroMode&&P.predType==='acro';const el=$('acroHint');el.classList.toggle('on',a);freeze(a);
   el.innerHTML='Swipe to input number'+(acroSwipes?'<b>'+acroSwipes+'</b>':'')}
 (function(){let x0=0,y0=0,on=false;
   const skip=t=>t.closest&&t.closest('.bar,#kbar,#dbar,#dnav,#sheet,#sheetBg,.nav');
   /* the bottom of the swipe area: the top of the toolbar (or of the keyboard bar while you type) */
   const limit=()=>{let y=innerHeight;for(const el of [document.querySelector('.bar'),$('kbar')]){if(!el)continue;const r=el.getBoundingClientRect();if(r.height&&getComputedStyle(el).display!=='none')y=Math.min(y,r.top)}return y-4};
-  addEventListener('touchstart',e=>{const t0=e.touches[0];on=acroMode&&P.predType==='acro'&&!skip(e.target)&&t0.clientY<limit();if(!on)return;x0=t0.clientX;y0=t0.clientY},{passive:true,capture:true});
+  addEventListener('touchstart',e=>{const t0=e.touches[0];on=(qa.on?qa.open():acroMode&&P.predType==='acro')&&!skip(e.target)&&t0.clientY<limit();if(!on)return;x0=t0.clientX;y0=t0.clientY},{passive:true,capture:true});
   addEventListener('touchmove',e=>{if(on&&e.cancelable)e.preventDefault()},{passive:false,capture:true});   // no page scroll while you count
   addEventListener('touchend',e=>{if(!on)return;on=false;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
     if(Math.abs(dy)>30&&Math.abs(dy)>Math.abs(dx)){
       acroSwipes=Math.min(ACRO_MAX,acroSwipes+1);acroPos=acroSwipes;acroCache.clear();qbuzz('heavy');acroHintShow();
       try{bleShow('Letter '+acroPos)}catch(x){}
+      if(qa.on){qa.swiped();return}
       if(acroRaw)acroShow(false);injSwipe()}},{passive:true,capture:true})})();
 function acroToggle(){
   const L=P.predType==='acro'?'Acrostic':(P.predText||'Prediction');
@@ -1546,7 +1558,7 @@ function srcUI(){$('srcText').value=P.srcText;$('srcAcro').value=P.srcAcro;$('in
 /* double tap the checklist: next prediction type -> this phone becomes the Magician -> mirror off -> the prediction starts */
 let typeBusy=false,typeBusyT=null;
 function typeSwap(){return startType(P.predType==='acro'?'text':'acro')}
-async function startType(type){if(typeBusy){qtoast('Wait…');return}typeBusy=true;clearTimeout(typeBusyT);typeBusyT=setTimeout(()=>{typeBusy=false},20000);
+async function startType(type){qa.cancel();if(typeBusy){qtoast('Wait…');return}typeBusy=true;clearTimeout(typeBusyT);typeBusyT=setTimeout(()=>{typeBusy=false},20000);
   try{
     if(predMode)predToggle();else if(acroMode)acroToggle();   // a running prediction stops first
     P.predType=type;saveP();$('predType').value=P.predType;
@@ -2259,7 +2271,7 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
   const syncAll=()=>trigs.forEach(t=>t.sync());
   document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('#sheet select')&&!/^(cz(Trig|FeedTrig)|spTrig)$/.test(e.target.id))setTimeout(syncAll,0)});
   new MutationObserver(()=>{if(document.body.classList.contains('open'))syncAll()}).observe(document.body,{attributes:true,attributeFilter:['class']});
-  done.addEventListener('click',()=>{if(P.czDone&&window.czPanel&&window.Cosmos&&Cosmos.connected)setTimeout(()=>czPanel.print(),350)});
+  done.addEventListener('click',()=>{if(P.czDone&&!qa.on&&window.czPanel&&window.Cosmos&&Cosmos.connected)setTimeout(()=>czPanel.print(),350)});
   done.addEventListener('click',()=>{if(P.spDone&&window.spPrint)setTimeout(()=>spPrint(),450)});
   setTimeout(syncAll,0);
 
@@ -2268,7 +2280,8 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
   stopSel.onchange=()=>{P.czStop=+stopSel.value;saveP()};
   let stopT=null,lastPrinted='';
   const txt=()=>note.innerText.replace(/\s+/g,' ').trim();
-  note.addEventListener('input',()=>{clearTimeout(stopT);if(!P.czStop)return;
+  qa.quiet=()=>clearTimeout(stopT);
+  note.addEventListener('input',()=>{clearTimeout(stopT);if(!P.czStop||qa.on)return;
     stopT=setTimeout(()=>{const t=txt();
       if(!t||t===lastPrinted||document.body.classList.contains('open')||!window.czPanel||!window.Cosmos||!Cosmos.connected||Cosmos.busy)return;
       lastPrinted=t;czPanel.print()},P.czStop*1000)});
@@ -2379,7 +2392,7 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
     try{clearDrawing()}catch(e){}
     note.innerText=n.text;cur=n.id;window.cmActive=false;if(n.cm&&window.cmLoad)window.cmLoad();
     try{last=text();lastBle=last;bleOnScreen=''}catch(e){}
-    newNote();
+    newNote();qa.rebase();
     const d=new Date(n.t);H('date').textContent=d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+' at '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
     H('scroll').scrollTop=0;hideHome();
     setTimeout(()=>{try{FakeLock.forget()}catch(e){}},0);
@@ -2451,6 +2464,20 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
           r.pick=()=>{sel.value=x.value;sel.dispatchEvent(new Event('change',{bubbles:true}));qbuzz();try{bleShow(n)}catch(e){}
             tm.querySelectorAll('.tr').forEach(y=>y.classList.toggle('on',y===r));setTimeout(close,160)};
           r.onclick=()=>{if(!held&&Date.now()>=at)r.pick()};
+          /* hold a template = the default template (small "Default" label); hold it again = no default */
+          const tag=document.createElement('em');tag.textContent='Default';r.appendChild(tag);r.dataset.v=x.value;
+          if(qa.def)r.classList.toggle('df',qa.def()===x.value);
+          let ht=null,hx=0,hy=0;const hs=()=>{clearTimeout(ht);ht=null};
+          r.addEventListener('pointerdown',e=>{hs();if(held||!qa.setDef)return;hx=e.clientX;hy=e.clientY;
+            ht=setTimeout(()=>{ht=null;at=Infinity;const on=qa.setDef(x.value);qbuzz('heavy');
+              tm.querySelectorAll('.tr').forEach(y=>y.classList.toggle('df',on&&y===r));
+              try{bleShow(on?'Default: '+n:'No default')}catch(e){}
+              const end=()=>{document.removeEventListener('pointerup',end,true);document.removeEventListener('pointercancel',end,true);at=Date.now()+400;
+                if(on)setTimeout(()=>{if(B.classList.contains('tpopen'))r.pick()},350)};   // use it now, after the finger is up
+              document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true)},550)});
+          r.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-hx,e.clientY-hy)>10)hs()});
+          ['pointerup','pointercancel','pointerleave'].forEach(v=>r.addEventListener(v,hs));
+          r.addEventListener('contextmenu',e=>e.preventDefault());
           tm.appendChild(r)});
         const q=b.getBoundingClientRect();tm.style.top=q.top+'px';tm.style.right=Math.max(16,innerWidth-q.right)+'px';tm.style.maxHeight=Math.max(180,(window.visualViewport?visualViewport.height:innerHeight)-q.top-24)+'px';
         tm.scrollTop=0;B.classList.add('tphold','tpopen');tm.setAttribute('aria-hidden','false');qbuzz();const o=tm.querySelector('.on');if(o&&o.offsetTop+o.offsetHeight>tm.clientHeight)tm.scrollTop=o.offsetTop-tm.clientHeight/2};
@@ -2813,5 +2840,93 @@ async function connBoth(){const czNeed=window.Cosmos&&!Cosmos.connected,psNeed=A
 })();
 </script>
 <script src="../hui.js?v=13"></script>
+<script>
+/* ---------- Quick Acrostic: pick the "Acrostic" template (hold •••, or the Print tab) = it turns on by itself ----------
+   1. Swipe the letter position. 2. The word is written on the SAME note (or on the connected spectator's phone).
+   3. The Cosmos prints the list, it turns off, and the template you had before comes back.
+   The note does not change: it keeps the written word, and only the paper shows the list. Only text written after the start counts.
+   Nothing shows on the screen while the word is written or printed (status: PeekSmith + buzz). No switches. */
+(function(){
+  const sel=$('czTpl');if(!sel||!window.czPanel||!window.Cosmos)return;
+  const ID='_acro',MAX=ACRO_MAX,S=czPanel.settings,root=document.documentElement;
+  let prev=S.tpl===ID?'':S.tpl,mine=false,run=0,tm=null,lockT=null,base='',seen='',guest=false,syncTill=0,hide=false,locked=false;
+  const txt=()=>note.innerText.replace(/\u00a0/g,' ');
+  const hasWord=w=>/[a-z]/i.test(w.normalize('NFD'));
+  const linked=()=>{try{return P.peerRole==='mirror'&&hosting&&guests.size>0}catch(e){return false}};
+  const tell=m=>{try{bleShow(m)}catch(e){}};
+  /* the new text: what is different from the note at the start */
+  function fresh(){const x=txt();let i=0,j=0;const m=Math.min(x.length,base.length);
+    while(i<m&&x[i]===base[i])i++;while(j<m-i&&x[x.length-1-j]===base[base.length-1-j])j++;return x.slice(i,x.length-j)}
+  const word=()=>fresh().split('\n').map(z=>z.trim()).filter(Boolean).pop()||'';
+  qa.hint=()=>{const el=$('acroHint');el.classList.toggle('on',qa.on&&!hide);freeze(qa.on&&!locked);root.classList.toggle('qa',qa.on);
+    el.innerHTML='Swipe to input number'+(acroSwipes?'<b>'+acroSwipes+'</b>':'')};
+  function off(){run++;clearTimeout(tm);clearTimeout(lockT);qa.on=false;qa.busy=false;
+    $('acroHint').classList.remove('on');freeze(false);root.classList.remove('qa')}
+  /* default template (hold it in the ••• list): the page opens with it, and it comes back after the acrostic. '_last' = no default */
+  const LAST='_last',has=v=>[...sel.options].some(o=>o.value===v);
+  const def=()=>P.czDef!==undefined&&P.czDef!==LAST&&has(P.czDef)?P.czDef:LAST;
+  qa.def=def;
+  /* hold = default (true) and use it now; hold the default again = no default (false) */
+  qa.setDef=v=>{const on=def()!==v;P.czDef=on?v:LAST;saveP();return on};
+  function back(){if(S.tpl!==ID)return;const d=def();if(d===ID)return;mine=true;sel.value=d===LAST?prev:d;if(sel.selectedIndex<0)sel.value='';sel.dispatchEvent(new Event('change',{bubbles:true}));mine=false}
+  qa.cancel=()=>{if(qa.on){off();back()}};
+  qa.rebase=()=>{if(qa.on&&!qa.busy){clearTimeout(tm);base=seen=txt()}};   // a different note was opened
+  function start(){
+    off();injStop();clearTimeout(acroT);acroMode=false;if(predMode)predToggle();if(qa.quiet)qa.quiet();
+    if(document.body.classList.contains('home'))$('hCompose').click();   // main page: no note is open, so a new one opens
+    guest=linked();syncTill=0;
+    if(guest&&P.mirr===false){syncTill=Date.now()+1500;setMirr(true);peerOut({cmd:'mirr',on:true});peerOut({cmd:'sync'})}
+    note.classList.remove('plain');qa.on=true;qa.busy=false;hide=locked=false;acroPos=1;acroSwipes=0;acroCache.clear();acroRaw='';base=seen=txt();
+    qa.hint();tell('Acrostic: swipe')}
+  function go(w,n){
+    w=w.replace(/[^\p{L}\p{M}\s]/gu,' ').replace(/\s+/g,' ').trim();if(!hasWord(w)||!qa.on||qa.busy)return;
+    clearTimeout(tm);clearTimeout(lockT);
+    acroPos=Math.max(1,Math.min(MAX,n));acroCache.clear();acroRaw=w+' ';qa.busy=hide=locked=true;qa.hint();
+    tell(w+' · '+acroPos);print(++run)}
+  /* not connected or busy: it stays on and prints when the Cosmos is ready */
+  async function print(id){
+    let told='';
+    while(!Cosmos.connected||Cosmos.busy){
+      const m=Cosmos.connected?'Cosmos busy':'Waiting for the Cosmos';if(told!==m){told=m;tell(m)}
+      await new Promise(z=>setTimeout(z,300));if(id!==run)return}
+    try{await czPanel.printId(ID,{auto:true})}catch(e){tell('Not printed')}
+    if(id!==run)return;
+    if(qa.quiet)qa.quiet();off();back();qbuzz()}
+  function look(){
+    if(!qa.on||qa.busy)return;const x=txt();if(x===seen)return;seen=x;clearTimeout(tm);
+    if(Date.now()<syncTill){base=x;return}   // first sync from the spectator's phone: old text
+    if(!x.trim()){base='';return}            // the note was cleared
+    const w=word();if(!hasWord(w))return;
+    if(!hide){hide=true;qa.hint()}           // writing started: the label goes away
+    const m=!acroSwipes&&w.match(/^(.*\D)\s*(\d)$/);
+    if(m&&hasWord(m[1])){if(+m[2]>=1&&+m[2]<=MAX)go(m[1],+m[2]);return}   // no swipe: a number after the word also works (cat3)
+    const f=fresh();
+    if(/\n\s*$/.test(f)){go(w,acroSwipes||1);return}      // Return = print now
+    if(acroSwipes||/\s$/.test(f))tm=setTimeout(()=>go(word(),acroSwipes||1),/\s$/.test(f)?1500:3000)}   // space or a pause = the word is finished
+  /* 2 s after the last swipe the position is locked: the label goes away and the note works as usual */
+  qa.swiped=()=>{clearTimeout(tm);clearTimeout(lockT);
+    if(hasWord(word())){tm=setTimeout(()=>go(word(),acroSwipes||1),1500);return}
+    lockT=setTimeout(()=>{if(qa.on&&!qa.busy){hide=locked=true;qa.hint()}},2000)};
+  qa.open=()=>!qa.busy&&!locked;
+  note.addEventListener('input',look);
+  new MutationObserver(()=>{if(guest)look()}).observe(note,{childList:true,subtree:true,characterData:true});
+  $('compose').addEventListener('click',()=>qa.rebase());
+  /* ✓ prints now */
+  done.addEventListener('click',()=>{if(qa.on&&!qa.busy)go(word(),acroSwipes||1)});
+  let wait=false;   // chosen in the settings: starts when the settings close
+  const open=()=>document.body.classList.contains('open');
+  sel.addEventListener('change',()=>{if(mine)return;wait=false;
+    if(S.tpl!==ID){prev=S.tpl;if(qa.on)off();return}
+    if(open())wait=true;else start()});
+  let first=false;   // the default is Acrostic: it starts when the page opens (from the main page: when you open a note)
+  new MutationObserver(()=>{
+    if(wait&&!open()){wait=false;first=false;if(S.tpl===ID)start()}
+    if(first&&!document.body.classList.contains('home')&&!open()){first=false;if(S.tpl===ID)start()}
+  }).observe(document.body,{attributes:true,attributeFilter:['class']});
+  {const d=def();if(d!==LAST){
+    if(S.tpl!==d){mine=true;sel.value=d;sel.dispatchEvent(new Event('change',{bubbles:true}));mine=false;if(d!==ID)prev=d}
+    if(d===ID)setTimeout(()=>{if(qa.on||S.tpl!==ID)return;if(document.body.classList.contains('home')||open())first=true;else start()},400)}}
+})();
+</script>
 </body>
 </html>
